@@ -72,7 +72,7 @@ r(\mathbf{p})
 &\quad -p_2 p_3 p_4 p_5+2 p_1 p_2 p_3 p_4 p_5.
 \end{align*}
 
-For a large system the exact polynomial can be out of reach. If $E_j$ is the event that every component in the minimal cut $K_j$ has failed, then $r(\mathbf{p})=1-\Pr(\bigcup_j E_j)$. Inclusion–exclusion expands the union. Truncating after the first term, $\sum_j \Pr(E_j)$, is the rare-event approximation, and it is accurate when every $p_i$ is close to $1$ and the cuts are unlikely.
+For a large system the exact polynomial can be out of reach. If $E_j$ is the event that every component in the minimal cut $K_j$ has failed, then $r(\mathbf{p})=1-\Pr(\bigcup_j E_j)$. Inclusion–exclusion expands the union. The rare-event approximation uses the first-term sum $S_1=\sum_j\Pr(E_j)$, which is always an upper bound on failure probability, so $1-S_1$ is a lower bound on reliability. Its accuracy depends on aggregate overlap, not just on each cut being unlikely. Writing $S_2=\sum_{j<\ell}\Pr(E_j\cap E_\ell)$, the first two Bonferroni bounds give $0\le S_1-\Pr(\bigcup_j E_j)\le S_2$: the omitted pairwise sum bounds the absolute error in both the failure and reliability approximations. A small $S_2$ therefore guarantees small absolute error. Rare individual cuts alone do not: 100 independent components in series, each with reliability $0.99$, have $S_1=1$ but failure probability $1-0.99^{100}\approx0.634$.
 
 ::: {#exm-a-bridge-of-reliable-links .example}
 ## A bridge of reliable links
