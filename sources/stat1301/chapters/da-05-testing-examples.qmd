@@ -109,14 +109,14 @@ The mean difference is $-0.93$ with standard deviation $2.05$, so $t=-0.93/(2.05
 
 ## Two proportions
 
-For two independent binomial counts, `prop.test` with two counts tests $H_0:p_1=p_2$ with the [two-proportion z test](inf-04-hypothesis-tests.qmd#def-two-proportion-z-test); its printed statistic is the square of $z$, a chi-squared statistic on one degree of freedom. For 40 left-wing viewers out of 70 on one channel against 50 out of 100 on another,
+For two independent binomial counts, `prop.test` with `correct = FALSE` tests $H_0:p_1=p_2$ with the uncorrected pooled [two-proportion z test](inf-04-hypothesis-tests.qmd#def-two-proportion-z-test); its printed statistic is $z^2$, with an approximate chi-squared reference distribution on one degree of freedom. By default, `prop.test` instead applies Yates' continuity correction where possible. For 40 left-wing viewers out of 70 on one channel against 50 out of 100 on another,
 
 ```r
 prop.test(c(40, 50), c(70, 100), alternative = "greater", correct = FALSE)
 # X-squared = 0.8433, df = 1, p-value = 0.1792
 ```
 
-and $\sqrt{0.8433}=0.918$ is the $z$ statistic. There is no evidence that the first channel's audience is more left-wing.
+and $\sqrt{0.8433}=0.918$ recovers $|z|$, not its sign. The sign comes from the ordered difference $\widehat p_1-\widehat p_2$: here $z\approx+0.918$; reversing the groups gives $z\approx-0.918$ with the same uncorrected chi-squared statistic. The directional alternative determines which tail of the signed $z$ statistic is used: `"greater"` tests whether the first group's proportion exceeds the second's, so keeping it while reversing the groups changes the hypothesis. There is no evidence that the first channel's audience is more left-wing.
 
 ::: {.callout-note}
 ## Key idea
