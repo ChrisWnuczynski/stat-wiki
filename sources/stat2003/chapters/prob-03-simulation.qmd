@@ -53,11 +53,11 @@ Suppose the target density $f$ is zero outside a finite interval $[a,b]$ and bou
 
 The pair $(X,Y)$ is uniform on the rectangle $[a,b]\times[0,c]$. Keeping the pairs that fall under the graph of $f$ makes the retained $X$ have density proportional to that graph, which is $f$ itself because $f$ integrates to one.
 
-The same idea works with a proposal density $g$ that is easy to sample, provided a constant $C\ge 1$ majorises the target: $f(x)\le C\,g(x)$ for every $x$. Draw $X$ from $g$ and, independently, $Y$ uniformly from $[0, C g(X)]$. Accept $X$ when $Y\le f(X)$. The probability of acceptance is $1/C$, the ratio of the area under $f$ to the area under $C g$. A useful proposal is easy to sample and has $C$ close to $1$.
+The same idea works with a proposal density $g$ that is easy to sample, provided a constant $C\ge 1$ majorises the target: $f(x)\le C\,g(x)$ for every $x$. Draw $X$ from $g$ and, independently, $U$ uniformly from $[0,1]$, then set $Y=Cg(X)U$. Conditional on $X=x$, the ordinate $Y$ is uniform on $[0,Cg(x)]$. Accept $X$ when $Y\le f(X)$. The probability of acceptance is $1/C$, the ratio of the area under $f$ to the area under $C g$. A useful proposal is easy to sample and has $C$ close to $1$.
 
 ![Acceptance–rejection for the density $f(x)=6x(1-x)$ on the unit interval, with uniform proposals under the bound $c=1.5$. Of 600 proposed points, those under the curve (dark) are kept and the rest (light) are rejected. About two thirds are kept, the area under $f$ over the area of the box.](../figures/prob-acceptance-rejection.pdf){#fig-prob-acceptance-rejection}
 
-The number of trials until the first acceptance is geometric, starting at $1$, with success probability $1/C$. For the triangular density $f(x)=2x$ on $[0,1]$, the proposal $g=1$ on $[0,1]$ needs $C=2$. Half of the proposals are rejected. The inverse-transform method is the better algorithm for that particular density; rejection is the method that remains when the inverse is unavailable.
+With fresh independent proposals and uniforms on each trial, the number of trials until the first acceptance is geometric, starting at $1$, with success probability $1/C$. For the triangular density $f(x)=2x$ on $[0,1]$, the proposal $g=1$ on $[0,1]$ needs $C=2$. Half of the proposals are rejected. The inverse-transform method is the better algorithm for that particular density; rejection is the method that remains when the inverse is unavailable.
 
 ::: {#exm-rejection-for-a-beta-density .example}
 ## Rejection for a beta density
