@@ -99,7 +99,7 @@ has a Student $t$ distribution with $n-1$ degrees of freedom.{{cite:student1908}
 
 At $n=1$, the sample variance $s^2$ with divisor $n-1$ is undefined. For $n\ge2$, an observed $s=0$ instead makes the computed $t$ quotient undefined; this zero-spread event has probability zero under the stated positive-variance normal model.
 
-To see this, divide top and bottom by $\sigma/\sqrt n$:
+To derive the stated Student $t$ distribution, divide the numerator and denominator of $T$ by $\sigma/\sqrt n$:
 
 $$
 T=\frac{(\overline X-\mu)/(\sigma/\sqrt n)}{\sqrt{\dfrac{(n-1)s^2/\sigma^2}{n-1}}}=\frac{Z}{\sqrt{V/(n-1)}}.
@@ -167,7 +167,7 @@ for $\sigma^2$, and $(1.02,\ 1.81)$ mg for $\sigma$. The interval for $\sigma$ e
 
 ## Two normal samples
 
-Let the first sample have size $n_1\ge2$, mean $\overline X_1$ and variance $s_1^2$, and the second sample size $n_2\ge2$, mean $\overline X_2$ and variance $s_2^2$. The samples are independent, with iid observations within each: the first is $\Normal(\mu_1,\sigma_1^2)$, and the second is $\Normal(\mu_2,\sigma_2^2)$, where $\sigma_1^2,\sigma_2^2>0$. Both sample sizes must be at least 2 for the formulas below, which use the two sample variances; a one-observation group has no sample variance, however large the other group is.
+Let the first sample have size $n_1\ge2$, mean $\overline X_1$ and variance $s_1^2$, and the second sample size $n_2\ge2$, mean $\overline X_2$ and variance $s_2^2$. The samples are independent, with iid observations within each: the first is $\Normal(\mu_1,\sigma_1^2)$, and the second is $\Normal(\mu_2,\sigma_2^2)$, where $\sigma_1^2,\sigma_2^2>0$. The pooled sample variance, pooled $t$ and variance-ratio $F$ formulas below use both sample variances as written, so each requires $n_1,n_2\ge2$. A one-observation group has no sample variance, however large the other group is.
 
 ### A difference of means
 
