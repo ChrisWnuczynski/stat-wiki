@@ -13,6 +13,7 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 MATH_RE = re.compile(r"\\\(|\\\[|\^\{|_\{|\(\s*\)|\[\s*,\s*\]")
 SKIP_TAGS = {"script", "style", "katex", "annotation", "code", "pre"}
@@ -73,14 +74,180 @@ def maths_hits(html: str) -> list[str]:
     return hits
 
 
+VIEWPORT_MATRIX = (390, 1024, 1280, 1920)
+COLOR_MODES = ("light", "dark")
+MATRIX_PAGES = (
+    "index.html",
+    "articles/beta-distribution.html",
+    "articles/conditional-expectation.html",
+    "articles/kurtosis.html",
+    "labs/distributions.html",
+)
+
+
+class _PageAuditParser(HTMLParser):
+    """Collect .katex-error spans and internal <a href> targets from one page."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.katex_errors: int = 0
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        attr_map = dict(attrs)
+        classes = set(str(attr_map.get("class", "")).split())
+        if "katex-error" in classes:
+            self.katex_errors += 1
+        if tag == "a":
+            href = attr_map.get("href")
+            if href:
+                self.hrefs.append(href)
+
+    def handle_startendtag(self, tag: str, attrs) -> None:
+        self.handle_starttag(tag, attrs)
+
+
+def katex_error_count(html: str) -> int:
+    """Count elements carrying the KaTeX error class in rendered HTML."""
+    parser = _PageAuditParser()
+    parser.feed(html)
+    return parser.katex_errors
+
+
+def _resolve_internal_href(site_root: Path, page_path: Path, href: str) -> Path | None:
+    """Resolve an internal <a href> to a path under site_root, or None if external/fragment."""
+    raw = href.strip()
+    if not raw or raw.startswith("#"):
+        return None
+    parts = urlsplit(raw)
+    if parts.scheme or parts.netloc:
+        return None
+    rel_path = unquote(parts.path)
+    if not rel_path:
+        return None
+    if rel_path.startswith("/"):
+        candidate = (site_root / rel_path.lstrip("/")).resolve()
+    else:
+        candidate = (page_path.parent / rel_path).resolve()
+    try:
+        candidate.relative_to(site_root)
+    except ValueError:
+        return None
+    return candidate
+
+
+def dead_internal_links(site: Path) -> list[tuple[str, str]]:
+    """Find internal <a href> targets that do not exist in the built _site."""
+    site_root = site.resolve()
+    dead: list[tuple[str, str]] = []
+    for page_path in sorted(site_root.rglob("*.html")):
+        parser = _PageAuditParser()
+        parser.feed(page_path.read_text(encoding="utf-8", errors="replace"))
+        rel_page = page_path.relative_to(site_root).as_posix()
+        seen: set[str] = set()
+        for href in parser.hrefs:
+            if href in seen:
+                continue
+            target = _resolve_internal_href(site_root, page_path, href)
+            if target is None:
+                continue
+            exists = target.is_file() or (target.is_dir() and (target / "index.html").is_file())
+            if not exists:
+                seen.add(href)
+                dead.append((rel_page, href))
+    return dead
+
+
 def scan_site(site: Path) -> tuple[int, list[tuple[str, str]]]:
     pages = sorted(site.rglob("*.html"))
     bad: list[tuple[str, str]] = []
     for path in pages:
-        hits = maths_hits(path.read_text(encoding="utf-8", errors="replace"))
+        html = path.read_text(encoding="utf-8", errors="replace")
+        rel = path.relative_to(site).as_posix()
+        errors = katex_error_count(html)
+        if errors:
+            bad.append((rel, f".katex-error (x{errors})"))
+            continue
+        hits = maths_hits(html)
         if hits:
-            bad.append((path.relative_to(site).as_posix(), hits[0]))
+            bad.append((rel, hits[0]))
     return len(pages), bad
+
+
+def viewport_mode_checks(browser, site: Path, screenshots: Path | None) -> list[str]:
+    """Check representative pages at 390/1024/1280/1920 px in light and dark mode."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    class QuietHandler(SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    problems: list[str] = []
+    site_root = site.resolve()
+    pages = [name for name in MATRIX_PAGES if (site_root / name).is_file()]
+    if not pages:
+        pages = [p.relative_to(site_root).as_posix() for p in sorted(site_root.rglob("*.html"))[:5]]
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(site_root))) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{server.server_port}"
+        try:
+            for mode in COLOR_MODES:
+                scheme_value = "alternate" if mode == "dark" else "default"
+                for width in VIEWPORT_MATRIX:
+                    height = 844 if width <= 480 else 900
+                    context = browser.new_context(
+                        viewport={"width": width, "height": height},
+                        color_scheme=mode,
+                    )
+                    context.add_init_script(
+                        f"window.localStorage.setItem('quarto-color-scheme', '{scheme_value}');"
+                    )
+                    page = context.new_page()
+                    try:
+                        for name in pages:
+                            page.goto(f"{base}/{name}", wait_until="networkidle")
+                            metrics = page.evaluate(
+                                """() => ({
+                                  overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                                  katexErrors: document.querySelectorAll('.katex-error').length,
+                                  darkActive: document.body.classList.contains('quarto-dark'),
+                                  lightActive: document.body.classList.contains('quarto-light'),
+                                })"""
+                            )
+                            failed = False
+                            if (metrics["darkActive"] != (mode == "dark") or
+                                    metrics["lightActive"] != (mode == "light")):
+                                problems.append(
+                                    f"{name} ({width}px {mode}): requested {mode} theme did not load "
+                                    f"(quarto-light={metrics['lightActive']}, quarto-dark={metrics['darkActive']})"
+                                )
+                                failed = True
+                            if metrics["katexErrors"] > 0:
+                                problems.append(
+                                    f"{name} ({width}px {mode}): {metrics['katexErrors']} .katex-error element(s)"
+                                )
+                                failed = True
+                            if metrics["overflow"] > 1:
+                                problems.append(
+                                    f"{name} ({width}px {mode}): horizontal overflow of {metrics['overflow']}px"
+                                )
+                                failed = True
+                            if failed and screenshots:
+                                slug = name.replace("/", "_").removesuffix(".html")
+                                page.screenshot(
+                                    path=str(screenshots / f"fail-{slug}-{width}-{mode}.png"),
+                                    full_page=False,
+                                )
+                    finally:
+                        context.close()
+        finally:
+            server.shutdown()
+            thread.join()
+    return problems
 
 
 def layout_checks(site: Path, screenshots: Path | None) -> list[str]:
@@ -161,6 +328,7 @@ def layout_checks(site: Path, screenshots: Path | None) -> list[str]:
                         toggle.click()
                         page.wait_for_timeout(400)
                     page.screenshot(path=str(screenshots / "kurtosis-sidebar-mobile.png"), full_page=False)
+        problems.extend(viewport_mode_checks(browser, site, screenshots))
         problems.extend(sidebar_scroll_checks(browser, site, screenshots))
         problems.extend(sidebar_history_checks(browser, site, screenshots))
         browser.close()
@@ -708,10 +876,48 @@ def sidebar_history_checks(browser, site: Path, screenshots: Path | None, *, bfc
     return problems
 
 
+def write_report(
+    report_path: Path,
+    total_pages: int,
+    bad_maths: list[tuple[str, str]],
+    dead_links: list[tuple[str, str]],
+    layout_problems: list[str],
+    skipped_browser: bool,
+) -> None:
+    status = "FAILED" if (bad_maths or dead_links or layout_problems) else "PASSED"
+    lines = [
+        f"## Post-publish visual check: {status}",
+        "",
+        f"- **Pages scanned:** {total_pages}",
+        f"- **Broken maths / `.katex-error`:** {len(bad_maths)}",
+        f"- **Dead internal links:** {len(dead_links)}",
+        f"- **Rendered layout / viewport checks (390/1024/1280/1920 px, light & dark):** "
+        + ("skipped (`--skip-browser`)" if skipped_browser else f"{len(layout_problems)} issue(s)"),
+    ]
+    if bad_maths:
+        lines.append("")
+        lines.append("### Broken maths / `.katex-error`")
+        for path, hit in bad_maths[:50]:
+            lines.append(f"- `{path}`: `{hit}`")
+    if dead_links:
+        lines.append("")
+        lines.append("### Dead internal links")
+        for page, href in dead_links[:50]:
+            lines.append(f"- `{page}` -> `{href}`")
+    if layout_problems:
+        lines.append("")
+        lines.append("### Layout / rendered issues")
+        for problem in layout_problems[:50]:
+            lines.append(f"- {problem}")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", type=Path, default=Path("_site"))
     parser.add_argument("--screenshots", type=Path)
+    parser.add_argument("--report", type=Path)
     parser.add_argument("--skip-browser", action="store_true")
     args = parser.parse_args()
     site = args.site
@@ -719,13 +925,19 @@ def main() -> int:
         print(f"No rendered site at {site}", file=sys.stderr)
         return 1
     total, bad = scan_site(site)
-    print(f"maths pages: {len(bad)} of {total} still show a broken fragment")
+    print(f"maths pages: {len(bad)} of {total} still show a broken fragment or .katex-error")
     for path, hit in bad[:20]:
         print(f"  {path}: {hit}")
+    dead = dead_internal_links(site)
+    print(f"dead internal links: {len(dead)}")
+    for page, href in dead[:20]:
+        print(f"  {page} -> {href}")
     problems = [] if args.skip_browser else layout_checks(site, args.screenshots)
     for problem in problems:
         print("layout:", problem)
-    if bad or problems:
+    if args.report:
+        write_report(args.report, total, bad, dead, problems, args.skip_browser)
+    if bad or dead or problems:
         return 1
     print("visual checks passed")
     return 0
