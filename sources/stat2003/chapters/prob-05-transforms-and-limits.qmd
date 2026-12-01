@@ -148,9 +148,11 @@ $$
 
 The same conclusion holds for a jointly normal vector and any affine image, with the output variance $\mathbf{b}^\top\Sigma\mathbf{b}$.{{cite:pishro_nik2014}} (§6.1.5, normal random vectors){{cite:durrett2019}} (§3.10, pp. 201–203)
 
+Here the normal notation includes the degenerate Gaussian case: if the displayed variance is zero, the output equals its displayed mean almost surely. Its law is then a point mass, with no ordinary normal density. This can occur even with nonzero coefficients: for a jointly normal vector $(Z,Z)$, the projection $Z-Z$ is identically zero.
+
 :::
 
-A machine that produces diameters $X\sim\Normal(1,0.01)$ and then records $a+bX$ is still producing a normal measurement. The mean and variance are the only things the affine map can change.
+A machine that produces diameters $X\sim\Normal(1,0.01)$ and then records $a+bX$ produces a normal measurement with positive variance when $b\ne0$; when $b=0$, it records the constant $a$ every time. The mean and variance are the only things the affine map can change.
 
 ::: {#exm-ball-bearings-and-a-sieve .example}
 ## Ball bearings and a sieve
