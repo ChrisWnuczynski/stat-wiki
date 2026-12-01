@@ -1518,6 +1518,23 @@ class ContentRetentionTests(unittest.TestCase):
 
 
 class DistributionDepthBatchTests(unittest.TestCase):
+    def test_gamma_mode_proof_respects_open_support(self) -> None:
+        mode_clause = (
+            r"The derivative of $\log f(x)$ with respect to $x$ is $(\alpha-1)/x-\lambda$, "
+            r"giving interior mode $(\alpha-1)/\lambda$ for $\alpha>1$. "
+            r"For $\lambda>0$ and $0<\alpha\le1$, this derivative is negative throughout $x>0$, "
+            r"so the density decreases and no mode is attained. As $x\downarrow0$, "
+            r"the density approaches the finite supremum $\lambda$ when $\alpha=1$ "
+            r"and diverges when $0<\alpha<1$."
+        )
+        proof_source = build_wiki.DISTRIBUTIONS["gamma-distribution"]["key_result"]["proof"]
+        self.assertIn(mode_clause, proof_source)
+        self.assertNotIn("a boundary mode at zero", proof_source)
+        body = (build_wiki.WIKI / "articles" / "gamma-distribution.qmd").read_text(encoding="utf-8")
+        proof = body.split('::: {.callout-note collapse="true" title="Proof"}', 1)[1]
+        proof = proof.split("::: {.proof}\n", 1)[1].split("\n:::", 1)[0]
+        self.assertIn(mode_clause, proof)
+
     def test_depth_sections_are_specific_and_proved(self) -> None:
         data = build_wiki.DISTRIBUTIONS
         self.assertEqual(len(data), 25)
