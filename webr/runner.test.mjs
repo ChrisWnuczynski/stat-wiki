@@ -8,6 +8,7 @@ import { WEBR_BASE, WEBR_VERSION } from "./version.js";
 import { readFileSync } from "node:fs";
 import { install } from "./runner.js";
 import { pageDocument } from "./test/dom.mjs";
+import "./test/check-blocks.mjs";
 
 function fakeEngine(log, { fail = {}, missing = [], hang = null } = {}) {
   return {
