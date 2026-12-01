@@ -32,7 +32,7 @@ At $\phi=1/2$ and $\sigma^2=1$, $\gamma_0=4/3$. The large-sample multiplier $(1+
 
 ::: {.callout-note collapse="true" title="Proof"}
 ::: {.proof}
-Let $X_t=\phi X_{t-1}+\varepsilon_t$ with $|\phi|<1$, $\mathbb E(\varepsilon_t)=0$, $\operatorname{Var}(\varepsilon_t)=\sigma^2$, and $\varepsilon_t$ uncorrelated with $X_{t-1}$. Stationarity gives $\operatorname{Var}(X_t)=\operatorname{Var}(X_{t-1})$, so $\gamma_0=\phi^2\gamma_0+\sigma^2$ and $\gamma_0=\sigma^2/(1-\phi^2)$. The lag-$1$ covariance is $\mathbb E(X_t X_{t-1})=\phi\gamma_0$. The same step at lag $h$ gives $\gamma_h=\phi\gamma_{h-1}$, hence $\gamma_h=\phi^{|h|}\gamma_0$.{{cite:hyndman_athanasopoulos2021}} (§9.3, AR(1) equation)
+Let $X_t=\phi X_{t-1}+\varepsilon_t$ with $|\phi|<1$, $\mathbb E(\varepsilon_t)=0$, $\operatorname{Var}(\varepsilon_t)=\sigma^2$, and $\varepsilon_t$ uncorrelated with $X_{t-1}$. Stationarity gives $\operatorname{Var}(X_t)=\operatorname{Var}(X_{t-1})$, so $\gamma_0=\phi^2\gamma_0+\sigma^2$ and $\gamma_0=\sigma^2/(1-\phi^2)$. The lag-$1$ covariance is $\mathbb E(X_t X_{t-1})=\phi\gamma_0$. The same step at lag $h$ gives $\gamma_h=\phi\gamma_{h-1}$, hence $\gamma_h=\phi^{|h|}\gamma_0$.{{cite:hyndman_athanasopoulos2021}} (§9.3, AR(1) equation){{cite:prado_ferreira_west2021}} (p. 9, Ex. 1.2)
 
 For any weakly stationary series, expand $\operatorname{Var}(\sum_{t=1}^T X_t)=\sum_{t=1}^T\sum_{s=1}^T\gamma_{t-s}$. Each lag $h$ with $|h|<T$ occurs $T-|h|$ times. Dividing by $T^2$ produces the displayed formula for $\operatorname{Var}(\bar X)$. Insert $\gamma_h=\phi^{|h|}\gamma_0$. At $\phi=1/2$, $\sigma^2=1$ and $T=4$ the lags $1,2,3$ contribute
 
