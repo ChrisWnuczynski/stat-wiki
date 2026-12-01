@@ -41,8 +41,8 @@ test("the other families match their closed forms", () => {
   const binP = 120 * 0.3 ** 3 * 0.7 ** 7;
   at("binomial", { n: 10, p: 0.3 }, 3, binP, binP + 0.7 ** 10 + 10 * 0.3 * 0.7 ** 9 + 45 * 0.3 ** 2 * 0.7 ** 8);
   at("geometric", { p: 0.3 }, 2, 0.3 * 0.7, 1 - 0.7 ** 2);
-  at("uniform", { a: 0, b: 1 }, 0.25, 1, 0.25);
-  at("uniform", { a: 1.5, b: 0.6 }, 1, 1 / 0.9, (1 - 0.6) / 0.9);
+  at("uniform", { a: 0, width: 1 }, 0.25, 1, 0.25);
+  at("uniform", { a: 0.6, width: 0.9 }, 1, 1 / 0.9, (1 - 0.6) / 0.9);
   at("gamma", { shape: 2, rate: 1 }, 1, Math.exp(-1), 1 - 2 * Math.exp(-1));
   at("beta", { alpha: 2, beta: 2 }, 0.5, 1.5, 0.5);
   at("chi2", { df: 2 }, 2, 0.5 * Math.exp(-1), 1 - Math.exp(-1));
@@ -52,6 +52,63 @@ test("the other families match their closed forms", () => {
   at("pareto", { xm: 1, alpha: 2 }, 2, 2 / 8, 0.75);
   at("weibull", { k: 1, lambda: 1 }, 1, Math.exp(-1), 1 - Math.exp(-1));
   at("f", { d1: 2, d2: 2 }, 1, 0.25, 0.5);
+});
+
+test("Uniform defaults to U(0, 1) and has a strictly positive width control", () => {
+  const family = familyById("uniform");
+  assert.deepEqual(family.params.map(({ key }) => key), ["a", "width"]);
+  const [lower, width] = family.params;
+  assert.deepEqual([lower.min, lower.max, lower.step], [-2, 2, 0.1]);
+  assert.deepEqual([width.min, width.max, width.step], [0.1, 5, 0.1]);
+  assert.ok(width.min > 0);
+  const params = Object.fromEntries(family.params.map(({ key, value }) => [key, value]));
+  assert.deepEqual(params, { a: 0, width: 1 });
+  assert.deepEqual(family.domain(params), [-0.5, 1.5]);
+  assert.equal(family.pmf(0.5, params), 1);
+  assert.equal(family.cdf(0.5, params), 0.5);
+});
+
+test("every reachable Uniform pair has positive support and the correct density and CDF", () => {
+  const family = familyById("uniform");
+  const values = ({ min, max, step }) => Array.from(
+    { length: Math.round((max - min) / step) + 1 },
+    (_, i) => Number((min + i * step).toFixed(1)),
+  );
+  const [lower, width] = family.params;
+  const lowers = values(lower);
+  const widths = values(width);
+  assert.equal(lowers[0], lower.min);
+  assert.equal(lowers.at(-1), lower.max);
+  assert.equal(widths[0], width.min);
+  assert.equal(widths.at(-1), width.max);
+  assert.equal(lowers.length * widths.length, 2050);
+  for (const a of lowers) {
+    for (const width of widths) {
+      const params = { a, width };
+      const b = a + width;
+      const label = JSON.stringify(params);
+      assert.ok(width > 0 && b > a, label);
+      assert.ok(Math.abs((b - a) - width) < 1e-12, label);
+      assert.deepEqual(family.domain(params), [a - 0.5, b + 0.5]);
+      for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+        const x = a + fraction * width;
+        assert.equal(family.pmf(x, params), 1 / width, label);
+        assert.ok(Math.abs(family.cdf(x, params) - fraction) < 1e-12, label);
+      }
+      assert.equal(family.pmf(a - 0.01, params), 0, label);
+      assert.equal(family.pmf(b + 0.01, params), 0, label);
+      assert.equal(family.cdf(a - 0.01, params), 0, label);
+      assert.equal(family.cdf(a, params), 0, label);
+      assert.equal(family.cdf(b, params), 1, label);
+      assert.equal(family.cdf(b + 0.01, params), 1, label);
+      const drawn = curve(family, params);
+      assert.ok(drawn.density.every((y) => Number.isFinite(y) && y >= 0), label);
+      assert.ok(drawn.cdf.every((y, i) => Number.isFinite(y) && y >= 0 && y <= 1
+        && (i === 0 || y >= drawn.cdf[i - 1])), label);
+      assert.equal(drawn.cdf[0], 0, label);
+      assert.equal(drawn.cdf.at(-1), 1, label);
+    }
+  }
 });
 
 test("gamma, chi-squared and F densities take their right-hand limit at zero", () => {

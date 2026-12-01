@@ -217,6 +217,7 @@ export function mount(root) {
       label: spec.label,
       value: formatNumber(spec.value),
     }));
+    if (family.id === "uniform") bits.push({ label: "Upper endpoint b", value: formatNumber(values.a + values.width) });
     readout.replaceChildren(readoutLine([{ label: family.name, value: bits.map((bit) => `${bit.label} ${bit.value}`).join(", ") }]));
   };
 
