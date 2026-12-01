@@ -87,17 +87,17 @@ Often the model fixes the form of the cell probabilities but not their values. A
 ::: {#thm-pearson-test-with-estimated-parameters .theorem}
 ## Pearson test with estimated parameters
 
-Let $(X_1,\ldots,X_k)$ be multinomial with cell probabilities $p_i(\theta)$, where $\theta$ has $r$ free coordinates. If $\widehat\theta$ is the maximum likelihood estimator of $\theta$ from the counts and $\widehat p_i=p_i(\widehat\theta)$, then
+Let $(X_1,\ldots,X_k)$ be multinomial with $n>0$ trials on $k$ fixed test bins and cell probabilities $p_i(\theta)$. Under the null model, assume the true parameter is an interior point, all cell probabilities are positive and smooth, and their derivative matrix has rank $r$, the number of identifiable fitted directions. Let $\widehat\theta$ be the regular grouped-count maximum likelihood estimator, obtained by maximising $\sum_i X_i\log p_i(\theta)$ on these same test bins. If $\widehat p_i=p_i(\widehat\theta)>0$ for every cell and $k-1-r>0$, then
 
 $$
 \sum_{i=1}^k\frac{(X_i-n\widehat p_i)^2}{n\widehat p_i}
 $$
 
-is approximately $\chi^2_{k-1-r}$ for large $n$.{{cite:nist_chi_square_gof2002}} (§1.3.5.15, parameter adjustment after binned-count MLE)
+is approximately $\chi^2_{k-1-r}$ for large $n$, with sufficiently large expected counts for reliable tail calibration.{{cite:nist_chi_square_gof2002}} (§1.3.5.15, parameter adjustment after binned-count MLE)
 
 :::
 
-Each freely estimated parameter spends a degree of freedom. The fitted expectations are pulled towards the observed counts by the estimation, so the statistic is smaller than it would be with the true $\theta$. Using $k-1$ degrees of freedom anyway, as though $\theta$ were known, makes the test too reluctant to reject.
+The fixed total leaves $k-1$ independent directions of variation. Under these regularity conditions, the grouped likelihood fit removes $r$ fitted directions from the limiting count fluctuations, leaving $k-1-r$ degrees of freedom. In a finite sample, the fitted Pearson statistic can be larger than its value at the true parameter. Estimating from the individual observations before grouping does not in general justify this same degrees-of-freedom adjustment.
 
 ::: {#exm-houses-on-a-village-grid .example}
 ## Houses on a village grid
@@ -110,17 +110,35 @@ A village of 12 square kilometres is divided into 1200 plots, and the 911 houses
 
 **Question.** Test whether the counts per plot are Poisson.
 
-**Solution.** The maximum likelihood estimate of the Poisson mean is the average count, $\widehat\mu=911/1200=0.7592$. The fitted expected number of plots with $i$ houses is $1200\,e^{-\widehat\mu}\widehat\mu^{\,i}/i!$: $561.67$, $426.40$, $161.85$ and $40.96$ for 0 to 3 houses, then $7.77$, $1.18$ and less than $0.2$ after that. To keep every expectation at least 5, merge 4 or more houses into one class, with observed count $15$ and expected count $9.12$. With $k=5$ classes and $r=1$ estimated parameter,
+**Solution.** The raw mean is $911/1200=0.7592$ houses per plot, a descriptive statistic and the Poisson estimate from the individual plot counts. For the test, use the five bins $0,1,2,3,\ge4$, with observed counts $(584,398,168,35,15)$. Fit the Poisson mean $\lambda$ from these grouped counts: the final bin has probability $\Pr_\lambda(Y\ge4)$ for $Y\sim\Poisson(\lambda)$, so the grouped log-likelihood, apart from a constant, is
 
 $$
-T=\frac{(584-561.67)^2}{561.67}+\frac{(398-426.40)^2}{426.40}+\frac{(168-161.85)^2}{161.85}+\frac{(35-40.96)^2}{40.96}+\frac{(15-9.12)^2}{9.12}=7.67
+\ell(\lambda)=\sum_{j=0}^3 O_j\log\{e^{-\lambda}\lambda^j/j!\}+15\log\Pr_\lambda(Y\ge4).
 $$
 
-on $5-1-1=3$ degrees of freedom. Since $\chi^2_{3;0.95}=7.815$, the test just fails to reject at the 5% level; the $p$-value is $0.053$. Most of the statistic comes from the merged tail class: there are more crowded plots, and fewer plots with a single house, than a Poisson law allows. The evidence that houses are not placed at random is suggestive, not conclusive.
+Numerically maximise this likelihood and compute the fitted counts in R:
+
+```r
+O <- c(584, 398, 168, 35, 15)       # bins 0, 1, 2, 3, >=4
+p_bin <- function(lambda) {
+  c(dpois(0:3, lambda), ppois(3, lambda, lower.tail = FALSE))
+}
+loglik <- function(lambda) sum(O * log(p_bin(lambda)))
+lambda_hat <- optimize(loglik, c(0.1, 2), maximum = TRUE,
+                       tol = 1e-10)$maximum
+E <- sum(O) * p_bin(lambda_hat)
+T <- sum((O - E)^2 / E)
+lambda_hat                       # 0.7512453
+E                                # 566.1344 425.3058 159.7545 40.0049 8.8003
+T                                # 7.736196
+pchisq(T, df = 5 - 1 - 1, lower.tail = FALSE)  # 0.05179026
+```
+
+All five fitted expectations exceed 5. With $k=5$ classes and one regularly fitted parameter, the statistic is $T=7.7362$ on $5-1-1=3$ degrees of freedom. Since $\chi^2_{3;0.95}=7.815$, the test just fails to reject at the 5% level; the $p$-value is $0.05179$. The largest contribution comes from the merged tail class: there are more crowded plots, and fewer plots with a single house, than the fitted Poisson law predicts. The evidence that houses are not placed at random is suggestive, not conclusive.
 
 :::
 
-![Observed numbers of plots with each count of houses, against the fitted Poisson expectations. The fit is close at 0 and 2 houses. It is short of plots with 1 house and of plots with 4 or more.](../figures/inf-houses-poisson.pdf){#fig-inf-houses-poisson}
+![Observed numbers of plots with each count of houses, against Poisson expectations based on the descriptive raw mean 911/1200. This figure uses the individual-count fit; the test above refits the grouped likelihood on the five test bins.](../figures/inf-houses-poisson.pdf){#fig-inf-houses-poisson}
 
 ## Contingency tables
 

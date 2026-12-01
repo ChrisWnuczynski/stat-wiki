@@ -95,7 +95,7 @@ provided the positive weights have a finite sum, so that they can be normalised 
 
 ## When a stationary law fails to be unique
 
-Suppose states $0$ and $1$ are both absorbing, with no transition between them. Both point masses $\delta_0$ and $\delta_1$ are stationary, and so is every mixture $a\delta_0+(1-a)\delta_1$. From a given start, the long-run law is the class the path enters. A finite chain has a unique stationary distribution only when its closed-class structure supports one.
+Suppose states $0$ and $1$ are both absorbing, with no transition between them. Both point masses $\delta_0$ and $\delta_1$ are stationary, and so is every mixture $a\delta_0+(1-a)\delta_1$. From a given start, a trajectory's time-average occupancy converges to the stationary law of the closed class it enters, even if that class is periodic; the marginal distribution at an individual time need not converge, though if every reachable closed class is aperiodic it converges to the mixture weighted by the probabilities of entering those classes. A finite chain has a unique stationary distribution only when its closed-class structure supports one.
 
 Each finite closed irreducible class has its own unique stationary law, by the theorem above. Any stationary law on the whole chain is a mixture of those class laws, with zero mass on the transient states. That decomposition solves the stationary equations before any linear algebra, and it explains why eigenvalue $1$ of $P$ can have more than one independent left eigenvector.
 

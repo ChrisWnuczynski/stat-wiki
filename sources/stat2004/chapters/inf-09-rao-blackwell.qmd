@@ -60,7 +60,7 @@ $$
 L(\theta)=e^{-n\theta}\,\theta^{T}\Big/\prod_j X_j!,
 $$
 
-so $T$ is sufficient. The power of $\theta$ against the exponential is the regular exponential form, so $T$ is complete. The maximum likelihood estimator of $\theta$ is $\widehat\theta=T/n$, and the maximum likelihood estimator of $g(\theta)$ is $g(\widehat\theta)=e^{-T/n}(T/n)^k/k!$. That plug-in is biased for $k\ge 1$, because a nonlinear function of an unbiased estimator is not unbiased.
+so $T$ is sufficient. The power of $\theta$ against the exponential is the regular exponential form, so $T$ is complete. The maximum likelihood estimator of $\theta$ is $\widehat\theta=T/n$, and the maximum likelihood estimator of $g(\theta)$ is $g(\widehat\theta)=e^{-T/n}(T/n)^k/k!$. That plug-in is not unbiased in general; nonlinearity alone establishes neither bias nor its sign. For $n=1$ and $k=1$, the plug-in is $X_1e^{-X_1}$ and, for $\theta>0$, $\E_\theta(X_1e^{-X_1})/(\theta e^{-\theta})=\exp(\theta/e-1)$. This ratio is approximately $0.531$, exactly $1$ and approximately $1.602$ at $\theta=1$, $\theta=e$ and $\theta=4$, respectively, so the bias can be negative, zero or positive.
 
 The UMVU estimator is the conditional probability
 
