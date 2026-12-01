@@ -105,7 +105,7 @@ n / (phat * (1 - phat))          # 10 / (0.6 * 0.4) = 41.67
 
 ## Cramér–Rao lower bound {#s-cramer-rao-lower-bound}
 
-Let $T$ be any unbiased estimator of a differentiable function $g(\theta)$, with finite variance. Assume the support of $f$ does not depend on $\theta$, and that $\E_\theta T=g(\theta)$ and $\int L(\theta)\,dx=1$ may both be differentiated under the integral. Then
+Let $T$ be any unbiased estimator of a differentiable function $g(\theta)$, with finite variance. Assume the support of $f$ does not depend on $\theta$, and that $\E_\theta T=g(\theta)$ and $\int L(\theta)\,dx=1$ may both be differentiated under the integral. At a parameter value where $0<\mathcal{I}(\theta)<\infty$, the bound is
 
 $$
 \Var_\theta(T)\ge\frac{\{g'(\theta)\}^2}{\mathcal{I}(\theta)}.
@@ -113,7 +113,7 @@ $$
 
 {{cite:lehmann_casella1998}}
 
-The right-hand side is the Cramér–Rao lower bound, also called the minimum variance bound.{{cite:rao1945}}{{cite:cramer1946}} For the parameter itself, $g(\theta)=\theta$, the bound is $1/\mathcal{I}(\theta)$.{{cite:casella_berger2002}}
+The right-hand side is the Cramér–Rao lower bound, also called the minimum variance bound.{{cite:rao1945}}{{cite:cramer1946}} For the parameter itself, $g(\theta)=\theta$, the bound is $1/\mathcal{I}(\theta)$ when $0<\mathcal{I}(\theta)<\infty$.{{cite:casella_berger2002}}
 
 The proof is Cauchy–Schwarz applied to the score. Unbiasedness says $\E_\theta T=g(\theta)$. Differentiate under the integral, as the regularity conditions allow:
 
@@ -127,7 +127,7 @@ $$
 \{g'(\theta)\}^2=\bigl\{\Cov(T,S(\theta))\bigr\}^2\le\Var(T)\,\Var\{S(\theta)\}=\Var(T)\,\mathcal{I}(\theta),
 $$
 
-which is the bound.
+and dividing by $\mathcal{I}(\theta)$, which is positive and finite by assumption, gives the stated bound.
 
 For a normal mean with known variance, $\mathcal{I}(\mu)=n/\sigma^2$ and the bound is $\sigma^2/n$. The sample mean has exactly that variance, so no unbiased estimator of $\mu$ has a smaller variance at any $\mu$. For a Bernoulli mean the bound is $\theta(1-\theta)/n$, and the sample proportion has exactly that variance. For a Poisson mean the bound is $\lambda/n$, and $\overline X$ meets it.
 
@@ -179,7 +179,7 @@ An estimator that attains the bound is unbiased and has the smallest variance am
 
 ::: {.callout-note}
 ## Key idea
-The score has mean zero. Its variance is the Fisher information, and it also equals the expected negative second derivative of the log-likelihood. No regular unbiased estimator has variance below $\{g'(\theta)\}^2/\mathcal{I}(\theta)$. The estimators that meet the bound are the ones for which the score is proportional to the estimation error, which is the exponential-family case.
+The score has mean zero. Its variance is the Fisher information, and it also equals the expected negative second derivative of the log-likelihood. When $0<\mathcal{I}(\theta)<\infty$, no regular unbiased estimator has variance below $\{g'(\theta)\}^2/\mathcal{I}(\theta)$. The estimators that meet the bound are the ones for which the score is proportional to the estimation error, which is the exponential-family case.
 :::
 
 ## Exercises
