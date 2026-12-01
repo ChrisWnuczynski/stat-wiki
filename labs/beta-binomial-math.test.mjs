@@ -56,19 +56,24 @@ test("a uniform prior and 3 heads in 10 tosses has posterior mean 1/3", () => {
   assert.deepEqual(chapter, [[5, 5], [1, 1], [0.6, 0.6]]);
 });
 
-test("modes at the boundary and a flat density are named, not invented", () => {
-  const cases = [
-    [0.6, 0.6, null, "none: the density is unbounded at both ends"],
-    [0.6, 1, 0, ""],
-    [0.6, 2, 0, ""],
-    [1, 0.6, 1, ""],
-    [1, 1, null, "every point: the density is flat"],
-    [1, 2, 0, ""],
-    [2, 0.6, 1, ""],
-    [2, 1, 1, ""],
-    [2, 2, 0.5, ""],
-  ];
-  for (const [a, b, mode, modeNote] of cases) {
+const modeCases = [
+  [0.6, 0.6, null, "none: the density is unbounded at both ends"],
+  [0.5, 0.8, null, "none: the density is unbounded at both ends"],
+  [0.8, 0.5, null, "none: the density is unbounded at both ends"],
+  [0.5, 1, null, "none: the density is unbounded near 0"],
+  [0.5, 2, null, "none: the density is unbounded near 0"],
+  [1, 0.5, null, "none: the density is unbounded near 1"],
+  [1, 1, null, "every point: the density is flat"],
+  [1, 2, null, "none: finite supremum approached at 0, not attained"],
+  [2, 0.5, null, "none: the density is unbounded near 1"],
+  [2, 1, null, "none: finite supremum approached at 1, not attained"],
+  [2, 2, 0.5, ""],
+  [2, 3, 1 / 3, ""],
+  [3, 2, 2 / 3, ""],
+];
+
+test("only interior maxima are numeric on the open support", () => {
+  for (const [a, b, mode, modeNote] of modeCases) {
     const summary = beta.betaSummary(a, b);
     assert.equal(summary.mode, mode, `Beta(${a}, ${b}) mode`);
     assert.equal(summary.modeNote, modeNote, `Beta(${a}, ${b}) mode note`);
@@ -76,21 +81,71 @@ test("modes at the boundary and a flat density are named, not invented", () => {
     assert.deepEqual(updated.prior, summary);
     assert.deepEqual(updated.posterior, summary);
   }
-  assert.equal(beta.betaSummary(1, 1).mode, null);
-  assert.match(beta.betaSummary(1, 1).modeNote, /flat/);
-  assert.equal(beta.betaSummary(0.5, 0.5).mode, null);
-  assert.match(beta.betaSummary(0.5, 0.5).modeNote, /both ends/);
-  assert.equal(beta.betaSummary(0.5, 2).mode, 0);
-  assert.equal(beta.betaSummary(2, 0.5).mode, 1);
-  assert.equal(beta.betaSummary(3, 3).mode, 0.5);
 });
 
-test("one tail preserves the zero boundary mode for a Beta(0.6, 1) prior", () => {
-  const updated = beta.update({ alpha: 0.6, beta: 1, n: 1, x: 0 });
-  assert.equal(updated.posterior.a, 0.6);
-  assert.equal(updated.posterior.b, 2);
-  assert.equal(updated.posterior.mode, 0);
-  assert.equal(updated.posterior.modeNote, "");
+test("posterior shapes determine whether a mode exists after data", () => {
+  for (const [alpha, betaShape, x, endpoint] of [[0.6, 1, 0, 0], [1, 0.6, 1, 1]]) {
+    const updated = beta.update({ alpha, beta: betaShape, n: 1, x });
+    assert.equal(updated.posterior.mode, null);
+    assert.equal(updated.posterior.modeNote, `none: the density is unbounded near ${endpoint}`);
+    const interior = beta.update({ alpha, beta: betaShape, n: 2, x: 1 });
+    assert.ok(interior.posterior.mode > 0 && interior.posterior.mode < 1);
+    assert.equal(interior.posterior.modeNote, "");
+  }
+  for (const x of [0, 1]) {
+    const updated = beta.update({ alpha: 1, beta: 1, n: 1, x });
+    assert.equal(updated.posterior.mode, null);
+    assert.equal(updated.posterior.modeNote, `none: finite supremum approached at ${x}, not attained`);
+  }
+});
+
+test("the Mode readout names each open-support case through the lab controls", (t) => {
+  const { root, cleanup } = installLabDom(t);
+  cleanup(mount(root));
+  const set = (name, value) => {
+    const input = root.querySelector(`input[aria-label="${name} as a number"]`);
+    input.value = String(value);
+    input.dispatchEvent({ type: "input" });
+  };
+  set("Tosses n", 0);
+  for (const [a, b, mode, modeNote] of modeCases) {
+    set("Prior heads α", a);
+    set("Prior tails β", b);
+    const item = root.querySelectorAll(".readout-label").find((label) => label.textContent === "Mode").parentElement;
+    if (mode === null) assert.equal(item.querySelector("b").textContent, modeNote);
+    else assert.ok(Math.abs(Number(item.querySelector("b").textContent) - mode) < 0.001);
+  }
+});
+
+test("endpoint and flat summaries retain analytic means, intervals and predictions", () => {
+  // Closed-form quantiles and two-toss probabilities, independent of mode.
+  const cases = [
+    [1, 2, 1 / 3, 1 / 18, (p) => 1 - Math.sqrt(1 - p), [1 / 2, 1 / 3, 1 / 6]],
+    [0.5, 1, 1 / 3, 4 / 45, (p) => p ** 2, [8 / 15, 4 / 15, 1 / 5]],
+    [0.5, 0.5, 1 / 2, 1 / 8, (p) => Math.sin(Math.PI * p / 2) ** 2, [3 / 8, 1 / 4, 3 / 8]],
+    [1, 1, 1 / 2, 1 / 12, (p) => p, [1 / 3, 1 / 3, 1 / 3]],
+  ];
+  for (const [a, b, mean, variance, quantile, mass] of cases) {
+    for (const reflected of [false, true]) {
+      const params = { alpha: reflected ? b : a, beta: reflected ? a : b, n: 0, x: 0 };
+      const { posterior, blended } = beta.update(params);
+      const expectedMean = reflected ? 1 - mean : mean;
+      close(posterior.mean, expectedMean, 1e-12, 0, "mean");
+      close(blended, expectedMean, 1e-12, 0, "blended mean");
+      close(posterior.variance, variance, 1e-12, 0, "variance");
+      close(posterior.lower, reflected ? 1 - quantile(0.975) : quantile(0.025), quantileAbs, quantileRel, "lower");
+      close(posterior.upper, reflected ? 1 - quantile(0.025) : quantile(0.975), quantileAbs, quantileRel, "upper");
+      const predicted = beta.prediction(params, 2);
+      const expectedMass = reflected ? [...mass].reverse() : mass;
+      for (const [k, probability] of expectedMass.entries()) {
+        close(predicted.rows[k].predictive, probability, 1e-12, 0, `predictive mass at ${k}`);
+        close(predicted.rows[k].plugIn, [(1 - expectedMean) ** 2, 2 * expectedMean * (1 - expectedMean), expectedMean ** 2][k], 1e-12, 0, `plug-in mass at ${k}`);
+      }
+      close(predicted.mean, 2 * expectedMean, 1e-12, 0, "predictive mean");
+      close(predicted.predictiveVariance, 2 * expectedMean * (1 - expectedMean) + 2 * variance, 1e-12, 0, "predictive variance");
+      close(predicted.plugInVariance, 2 * expectedMean * (1 - expectedMean), 1e-12, 0, "plug-in variance");
+    }
+  }
 });
 
 test("no tosses leaves the prior as the posterior", () => {
