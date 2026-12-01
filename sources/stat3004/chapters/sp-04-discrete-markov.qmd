@@ -67,7 +67,7 @@ moves only between neighbours, or stays. The one-step probability from state $1$
 
 ## Hitting questions use the same principle
 
-The first-step analysis on [Random walks and first passage](sp-03-random-walks.qmd) extends from a path graph to any transition matrix. For a target set $A\subset S$, let $T_A=\inf\{n\ge 0: X_n\in A\}$. For disjoint targets $A$ and $B$, write $h_i=\Pr_i(T_A<T_B)$. Conditioning on the first step gives
+The first-step analysis on [Random walks and first passage](sp-03-random-walks.qmd) extends from a path graph to any transition matrix. For a target set $A\subset S$, let $T_A=\inf\{n\ge 0: X_n\in A\}$. Set $T_A=\infty$ if the chain never enters $A$. For disjoint targets $A$ and $B$, write $h_i=\Pr_i(T_A<T_B)$. Conditioning on the first step gives
 
 $$
 h_i=\sum_j p_{ij} h_j \quad(i\notin A\cup B),
@@ -76,6 +76,21 @@ h_i=1\ (i\in A),
 \qquad
 h_i=0\ (i\in B).
 $$
+
+These equations need not determine $h$ uniquely, even on a finite state space. The hitting probabilities form their **smallest nonnegative solution**, coordinate by coordinate. To obtain it, start with $h_i^{(0)}=1$ on $A$ and $h_i^{(0)}=0$ elsewhere, and iterate with the boundary values fixed:
+
+$$
+h_i^{(n+1)}=
+\begin{cases}
+1, & i\in A,\\
+0, & i\in B,\\
+\sum_j p_{ij}h_j^{(n)}, & i\notin A\cup B.
+\end{cases}
+$$
+
+By first-step conditioning, $h_i^{(n)}=\Pr_i(T_A\le n,\ T_A<T_B)$: the probability of reaching $A$ before $B$ within $n$ steps. These events increase to $\{T_A<T_B\}$, so $h_i^{(n)}\uparrow h_i$. Any nonnegative solution $g$ of the boundary equations satisfies $h^{(0)}\le g$; the update preserves this inequality at every step, hence $h\le g$ in the limit.
+
+For example, take three absorbing states $a$, $b$, and $C$, with $A=\{a\}$ and $B=\{b\}$. At $C$ the equation is just $h_C=h_C$, so any value in $[0,1]$ is allowed by the equations. Starting from $C$, however, $T_A=T_B=\infty$ and the strict event $T_A<T_B$ is false. Thus the hitting probability is $h_C=0$, as every iterate also gives.
 
 If the mean hitting time of $A$ is finite, $e_i=\E_i T_A$ solves
 
