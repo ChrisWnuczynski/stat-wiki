@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import * as beta from "./beta-binomial-math.js";
 import { mount } from "./beta-binomial.js";
-import { betaBinomPmf, betaPdf } from "./stat-math.js";
+import { betaBinomPmf, betaPdf, binomPmf } from "./stat-math.js";
 import { installLabDom, pressKey } from "./test/dom.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -245,4 +245,119 @@ test("Shift-arrows accelerate every Beta-Binomial slider and keep numeric twins 
   pressKey(futureSlider, "ArrowDown", { shiftKey: true });
   assert.equal(futureSlider.value, "1");
   assert.equal(futureNumber.value, "1");
+});
+
+
+test("endpoint warnings distinguish slow divergence, bounded curves and sampled clipping", (t) => {
+  const { root, cleanup } = installLabDom(t);
+  cleanup(mount(root));
+  const set = (name, value) => {
+    const input = root.querySelector(`input[aria-label="${name} as a number"]`);
+    input.value = String(value);
+    input.dispatchEvent({ type: "input" });
+  };
+  const cases = [
+    { alpha: 0.99, beta: 1, n: 0, x: 0, prior: "0", posterior: "0", clipped: false },
+    { alpha: 1, beta: 0.99, n: 0, x: 0, prior: "1", posterior: "1", clipped: false },
+    { alpha: 1, beta: 1, n: 0, x: 0, prior: null, posterior: null, clipped: false },
+    { alpha: 5, beta: 5, n: 10, x: 3, prior: null, posterior: null, clipped: false },
+    { alpha: 0.6, beta: 0.6, n: 0, x: 0, prior: "0 and θ = 1", posterior: "0 and θ = 1", clipped: true },
+    // Data remove one divergent endpoint, then both; the prior still diverges.
+    { alpha: 0.6, beta: 0.6, n: 1, x: 1, prior: "0 and θ = 1", posterior: "1", clipped: true },
+    { alpha: 0.6, beta: 0.6, n: 1, x: 0, prior: "0 and θ = 1", posterior: "0", clipped: true },
+    { alpha: 0.6, beta: 0.6, n: 2, x: 1, prior: "0 and θ = 1", posterior: null, clipped: true },
+    // Finite endpoint peaks can exceed the axis too, without divergence.
+    { alpha: 1, beta: 100, n: 0, x: 0, prior: null, posterior: null, clipped: true },
+    { alpha: 100, beta: 1, n: 0, x: 0, prior: null, posterior: null, clipped: true },
+  ];
+  for (const row of cases) {
+    set("Tosses n", row.n);
+    set("Heads x", row.x);
+    set("Prior heads α", row.alpha);
+    set("Prior tails β", row.beta);
+    const note = root.querySelector(".graph-note").textContent;
+    if (row.prior !== null || row.posterior !== null) {
+      for (const [label, ends] of [["Prior", row.prior], ["Posterior", row.posterior]]) {
+        const description = ends === null ? "bounded at both endpoints" : `unbounded at θ = ${ends}`;
+        assert.ok(note.includes(`${label} density is ${description}.`), note);
+      }
+    } else {
+      assert.doesNotMatch(note, /unbounded/);
+    }
+    if (row.clipped) assert.match(note, /Some sampled density heights are clipped to the axis\./);
+    else if (row.prior !== null) assert.match(note, /No sampled density heights are clipped to the axis\./);
+    else assert.doesNotMatch(note, /clipped/);
+
+    // Check the real sampling grid: the slow witnesses must fit entirely
+    // below the existing ceiling, while the clipping witnesses must exceed it.
+    const curves = beta.densityCurves(row);
+    const interior = curves.filter(({ theta }) => theta > 0.02 && theta < 0.98);
+    const heights = (rows) => rows.flatMap(({ prior, likelihood, posterior }) => [prior, likelihood, posterior]);
+    const ceiling = Math.max(1, ...heights(interior).filter(Number.isFinite)) * 1.15;
+    assert.ok(heights(curves).every(Number.isFinite));
+    assert.equal(Math.max(...heights(curves)) > ceiling, row.clipped);
+  }
+  // Invalid shapes must clear the old warning, not classify a density.
+  set("Prior heads α", 0);
+  assert.equal(root.querySelector(".graph-note").textContent, "");
+  assert.match(root.querySelector(".control-note").textContent, /α must be/);
+});
+
+test("truth changes retain counts and only affect subsequent simulated tosses", (t) => {
+  const { root, cleanup } = installLabDom(t);
+  cleanup(mount(root));
+  const number = (name) => root.querySelector(`input[aria-label="${name} as a number"]`);
+  const set = (name, value) => {
+    const input = number(name);
+    input.value = String(value);
+    input.dispatchEvent({ type: "input" });
+  };
+  const click = (text) => root.querySelectorAll("button").find((button) => button.textContent === text).dispatchEvent({ type: "click" });
+  const posterior = () => root.querySelectorAll(".readout-label").find((label) => label.textContent === "Posterior").parentElement.querySelector("b").textContent;
+  set("Tosses n", 0);
+  assert.equal(number("Heads x").value, "0");
+  set("True probability", 0);
+  click("Toss 10");
+  assert.equal(number("Tosses n").value, "10");
+  assert.equal(number("Heads x").value, "0");
+  assert.equal(posterior(), "Beta(5, 15)");
+  set("True probability", 1);
+  assert.equal(number("Tosses n").value, "10");
+  assert.equal(number("Heads x").value, "0");
+  assert.equal(posterior(), "Beta(5, 15)");
+  click("Toss 10");
+  assert.equal(number("Tosses n").value, "20");
+  assert.equal(number("Heads x").value, "10");
+  assert.equal(posterior(), "Beta(15, 15)");
+  click("Reset");
+  assert.equal(number("Tosses n").value, "10");
+  assert.equal(number("Heads x").value, "3");
+});
+
+test("predictive variance equals the plug-in variance at m=1 and has the stated gap", () => {
+  for (const params of [beta.DEFAULTS, { alpha: 0.99, beta: 1, n: 0, x: 0 }]) {
+    const { posterior } = beta.update(params);
+    for (const m of [1, 5, 60]) {
+      const predicted = beta.prediction(params, m);
+      close(predicted.predictiveVariance - predicted.plugInVariance, m * (m - 1) * posterior.variance, 1e-12, 1e-12, "variance gap");
+      if (m === 1) {
+        for (const row of predicted.rows) close(row.predictive, row.plugIn, 1e-12, 0, "one-toss mass");
+      }
+    }
+  }
+  close(beta.prediction(beta.DEFAULTS, 1).predictiveVariance, 0.24, 1e-12, 0, "default one-toss variance");
+  close(beta.prediction(beta.DEFAULTS, 5).predictiveVariance, 10 / 7, 1e-12, 0, "default five-toss variance");
+});
+
+test("a first head on toss three and a fixed three-toss count share the Beta update", () => {
+  // Stopping at the first head gives theta*(1-theta)^2; fixing n=3 adds
+  // only the constant binomial coefficient 3. Neither changes the kernel.
+  for (const theta of [0.1, 0.3, 0.5, 0.9]) {
+    const stoppedLikelihood = theta * (1 - theta) ** 2;
+    close(binomPmf(1, 3, theta), 3 * stoppedLikelihood, 1e-12, 0, "likelihood ratio");
+    close(betaPdf(theta, 2, 3), 12 * stoppedLikelihood, 1e-12, 0, "normalised posterior");
+  }
+  const { posterior } = beta.update({ alpha: 1, beta: 1, n: 3, x: 1 });
+  assert.equal(posterior.a, 2);
+  assert.equal(posterior.b, 3);
 });
