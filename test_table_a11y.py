@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import tempfile
@@ -206,6 +207,10 @@ class CaptionProseTests(unittest.TestCase):
         self.assertNotRegex(caption, r"[\\{}_^]")
 
 
+# Opt in where Chromium is installed; ordinary static unit tests need no browser.
+# STATWIKI_VISUAL_BROWSER_TESTS=1 python -m unittest test_table_a11y -v
+@unittest.skipUnless(os.environ.get("STATWIKI_VISUAL_BROWSER_TESTS") == "1",
+                     "set STATWIKI_VISUAL_BROWSER_TESTS=1 to run Chromium fixtures")
 class TableNameBrowserTests(unittest.TestCase):
     """Real computed names with the site's clipping CSS and build-time KaTeX."""
 
