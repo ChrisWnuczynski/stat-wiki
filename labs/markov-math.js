@@ -2,7 +2,10 @@
 //
 // A row is a distribution over the next state. Communicating classes come from
 // reachability. The period of a class is the gcd of level[u] + 1 - level[v]
-// over the edges inside the class; 0 means the class has no edge to itself.
+// over the edges inside the class; 0 is the internal empty-set convention when
+// no positive-length return is possible. A missing self-loop alone does not
+// imply period 0 (two-cycle: 2), nor does transience (a transient state with a
+// self-loop: 1).
 // There is one stationary distribution for each closed class, found by
 // Gaussian elimination on that class. It is the unique stationary distribution
 // when there is exactly one closed class.
