@@ -99,13 +99,17 @@ t.test(a, b, var.equal = TRUE)
 
 ## Pearson's statistic from the likelihood ratio {#s-pearson-from-the-likelihood-ratio}
 
-Let $(O_1,\ldots,O_k)$ be multinomial counts with $n=\sum O_i$ and cell probabilities $p$. For a fully specified null $p=p_0$ the expected count is $E_i=np_{0i}$. The unrestricted maximum has $\widehat p_i=O_i/n$, and the likelihood ratio simplifies to
+Let $(O_1,\ldots,O_k)$ be multinomial counts with positive total $n=\sum O_i>0$ and cell probabilities $p$. Take these $k$ cells to be the active support of a fully specified null $p=p_0$: each $p_{0i}>0$, so each expected count $E_i=np_{0i}>0$. A structural zero under the null has $p_{0i}=0$. Omit such a cell if $O_i=0$; if $O_i>0$, the null likelihood is zero and the data rule out the null. This is not an ordinary Pearson term, because $E_i=0$ would be its denominator.
+
+On the active support the unrestricted maximum has $\widehat p_i=O_i/n$, and the likelihood ratio simplifies to
 
 $$
 -2\log\Lambda=2\sum_{i=1}^k O_i\log\frac{O_i}{E_i}.
 $$
 
-Pearson's statistic is $\sum(O_i-E_i)^2/E_i$. The two are not the same function, and the likelihood-ratio version does not have a simple exact null distribution. They are close when every $O_i$ is near $E_i$, which is the situation the null chi-squared approximation already requires.
+Write $G^2=-2\log\Lambda$ and $X^2=\sum(O_i-E_i)^2/E_i$ for Pearson's statistic. An observed zero in an active cell still has $E_i>0$. By continuity, use $0\log(0/E_i)=0$: that cell contributes zero to $G^2$, but $(0-E_i)^2/E_i=E_i$ to $X^2$. For example, $O=(0,10)$ and $E=(5,5)$ give $G^2=20\log 2\approx13.863$ and $X^2=10$.
+
+The two are not the same function, and the likelihood-ratio version does not have a simple exact null distribution. They are close when every $O_i$ is near $E_i$, which is the situation the null chi-squared approximation already requires. An observed zero has $(O_i-E_i)/E_i=-1$, so the following local expansion does not apply to that cell.
 
 Set $D_i=O_i-E_i$ and expand $\log(O_i/E_i)=\log(1+D_i/E_i)$. The expansion $\log(1+u)=u-u^2/2+O(u^3)$ gives
 
@@ -119,7 +123,13 @@ $$
 -2\log\Lambda=\sum_i\frac{(O_i-E_i)^2}{E_i}+\text{a smaller remainder}.
 $$
 
-Wilks' theorem says $-2\log\Lambda$ is approximately $\chi^2_{k-1}$. The same limit, and a direct multinomial argument, give Pearson's statistic the same $\chi^2_{k-1}$ approximation. Pearson's form is the one computed by hand because it uses only the counts and the expectations. The likelihood-ratio form is the one a fitted model prints as a deviance. For a contingency table the null estimates the row and column probabilities, and both statistics lose one degree of freedom for each estimated margin. That test, and the warning about small expected counts, are on [Chi-squared tests](inf-05-chi-square.qmd). When an expected count is so small that the remainder cannot be ignored, the exact enumeration is [Fisher's exact test](inf-13-exact-tests.qmd).
+Wilks' theorem says $-2\log\Lambda$ is approximately $\chi^2_{k-1}$. The same limit, and a direct multinomial argument, give Pearson's statistic the same $\chi^2_{k-1}$ approximation. Pearson's form is the one computed by hand because it uses only the counts and the expectations. The likelihood-ratio form is the one a fitted model prints as a deviance. For a full-support $R\times C$ contingency table, the saturated multinomial model has $RC-1$ free probabilities. The independence null fits $(R-1)+(C-1)$ parameters, because each row- or column-probability vector sums to one. Both statistics therefore have asymptotic degrees of freedom
+
+$$
+\mathrm{df}=(RC-1)-\bigl[(R-1)+(C-1)\bigr]=(R-1)(C-1).
+$$
+
+A $3\times4$ table gives $11-5=6$. With structural zeros, count the dimensions on the permitted support instead of using this full-support formula. That test, and the warning about small expected counts, are on [Chi-squared tests](inf-05-chi-square.qmd). When an expected count is so small that the remainder cannot be ignored, the exact enumeration is [Fisher's exact test](inf-13-exact-tests.qmd).
 
 ```r
 # Pea-shaped counts in four classes, null probabilities 9/16, 3/16, 3/16, 1/16.

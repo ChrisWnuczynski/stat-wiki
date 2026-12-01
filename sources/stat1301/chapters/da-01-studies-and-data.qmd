@@ -127,7 +127,7 @@ In stratified sampling the population is split into subgroups called strata, and
 
 :::
 
-A stratum can be oversampled when it needs more precise estimates; stratifying needs accurate population counts for each stratum. Both designs weaken the independence of the observations a little, since units in one cluster or stratum share something the rest of the population does not, and that tends to raise the variance of estimates somewhat. Being able to afford more observations for the same cost usually more than makes up for it.
+A stratum can be oversampled when it needs more precise estimates; stratifying needs accurate population counts for each stratum. Stratification can improve precision by ensuring that different groups are represented, especially when outcomes are similar within strata and differ between them. Cluster sampling can lose precision when outcomes within a cluster are similar, although its lower collection cost may allow a larger sample. Compare the sampling variances of the corresponding estimators under their respective designs, with sample size or cost held fixed. For example, take four units with values $(0,0,10,10)$ and estimate their population mean using two observations. Sampling one unit from each of the homogeneous strata $(0,0)$ and $(10,10)$ always gives mean $5$, with variance $0$. A simple random sample of two has means $0$, $5$ and $10$ with counts $1$, $4$ and $1$ among the six equally likely subsets, giving variance $25/3$. Choosing one of those two homogeneous groups at random as an entire cluster gives mean $0$ or $10$, each with probability $1/2$, and variance $25$.
 
 ::: {#exm-sampling-ten-villages .example}
 ## Sampling ten villages

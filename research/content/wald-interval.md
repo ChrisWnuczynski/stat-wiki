@@ -1,17 +1,17 @@
 ## Motivating example
-Forty successes in a hundred trials give $\widehat p=0.40$. The interval built from that proportion and a normal cutoff is a statement about the procedure, computed from this one sample.
+Observing $X=40$ successes in $n=100$ independent Bernoulli trials gives sample proportion $\widehat p=0.40$. Pairing $\widehat p$ with a plug-in standard error and a normal quantile produces a rapid large-sample interval whose nominal $95\%$ calibration is an asymptotic property of the procedure rather than an exact finite-sample guarantee.{{cite:durrett2019}} (Thm. 3.1.3, p. 115)
 
 ## Intuition — A normal cutoff, with the standard error filled in
-A large-sample interval for a proportion starts from a normal approximation to the count. For a fair coin the approximation is the De Moivre–Laplace theorem: the centred and scaled number of heads settles to a standard normal. The Wald interval keeps a normal cutoff and replaces the unknown standard error by the value computed from the observed proportion. The resulting endpoints are functions of the data alone. Their coverage is approximate, and it is a property of the procedure before the sample is drawn.{{cite:durrett2019}} (Thm. 3.1.3, p. 115){{cite:siegrist2022_normal_distribution}} (§5.6, standard normal density)
+For fixed $p\in(0,1)$, the [central limit theorem](central-limit-theorem.qmd) (with the De Moivre–Laplace theorem as its $p=1/2$ case) makes $(\widehat p-p)/\sqrt{p(1-p)/n}$ converge in distribution to $\operatorname{N}(0,1)$ as $n\to\infty$. Because the true standard error $\sqrt{p(1-p)/n}$ depends on the unknown $p$, the Wald construction plugs in $\widehat p$ to form $(\widehat p-p)/\sqrt{\widehat p(1-\widehat p)/n}$, an *asymptotic* [pivot](pivot.qmd) whose normal reference holds in the large-$n$ limit for $0<p<1$, with coverage evaluated across repeated samples before data arrive.{{cite:durrett2019}} (Thm. 3.1.3, p. 115){{cite:siegrist2022_normal_distribution}} (§5.6, standard normal density)
 
 ## Definition — Plug-in standard error
-For $X\sim\operatorname{Bin}(n,p)$ and $\widehat p=X/n$, the Wald interval of nominal level $95\%$ is
+For $X\sim\operatorname{Bin}(n,p)$ and $\widehat p=X/n$, the nominal $95\%$ Wald interval for $p$ is
 $$
 \widehat p\pm 1.96\sqrt{\frac{\widehat p(1-\widehat p)}{n}},
 $$
-where $1.96$ is the $0.975$ quantile of the standard normal density, to two decimal places. At $p=1/2$ the exact standard error is $1/(2\sqrt n)$, and $(\widehat p-1/2)$ divided by that standard error is the De Moivre–Laplace statistic. The Wald formula uses $\sqrt{\widehat p(1-\widehat p)/n}$ even when $p$ is not $1/2$. That substitution is the plug-in step. It is not part of the De Moivre–Laplace theorem.{{cite:durrett2019}} (Thm. 3.1.3, p. 115){{cite:siegrist2022_normal_distribution}} (§5.6, standard normal density)
+where $1.96$ is the $0.975$ quantile of $\operatorname{N}(0,1)$ to two decimal places (more generally $z_{1-\alpha/2}$ at level $1-\alpha$). At $p=1/2$, the true standard error is $1/(2\sqrt n)$ and $(\widehat p-1/2)/(1/(2\sqrt n))$ is the exact De Moivre–Laplace standardization; replacing $p(1-p)$ by $\widehat p(1-\widehat p)$ is an additional plug-in approximation justified asymptotically when $n\to\infty$ at fixed $p\in(0,1)$, not a finite-sample identity.{{cite:durrett2019}} (Thm. 3.1.3, p. 115){{cite:siegrist2022_normal_distribution}} (§5.6, standard normal density)
 
-If $\widehat p=0$ or $\widehat p=1$, the plugged-in standard error is $0$, and the interval collapses to the single point $0$ or $1$. A sample of all failures then reports no width at all.
+At boundary outcomes $\widehat p=0$ or $\widehat p=1$, the plug-in standard error $\sqrt{\widehat p(1-\widehat p)/n}$ equals $0$, collapsing the interval to the degenerate point $0$ or $1$ despite finite-sample uncertainty.
 
 ## Worked example — Forty successes in a hundred
 Take $X=40$ and $n=100$, so $\widehat p=0.40$. The estimated variance is $0.40\times 0.60/100=0.0024$, and the standard error is $\sqrt{0.0024}=0.0490$ to four decimal places. The half-width is $1.96\times 0.0490$, which equals $0.096$ to three decimal places. The interval is $(0.304,\ 0.496)$.
@@ -25,4 +25,4 @@ At $X=0$, $\widehat p=0$ and the standard error is $0$, so the interval is the p
 :::
 
 ## Connections — Approximate intervals and their neighbours
-The construction is one [confidence interval](confidence-interval.qmd): a normal cutoff applied to an estimated standard error. The [central limit theorem](central-limit-theorem.qmd) is the general reason a centred sample mean, scaled by its true standard deviation, looks normal; De Moivre–Laplace is the fair-coin case used above. The [normal distribution](normal-distribution.qmd) supplies the cutoff. A binomial count near $0$ or $1$, or a small $n$, is where the plug-in width is a poor stand-in for the true sampling variability.{{cite:durrett2019}} (Thm. 3.1.3, p. 115){{cite:siegrist2022_normal_distribution}} (§5.6, standard normal density)
+The binomial Wald formula is a prototype of [large-sample intervals](large-sample-intervals.qmd) built by pairing an asymptotically [normal](normal-distribution.qmd) estimator with a plug-in standard error, and it inverts the plug-in [Wald test](wald-test.qmd) via [test–interval duality](tests-and-confidence-intervals.qmd). Because plug-in calibration degrades when $n$ is small or $p$ approaches $0$ or $1$, see [interval for a proportion](interval-for-a-proportion.qmd) for the Wilson score alternative that retains $p$ inside $\sqrt{p(1-p)/n}$ before inverting.{{cite:durrett2019}} (Thm. 3.1.3, p. 115){{cite:siegrist2022_normal_distribution}} (§5.6, standard normal density)

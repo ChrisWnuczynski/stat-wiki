@@ -53,7 +53,7 @@ The path $N(t)$ is a right-continuous step function. It starts at $0$ and jumps 
 
 ## Conditional arrival times
 
-Conditional on $N(t)=n$, the $n$ unordered event times are independent and uniform on $(0,t)$. The ordered times are the order statistics of that sample.
+Suppose the Poisson process has a constant rate on $(0,t]$, with $t>0$. Condition on $N(t)=n$, where $n\ge 1$ and $\Pr\{N(t)=n\}>0$. Label the $n$ arrival times using a uniformly random permutation chosen independently of the process. Conditional on the count, these randomly labelled times are independent $\mathrm{Uniform}(0,t)$ variables. Equivalently, the unordered configuration has the law of an iid uniform sample. The chronological arrival times $T_1<\cdots<T_n$ are the order statistics of that sample. If $n=0$, the configuration is empty.
 
 The reason is a comparison of small intervals. Split $(0,t)$ into tiny bins. Given that exactly $n$ events fall in the whole interval, the chance of any particular placement of those $n$ events into distinct bins is proportional to $\lambda^n$ times the bin widths, the same proportionality for every placement, because every bin of equal width has the same rate and the forbidden extra events have been conditioned out. Equal weight on every placement is the uniform distribution on the simplex $0<t_1<\cdots<t_n<t$, which is the law of $n$ independent $\mathrm{Uniform}(0,t)$ variables placed in order.
 
@@ -139,7 +139,7 @@ The sum $T_n$ of $n$ independent $\mathrm{Exp}(\lambda)$ waits is $\mathrm{Gamma
 
 ::: {.callout-note}
 ## Key idea
-A homogeneous Poisson process is determined by independent exponential waits of rate $\lambda$, or equivalently by Poisson counts of mean $\lambda$ times length on disjoint intervals. Conditioning on the count in a fixed window makes the event times uniform in that window. A rate that changes with time keeps independent increments and replaces $\lambda t$ by the cumulative intensity $\Lambda(t)$.
+A homogeneous Poisson process is determined by independent exponential waits of rate $\lambda$, or equivalently by Poisson counts of mean $\lambda$ times length on disjoint intervals. In a homogeneous window, conditioning on a count event of positive probability gives randomly relabelled event times that are iid uniform in that window; chronological times are their order statistics. A rate that changes with time keeps independent increments and replaces $\lambda t$ by the cumulative intensity $\Lambda(t)$.
 :::
 
 ## Exercises

@@ -1,18 +1,18 @@
 ## Motivating example
-Two independent samples can differ in spread as well as mean. A confidence interval for their population mean difference should allow each sample to estimate its own variance. The unpooled standard error does this directly, without requiring an equality-of-variances assumption.{{cite:cetinkaya_hardin2024}} (§20.4)
+Two independent groups can differ in spread as well as in mean. Estimating $\mu_X-\mu_Y$ with the unpooled standard error lets each sample estimate its own variance directly, avoiding the equal-variance restriction required by the pooled [interval for a difference of means](interval-for-a-difference-of-means.qmd).{{cite:cetinkaya_hardin2024}} (§20.4)
 
 ## Definition — An interval with an estimated variance and effective degrees of freedom
-Let $\overline X,\overline Y$ be independent sample means with sample sizes at least two, with sample variances $S_X^2,S_Y^2$ computed using divisors $n_X-1,n_Y-1$. Put $a=S_X^2/n_X$ and $b=S_Y^2/n_Y$, with $a+b>0$. The Welch interval for $\delta=\mu_X-\mu_Y$ is
+Let $\overline X$ and $\overline Y$ be sample means from independent samples of sizes $n_X,n_Y\ge2$, with unbiased sample variances $S_X^2$ and $S_Y^2$ using divisors $n_X-1$ and $n_Y-1$. Put $a=S_X^2/n_X$ and $b=S_Y^2/n_Y$, assuming $a+b>0$. The nominal $1-\alpha$ Welch interval for $\delta=\mu_X-\mu_Y$ is
 $$
 \overline X-\overline Y\ \pm\ t_{\nu,1-\alpha/2}\sqrt{a+b},\qquad
 \nu=\frac{(a+b)^2}{a^2/(n_X-1)+b^2/(n_Y-1)}.
 $$
-The degrees of freedom can be noninteger. They describe an approximation to the distribution of the estimated standard error, rather than a literal count of observations.{{cite:delacre2017_welch}} (p. 96, eqs. 3–4)
+The Welch–Satterthwaite effective degrees of freedom $\nu$ satisfy $\min(n_X-1,n_Y-1)\le\nu\le n_X+n_Y-2$ and need not be an integer: they match the first two moments of $a+b$ to a scaled chi-squared law rather than counting literal residual dimensions.{{cite:delacre2017_welch}} (p. 96, eqs. 3–4)
 
 ## Interpretation — Why the less certain variance matters
-The squared standard error is a sum of two variance estimates. The degrees-of-freedom approximation combines their sampling uncertainties: a component with large $S^2/n$ and few observations can dominate the uncertainty. Pooling instead treats the two sample variances as estimates of the same population quantity, which changes both the standard error and its calibration.{{cite:delacre2017_welch}} (pp. 95–96)
+Under independent normal sampling, $a+b=(\sigma_X^2/[n_X(n_X-1)])U_X+(\sigma_Y^2/[n_Y(n_Y-1)])U_Y$ combines independent $U_X\sim\chi^2_{n_X-1}$ and $U_Y\sim\chi^2_{n_Y-1}$ terms with weights $\sigma_X^2/[n_X(n_X-1)]$ and $\sigma_Y^2/[n_Y(n_Y-1)]$ (equivalently, reduced chi-squares $U_i/(n_i-1)$ weighted by $\sigma_i^2/n_i$). Unless those ordinary chi-square weights coincide — for example $(n_X,n_Y)=(2,3)$ with $(\sigma_X^2,\sigma_Y^2)=(2,6)$, where both weights equal $1$, so $a+b\sim\chi^2_3$ and the independent centred numerator has distribution $\operatorname{N}(0,3)$, giving an exact $t_3$ ratio — $(\overline X-\overline Y-\delta)/\sqrt{a+b}$ is generally not an exact Student $t$ variable, and the Welch–Satterthwaite interval plugs sample variances into $\nu$, making its coverage generally approximate rather than an exact [pivot](pivot.qmd) inversion. When one group has both a large $S^2/n$ contribution and a small sample size, it dominates the sampling variability of $a+b$ and pulls $\nu$ down toward that group's $n-1$; for how equal-variance pooling alters the standard error and degrees of freedom when $\sigma_X^2=\sigma_Y^2$, see [interval for a difference of means](interval-for-a-difference-of-means.qmd).{{cite:delacre2017_welch}} (pp. 95–96)
 
-The Welch interval is approximate even under independent normal sampling with unequal population variances. Normality can be relaxed through large-sample approximations, but strong skewness, influential outliers, dependence and very small samples still matter. Pairing requires analysing within-pair differences rather than using this independent-samples formula.{{cite:cetinkaya_hardin2024}} (§§20.4 and 21.1)
+Large samples mitigate moderate nonnormality via the central limit theorem, whereas severe skewness, outliers, serial dependence, or very small unbalanced samples can still distort coverage; [paired samples](paired-samples.qmd) must be analysed through within-pair differences rather than this independent-groups formula.{{cite:cetinkaya_hardin2024}} (§§20.4 and 21.1)
 
 ## Worked example — Unequal sample sizes and spreads
 Suppose $n_X=10$, $\overline x=13$, $s_X=2$, and $n_Y=20$, $\overline y=10$, $s_Y=4$. Then $a=0.4$, $b=0.8$, and
