@@ -82,7 +82,7 @@ $$
 
 An exponential waiting law on a time interval requires the integrated intensity to be linear there, equivalently a constant rate almost everywhere on that interval. Successive waits, measured in calendar time, need not share a distribution.{{cite:siegrist_nhpp2022}} (§ “Arrival Times and Time Change”)
 
-One simulation draws a unit-rate Poisson process and reads it through the inverse of $\Lambda$, when that inverse exists. Another draws a homogeneous process of rate high enough to dominate $\lambda(u)$, and keeps each point independently with probability $\lambda(u)$ over that dominating rate. The second construction is thinning.
+One simulation draws a unit-rate Poisson process and reads it through the inverse of $\Lambda$, when that inverse exists. Another uses constant-rate thinning on a finite simulation window: choose a finite constant $M>0$ with $\lambda(u)\le M$ almost everywhere on that window, draw a homogeneous process of rate $M$, and keep each point independently with probability $\lambda(u)/M$. Local integrability alone does not ensure such a bound; if none exists, use the time change or thin a Poisson process with an integrable dominating intensity on the window.
 
 ::: {#exm-sp-linear-rate .example}
 ## A rate that grows with the hour
@@ -111,7 +111,7 @@ Independent Poisson processes of rates $\lambda_1$ and $\lambda_2$ superpose to 
 
 If each event of a rate-$\lambda$ process is selected independently with probability $r$, the selected process is Poisson of rate $r\lambda$, and the selected and discarded processes are independent.{{cite:durrett2019}} (§3.7.2, Thm. 3.7.4, pp. 178–179) If the selection probability is a function $r(t)$, independent marking gives selected intensity $r(t)\lambda$.{{cite:durrett2019}} (§3.7.2, Thm. 3.7.5, p. 179)
 
-The independence uses an independent mark on each event. A shock that makes many events of the same kind at once is a dependent mark. Ordinary thinning does not describe that stream.
+The independence uses independent marks on distinct events. For example, toss one fair coin, independently of the original process, and use it to keep every event or discard every event. Each event has marginal keep probability $1/2$, but in a window with finite positive integrated intensity, each stream has a positive probability of containing events while the two counts can never both be positive. The streams are therefore dependent. Separately, a shock that creates several arrivals at exactly the same time violates the underlying simple Poisson-process assumption, even if those arrivals are labelled independently.
 
 ## A Poisson process in the plane
 
