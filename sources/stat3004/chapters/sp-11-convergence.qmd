@@ -171,7 +171,7 @@ If $X_n\to X$ in probability and $\{X_n\}$ is uniformly integrable, then $\E X_n
 
 ::: {.callout-note}
 ## Key idea
-Almost-sure convergence, convergence in probability, $L^p$ convergence, and convergence in distribution are different statements. $L^p$ and almost-sure convergence both imply convergence in probability, and convergence in probability implies convergence in distribution. Expectations follow when the family is uniformly integrable. The spike $n\,1_{\{U\le 1/n\}}$ converges almost surely to $0$ and keeps expectation $1$.
+Almost-sure convergence, convergence in probability, $L^p$ convergence, and convergence in distribution are different statements. $L^p$ and almost-sure convergence both imply convergence in probability, and convergence in probability implies convergence in distribution. Convergence in probability together with uniform integrability gives $L^1$ convergence and convergence of the means. The spike $n\,1_{\{U\le 1/n\}}$ converges almost surely to $0$ and keeps expectation $1$.
 :::
 
 ## Exercises
