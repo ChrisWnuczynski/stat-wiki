@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { curve, familyById } from "./distribution-explorer-math.js";
+import { FAMILIES, curve, familyById } from "./distribution-explorer-math.js";
+
+function assertSupport(drawn, lo, hi = Infinity) {
+  const { densityXs: xs, density: ys } = drawn;
+  assert.equal(xs.length, ys.length);
+  for (let i = 1; i < xs.length; i += 1) {
+    assert.ok(xs[i] >= xs[i - 1]);
+    // Any nonvertical segment that reaches outside support must be zero
+    // throughout, not merely at the sampled endpoint outside support.
+    if (xs[i] > xs[i - 1] && (xs[i - 1] < lo || xs[i] > hi)) {
+      assert.equal(ys[i - 1], 0);
+      assert.equal(ys[i], 0);
+    }
+  }
+}
+
+function assertJump(drawn, edge, left, right) {
+  const atEdge = drawn.densityXs.flatMap((x, i) => x === edge ? [drawn.density[i]] : []);
+  assert.deepEqual(atEdge, [left, right]);
+}
 
 test("bernoulli masses sum to one", () => {
   const family = familyById("bernoulli");
@@ -102,11 +121,86 @@ test("every reachable Uniform pair has positive support and the correct density 
       assert.equal(family.cdf(b, params), 1, label);
       assert.equal(family.cdf(b + 0.01, params), 1, label);
       const drawn = curve(family, params);
+      assertSupport(drawn, a, b);
+      assertJump(drawn, a, 0, 1 / width);
+      assertJump(drawn, b, 1 / width, 0);
       assert.ok(drawn.density.every((y) => Number.isFinite(y) && y >= 0), label);
       assert.ok(drawn.cdf.every((y, i) => Number.isFinite(y) && y >= 0 && y <= 1
         && (i === 0 || y >= drawn.cdf[i - 1])), label);
       assert.equal(drawn.cdf[0], 0, label);
       assert.equal(drawn.cdf.at(-1), 1, label);
+    }
+  }
+});
+
+test("Pareto draws a vertical support jump, including grid-aligned edges", () => {
+  const family = familyById("pareto");
+  for (const params of [{ xm: 1, alpha: 2 }, { xm: 0.5, alpha: 0.5 }, { xm: 3, alpha: 5 }]) {
+    for (const points of [6, 160, 161]) {
+      const drawn = curve(family, params, points);
+      assertSupport(drawn, params.xm);
+      assertJump(drawn, params.xm, 0, family.pmf(params.xm, params));
+      assert.ok(Math.abs(Math.max(...drawn.density) - params.alpha / params.xm) < 1e-12);
+    }
+  }
+  // The old default segment implied density 0.946 at x = 0.99 < xm.
+  const drawn = curve(family, { xm: 1, alpha: 2 });
+  const index = drawn.densityXs.findIndex((x) => x >= 0.99);
+  assert.equal(drawn.density[index - 1], 0);
+  assert.equal(drawn.density[index], 0);
+});
+
+test("Uniform support jumps stay ordered when endpoints lie on the grid", () => {
+  const drawn = curve(familyById("uniform"), { a: 0, width: 1 }, 5);
+  assertSupport(drawn, 0, 1);
+  assertJump(drawn, 0, 0, 1);
+  assertJump(drawn, 1, 1, 0);
+});
+
+test("Lognormal includes its analytic peak and both shoulders inside the unchanged window", () => {
+  const family = familyById("lognormal");
+  for (const mu of [-1, 0, 1]) {
+    for (const sigma of [0.2, 0.5, 1.5]) {
+      const drawn = curve(family, { mu, sigma });
+      const mode = Math.exp(mu - sigma ** 2);
+      const peak = Math.exp(-mu + sigma ** 2 / 2) / (sigma * Math.sqrt(2 * Math.PI));
+      const index = drawn.densityXs.indexOf(mode);
+      assert.ok(index > 0 && index < drawn.densityXs.length - 1);
+      assert.ok(Math.abs(drawn.density[index] - peak) < 1e-12);
+      assert.equal(Math.max(...drawn.density), drawn.density[index]);
+      for (const neighbor of [index - 1, index + 1]) {
+        assert.ok(Math.abs(Math.log(drawn.densityXs[neighbor] / mode)) <= sigma / 4 + 1e-12);
+        assert.ok(drawn.density[neighbor] < peak);
+        assert.ok(drawn.density[neighbor] > 0.96 * peak);
+      }
+      assert.equal(drawn.densityXs[0], 0);
+      assert.equal(drawn.densityXs.at(-1), drawn.xs.at(-1));
+      assert.ok(drawn.density.every(Number.isFinite));
+      assert.ok(drawn.densityXs.every((x, i, xs) => i === 0 || x > xs[i - 1]));
+    }
+  }
+  const witness = curve(family, { mu: 0, sigma: 1.5 });
+  assert.ok(Math.abs(Math.exp(-2.25) - 0.10539922456186433) < 1e-14);
+  assert.ok(Math.abs(Math.max(...witness.density) - 0.8192191558921832) < 1e-12);
+  assert.ok(Math.abs(witness.xs[1] - 0.5661454798774956) < 1e-12);
+  assert.ok(Math.abs(family.pmf(witness.xs[1], { mu: 0, sigma: 1.5 }) - 0.4371748262472887) < 1e-12);
+  const defaults = curve(family, { mu: 0, sigma: 0.5 });
+  assert.ok(Math.abs(Math.max(...defaults.density) - 0.904121655799671) < 1e-12);
+});
+
+test("CDF grids and all unrelated families retain their original samples", () => {
+  for (const family of FAMILIES) {
+    const params = Object.fromEntries(family.params.map(({ key, value }) => [key, value]));
+    const [lo, hi] = family.domain(params);
+    const xs = family.discrete
+      ? Array.from({ length: Math.floor(hi) - Math.ceil(lo) + 1 }, (_, i) => Math.ceil(lo) + i)
+      : Array.from({ length: 160 }, (_, i) => lo + i * ((hi - lo) / 159));
+    const drawn = curve(family, params);
+    assert.deepEqual(drawn.xs, xs, family.id);
+    assert.deepEqual(drawn.cdf, xs.map((x) => family.cdf(x, params)), family.id);
+    if (!["uniform", "pareto", "lognormal"].includes(family.id)) {
+      assert.deepEqual(drawn.densityXs, xs, family.id);
+      assert.deepEqual(drawn.density, xs.map((x) => family.pmf(x, params)), family.id);
     }
   }
 });

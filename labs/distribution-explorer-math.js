@@ -286,6 +286,33 @@ export function readParams(family, values) {
   return out;
 }
 
+// Density has its own grid: the CDF keeps the original evenly spaced samples.
+function densitySamples(family, params, xs) {
+  if (family.id === "lognormal") {
+    const { mu, sigma } = params;
+    const logMode = mu - sigma ** 2;
+    // In log x, density relative to its peak is exp(-z²/2). Sample both
+    // shoulders at quarter-sigma intervals, including the analytic mode.
+    const nearMode = Array.from({ length: 33 }, (_, i) => Math.exp(logMode + (i - 16) * sigma / 4))
+      .filter((x) => x >= xs[0] && x <= xs.at(-1));
+    const densityXs = [...new Set([...xs, ...nearMode])].sort((a, b) => a - b);
+    return { densityXs, density: densityXs.map((x) => family.pmf(x, params)) };
+  }
+  const jumps = [];
+  if (family.id === "pareto") {
+    jumps.push([params.xm, 0, family.pmf(params.xm, params)]);
+  } else if (family.id === "uniform") {
+    jumps.push([params.a, 0, 1 / params.width], [params.a + params.width, 1 / params.width, 0]);
+  }
+  // Replace a grid point on an edge too, so the left/right order is exact
+  // even when an edge happens to coincide with the regular grid.
+  const samples = xs.filter((x) => !jumps.some(([edge]) => x === edge))
+    .map((x) => [x, family.pmf(x, params)]);
+  for (const [x, left, right] of jumps) samples.push([x, left], [x, right]);
+  samples.sort((a, b) => a[0] - b[0]);
+  return { densityXs: samples.map(([x]) => x), density: samples.map(([, y]) => y) };
+}
+
 export function curve(family, values, points = 160) {
   const params = readParams(family, values);
   const [lo, hi] = family.domain(params);
@@ -294,6 +321,7 @@ export function curve(family, values, points = 160) {
     for (let x = Math.ceil(lo); x <= Math.floor(hi); x += 1) xs.push(x);
     return {
       xs,
+      densityXs: xs,
       density: xs.map((x) => family.pmf(x, params)),
       cdf: xs.map((x) => family.cdf(x, params)),
     };
@@ -303,7 +331,7 @@ export function curve(family, values, points = 160) {
   for (let i = 0; i < points; i += 1) xs.push(lo + i * step);
   return {
     xs,
-    density: xs.map((x) => family.pmf(x, params)),
+    ...densitySamples(family, params, xs),
     cdf: xs.map((x) => family.cdf(x, params)),
   };
 }

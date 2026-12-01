@@ -211,7 +211,7 @@ export function mount(root) {
     const yMax = Math.max(0.05, ...finite) * 1.1;
     const densityKind = family.discrete ? "stems" : "curve";
     const cdfKind = family.discrete ? "step" : "curve";
-    drawPanel(densityPlot, { xs: drawn.xs, ys: drawn.density }, `${family.name} ${family.discrete ? "probability mass" : "density"}`, yMax, densityKind);
+    drawPanel(densityPlot, { xs: drawn.densityXs, ys: drawn.density }, `${family.name} ${family.discrete ? "probability mass" : "density"}`, yMax, densityKind);
     drawPanel(cdfPlot, { xs: drawn.xs, ys: drawn.cdf }, `${family.name} distribution function`, 1, cdfKind);
     const bits = family.params.map((spec) => ({
       label: spec.label,
