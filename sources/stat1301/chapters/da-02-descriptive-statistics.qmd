@@ -41,11 +41,11 @@ For data $x_1,\ldots,x_n$, the sample mean $\overline x=\frac1n\sum x_i$ is the 
 ::: {#def-sample-quantile .definition}
 ## Sample quantile
 
-A sample $p$-quantile, for $0<p<1$, is a value $q_p$ such that a fraction $p$ of the data is at most $q_p$.{{cite:hyndman_fan1996}} (pp. 361–362, order-statistic definitions) The $0.25$, $0.5$ and $0.75$ quantiles are the first quartile, the median and the third quartile; the $p$-quantile is also the $100p$th percentile.{{cite:hyndman_fan1996}} (pp. 361–362, quartile and percentile definitions)
+A sample $p$-quantile $q_p$, for $0<p<1$, depends on the convention used. The empirical-inverse convention selects the smallest observed value where the empirical distribution function $F_n$ (the fraction of observations at or below a value) reaches or exceeds $p$; an exact fraction $p$ need not be attainable.{{cite:hyndman_fan1996}} (pp. 361–362, order-statistic definitions) The $0.25$, $0.5$ and $0.75$ quantiles are the first quartile, the median and the third quartile; the $p$-quantile is also the $100p$th percentile.{{cite:hyndman_fan1996}} (pp. 361–362, quartile and percentile definitions)
 
 :::
 
-When no data value sits exactly at the fraction $p$, software interpolates between neighbours. R's default, used throughout, puts $q_p$ at position $1+(n-1)p$ of the sorted data, interpolating linearly.
+R's default type-7 convention, used throughout, instead puts $q_p$ at position $1+(n-1)p$ of the sorted data, interpolating linearly between neighbouring order statistics when that position is fractional. The fraction of observations at or below the resulting value need not equal $p$.
 
 ::: {#def-interquartile-range .definition}
 ## Interquartile range
