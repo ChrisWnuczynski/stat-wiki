@@ -164,14 +164,14 @@ The individual interval answers a question about one chosen pair. When the whole
 ::: {#def-tukey-intervals .definition}
 ## Tukey intervals
 
-In a one-way design with $k$ groups of equal size $r$, and $n=kr$, the probability is $1-\alpha$ that every one of the $\binom k2$ differences $\mu_i-\mu_j$ simultaneously satisfies
+In a balanced one-way design with $k\ge2$ groups of equal size $r\ge2$, let $n=kr$. Suppose the errors are independent $\Normal(0,\sigma^2)$ with the same positive variance $\sigma^2>0$ in every group. For $0<\alpha<1$, the probability is exactly $1-\alpha$ that every one of the $\binom k2$ differences $\mu_i-\mu_j$ simultaneously satisfies
 
 $$
 \overline Y_{\cdot i}-\overline Y_{\cdot j}-D\sqrt{\mathrm{MS}_{\mathrm{error}}}<\mu_i-\mu_j<\overline Y_{\cdot i}-\overline Y_{\cdot j}+D\sqrt{\mathrm{MS}_{\mathrm{error}}},
 \qquad D=\frac{Q_{k,\,n-k;\,1-\alpha}}{\sqrt r},
 $$
 
-where $Q_{k,\,n-k;\,1-\alpha}$ is the quantile of the studentised range for $k$ groups and $n-k$ error degrees of freedom.
+where $Q_{k,\,n-k;\,1-\alpha}$ is the quantile of the studentised range for $k$ groups and $n-k$ error degrees of freedom. Here $n-k=k(r-1)>0$. With $r=1$, the pooled error mean square is $0/0$, so these intervals are undefined. A zero common variance makes the studentisation degenerate; unequal variances or nonnormal errors do not have the stated exact studentised-range calibration.
 
 :::
 
