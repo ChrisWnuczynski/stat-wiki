@@ -104,15 +104,16 @@ class VisualCheckAuditTests(unittest.TestCase):
             )
             (site / "labs" / "index.html").write_text("<p>Labs</p>", encoding="utf-8")
 
-            total, bad = scan_site(site)
+            total, bad, captions = scan_site(site)
             self.assertEqual(total, 4)
+            self.assertEqual(captions, [])
             self.assertEqual(bad, [("articles/broken.html", ".katex-error (x1)")])
 
             dead = dead_internal_links(site)
             self.assertEqual(dead, [("index.html", "articles/missing.html?x=1#sec")])
 
             report = Path(tmp) / "report.md"
-            write_report(report, total, bad, dead, ["index.html (390px dark): horizontal overflow of 12px"], False)
+            write_report(report, total, bad, captions, dead, ["index.html (390px dark): horizontal overflow of 12px"], False)
             text = report.read_text(encoding="utf-8")
             self.assertIn("Post-publish visual check: FAILED", text)
             self.assertIn("articles/broken.html", text)
@@ -129,6 +130,80 @@ class VisualCheckAuditTests(unittest.TestCase):
         self.assertIn('workflows: ["Build and publish"]', visual)
         self.assertIn("actions: read", visual)
         self.assertIn("tools/visual_check.py", visual)
+
+
+class GeneratedCaptionTests(unittest.TestCase):
+    def test_caption_tex_is_separate_and_visible_tex_is_not_hidden(self):
+        from tools.visual_check import maths_findings
+        html = r'<table><caption class="extra a11y-caption">Dose \log_{10} x</caption></table><p>\(visible\)</p>'
+        visible, captions = maths_findings(html)
+        self.assertEqual(visible, [r'\('])
+        self.assertEqual(captions, [r'Dose \log_{10} x'])
+
+    def test_only_exact_generated_caption_marker_changes_category(self):
+        from tools.visual_check import maths_findings
+        for opening, closing in (
+            ('<caption>', '</caption>'),
+            ('<caption class="a11y-caption-other">', '</caption>'),
+            ('<div class="a11y-caption">', '</div>'),
+        ):
+            with self.subTest(opening=opening):
+                self.assertEqual(maths_findings(opening + r'\(visible\)' + closing), ([r'\('], []))
+
+    def test_nested_and_void_caption_tags_do_not_capture_following_prose(self):
+        from tools.visual_check import maths_findings
+        for br in ('<br>', '<br/>', '<br></br>'):
+            with self.subTest(br=br):
+                html = r'<caption class="a11y-caption"><span>\alpha_{i}</span>' + br + r'</caption><p>\(visible\)</p>'
+                self.assertEqual(maths_findings(html), ([r'\('], [r'\alpha_{i}']))
+
+    def test_plain_captions_and_rendered_math_are_clean(self):
+        from tools.visual_check import maths_findings
+        html = (r'<caption class="a11y-caption">Dose and response '
+                r'<span class="katex"><annotation>\log_{10}</annotation></span></caption>'
+                r'<span class="math"><span class="katex">\(rendered\)</span></span>')
+        self.assertEqual(maths_findings(html), ([], []))
+
+    def test_cli_report_and_exit_keep_each_category_failure_producing(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        script = Path(__file__).parent / 'tools/visual_check.py'
+        caption = r'<table><caption class="a11y-caption">Dose \log_{10} x</caption></table>'
+        visible = r'<p>\(visible\)</p>'
+        katex = '<span class="katex-error">bad formula</span>'
+        cases = (
+            ('clean', '<table><caption class="a11y-caption">Dose and response</caption></table>', 0, 0),
+            ('caption', caption, 0, 1),
+            ('visible', visible, 1, 0),
+            ('both', caption + visible, 1, 1),
+            ('katex_and_caption', katex + caption, 1, 1),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, html, visible_count, caption_count in cases:
+                with self.subTest(name=name):
+                    site = root / name
+                    site.mkdir()
+                    (site / 'index.html').write_text(html, encoding='utf-8')
+                    report = root / (name + '.md')
+                    result = subprocess.run([sys.executable, str(script), '--site', str(site),
+                                             '--skip-browser', '--report', str(report)],
+                                            capture_output=True, text=True)
+                    failed = bool(visible_count or caption_count)
+                    self.assertEqual(result.returncode, int(failed), result.stderr)
+                    text = report.read_text()
+                    self.assertIn('Post-publish visual check: ' + ('FAILED' if failed else 'PASSED'), text)
+                    self.assertIn(f'**Visible maths / `.katex-error` (pages):** {visible_count}', text)
+                    self.assertIn(f'**Raw TeX in generated captions / accessible names (pages):** {caption_count}', text)
+                    self.assertIn(f'visible maths pages: {visible_count}', result.stdout)
+                    self.assertIn(f'accessible-name pages with raw TeX: {caption_count}', result.stdout)
+                    if caption_count:
+                        self.assertIn(r'Dose \log_{10} x', text)
+                    if name == 'katex_and_caption':
+                        self.assertIn('.katex-error (x1)', text)
+
 
 def resolver_script():
     """Execute the workflow's exact resolver, not a second implementation."""
@@ -302,6 +377,34 @@ class VisualBrowserTests(unittest.TestCase):
                 '<!doctype html><style>body{margin:0}body.quarto-dark{background:#111;color:#eee}</style>'
                 f'<body>{body}<script>{script}</script></body>', encoding='utf-8')
             return viewport_mode_checks(self.browser, site, None)
+
+    def test_clipped_caption_and_visible_error_remain_distinct(self):
+        from tools.visual_check import maths_findings, katex_error_count
+        page = self.browser.new_page()
+        try:
+            page.set_content(r"""<style>caption.a11y-caption {
+                position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+                overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+                }</style><table><caption class="a11y-caption">Dose \log_{10} x</caption>
+                <tr><td>1</td></tr></table><p>\(visible\)</p>
+                <span class="katex-error">bad formula</span>""")
+            metrics = page.locator('caption').evaluate("""el => ({
+                width: el.getBoundingClientRect().width,
+                height: el.getBoundingClientRect().height,
+                clip: getComputedStyle(el).clip})""")
+            self.assertEqual(metrics, {'width': 1, 'height': 1, 'clip': 'rect(0px, 0px, 0px, 0px)'})
+            self.assertEqual(maths_findings(page.content()), ([r'\('], [r'Dose \log_{10} x']))
+            self.assertEqual(katex_error_count(page.content()), 1)
+            session = page.context.new_cdp_session(page)
+            try:
+                tree = session.send('Accessibility.getFullAXTree')['nodes']
+                self.assertTrue(any(node.get('role', {}).get('value') == 'table' and
+                                    node.get('name', {}).get('value') == r'Dose \log_{10} x' and
+                                    not node.get('ignored') for node in tree))
+            finally:
+                session.detach()
+        finally:
+            page.close()
 
     def test_both_themes_pass_all_four_widths(self):
         self.assertEqual(self.check_fixture(), [])

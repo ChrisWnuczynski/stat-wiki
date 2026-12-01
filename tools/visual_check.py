@@ -2,6 +2,8 @@
 
 Layout checks use headless Chromium. The maths scan reads every rendered page
 and ignores KaTeX, so a dropped command cannot hide inside a formula.
+Generated captions are visually clipped by the site CSS; raw TeX there is
+reported separately as defective accessible text, and still fails the audit.
 
     python tools/visual_check.py --site _site --screenshots /opt/cursor/artifacts
 """
@@ -28,8 +30,10 @@ class VisibleText(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.nodes: list[str] = []
+        self.caption_nodes: list[str] = []
+        self._caption_depth = 0
         self._skip = 0
-        self._stack: list[bool] = []
+        self._stack: list[tuple[bool, bool]] = []
 
     def handle_starttag(self, tag: str, attrs) -> None:
         if tag in VOID_TAGS:
@@ -37,15 +41,24 @@ class VisibleText(HTMLParser):
         classes = dict(attrs).get("class", "")
         names = set(str(classes).split())
         skip = tag in SKIP_TAGS or "katex" in names or "math" in names
-        self._stack.append(skip)
+        # Only this generated caption marker has the site's clipped-name contract.
+        # Ordinary captions (or the same class on another tag) remain visible text.
+        caption = tag == "caption" and "a11y-caption" in names
+        self._stack.append((skip, caption))
+        if caption:
+            self._caption_depth += 1
         if skip:
             self._skip += 1
 
     def handle_endtag(self, tag: str) -> None:
         if tag in VOID_TAGS:
             return
-        if self._stack and self._stack.pop() and self._skip:
-            self._skip -= 1
+        if self._stack:
+            skip, caption = self._stack.pop()
+            if skip and self._skip:
+                self._skip -= 1
+            if caption:
+                self._caption_depth -= 1
 
     def handle_startendtag(self, tag: str, attrs) -> None:
         if tag in VOID_TAGS:
@@ -57,7 +70,23 @@ class VisibleText(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._skip or not data.strip():
             return
-        self.nodes.append(data)
+        if self._caption_depth:
+            self.caption_nodes.append(data)
+        else:
+            self.nodes.append(data)
+
+
+def maths_findings(html: str) -> tuple[list[str], list[str]]:
+    """Separate visible fragments from raw TeX in generated accessible captions.
+
+    This uses the site's caption.a11y-caption contract, not a general CSS
+    visibility test. Neither category is discarded by the site audit.
+    """
+    parser = VisibleText()
+    parser.feed(html)
+    visible = [match.group(0) for node in parser.nodes for match in MATH_RE.finditer(node)]
+    captions = [" ".join(node.split()) for node in parser.caption_nodes if MATH_RE.search(node)]
+    return visible, captions
 
 
 def maths_hits(html: str) -> list[str]:
@@ -66,12 +95,7 @@ def maths_hits(html: str) -> list[str]:
     A parenthesis that only wraps a rendered formula is two text nodes around
     the formula, so it is not an empty pair.
     """
-    parser = VisibleText()
-    parser.feed(html)
-    hits: list[str] = []
-    for node in parser.nodes:
-        hits.extend(match.group(0) for match in MATH_RE.finditer(node))
-    return hits
+    return maths_findings(html)[0]
 
 
 VIEWPORT_MATRIX = (390, 1024, 1280, 1920)
@@ -158,20 +182,23 @@ def dead_internal_links(site: Path) -> list[tuple[str, str]]:
     return dead
 
 
-def scan_site(site: Path) -> tuple[int, list[tuple[str, str]]]:
+def scan_site(site: Path) -> tuple[int, list[tuple[str, str]], list[tuple[str, str]]]:
     pages = sorted(site.rglob("*.html"))
     bad: list[tuple[str, str]] = []
+    bad_captions: list[tuple[str, str]] = []
     for path in pages:
         html = path.read_text(encoding="utf-8", errors="replace")
         rel = path.relative_to(site).as_posix()
         errors = katex_error_count(html)
+        hits, captions = maths_findings(html)
         if errors:
             bad.append((rel, f".katex-error (x{errors})"))
-            continue
-        hits = maths_hits(html)
-        if hits:
+        elif hits:
             bad.append((rel, hits[0]))
-    return len(pages), bad
+        if captions:
+            # Count affected pages, retaining an excerpt so the finding is actionable.
+            bad_captions.append((rel, captions[0][:200]))
+    return len(pages), bad, bad_captions
 
 
 def viewport_mode_checks(browser, site: Path, screenshots: Path | None) -> list[str]:
@@ -880,25 +907,32 @@ def write_report(
     report_path: Path,
     total_pages: int,
     bad_maths: list[tuple[str, str]],
+    bad_captions: list[tuple[str, str]],
     dead_links: list[tuple[str, str]],
     layout_problems: list[str],
     skipped_browser: bool,
 ) -> None:
-    status = "FAILED" if (bad_maths or dead_links or layout_problems) else "PASSED"
+    status = "FAILED" if (bad_maths or bad_captions or dead_links or layout_problems) else "PASSED"
     lines = [
         f"## Post-publish visual check: {status}",
         "",
         f"- **Pages scanned:** {total_pages}",
-        f"- **Broken maths / `.katex-error`:** {len(bad_maths)}",
+        f"- **Visible maths / `.katex-error` (pages):** {len(bad_maths)}",
+        f"- **Raw TeX in generated captions / accessible names (pages):** {len(bad_captions)}",
         f"- **Dead internal links:** {len(dead_links)}",
         f"- **Rendered layout / viewport checks (390/1024/1280/1920 px, light & dark):** "
         + ("skipped (`--skip-browser`)" if skipped_browser else f"{len(layout_problems)} issue(s)"),
     ]
     if bad_maths:
         lines.append("")
-        lines.append("### Broken maths / `.katex-error`")
+        lines.append("### Visible maths / `.katex-error`")
         for path, hit in bad_maths[:50]:
             lines.append(f"- `{path}`: `{hit}`")
+    if bad_captions:
+        lines.extend(["", "### Raw TeX in generated captions / accessible names",
+                      "", "These captions are visually clipped by the site CSS; their raw TeX still fails the audit."])
+        for path, text in bad_captions[:50]:
+            lines.append(f"- `{path}`: `{text}`")
     if dead_links:
         lines.append("")
         lines.append("### Dead internal links")
@@ -924,10 +958,13 @@ def main() -> int:
     if not site.is_dir():
         print(f"No rendered site at {site}", file=sys.stderr)
         return 1
-    total, bad = scan_site(site)
-    print(f"maths pages: {len(bad)} of {total} still show a broken fragment or .katex-error")
+    total, bad, bad_captions = scan_site(site)
+    print(f"visible maths pages: {len(bad)} of {total} show a broken fragment or .katex-error")
     for path, hit in bad[:20]:
         print(f"  {path}: {hit}")
+    print(f"generated caption / accessible-name pages with raw TeX: {len(bad_captions)}")
+    for path, text in bad_captions[:20]:
+        print(f"  {path}: {text}")
     dead = dead_internal_links(site)
     print(f"dead internal links: {len(dead)}")
     for page, href in dead[:20]:
@@ -936,8 +973,8 @@ def main() -> int:
     for problem in problems:
         print("layout:", problem)
     if args.report:
-        write_report(args.report, total, bad, dead, problems, args.skip_browser)
-    if bad or dead or problems:
+        write_report(args.report, total, bad, bad_captions, dead, problems, args.skip_browser)
+    if bad or bad_captions or dead or problems:
         return 1
     print("visual checks passed")
     return 0
