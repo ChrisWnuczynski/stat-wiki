@@ -195,7 +195,20 @@ export function mount(root) {
     const clipped = curves.some((row) => [row.prior, row.likelihood, row.posterior].some((value) => !Number.isFinite(value) || value > yMax));
     const notes = [];
     if (tossesN === 0) notes.push("No tosses yet, so the posterior is the prior and there is no sample proportion.");
-    if (clipped) notes.push("A density is unbounded or too tall for the axis, so the curve is clipped.");
+    // Endpoint divergence is a property of the shapes, even when every grid
+    // sample is finite and below the unchanged axis ceiling.
+    const endpoints = [["Prior", updated.prior], ["Posterior", post]].map(([label, { a, b }]) => ({
+      label,
+      ends: [[a, "0"], [b, "1"]].filter(([shape]) => shape > 0 && shape < 1).map(([, end]) => end),
+    }));
+    const unbounded = endpoints.some(({ ends }) => ends.length > 0);
+    if (unbounded) {
+      for (const { label, ends } of endpoints) {
+        notes.push(`${label} density is ${ends.length ? `unbounded at θ = ${ends.join(" and θ = ")}` : "bounded at both endpoints"}.`);
+      }
+    }
+    if (clipped) notes.push("Some sampled density heights are clipped to the axis.");
+    else if (unbounded) notes.push("No sampled density heights are clipped to the axis.");
     densityNote.textContent = notes.join(" ");
     plotA.setLabel(`Posterior Beta(${formatNumber(post.a)}, ${formatNumber(post.b)}), mean ${formatNumber(post.mean)}`);
     plotA.draw(({ svg, width, height, colors }) => {
