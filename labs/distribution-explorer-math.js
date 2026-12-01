@@ -1,6 +1,7 @@
 // Probability mass or density, and the distribution function, for the
 // univariate families the distribution laboratory draws. Parameterisations
-// match distributions.json. No DOM.
+// match distributions.json, with Uniform's upper endpoint derived from its
+// lower endpoint plus width. No DOM.
 
 import { betaCdf, betaPdf, binomPmf, gammaP, lgamma, normalCdf, normalPdf } from "./stat-math.js";
 
@@ -97,22 +98,20 @@ export const FAMILIES = [
     name: "Uniform",
     discrete: false,
     params: [
-      { key: "a", label: "a", min: -2, max: 2, step: 0.1, value: 0 },
-      { key: "b", label: "b", min: 0.5, max: 5, step: 0.1, value: 1 },
+      { key: "a", label: "Lower endpoint a", min: -2, max: 2, step: 0.1, value: 0 },
+      { key: "width", label: "Width", min: 0.1, max: 5, step: 0.1, value: 1 },
     ],
-    domain: ({ a, b }) => [Math.min(a, b) - 0.5, Math.max(a, b) + 0.5],
-    pmf(x, { a, b }) {
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      if (!(hi > lo) || x < lo || x > hi) return 0;
-      return 1 / (hi - lo);
+    domain: ({ a, width }) => [a - 0.5, a + width + 0.5],
+    pmf(x, { a, width }) {
+      const b = a + width;
+      if (x < a || x > b) return 0;
+      return 1 / width;
     },
-    cdf(x, { a, b }) {
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      if (x < lo) return 0;
-      if (x > hi) return 1;
-      return (x - lo) / (hi - lo);
+    cdf(x, { a, width }) {
+      const b = a + width;
+      if (x <= a) return 0;
+      if (x >= b) return 1;
+      return (x - a) / width;
     },
   },
   {
