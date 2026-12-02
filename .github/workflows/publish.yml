@@ -23,7 +23,7 @@ jobs:
   build:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
 
@@ -56,6 +56,12 @@ jobs:
       - name: Check search ranking
         run: node --test search-rank.test.mjs
 
+      # The widget bundle inlines the committed katex_macros.json. Regenerate
+      # the table from build_wiki.py first, so a definition change cannot
+      # ship stale macros to Ask while the pages get the new ones.
+      - name: Generate the KaTeX macro table
+        run: python -c "import build_wiki; build_wiki.write_katex_macro_header()"
+
       # The Ask StatWiki launcher and chat, served from ask/widget/dist.
       - name: Build the Ask widget
         working-directory: ask/widget
@@ -81,7 +87,31 @@ jobs:
       - name: Render the site
         env:
           STATWIKI_FORCE_FULL_RENDER: ${{ vars.STATWIKI_FORCE_FULL_RENDER || '' }}
-        run: python tools/incremental_render.py
+        run: |
+          # Full renders take 79-96 minutes with silent stretches (incremental runs
+          # are shorter but can fall back to full); log elapsed
+          # time every 5 minutes so healthy runs do not look hung.
+          render_start=$(date +%s)
+          (
+            trap 'kill "${sleep_pid:-}" 2>/dev/null || true; exit 0' TERM INT EXIT
+            while true; do
+              sleep 300 </dev/null >/dev/null 2>&1 &
+              sleep_pid=$!
+              wait "${sleep_pid}" || exit 0
+              elapsed_min=$(( ($(date +%s) - render_start) / 60 ))
+              echo "[render-heartbeat] quarto render still running (${elapsed_min}m elapsed)"
+            done
+          ) </dev/null &
+          heartbeat_pid=$!
+          trap 'kill "${heartbeat_pid}" 2>/dev/null || true; wait "${heartbeat_pid}" 2>/dev/null || true' EXIT
+          set +e
+          python tools/incremental_render.py
+          render_status=$?
+          set -e
+          kill "${heartbeat_pid}" 2>/dev/null || true
+          wait "${heartbeat_pid}" 2>/dev/null || true
+          trap - EXIT
+          exit "${render_status}"
 
       - id: upload
         uses: actions/upload-pages-artifact@v4
@@ -336,6 +366,11 @@ jobs:
         with:
           version: 1.6.40
 
+      # build_wiki.py rewrites katex_macros.json, so this runs first: a stale
+      # committed table must fail here instead of being silently regenerated.
+      - name: Check the KaTeX macro table is current
+        run: python tools/check_katex_macros_fresh.py
+
       - name: Write the wiki pages
         run: python build_wiki.py
 
@@ -370,12 +405,20 @@ jobs:
           npm ci
           npm test
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # The widget build below inlines the committed katex_macros.json.
+      - name: Check the KaTeX macro table is current
+        run: python tools/check_katex_macros_fresh.py
+
       - name: Test the Ask widget
         working-directory: ask/widget
         run: |
           npm ci
           npm run typecheck
           npm run build
-          npm test
           npx playwright install --with-deps chromium
+          npm test
           npm run e2e

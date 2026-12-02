@@ -69,7 +69,7 @@ $$
 =\sum_i\vect{x}_i\{\E(Y_i\given X)-\mu_i\}=0.
 $$
 
-This identity concerns repeated samples at the true parameter. The fitted score $S(\hat\beta)=0$ instead follows from maximising the observed likelihood; the two zeroes arise for different reasons.{{cite:nelder_wedderburn1972}} (§§1.1–2.4, pp. 371–376)
+This identity concerns repeated samples at the true parameter. The fitted score $S(\hat\beta)=0$ instead follows when the observed likelihood attains a finite interior maximum at $\hat\beta$; the two zeroes arise for different reasons.{{cite:nelder_wedderburn1972}} (§§1.1–2.4, pp. 371–376)
 
 ```{=latex}
 \Needspace{8\baselineskip}

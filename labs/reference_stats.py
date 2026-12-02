@@ -294,12 +294,9 @@ def main() -> None:
         if abs(blended - post_mean) > 1e-12:
             raise SystemExit("posterior mean is not the blended mean")
         mode = None
+        # The lab expresses the density on (0, 1); excluded endpoints are not modes.
         if post_a > 1 and post_b > 1:
             mode = (post_a - 1) / (post_a + post_b - 2)
-        elif post_a <= 1 and post_b > 1:
-            mode = 0
-        elif post_a > 1 and post_b <= 1:
-            mode = 1
         tail = (1 - level) / 2
         pred_mean, pred_var = stats.betabinom.stats(future, post_a, post_b, moments="mv")
         plug_mean = future * post_mean

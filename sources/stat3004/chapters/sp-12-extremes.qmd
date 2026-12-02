@@ -63,9 +63,11 @@ $$
 n\,\mathrm{P}(X>u_n)\approx 1.
 $$
 
-For an exponential tail $e^{-\lambda u}$ this gives $u_n\approx(\log n)/\lambda$, the centring used above. For a Pareto tail $u^{-\alpha}$ it gives $u_n\approx n^{1/\alpha}$. For a distribution with finite upper endpoint $x_F$ it gives a level approaching $x_F$ from below. The heuristic suggests a normalisation. The limit still has to be computed from $F(b_n+a_n x)^n$, as in the three examples.
+This heuristic requires upper-tail probabilities that can be made approximately $1/n$. For an exponential tail $e^{-\lambda u}$ this gives $u_n\approx(\log n)/\lambda$, the centring used above. For a Pareto tail $u^{-\alpha}$ it gives $u_n\approx n^{1/\alpha}$. For a distribution with finite upper endpoint $x_F$, such levels, when available, approach $x_F$ from below. The heuristic suggests a normalisation. The limit still has to be computed from $F(b_n+a_n x)^n$, as in the three examples.
 
-The same tail arithmetic is why an average and a maximum answer different questions about risk. A finite-variance central limit theorem describes fluctuations of order $\sqrt{n}$ around the mean. It does not describe a high quantile driven by a heavy tail. An extreme-value approximation describes that upper tail. Using it as a statement about the mean still requires the mean to exist. A Pareto law with $\alpha\le 1$ has an infinite mean, and the maximum scaling $n^{1/\alpha}$ is then a statement about a variable whose expectation is already infinite.
+An atom at the endpoint prevents this choice of level. If $\mathrm{P}(X=x_F)=p>0$, then $\mathrm{P}(X>u)\ge p$ for every $u<x_F$, whereas $\mathrm{P}(X>x_F)=0$. Thus the expected exceedance count jumps from at least $np$ to zero, and cannot stay near one as $n$ grows. Instead, $\mathrm{P}(M_n=x_F)=1-(1-p)^n\to 1$. For example, a mixture of half $\mathrm{Uniform}(0,1)$ and half point mass at $1$ has $\mathrm{P}(M_n=1)=1-2^{-n}$, already $0.9990234375$ at $n=10$.
+
+The same tail arithmetic is why an average and a maximum answer different questions about risk. For independent copies with finite positive variance $\sigma^2$, the central limit theorem describes fluctuations of the average around the mean on the scale $\sigma/\sqrt{n}$, of order $n^{-1/2}$; the centred sum has scale $\sigma\sqrt{n}$, of order $\sqrt{n}$. It does not describe a high quantile driven by a heavy tail. An extreme-value approximation describes that upper tail. Using it as a statement about the mean still requires the mean to exist. A Pareto law with $\alpha\le 1$ has an infinite mean, and the maximum scaling $n^{1/\alpha}$ is then a statement about a variable whose expectation is already infinite.
 
 ## Dependence changes the number of independent chances
 

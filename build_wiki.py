@@ -355,6 +355,7 @@ def expand_macros(text: str, only: frozenset[str] | None = None) -> str:
 # silently drift.
 KATEX_NATIVE = frozenset({"R", "Pr", "argmax", "argmin"})
 KATEX_MACRO_HEADER = "_katex-macros.html"
+KATEX_MACROS_JSON = "katex_macros.json"
 
 
 def katex_macro_definitions() -> dict[str, str]:
@@ -420,6 +421,8 @@ def write_katex_macro_header() -> None:
         if json.dumps(key) not in text or json.dumps(body) not in text:
             raise SystemExit(f"The KaTeX header dropped {key}")
     (WIKI / KATEX_MACRO_HEADER).write_text(text, encoding="utf-8")
+    # The pre-render and the Ask reader load this file. It is the same table.
+    (WIKI / KATEX_MACROS_JSON).write_text(katex_macros_json_text(), encoding="utf-8")
 
 
 def _unprotected_regions(text: str) -> list[tuple[int, int]]:
@@ -1881,12 +1884,13 @@ RANDOM_AND_FILTER_JS = """<script>
     if (document.body) searchObserver.observe(document.body, { childList: true });
   }
   watchSearch();
-  // Highlight the top-bar section for this page's folder.
+  // Highlight the top-bar section for this page's folder. sidebar_share.py
+  // writes the same marks into the page for readers without JavaScript.
   var here = window.location.pathname.replace(/\\\\/g, "/");
   var section = /\\/labs\\//.test(here) ? "labs/index.html"
-    : /\\/notes\\//.test(here) ? "notes/index.html"
+    : /\\/notes\\/|\\/articles\\//.test(here) ? "notes/index.html"
     : /\\/questions\\//.test(here) ? "questions/index.html"
-    : /\\/reference\\/glossary|\\/articles\\//.test(here) ? "reference/glossary.html"
+    : /\\/reference\\/glossary/.test(here) ? "reference/glossary.html"
     : /\\/reference\\//.test(here) ? "reference/index.html"
     : "index.html";
   document.querySelectorAll("#navbarCollapse .nav-link").forEach(function (link) {
@@ -1897,11 +1901,22 @@ RANDOM_AND_FILTER_JS = """<script>
   });
   var menuName = /\\/questions\\//.test(here) ? "Question bank"
     : /\\/labs\\//.test(here) ? "Laboratories"
+    : /\\/articles\\//.test(here) ? "Study"
     : /\\/reference\\//.test(here) && !/\\/reference\\/glossary/.test(here) ? "Reference"
     : "";
   if (menuName) {
     document.querySelectorAll("#navbarCollapse .nav-link").forEach(function (link) {
       if ((link.textContent || "").trim().indexOf(menuName) === 0) link.classList.add("active");
+    });
+  }
+  // An article belongs to Topics, in the Study menu. Topics is the current
+  // section, not the current page, so it is aria-current="true".
+  if (/\\/articles\\//.test(here)) {
+    document.querySelectorAll("#navbarCollapse .dropdown-item").forEach(function (link) {
+      var target = (link.getAttribute("href") || "").replace(/^(\\.\\.\\/|\\.\\/)+/, "");
+      if (target !== "notes/index.html") return;
+      link.classList.add("active");
+      link.setAttribute("aria-current", "true");
     });
   }
   window.wikiFilter = function (text) {
@@ -3368,9 +3383,19 @@ PREVIEW_JS = r"""<div id="wiki-preview" role="tooltip" hidden></div>
 
   function renderMath(root) {
     root.querySelectorAll("span.math").forEach(function (el) {
+      // Build-time rendering already left MathML in the span. Rendering again
+      // would parse the MathML text and wipe the accessible copy.
+      if (el.querySelector(".katex, math")) return;
       var tex = el.textContent.trim().replace(/^\\[\(\[]/, "").replace(/\\[\)\]]$/, "");
       try {
-        window.katex.render(tex, el, { displayMode: el.classList.contains("display"), throwOnError: false });
+        window.katex.render(tex, el, {
+          displayMode: el.classList.contains("display"),
+          throwOnError: false,
+          output: "htmlAndMathml",
+          strict: "ignore",
+          // A new object on every formula. KaTeX writes \gdef into the table it is given.
+          macros: /*__KATEX_MACROS__*/{}
+        });
       } catch (e) {}
     });
   }
@@ -3478,6 +3503,10 @@ PREVIEW_JS = r"""<div id="wiki-preview" role="tooltip" hidden></div>
     var left = Math.min(Math.max(8, r.left), window.innerWidth - w - 12);
     var top = r.bottom + 8;
     if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+    // Neither side may have room for the whole card (a short viewport, or
+    // a link mid-page): clamp it inside the viewport instead of letting
+    // the tail run off the bottom. The body scrolls for the rest.
+    top = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - h - 8));
     box.style.left = left + "px";
     box.style.top = top + "px";
   }
@@ -5782,7 +5811,7 @@ def self_check_section(article: dict, qmap: dict) -> str:
         answer = demote_headings(copy_for_article(q["prepared_answer"], q["path"], path))
         parts.append(
             f"\n### {q['title']} {{#self-check-{qid}}}\n\n"
-            f"[Question-bank page]({href(path, q['path'])})\n\n"
+            f"[Question-bank page: {q['title']}]({href(path, q['path'])})\n\n"
             f"{body}\n\n"
             f":::::::::: {{.statwiki-generated-check-answer}}\n\n"
             f":::::::: {{.callout-tip collapse=\"true\" title=\"Answer\"}}\n\n"
@@ -6142,7 +6171,7 @@ def _render_bank_check(article: dict, question: dict) -> str:
     answer = demote_headings(copy_for_article(question["prepared_answer"], question["path"], path))
     return (
         f"\n### {question['title']} {{#self-check-{question['id']}}}\n\n"
-        f"[Question-bank page]({href(path, question['path'])})\n\n"
+        f"[Question-bank page: {question['title']}]({href(path, question['path'])})\n\n"
         f"{body}\n\n"
         f":::::::::: {{.statwiki-generated-check-answer}}\n\n"
         f":::::::: {{.callout-tip collapse=\"true\" title=\"Answer\"}}\n\n"
@@ -6303,6 +6332,67 @@ def write_check_gaps(slugs: list[str]) -> None:
     path.write_bytes(text.replace("\n", newline).encode("utf-8"))
 
 
+_SNIPPET_CITE_ATOM = r"(?:<sup\b[^>]*>.*?</sup>|\{\{cite:[^}]+\}\})"
+_SNIPPET_CITE_LOCATOR = r"\((?:[^()\n]|\([^()\n]*\))*\)"
+_SNIPPET_CITE_UNCLOSED = r"\([^\n)]*\Z"
+_SNIPPET_CITE_ITEM = (
+    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*(?:[ \t]*{_SNIPPET_CITE_UNCLOSED})?"
+)
+_SNIPPET_CITE_CLUSTER_RE = re.compile(
+    rf"[ \t]*{_SNIPPET_CITE_ITEM}(?:[ \t]*[;,]?[ \t]*{_SNIPPET_CITE_ITEM})*[ \t]*",
+    re.S | re.I,
+)
+_SNIPPET_CITE_UNCLOSED_RE = re.compile(
+    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*[ \t]*{_SNIPPET_CITE_UNCLOSED}",
+    re.S | re.I,
+)
+
+
+def _strip_snippet_citations(text: str) -> str:
+    if "<sup" not in text.lower() and "{{cite:" not in text:
+        return text
+    had_unclosed = bool(_SNIPPET_CITE_UNCLOSED_RE.search(text))
+    cleaned = text
+    while True:
+        match = _SNIPPET_CITE_CLUSTER_RE.search(cleaned)
+        if not match:
+            break
+        before = cleaned[: match.start()]
+        after = cleaned[match.end() :]
+        if before.endswith("..") and not before.endswith("..."):
+            before = before[:-1]
+        if before and before[-1] in ".,;:!?" and after and after[0] in ".,;:!?":
+            if before[-1] in ",;:" and after[0] in ".?!":
+                before = before[:-1]
+            else:
+                after = after[1:].lstrip(" \t")
+        odd_quotes = before.count('"') % 2 == 1
+        opening_before = not before or before.endswith(("\n", "(", "[", "{", "“", "‘")) or (odd_quotes and before.endswith('"'))
+        closing_after = not after or after[0] in "\n.,;:!?)]}”’" or (odd_quotes and after.startswith('"'))
+        cleaned = before + ("" if opening_before or closing_after else " ") + after
+    cleaned = re.sub(r"([.?!])\s+…\Z", r"\1", cleaned)
+    cleaned = re.sub(r"[,;:]\s+(?=…\Z)", " ", cleaned)
+    if had_unclosed:
+        stripped = cleaned.rstrip()
+        if stripped and not stripped.endswith((".", "?", "…")):
+            cleaned = stripped.rstrip(",;:") + " …"
+    return cleaned
+
+
+def clean_snippet(text: str) -> str:
+    text = _strip_snippet_citations(text)
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)(\{[^}]*\})?", r"\1", text)
+    text = re.sub(r"\[\^[^\]]+\]", "", text)
+
+    def eq_number(ident: str | None) -> str:
+        n = EQ_NUMBERS.get(ident or "")
+        return f"equation ({n})" if n else "a displayed equation"
+
+    text = re.sub(r"\\eqref\{([^{}]+)\}", lambda m: eq_number(EQ_LABELS.get(m.group(1), (None,))[0]), text)
+    text = re.sub(r"@(eq-[\w-]+)", lambda m: eq_number(m.group(1)), text)
+    return cell(" ".join(text.split()))
+
+
 def write_glossary(questions: list[dict]) -> None:
     page = WIKI / "reference" / "glossary.qmd"
     # Named objects are articles: one row each, pointing at the article.
@@ -6367,17 +6457,6 @@ def write_glossary(questions: list[dict]) -> None:
                 "keep_links": True,
             }
         )
-
-    def clean_snippet(text: str) -> str:
-        text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)(\{[^}]*\})?", r"\1", text)
-        text = re.sub(r"\[\^[^\]]+\]", "", text)
-        def eq_number(ident: str | None) -> str:
-            n = EQ_NUMBERS.get(ident or "")
-            return f"equation ({n})" if n else "a displayed equation"
-
-        text = re.sub(r"\\eqref\{([^{}]+)\}", lambda m: eq_number(EQ_LABELS.get(m.group(1), (None,))[0]), text)
-        text = re.sub(r"@(eq-[\w-]+)", lambda m: eq_number(m.group(1)), text)
-        return cell(" ".join(text.split()))
 
     def sort_key(entry: dict) -> str:
         term = re.sub(r"^(the|a|an)\s+", "", entry["term"].lower())
@@ -6852,7 +6931,7 @@ Press Enter in the search box at the top to open this page. Each page appears on
   <button type="submit">Search</button>
 </form>
 <div id="site-search-exact" class="search-exact" hidden></div>
-<p id="site-search-note"></p>
+<p id="site-search-note" role="status" aria-live="polite" aria-atomic="true"></p>
 <ol id="site-search-results"></ol>
 <script type="module">
 import {
@@ -6869,6 +6948,9 @@ const form = document.getElementById("site-search");
 const input = document.getElementById("site-search-q");
 const exactBox = document.getElementById("site-search-exact");
 const note = document.getElementById("site-search-note");
+note.setAttribute("role", "status");
+note.setAttribute("aria-live", "polite");
+note.setAttribute("aria-atomic", "true");
 const list = document.getElementById("site-search-results");
 const params = new URLSearchParams(location.search);
 const hashParams = new URLSearchParams(location.hash.startsWith("#") ? location.hash.slice(1) : "");
@@ -7362,21 +7444,21 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "The on-ramp: what a measurement is, how it is collected, and the first claims made from it.",
             len(fundamental_links),
             fundamental_links[:4],
-            f"[See all]({href(home, fundamentals_page)}){{.library-more}}",
+            f"[See all fundamentals]({href(home, fundamentals_page)}){{.library-more}}",
         ),
         library_card(
             "History",
             "A chronological narrative of probability and statistics, with a timeline of the dated steps.",
             1,
             [("History of statistics", WIKI / "history.qmd")],
-            f"[See all]({href(home, WIKI / 'history.qmd')}){{.library-more}}",
+            f"[See the whole history]({href(home, WIKI / 'history.qmd')}){{.library-more}}",
         ),
         library_card(
             "Probability distributions",
             "Every named distribution, grouped into discrete, continuous, multivariate, and family relationships.",
             len(distribution_links),
             distribution_links[:4],
-            f"[See all]({href(home, distributions_page)}){{.library-more}}",
+            f"[See all distributions]({href(home, distributions_page)}){{.library-more}}",
         ),
     ]
     applications_page = WIKI / "notes" / "applications.qmd"
@@ -7393,12 +7475,12 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "Fields of statistics, and the methods that are used in those fields.",
             len(application_links),
             application_links[:4],
-            f"[See all]({href(home, applications_page)}){{.library-more}}",
+            f"[See all applications]({href(home, applications_page)}){{.library-more}}",
         )
     )
     for part, members in parts.items():
         total = part_totals[part]
-        more = f"[See all]({href(home, WIKI / 'notes' / 'index.qmd')}#{slug(part)}){{.library-more}}"
+        more = f"[See all topics in {part}]({href(home, WIKI / 'notes' / 'index.qmd')}#{slug(part)}){{.library-more}}"
         if total:
             noun = "question" if total == 1 else "questions"
             more += f" · [{total} {noun} →]({href(home, by_topic_path)}#{slug(part)}){{.library-more}}"
@@ -7422,7 +7504,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "The closing guide and the two examination halves.",
             len(final_notes),
             final_links,
-            f"[See all]({href(home, WIKI / 'notes' / 'index.qmd')}#final-preparation){{.library-more}}",
+            f"[See all final-preparation notes]({href(home, WIKI / 'notes' / 'index.qmd')}#final-preparation){{.library-more}}",
         )
     )
     cards.append(
@@ -7435,7 +7517,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
                 ("By topic", by_topic_path),
                 ("Random question", random_path),
             ],
-            f"[See all]({href(home, q_index)}){{.library-more}}",
+            f"[See all questions]({href(home, q_index)}){{.library-more}}",
         )
     )
     reference_links = [
@@ -7451,7 +7533,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "Lookup pages: a glossary, distributions, notation, and formulas.",
             len(reference_links) - 1,
             reference_links[1:],
-            f"[See all]({href(home, reference_links[0][1])}){{.library-more}}",
+            f"[See all reference pages]({href(home, reference_links[0][1])}){{.library-more}}",
         )
     )
     lab_links = [
@@ -7467,7 +7549,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "Interactive pages where the population is known, so the error is visible.",
             len(lab_links),
             lab_links,
-            f"[See all]({href(home, WIKI / 'labs' / 'index.qmd')}){{.library-more}}",
+            f"[See all laboratories]({href(home, WIKI / 'labs' / 'index.qmd')}){{.library-more}}",
         )
     )
     library = ":::: {.library}\n" + "\n".join(cards) + "::::\n"
@@ -7493,7 +7575,7 @@ toc: false
   <label class="home-search-label" for="home-search-q">Search</label>
   <input id="home-search-q" class="home-search-input" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Concepts, chapters, questions" role="combobox" aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false">
 </form>
-<p id="home-search-note" class="home-search-note"></p>
+<p id="home-search-note" class="home-search-note" role="status" aria-live="polite" aria-atomic="true"></p>
 <ul id="home-search-results" class="home-search-results" role="listbox" hidden></ul>
 <script type="module" src="home-search.js"></script>
 ```
@@ -8318,15 +8400,28 @@ SIDEBAR_JS = """
 """
 
 
+def katex_macros_json_text() -> str:
+    """The shared shorthand table, sorted, for katex_macros.json."""
+    return json.dumps(katex_macro_definitions(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def katex_macros_literal() -> str:
+    """The same table as a JavaScript object literal for the hover preview."""
+    return json.dumps(katex_macro_definitions(), ensure_ascii=False, sort_keys=True)
+
+
 def write_config(chapters, final_notes, questions) -> None:
     share = WIKI / SHARE_IMAGE
     width, height = png_size(share)
     if (width, height) != (SHARE_WIDTH, SHARE_HEIGHT):
         raise SystemExit(f"{SHARE_IMAGE} must be {SHARE_WIDTH} by {SHARE_HEIGHT}, not {width} by {height}")
 
+    preview_js = PREVIEW_JS.replace("/*__KATEX_MACROS__*/{}", katex_macros_literal(), 1)
+    if "/*__KATEX_MACROS__*/{}" in preview_js:
+        raise SystemExit("The hover preview did not receive the KaTeX macros")
     (WIKI / "_random.html").write_text(
         RANDOM_AND_FILTER_JS
-        + PREVIEW_JS
+        + preview_js
         + FILE_LINK_JS
         + SIDEBAR_JS
         + ASK_JS

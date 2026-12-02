@@ -141,7 +141,7 @@ In matrix form, $\Sigma=\E\bigl((\mathbf{X}-\boldsymbol\mu)(\mathbf{X}-\boldsymb
 ::: {#def-conditional-distribution .definition}
 ## Conditional distribution
 
-If $X$ and $Y$ are both discrete or both continuous, and $f_X(x)>0$, the conditional mass function or density of $Y$ given $X=x$ is
+For discrete $X$ and $Y$ with joint mass function $f_{X,Y}$ and $f_X(x)>0$, the conditional mass function of $Y$ given $X=x$ is the joint mass divided by $f_X(x)$. If instead $(X,Y)$ has a joint density $f_{X,Y}$, with marginal density $f_X(x)=\int f_{X,Y}(x,y)\,\dd y$, the same ratio gives a version of the conditional density for marginal-almost-every $x$ with $0<f_X(x)<\infty$:
 
 $$
 f_{Y\given X}(y\given x)=\frac{f_{X,Y}(x,y)}{f_X(x)}.
@@ -150,11 +150,13 @@ $$
 
 :::
 
-In the discrete case this is ordinary conditional probability: $\Pr(Y=y\given X=x)=\Pr(X=x,Y=y)/\Pr(X=x)$. In the continuous case, where $\Pr(X=x)=0$, the density ratio defines a version of the conditional law at marginal-almost-every $x$ with $f_X(x)>0$. A limit of conditioning on $x<X\le x+h$ gives the same value only where the relevant limit exists; conditioning on the exact zero-probability event by division is not valid.{{cite:billingsley1995}} (§33, Ex. 33.5)
+In the discrete case this is ordinary conditional probability: $\Pr(Y=y\given X=x)=\Pr(X=x,Y=y)/\Pr(X=x)$, provided $\Pr(X=x)>0$. In the density case, where $\Pr(X=x)=0$, a joint density and $0<f_X(x)<\infty$ are needed for the ratio; the conditional law is specified only up to a marginal-null set of conditioning values. A limit of conditioning on $x<X\le x+h$ gives the same value only where the relevant limit exists; conditioning on the exact zero-probability event by division is not valid.{{cite:billingsley1995}} (§33, Ex. 33.5)
+
+Having densities for both marginals is not enough: if $X$ is uniform on $(0,1)$ and $Y=X$, both marginals are uniform, but the pair lies on the diagonal and has no joint density. A version of the conditional law of $Y$ given $X=x$ is the point mass at $x$.
 
 ![Draw $X$ uniformly on $[0,1]$, then $Y$ uniformly on $[0,X]$. The pair lies in the triangle below the diagonal. The conditional distribution of $Y$ given $X=x$ lives on the vertical slice at $x$, here $x=0.72$, and is uniform along it.](../figures/prob-04-joint-distributions-conditional-slice.pdf){#fig-prob-conditional-slice}
 
-Rearrangement is the product rule for densities, $f_{X,Y}(x,y)=f_X(x)\,f_{Y\given X}(y\given x)$. Integrating out $x$ is the law of total probability for densities,{{cite:billingsley1995}} (§33, Ex. 33.5)
+Under these joint-density assumptions, rearrangement gives the product rule $f_{X,Y}(x,y)=f_X(x)\,f_{Y\given X}(y\given x)$ almost everywhere. The ratio is used where $0<f_X(x)<\infty$; a conditional-density version can be chosen arbitrarily at the exceptional conditioning values. Integrating out $x$ gives the law of total probability for densities, for almost every $y$,{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 $$
 f_Y(y)=\int f_{Y\given X}(y\given x)\,f_X(x)\,\dd x.
