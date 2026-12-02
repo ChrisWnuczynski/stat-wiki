@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 import sys
-from html import escape, unescape
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -48,12 +48,57 @@ def _attr(attrs, name: str) -> str | None:
     return None
 
 
+class _CaptionText(HTMLParser):
+    """Prose for a table name, without copying a formula's TeX or render tree.
+
+    The cells retain their full accessible maths. Repeating that maths as flat
+    caption text loses its structure (and can duplicate KaTeX's annotation).
+    Keep the surrounding heading/header prose instead.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.stack: list[bool] = []
+        self.skip = 0
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        hidden = (
+            tag in {"math", "script", "style", "annotation"}
+            or bool(_classes(attrs) & {"math", "katex"})
+            or _attr(attrs, "aria-hidden") == "true"
+        )
+        if not self.skip and hidden:
+            self.parts.append(" ")
+        if not self.skip and not hidden:
+            if tag == "img":
+                self.parts.append(_attr(attrs, "alt") or "")
+            elif tag in {"br", "p", "div"}:
+                self.parts.append(" ")
+        if tag not in _VOID:
+            self.stack.append(hidden)
+            self.skip += hidden
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag not in _VOID and self.stack:
+            self.skip -= self.stack.pop()
+            if not self.skip and tag in {"p", "div"}:
+                self.parts.append(" ")
+
+    def handle_startendtag(self, tag: str, attrs) -> None:
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_data(self, data: str) -> None:
+        if not self.skip:
+            self.parts.append(data)
+
+
 def _plain(fragment: str) -> str:
-    text = re.sub(r"<[^>]+>", " ", fragment)
-    text = unescape(text)
-    text = text.replace(r"\(", " ").replace(r"\)", " ").replace(r"\[", " ").replace(r"\]", " ")
-    text = text.replace("$", " ")
-    return re.sub(r"\s+", " ", text).strip()
+    parser = _CaptionText()
+    parser.feed(fragment)
+    parser.close()
+    return re.sub(r"\s+", " ", "".join(parser.parts)).strip()
 
 
 class _Tables(HTMLParser):
@@ -87,13 +132,7 @@ class _Tables(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs) -> None:
         if tag in _VOID:
-            if self.capture is not None and not self.skip:
-                if tag == "br":
-                    self.capture.append(" ")
-                elif tag == "img":
-                    alt = _attr(attrs, "alt")
-                    if alt:
-                        self.capture.append(f" {alt} ")
+            self._add_text(self.get_starttag_text())
             return
         position = self._pos()
         classes = _classes(attrs)
@@ -107,6 +146,7 @@ class _Tables(HTMLParser):
             if is_box:
                 self.infobox.append("")
         if self.capture is not None:
+            self._add_text(self.get_starttag_text())
             self.capture_depth += 1
         elif not self.skip and self.main and tag in _HEADING:
             self.capture = []
@@ -136,13 +176,15 @@ class _Tables(HTMLParser):
         if self.capture is not None:
             self.capture_depth -= 1
             if self.capture_depth == 0:
-                text = re.sub(r"\s+", " ", "".join(self.capture)).strip()
+                text = _plain("".join(self.capture))
                 if self.capture_kind == "heading" and self.main and not self.skip:
                     self.heading = text
                 elif self.capture_kind == "title" and self.infobox:
                     self.infobox[-1] = text
                 self.capture = None
                 self.capture_kind = None
+            else:
+                self._add_text(f"</{tag}>")
         if tag == "div" and self.div_infobox:
             if self.div_infobox.pop() and self.infobox:
                 self.infobox.pop()
@@ -156,13 +198,13 @@ class _Tables(HTMLParser):
         self.handle_endtag(tag)
 
     def handle_data(self, data: str) -> None:
-        self._add_text(data)
+        self._add_text(escape(data))
 
     def handle_entityref(self, name: str) -> None:
-        self._add_text(unescape(f"&{name};"))
+        self._add_text(f"&{name};")
 
     def handle_charref(self, name: str) -> None:
-        self._add_text(unescape(f"&#{name};"))
+        self._add_text(f"&#{name};")
 
 
 def _tag_end(text: str, start: int) -> int:
