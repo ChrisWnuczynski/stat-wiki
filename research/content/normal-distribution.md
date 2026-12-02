@@ -2,7 +2,7 @@
 Its two parameters locate the centre and set the spread. Standardising an observation turns a probability under any member of the family into a probability under the single standard-normal curve.{{cite:siegrist2022_normal_distribution}} (§5.6, “The General Normal Distribution”)
 
 ## Motivating example
-A filling machine aims for 500 g per packet. Model a single packet's weight as a normal random variable with mean 500 g and standard deviation 4 g: the calculation takes the production target as the model mean, which the actual process mean need not equal. A packet below 496 g is then one standard deviation below the mean: $P(X<496)=\Phi(-1)\approx0.1587$. This is a probability for a randomly selected packet under the model, not a guarantee about the fraction in a particular small batch. The model, including its mean, should be checked against the observed weights before using that probability for production decisions.{{cite:siegrist2022_normal_distribution}} (§5.6, “The General Normal Distribution”)
+A filling machine aims for 500 g per packet. Model a single packet's weight as a normal random variable with mean 500 g and standard deviation 4 g: the calculation takes the production target as the model mean, which the actual process mean need not equal. A packet below 496 g is then one standard deviation below the mean: $\mathbb{P}(X<496)=\Phi(-1)\approx0.1587$. This is a probability for a randomly selected packet under the model, not a guarantee about the fraction in a particular small batch. The model, including its mean, should be checked against the observed weights before using that probability for production decisions.{{cite:siegrist2022_normal_distribution}} (§5.6, “The General Normal Distribution”)
 
 ## Definition
 Write $X\sim\operatorname N(\mu,\sigma^2)$, where $X$ is a random variable, $\mu$ is its mean, and $\sigma>0$ is its standard deviation. A realised value is written $x$. The density in the infobox determines probabilities by integration; its height at one value is not the probability of that value. Let $\phi$ and $\Phi$ be the standard-normal density and distribution function. Then $Z=(X-\mu)/\sigma\sim\operatorname N(0,1)$, $F_X(x)=\Phi((x-\mu)/\sigma)$, and the $u$-quantile is $\mu+\sigma\Phi^{-1}(u)$ for $0<u<1$.{{cite:siegrist2022_normal_distribution}} (§5.6, “The General Normal Distribution”)
@@ -46,20 +46,20 @@ A normal model for the observations and a normal approximation for a statistic a
 Suppose two independent measurements each follow $\operatorname N(50,10^2)$. What is the probability that their average exceeds 60? The sum rule gives $\overline X\sim\operatorname N(50,10^2/2)$, so its standard deviation is $10/\sqrt2$. Therefore
 
 $$
-P(\overline X>60)=1-\Phi\!\left(\frac{60-50}{10/\sqrt2}\right)=1-\Phi(\sqrt2)\approx0.07865.
+\mathbb{P}(\overline X>60)=1-\Phi\!\left(\frac{60-50}{10/\sqrt2}\right)=1-\Phi(\sqrt2)\approx0.07865.
 $$
 
 
 The probability is smaller than for one observation because averaging reduces the spread. Independence is sufficient for the variance $10^2/2$ but not required: zero covariance between the two measurements already makes the variance of their sum $10^2+10^2$, and hence the variance of their average $10^2/2$. Independence is retained in this example because the normal law of the average, and with it the tail calculation, does not follow from the two marginal laws and zero covariance alone.{{cite:siegrist2022_normals}} (§6.08, “The One Sample Model”)
 
 ::: {.callout-tip collapse="true" title="Your turn"}
-If four independent measurements follow the same $\operatorname N(50,10^2)$ model, find $P(\overline X>60)$. What changes in the standard deviation?
+If four independent measurements follow the same $\operatorname N(50,10^2)$ model, find $\mathbb{P}(\overline X>60)$. What changes in the standard deviation?
 
-**Answer.** The average has variance $10^2/4$ and standard deviation 5. Thus $P(\overline X>60)=1-\Phi(2)\approx0.02275$. Doubling the number of observations from two to four multiplies the average's standard deviation by $1/\sqrt2$.{{cite:siegrist2022_normals}} (§6.08, “The One Sample Model”)
+**Answer.** The average has variance $10^2/4$ and standard deviation 5. Thus $\mathbb{P}(\overline X>60)=1-\Phi(2)\approx0.02275$. Doubling the number of observations from two to four multiplies the average's standard deviation by $1/\sqrt2$.{{cite:siegrist2022_normals}} (§6.08, “The One Sample Model”)
 :::
 
-Let $X\sim N(10,4)$, so the second parameter is the variance. What is the standard score of 14, and which standard-normal probability equals $P(X\le 14)$?
+Let $X\sim N(10,4)$, so the second parameter is the variance. What is the standard score of 14, and which standard-normal probability equals $\mathbb{P}(X\le 14)$?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-The standard deviation is 2, so the standard score is $(14-10)/2=2$. Therefore $P(X\le 14)=\Phi(2)$.
+The standard deviation is 2, so the standard score is $(14-10)/2=2$. Therefore $\mathbb{P}(X\le 14)=\Phi(2)$.
 :::

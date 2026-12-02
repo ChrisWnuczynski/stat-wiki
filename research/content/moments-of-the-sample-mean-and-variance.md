@@ -4,7 +4,7 @@ A mean computed from a few observations is variable, and a variance computed aft
 ## Statement
 For an iid sample of size $n\ge2$ with mean $\mu$ and finite variance $\sigma^2$, define $\overline X=n^{-1}\sum_iX_i$ and $S^2=(n-1)^{-1}\sum_i(X_i-\overline X)^2$. Then
 $$
-E(\overline X)=\mu,\qquad \operatorname{Var}(\overline X)=\frac{\sigma^2}{n},\qquad E(S^2)=\sigma^2.
+\E(\overline X)=\mu,\qquad \operatorname{Var}(\overline X)=\frac{\sigma^2}{n},\qquad \E(S^2)=\sigma^2.
 $$
 Finite variance is sufficient for these statements. Normality is required for stronger distributional claims such as independence of the sample mean and sample variance in a normal sample.{{cite:grinstead_snell1997}} (§6.2, Thm. 6.9, p. 260; §6.3, Thms. 6.14–6.16, p. 272){{cite:siegrist2022_sample_variance}} (§6.5, “The Standard Sample Variance”)
 
@@ -36,11 +36,11 @@ Unbiasedness is a statement about the average over repeated samples, not about t
 ## Worked example
 Let $X$ take $-1,0,1$ with probabilities $1/4,1/2,1/4$. Then $\mu=0$, $\sigma^2=1/2$, and $\mu_4=1/2$. With $n=2$, direct enumeration of the nine possible ordered sample pairs gives
 $$
-E(\overline X)=0,\quad\operatorname{Var}(\overline X)=1/4,\quad E(S^2)=1/2,\quad\operatorname{Var}(S^2)=3/8.
+\E(\overline X)=0,\quad\operatorname{Var}(\overline X)=1/4,\quad \E(S^2)=1/2,\quad\operatorname{Var}(S^2)=3/8.
 $$
 The biased divisor-two variance has expectation $1/4$. This discrete population confirms that the unbiasedness calculation does not require a continuous or normal model.{{cite:siegrist2022_sample_variance}} (§6.5, sample-variance moment identities)
 
-**Your turn.** At sample size $4$, what are $\operatorname{Var}(\overline X)$ and $E(V_4)$ for this population?
+**Your turn.** At sample size $4$, what are $\operatorname{Var}(\overline X)$ and $\E(V_4)$ for this population?
 
 ::: {.callout-tip collapse="true" title="Answer"}
 They are $(1/2)/4=1/8$ and $(3/4)(1/2)=3/8$, respectively.
