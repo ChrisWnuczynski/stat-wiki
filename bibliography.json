@@ -104,6 +104,59 @@
         "id": "10.1073/pnas.96.12.6745"
       }
     },
+    "altman1998_nnt": {
+      "authors": [
+        "Altman, D. G."
+      ],
+      "year": 1998,
+      "title": "Confidence intervals for the number needed to treat",
+      "kind": "article",
+      "venue": "BMJ",
+      "volume": "317",
+      "issue": "7168",
+      "pages": "1309–1312",
+      "doi": "10.1136/bmj.317.7168.1309",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1136/bmj.317.7168.1309"
+      }
+    },
+    "altman_andersen1999": {
+      "authors": [
+        "Altman, D. G.",
+        "Andersen, P. K."
+      ],
+      "year": 1999,
+      "title": "Calculating the number needed to treat for trials where the outcome is time to an event",
+      "kind": "article",
+      "venue": "BMJ",
+      "volume": "319",
+      "issue": "7223",
+      "pages": "1492–1495",
+      "doi": "10.1136/bmj.319.7223.1492",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1136/bmj.319.7223.1492"
+      }
+    },
+    "altman_deeks2002": {
+      "authors": [
+        "Altman, D. G.",
+        "Deeks, J. J."
+      ],
+      "year": 2002,
+      "title": "Meta-analysis, Simpson's paradox, and the number needed to treat",
+      "kind": "article",
+      "venue": "BMC Medical Research Methodology",
+      "volume": "2",
+      "issue": "1",
+      "pages": "3",
+      "doi": "10.1186/1471-2288-2-3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1186/1471-2288-2-3"
+      }
+    },
     "anastasiou_reinert2020": {
       "authors": [
         "Anastasiou, A.",
@@ -1549,6 +1602,24 @@
       "verification": {
         "source": "archival_url",
         "id": "https://openlibrary.org/authors/OL712611A"
+      }
+    },
+    "cook_sackett1995": {
+      "authors": [
+        "Cook, R. J.",
+        "Sackett, D. L."
+      ],
+      "year": 1995,
+      "title": "The number needed to treat: a clinically useful measure of treatment effect",
+      "kind": "article",
+      "venue": "BMJ",
+      "volume": "310",
+      "issue": "6977",
+      "pages": "452–454",
+      "doi": "10.1136/bmj.310.6977.452",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1136/bmj.310.6977.452"
       }
     },
     "cortes_vapnik1995": {
@@ -9462,6 +9533,25 @@
       "verification": {
         "source": "crossref",
         "id": "10.1017/cbo9780511802256"
+      }
+    },
+    "vancak_goldberg_levine2022": {
+      "authors": [
+        "Vancak, V.",
+        "Goldberg, Y.",
+        "Levine, S. Z."
+      ],
+      "year": 2022,
+      "title": "The number needed to treat adjusted for explanatory variables in regression and survival analysis: Theory and application",
+      "kind": "article",
+      "venue": "Statistics in Medicine",
+      "volume": "41",
+      "issue": "17",
+      "pages": "3299–3320",
+      "doi": "10.1002/sim.9418",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/sim.9418"
       }
     },
     "vanderweele2016": {

@@ -1360,6 +1360,13 @@ ALIASES.update({
     "Mantel-Cox test": "log-rank-test",
     "competing risk": "competing-risks",
     "cumulative incidence function": "competing-risks",
+    "NNT": "number-needed-to-treat",
+    "NNTB": "number-needed-to-treat",
+    "NNTH": "number-needed-to-treat",
+    "NNH": "number-needed-to-treat",
+    "number needed to harm": "number-needed-to-treat",
+    "number needed to treat to benefit": "number-needed-to-treat",
+    "number needed to treat to harm": "number-needed-to-treat",
 })
 
 
@@ -1673,6 +1680,7 @@ LINKS += [
     link(["Cox proportional hazards model", "Cox model", "Cox regression"], "cox-proportional-hazards-model"),
     link(["log-rank test", "Mantel–Cox test", "Mantel-Cox test"], "log-rank-test"),
     link(["competing risks", "competing risk", "cumulative incidence function"], "competing-risks"),
+    link(["number needed to treat", "numbers needed to treat", "number needed to harm", "NNTB", "NNTH"], "number-needed-to-treat"),
 ]
 
 RELATED += [
