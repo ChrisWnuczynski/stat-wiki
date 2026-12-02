@@ -238,6 +238,7 @@ class IncrementalRenderEquivalenceTests(unittest.TestCase):
             "questions",
             "reference",
             "katex",
+            "tools",
             "ask/widget/dist/chunks",
         ):
             (root / folder).mkdir(parents=True, exist_ok=True)
@@ -247,6 +248,9 @@ class IncrementalRenderEquivalenceTests(unittest.TestCase):
             "search_meta.py",
             "share_preview.py",
             "sidebar_share.py",
+            "table_a11y.py",
+            "tools/prerender_math.mjs",
+            "katex_macros.json",
             "styles.css",
             "theme.scss",
             "_theme-head.html",

@@ -758,7 +758,9 @@ def canonicalize_search_and_sitemap(
         # Quarto's Deno writer calls JSON.stringify(docs, undefined, 2) with no trailing newline.
         formatted_search = json.dumps(ordered_entries, ensure_ascii=False, indent=2)
         if formatted_search != raw_search:
-            search_json.write_text(formatted_search, encoding="utf-8")
+            # Quarto writes search.json with LF on every OS; match it so a warm render is
+            # byte-identical to a clean one on Windows too.
+            search_json.write_text(formatted_search, encoding="utf-8", newline="\n")
 
     sitemap_xml = site_dir / "sitemap.xml"
     if sitemap_xml.is_file():
@@ -902,6 +904,7 @@ def prune_deleted_artifacts(
                 search_json.write_text(
                     json.dumps(filtered, ensure_ascii=False, indent=2),
                     encoding="utf-8",
+                    newline="\n",
                 )
                 pruned_any = True
 
