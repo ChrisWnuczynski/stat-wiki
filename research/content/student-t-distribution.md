@@ -4,9 +4,9 @@ Student’s t law is the reference distribution for a normal sample mean when th
 ## Motivating example
 For $\nu=5$ the variance is $5/(5-2)=5/3\approx 1.6667$, against $1$ for a standard normal variable. The two-sided tail is
 $$
-P(|T|>2)=2\,P(T>2)\approx 0.1019.
+\mathbb{P}(|T|>2)=2\,\mathbb{P}(T>2)\approx 0.1019.
 $$
-A standard normal variable has $P(|Z|>2)\approx 0.0455$, less than half the $t_5$ tail. For $\nu=8$ the variance is $8/6=4/3\approx 1.3333$, and the $0.975$ quantile used in a two-sided $95\%$ interval is $2.30600$. The normal quantile $1.95996$ is smaller because it does not pay for an estimated scale.
+A standard normal variable has $\mathbb{P}(|Z|>2)\approx 0.0455$, less than half the $t_5$ tail. For $\nu=8$ the variance is $8/6=4/3\approx 1.3333$, and the $0.975$ quantile used in a two-sided $95\%$ interval is $2.30600$. The normal quantile $1.95996$ is smaller because it does not pay for an estimated scale.
 
 ## Intuition — Estimating the scale thickens the tails
 If the population standard deviation were known, a normal sample mean could be standardised to a standard normal variable. In a small sample the scale is estimated from the same observations, and that extra uncertainty produces a heavier-tailed reference law. Student’s 1908 paper treats the sample as one draw from a population of experiments and asks how to judge a mean when the sample itself is the only guide to the variability. The density is symmetric about zero. Its variance $\nu/(\nu-2)$ exceeds $1$ whenever the variance exists, and it falls toward $1$ only as the degrees of freedom grow.{{cite:student1908}} (pp. 1–2){{cite:dodge2008}} (p. 526)
