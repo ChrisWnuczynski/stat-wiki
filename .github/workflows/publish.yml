@@ -23,7 +23,7 @@ jobs:
   build:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
 
@@ -73,7 +73,30 @@ jobs:
         run: python build_wiki.py
 
       - name: Render the site
-        run: quarto render
+        run: |
+          # Full renders take 79-96 minutes with silent stretches; log elapsed
+          # time every 5 minutes so healthy runs do not look hung.
+          render_start=$(date +%s)
+          (
+            trap 'kill "${sleep_pid:-}" 2>/dev/null || true; exit 0' TERM INT EXIT
+            while true; do
+              sleep 300 </dev/null >/dev/null 2>&1 &
+              sleep_pid=$!
+              wait "${sleep_pid}" || exit 0
+              elapsed_min=$(( ($(date +%s) - render_start) / 60 ))
+              echo "[render-heartbeat] quarto render still running (${elapsed_min}m elapsed)"
+            done
+          ) </dev/null &
+          heartbeat_pid=$!
+          trap 'kill "${heartbeat_pid}" 2>/dev/null || true; wait "${heartbeat_pid}" 2>/dev/null || true' EXIT
+          set +e
+          quarto render
+          render_status=$?
+          set -e
+          kill "${heartbeat_pid}" 2>/dev/null || true
+          wait "${heartbeat_pid}" 2>/dev/null || true
+          trap - EXIT
+          exit "${render_status}"
 
       - id: upload
         uses: actions/upload-pages-artifact@v4
