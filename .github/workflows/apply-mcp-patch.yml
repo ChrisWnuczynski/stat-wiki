@@ -1,0 +1,41 @@
+name: Apply staged MCP patches
+
+on:
+  push:
+    branches:
+      - "gemini/**"
+    paths:
+      - ".mcp-patches/*.patch"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Apply staged patches
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          patches=(.mcp-patches/*.patch)
+          if [ "${#patches[@]}" -eq 0 ]; then
+            echo "No patches to apply."
+            exit 0
+          fi
+          git config user.name "StatWiki-Gemini"
+          git config user.email "noreply@github.com"
+          for p in "${patches[@]}"; do
+            echo "Applying ${p}..."
+            git apply --index --whitespace=error "${p}"
+            git rm -f "${p}"
+          done
+          git commit -m "Apply staged registry patch"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

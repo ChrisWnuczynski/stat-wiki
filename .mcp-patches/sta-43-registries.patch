@@ -1,0 +1,203 @@
+diff --git a/article_leads.json b/article_leads.json
+index 17046ac8..1a5fe62e 100644
+--- a/article_leads.json
++++ b/article_leads.json
+@@ -880,5 +880,6 @@
+   "kaplan-meier-estimator": {"field": "survival analysis", "article": "the", "term": "Kaplan–Meier estimator", "verb": "is", "proper": true, "description": "a nonparametric estimate of the survival function from right-censored data, formed by multiplying conditional survival fractions at observed event times"},
+   "cox-proportional-hazards-model": {"field": "survival analysis", "article": "the", "term": "Cox proportional hazards model", "verb": "is", "proper": true, "description": "a semi-parametric regression model for event times whose coefficients are estimated by partial likelihood, leaving the baseline hazard unspecified"},
+   "log-rank-test": {"field": "survival analysis", "article": "the", "term": "log-rank test", "verb": "is", "description": "a nonparametric test comparing the survival distributions of two or more groups by contrasting observed and expected events at each event time"},
+-  "competing-risks": {"field": "survival analysis", "article": "", "term": "competing risks", "verb": "are", "description": "a setting in which several event types can occur and the first to occur precludes the others"}
++  "competing-risks": {"field": "survival analysis", "article": "", "term": "competing risks", "verb": "are", "description": "a setting in which several event types can occur and the first to occur precludes the others"},
++  "number-needed-to-treat": {"field": "medical statistics and causal inference", "article": "the", "term": "number needed to treat", "verb": "is", "description": "the reciprocal of the absolute risk reduction between two treatments over a stated follow-up period, giving the average number of individuals who must receive the active treatment rather than the comparison condition to prevent one additional adverse outcome"}
+ }
+diff --git a/bibliography.json b/bibliography.json
+index 341bb769..ca159494 100644
+--- a/bibliography.json
++++ b/bibliography.json
+@@ -104,6 +104,59 @@
+         "id": "10.1073/pnas.96.12.6745"
+       }
+     },
++    "altman1998_nnt": {
++      "authors": [
++        "Altman, D. G."
++      ],
++      "year": 1998,
++      "title": "Confidence intervals for the number needed to treat",
++      "kind": "article",
++      "venue": "BMJ",
++      "volume": "317",
++      "issue": "7168",
++      "pages": "1309–1312",
++      "doi": "10.1136/bmj.317.7168.1309",
++      "verification": {
++        "source": "crossref",
++        "id": "10.1136/bmj.317.7168.1309"
++      }
++    },
++    "altman_andersen1999": {
++      "authors": [
++        "Altman, D. G.",
++        "Andersen, P. K."
++      ],
++      "year": 1999,
++      "title": "Calculating the number needed to treat for trials where the outcome is time to an event",
++      "kind": "article",
++      "venue": "BMJ",
++      "volume": "319",
++      "issue": "7223",
++      "pages": "1492–1495",
++      "doi": "10.1136/bmj.319.7223.1492",
++      "verification": {
++        "source": "crossref",
++        "id": "10.1136/bmj.319.7223.1492"
++      }
++    },
++    "altman_deeks2002": {
++      "authors": [
++        "Altman, D. G.",
++        "Deeks, J. J."
++      ],
++      "year": 2002,
++      "title": "Meta-analysis, Simpson's paradox, and the number needed to treat",
++      "kind": "article",
++      "venue": "BMC Medical Research Methodology",
++      "volume": "2",
++      "issue": "1",
++      "pages": "3",
++      "doi": "10.1186/1471-2288-2-3",
++      "verification": {
++        "source": "crossref",
++        "id": "10.1186/1471-2288-2-3"
++      }
++    },
+     "anastasiou_reinert2020": {
+       "authors": [
+         "Anastasiou, A.",
+@@ -1551,6 +1604,24 @@
+         "id": "https://openlibrary.org/authors/OL712611A"
+       }
+     },
++    "cook_sackett1995": {
++      "authors": [
++        "Cook, R. J.",
++        "Sackett, D. L."
++      ],
++      "year": 1995,
++      "title": "The number needed to treat: a clinically useful measure of treatment effect",
++      "kind": "article",
++      "venue": "BMJ",
++      "volume": "310",
++      "issue": "6977",
++      "pages": "452–454",
++      "doi": "10.1136/bmj.310.6977.452",
++      "verification": {
++        "source": "crossref",
++        "id": "10.1136/bmj.310.6977.452"
++      }
++    },
+     "cortes_vapnik1995": {
+       "authors": [
+         "Cortes, C.",
+@@ -9464,6 +9535,25 @@
+         "id": "10.1017/cbo9780511802256"
+       }
+     },
++    "vancak_goldberg_levine2022": {
++      "authors": [
++        "Vancak, V.",
++        "Goldberg, Y.",
++        "Levine, S. Z."
++      ],
++      "year": 2022,
++      "title": "The number needed to treat adjusted for explanatory variables in regression and survival analysis: Theory and application",
++      "kind": "article",
++      "venue": "Statistics in Medicine",
++      "volume": "41",
++      "issue": "17",
++      "pages": "3299–3320",
++      "doi": "10.1002/sim.9418",
++      "verification": {
++        "source": "crossref",
++        "id": "10.1002/sim.9418"
++      }
++    },
+     "vanderweele2016": {
+       "authors": [
+         "VanderWeele, T. J."
+diff --git a/citations.py b/citations.py
+index 0ec273d7..37e474c4 100644
+--- a/citations.py
++++ b/citations.py
+@@ -2014,6 +2014,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
+  (('cox-proportional-hazards-model',), ('cox1972', 'james_islr2021', 'rocke2021', 'schoenfeld1982', 'austin2020', 'survival_coxzph')),
+  (('log-rank-test',), ('bland_altman2004', 'james_islr2021', 'peto_peto1972', 'cox1972')),
+  (('competing-risks',), ('austin_lee_fine2016', 'zhang2017', 'coemans2022', 'fine_gray1999', 'aalen_johansen1977', 'cox1972', 'kaplan_meier1958')),
++ (('number-needed-to-treat',), ('cook_sackett1995', 'altman1998_nnt', 'altman_andersen1999', 'altman_deeks2002', 'vancak_goldberg_levine2022', 'hernan_robins2020', 'dodge2008')),
+ ]
+ 
+ ARTICLE_REFS: dict[str, tuple[str, ...]] = {
+diff --git a/graph/ids.json b/graph/ids.json
+index 37961c1f..8b2521cd 100644
+--- a/graph/ids.json
++++ b/graph/ids.json
+@@ -2115,6 +2115,7 @@
+     "article:null-and-alternative-hypotheses": "article",
+     "article:null-deviance": "article",
+     "article:null-distribution-of-hotelling-s": "article",
++    "article:number-needed-to-treat": "article",
+     "article:observational-study": "article",
+     "article:observed-and-expected-counts": "article",
+     "article:odds": "article",
+diff --git a/research/baseline.json b/research/baseline.json
+index ed15b501..94e4a60c 100644
+--- a/research/baseline.json
++++ b/research/baseline.json
+@@ -3526,5 +3526,9 @@
+   "competing-risks": {
+     "words": 5546,
+     "figures": 0
++  },
++  "number-needed-to-treat": {
++    "words": 7775,
++    "figures": 0
+   }
+ }
+diff --git a/topic_hubs.py b/topic_hubs.py
+index 73ff5d91..7abf14a3 100644
+--- a/topic_hubs.py
++++ b/topic_hubs.py
+@@ -266,6 +266,7 @@ STANDALONE: list[dict[str, str]] = [
+     {"slug": "cox-proportional-hazards-model", "term": "Cox proportional hazards model", "field": "survival analysis", "article": "the", "verb": "is", "description": "a semi-parametric regression model for event times whose coefficients are estimated by partial likelihood, leaving the baseline hazard unspecified", "topic": "Statistical inference"},
+     {"slug": "log-rank-test", "term": "Log-rank test", "field": "survival analysis", "article": "the", "verb": "is", "description": "a nonparametric test comparing the survival distributions of two or more groups by contrasting observed and expected events at each event time", "topic": "Statistical inference"},
+     {"slug": "competing-risks", "term": "Competing risks", "field": "survival analysis", "article": "", "verb": "are", "description": "a setting in which several event types can occur and the first to occur precludes the others", "topic": "Statistical inference"},
++    {"slug": "number-needed-to-treat", "term": "Number needed to treat", "field": "medical statistics and causal inference", "article": "the", "verb": "is", "description": "the reciprocal of the absolute risk reduction between two treatments over a stated follow-up period, giving the average number of individuals who must receive the active treatment rather than the comparison condition to prevent one additional adverse outcome", "topic": "Statistical inference"},
+ ]
+ 
+ 
+diff --git a/topics.py b/topics.py
+index e2ab3925..cd57e70b 100644
+--- a/topics.py
++++ b/topics.py
+@@ -1360,6 +1360,13 @@ ALIASES.update({
+     "Mantel-Cox test": "log-rank-test",
+     "competing risk": "competing-risks",
+     "cumulative incidence function": "competing-risks",
++    "NNT": "number-needed-to-treat",
++    "NNTB": "number-needed-to-treat",
++    "NNTH": "number-needed-to-treat",
++    "NNH": "number-needed-to-treat",
++    "number needed to harm": "number-needed-to-treat",
++    "number needed to treat to benefit": "number-needed-to-treat",
++    "number needed to treat to harm": "number-needed-to-treat",
+ })
+ 
+ 
+@@ -1673,6 +1680,7 @@ LINKS += [
+     link(["Cox proportional hazards model", "Cox model", "Cox regression"], "cox-proportional-hazards-model"),
+     link(["log-rank test", "Mantel–Cox test", "Mantel-Cox test"], "log-rank-test"),
+     link(["competing risks", "competing risk", "cumulative incidence function"], "competing-risks"),
++    link(["number needed to treat", "numbers needed to treat", "number needed to harm", "NNTB", "NNTH"], "number-needed-to-treat"),
+ ]
+ 
+ RELATED += [
