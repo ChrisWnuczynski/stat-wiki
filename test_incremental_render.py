@@ -530,6 +530,34 @@ format:
 
             self._assert_equivalent_to_clean_render(proj, scratch)
 
+    def test_index_rerender_keeps_single_home_sitemap_loc(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            outer = Path(tmp)
+            proj = outer / "wiki"
+            scratch = outer / "scratch"
+            scratch.mkdir()
+            self._create_mini_statwiki(proj)
+            self.assertEqual(ir.run_incremental_render(proj)["mode"], "full")
+
+            # Post-render rewrites the home <loc> to "/", so Quarto's incremental sitemap
+            # update cannot match it and appends another home entry on each index.qmd render.
+            home = "https://www.statwiki.io/"
+            index_qmd = proj / "index.qmd"
+            for i in range(2):
+                index_qmd.write_text(
+                    index_qmd.read_text(encoding="utf-8") + f"\nHome-page edit {i}.\n",
+                    encoding="utf-8",
+                )
+                if i == 1:
+                    beta = proj / "articles/beta.qmd"
+                    beta.write_text(beta.read_text(encoding="utf-8") + "\nBeta edit.\n", encoding="utf-8")
+                s = ir.run_incremental_render(proj)
+                self.assertEqual(s["mode"], "incremental")
+                self.assertIn("index.qmd", s["rendered_qmds"])
+                locs = _sitemap_locs((proj / "_site" / "sitemap.xml").read_text(encoding="utf-8"))
+                self.assertEqual(locs.count(home), 1, f"duplicate home loc after index edit {i}")
+                self._assert_equivalent_to_clean_render(proj, scratch)
+
     def test_clean_vs_warm_equivalence_across_modes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             outer = Path(tmp)
