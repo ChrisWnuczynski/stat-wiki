@@ -266,6 +266,7 @@ STANDALONE: list[dict[str, str]] = [
     {"slug": "cox-proportional-hazards-model", "term": "Cox proportional hazards model", "field": "survival analysis", "article": "the", "verb": "is", "description": "a semi-parametric regression model for event times whose coefficients are estimated by partial likelihood, leaving the baseline hazard unspecified", "topic": "Statistical inference"},
     {"slug": "log-rank-test", "term": "Log-rank test", "field": "survival analysis", "article": "the", "verb": "is", "description": "a nonparametric test comparing the survival distributions of two or more groups by contrasting observed and expected events at each event time", "topic": "Statistical inference"},
     {"slug": "competing-risks", "term": "Competing risks", "field": "survival analysis", "article": "", "verb": "are", "description": "a setting in which several event types can occur and the first to occur precludes the others", "topic": "Statistical inference"},
+    {"slug": "number-needed-to-treat", "term": "Number needed to treat", "field": "medical statistics and causal inference", "article": "the", "verb": "is", "description": "the reciprocal of the absolute risk reduction between two treatments over a stated follow-up period, giving the average number of individuals who must receive the active treatment rather than the comparison condition to prevent one additional adverse outcome", "topic": "Statistical inference"},
 ]
 
 

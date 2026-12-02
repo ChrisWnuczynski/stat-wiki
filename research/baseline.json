@@ -3526,5 +3526,9 @@
   "competing-risks": {
     "words": 5546,
     "figures": 0
+  },
+  "number-needed-to-treat": {
+    "words": 7775,
+    "figures": 0
   }
 }

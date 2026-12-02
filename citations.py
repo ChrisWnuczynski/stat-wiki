@@ -2014,6 +2014,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('cox-proportional-hazards-model',), ('cox1972', 'james_islr2021', 'rocke2021', 'schoenfeld1982', 'austin2020', 'survival_coxzph')),
  (('log-rank-test',), ('bland_altman2004', 'james_islr2021', 'peto_peto1972', 'cox1972')),
  (('competing-risks',), ('austin_lee_fine2016', 'zhang2017', 'coemans2022', 'fine_gray1999', 'aalen_johansen1977', 'cox1972', 'kaplan_meier1958')),
+ (('number-needed-to-treat',), ('cook_sackett1995', 'altman1998_nnt', 'altman_andersen1999', 'altman_deeks2002', 'vancak_goldberg_levine2022', 'hernan_robins2020', 'dodge2008')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {
