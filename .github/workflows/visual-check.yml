@@ -1,0 +1,201 @@
+# Run the rendered visual check against the built _site after a main publish.
+#
+# "Build and publish" is the workflow name in publish.yml. workflow_run
+# matches that name, not the file name. Renaming "Build and publish" stops
+# this workflow from running.
+#
+# workflow_run only fires for a workflow file on the default branch, so a
+# pull request cannot exercise that trigger directly. workflow_dispatch lets
+# you run a check on demand against the latest successful main publish (or a
+# specific Build and publish run ID).
+name: Post-publish visual check
+
+on:
+  workflow_run:
+    workflows: ["Build and publish"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Optional Build and publish run ID (defaults to latest successful main run)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+# Only check the latest publish; no external state is written, so a newer
+# main publish can safely supersede an in-flight check.
+concurrency:
+  group: statwiki-visual-check
+  cancel-in-progress: true
+
+jobs:
+  visual-check:
+    # Pull-request runs of "Build and publish" do not render _site or upload
+    # the github-pages artifact. Run only after a successful main publish, or
+    # when started manually via workflow_dispatch.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Resolve Build and publish run
+        id: resolve
+        uses: actions/github-script@v8
+        env:
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const repository = `${owner}/${repo}`;
+            const workflowPath = '.github/workflows/publish.yml';
+            const { data: workflow } = await github.rest.actions.getWorkflow({
+              owner, repo, workflow_id: 'publish.yml',
+            });
+            if (workflow.path !== workflowPath || !Number.isSafeInteger(workflow.id)) {
+              throw new Error('Could not identify publish.yml.');
+            }
+            const requested = (process.env.INPUT_RUN_ID || '').trim();
+            function runId(value) {
+              const text = String(value);
+              if (!/^[1-9][0-9]*$/.test(text) || !Number.isSafeInteger(Number(text))) {
+                throw new Error('Run ID must be a positive safe integer.');
+              }
+              return Number(text);
+            }
+            class UnavailablePublish extends Error {}
+            async function validate(id) {
+              const { data: run } = await github.rest.actions.getWorkflowRun({owner, repo, run_id: id});
+              if (run.id !== id || run.workflow_id !== workflow.id || run.path !== workflowPath ||
+                  run.repository?.full_name !== repository || run.head_repository?.full_name !== repository ||
+                  run.head_branch !== 'main' || run.status !== 'completed' || run.conclusion !== 'success' ||
+                  !['push', 'workflow_dispatch'].includes(run.event) || !/^[0-9a-f]{40}$/.test(run.head_sha || '')) {
+                throw new UnavailablePublish(`Run ${id} is not a completed successful same-repository main publish.`);
+              }
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner, repo, run_id: id, per_page: 100,
+              });
+              const available = artifacts.filter(artifact => artifact.name === 'github-pages' &&
+                artifact.expired === false && Date.parse(artifact.expires_at) > Date.now() &&
+                Number.isSafeInteger(artifact.id) && artifact.id > 0 && artifact.size_in_bytes > 0 &&
+                artifact.workflow_run?.id === id && artifact.workflow_run?.head_sha === run.head_sha);
+              if (available.length !== 1) {
+                throw new UnavailablePublish(`Run ${id} must have exactly one available github-pages artifact.`);
+              }
+              return {run, artifact: available[0]};
+            }
+            let selected;
+            if (context.eventName === 'workflow_run') {
+              selected = await validate(runId(context.payload.workflow_run.id));
+            } else if (context.eventName === 'workflow_dispatch' && requested) {
+              selected = await validate(runId(requested));
+            } else if (context.eventName === 'workflow_dispatch') {
+              // Walk older runs when the newest run's short-lived Pages artifact has expired.
+              for await (const { data } of github.paginate.iterator(github.rest.actions.listWorkflowRuns, {
+                owner, repo, workflow_id: workflow.id, branch: 'main', status: 'success', per_page: 100,
+              })) {
+                for (const candidate of data.workflow_runs) {
+                  try {
+                    selected = await validate(runId(candidate.id));
+                    break;
+                  } catch (error) {
+                    // Authentication, rate limits and server errors must not silently select stale data.
+                    if (!(error instanceof UnavailablePublish) && ![404, 410].includes(error.status)) throw error;
+                    core.info(`Skipping run ${candidate.id}: ${error.message}`);
+                  }
+                }
+                if (selected) break;
+              }
+            } else {
+              throw new Error(`Unsupported event: ${context.eventName}`);
+            }
+            if (!selected) throw new Error('No successful main publish with an available Pages artifact.');
+            core.info(`Checking publish run ${selected.run.id} (site SHA ${selected.run.head_sha}, artifact ${selected.artifact.id})`);
+            core.setOutput('run_id', String(selected.run.id));
+            core.setOutput('site_sha', selected.run.head_sha);
+            core.setOutput('artifact_id', String(selected.artifact.id));
+
+      - uses: actions/checkout@v5
+        with:
+          # The checker belongs to this reviewed workflow revision, independently
+          # of the selected site's SHA (which may predate --report support).
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - name: Download built Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.resolve.outputs.run_id }}
+          artifact-ids: ${{ steps.resolve.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/pages-artifact
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Extract built _site
+        run: |
+          set -euo pipefail
+          mkdir -p "${{ runner.temp }}/visual-site"
+          python - <<'PYTHON'
+          import os
+          import tarfile
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          with tarfile.open(root / 'pages-artifact/artifact.tar') as archive:
+              archive.extractall(root / 'visual-site', filter='data')
+          PYTHON
+          if [[ ! -f "${{ runner.temp }}/visual-site/index.html" ]]; then
+            echo "::error::Extracted github-pages artifact did not contain _site/index.html"
+            exit 1
+          fi
+
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run visual check on built _site
+        run: |
+          python tools/visual_check.py \
+            --site "${{ runner.temp }}/visual-site" \
+            --screenshots "${{ runner.temp }}/visual-screenshots" \
+            --report "${{ runner.temp }}/visual-report.md"
+
+      - name: Publish job summary
+        if: always()
+        env:
+          CHECKER_SHA: ${{ github.workflow_sha }}
+          SITE_SHA: ${{ steps.resolve.outputs.site_sha }}
+          PUBLISH_RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          ARTIFACT_ID: ${{ steps.resolve.outputs.artifact_id }}
+        run: |
+          printf 'Checker SHA: `%s`\n\nSite SHA: `%s` — publish run `%s`, artifact `%s`\n\n' \
+            "$CHECKER_SHA" "$SITE_SHA" "$PUBLISH_RUN_ID" "$ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "${{ runner.temp }}/visual-report.md" ]]; then
+            cat "${{ runner.temp }}/visual-report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload visual check report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-results
+          path: |
+            ${{ runner.temp }}/visual-report.md
+            ${{ runner.temp }}/visual-screenshots
+          if-no-files-found: ignore
+          retention-days: 14

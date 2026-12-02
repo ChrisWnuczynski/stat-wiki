@@ -61,11 +61,11 @@ A significant $F$ says the means are not all equal; it does not say which ones d
 ::: {#def-bonferroni-correction .definition}
 ## Bonferroni correction
 
-To make $m$ comparisons with a familywise error rate of at most $\alpha$, run each at level $\alpha/m$. Equivalently, multiply each $p$-value by $m$, capping at 1.
+To make $m$ comparisons with a familywise error rate of at most $\alpha$, run each at level $\alpha/m$, using tests whose rejection probability under any true null hypothesis is at most that level. Count every comparison that could produce a reported rejection, including those considered before data-based selection. Equivalently, multiply each valid $p$-value by $m$, capping at 1.
 
 :::
 
-The correction works because the probability that at least one of $m$ events occurs is at most the sum of their probabilities. This bound applies without assuming that the comparison tests are independent of one another. It is simple and always valid, but conservative when $m$ is large. [Tukey intervals](inf-07-anova.qmd#def-tukey-intervals), built for all pairwise differences of means, are sharper. For the cold sores, Tukey's method at familywise level $0.05$ separates only one pair: placebo against treatment 3, with difference $3.17$ days and 95% simultaneous interval $(0.57,\ 5.76)$. The Bonferroni version agrees: the $t$ statistic for that pair is $3.59$, beyond the corrected critical value $t_{25;\,1-0.05/20}=3.08$, and no other pair passes.
+The correction works because the probability of at least one true-null rejection is at most the sum of the true-null rejection probabilities, which is at most $m(\alpha/m)=\alpha$ under these conditions. This bound does not require independent tests. Counting only a data-selected subset can break the guarantee: selecting the smaller of two independent true-null uniform $p$-values and then using $m=1$ rejects with probability $1-0.95^2=0.0975$ at nominal level $0.05$. The gap between the sum and the probability of their union comes from overlap among true-null rejection events. The correction can also be conservative when individual tests are conservative or some null hypotheses are false; $m$ alone does not determine the conservatism. [Tukey intervals](inf-07-anova.qmd#def-tukey-intervals), built for all pairwise differences of means, are sharper. For the cold sores, Tukey's method at familywise level $0.05$ separates only one pair: placebo against treatment 3, with difference $3.17$ days and 95% simultaneous interval $(0.57,\ 5.76)$. The Bonferroni version agrees: the $t$ statistic for that pair is $3.59$, beyond the corrected critical value $t_{25;\,1-0.05/20}=3.08$, and no other pair passes.
 
 ```r
 TukeyHSD(aov(times ~ treatment, data = coldsore))

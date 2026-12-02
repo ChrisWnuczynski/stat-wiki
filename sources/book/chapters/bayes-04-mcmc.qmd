@@ -232,7 +232,7 @@ $$
 $$
 
 
- where $B$ is the number of discarded iterations. Because the draws are dependent, $L$ correlated draws contain less information than $L$ independent draws. Autocorrelation, trace plots, multiple chains, and effective sample size are therefore part of a serious analysis.
+ where $B$ is the number of discarded iterations. Positive serial dependence often reduces Monte Carlo precision relative to the same number of independent posterior draws, but dependence alone does not imply a loss of precision. For a stationary chain, the variance of a Monte Carlo average and its effective sample size depend on the quantity being averaged (here $\mu$) and its autocovariances; negative serial correlation can improve precision. Autocorrelation, trace plots, multiple chains, and effective sample size are therefore part of a serious analysis.
 
 :::
 

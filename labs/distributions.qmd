@@ -7,7 +7,7 @@ A named distribution is a formula for chance. The probability mass function, for
 
 ## What this page investigates
 
-How the mass or density and the distribution function move when a parameter moves. The family and its parameters are the controls. The curves use the parameterisation on the distribution articles.
+How the mass or density and the distribution function move when a parameter moves. The family and its parameters are the controls. The curves use the parameterisation on the distribution articles. For Uniform, choose the lower endpoint $a$ and a strictly positive width $w$; the upper endpoint is $b = a + w$. Its controls start at $a = 0$ and $w = 1$, giving Uniform on $[0, 1]$.
 
 ## Predict first
 
