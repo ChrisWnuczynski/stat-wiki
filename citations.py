@@ -2016,6 +2016,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('competing-risks',), ('austin_lee_fine2016', 'zhang2017', 'coemans2022', 'fine_gray1999', 'aalen_johansen1977', 'cox1972', 'kaplan_meier1958')),
  (('number-needed-to-treat',), ('cook_sackett1995', 'altman1998_nnt', 'altman_andersen1999', 'altman_deeks2002', 'vancak_goldberg_levine2022', 'hernan_robins2020', 'dodge2008')),
  (('rao-score-test',), ('rao1948', 'engle1984', 'lehmann_romano2005', 'white1982', 'agresti_coull1998', 'agresti_ryu2010', 'dodge2008')),
+ (('fieller-confidence-sets',), ('von_luxburg_franz2009', 'hwang1995_fieller', 'cox2006_inference', 'piegorsch_bailer2005', 'christensen2011_plane', 'briggs_obrien_blackhouse2002')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

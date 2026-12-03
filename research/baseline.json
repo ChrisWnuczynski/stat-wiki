@@ -3534,5 +3534,9 @@
   "rao-score-test": {
     "words": 9619,
     "figures": 0
+  },
+  "fieller-confidence-sets": {
+    "words": 10617,
+    "figures": 0
   }
 }
