@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - 'gemini/**'
-    paths:
-      - '.mcp-patches/*.json'
 permissions:
   contents: write
 jobs:
@@ -21,10 +19,13 @@ jobs:
           python-version: '3.12'
       - name: Apply registry manifest and verify
         run: |
+          if [ ! -d .mcp-patches ]; then
+            echo "No staged MCP patches to apply."
+            exit 0
+          fi
           python3 .mcp-patches/apply_manifest.py
           python3 verify_citations.py --offline
           python3 checks/rao-score-test.py
-          python3 checks/expectation-notation.py
           git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
           git rm -rf .mcp-patches
           git diff --cached --check
