@@ -3538,5 +3538,9 @@
   "fieller-confidence-sets": {
     "words": 10617,
     "figures": 0
+  },
+  "roc-curves-and-auc": {
+    "words": 9858,
+    "figures": 0
   }
 }

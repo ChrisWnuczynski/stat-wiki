@@ -140,6 +140,23 @@
         "id": "10.1073/pnas.96.12.6745"
       }
     },
+    "alonzo2014_verification": {
+      "authors": [
+        "Alonzo, T. A."
+      ],
+      "year": 2014,
+      "title": "Verification Bias—Impact and Methods for Correction When Assessing Accuracy of Diagnostic Tests",
+      "kind": "article",
+      "venue": "REVSTAT–Statistical Journal",
+      "volume": "12",
+      "issue": "1",
+      "pages": "67–83",
+      "url": "https://www.ine.pt/revstat/pdf/rs140104.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.ine.pt/revstat/pdf/rs140104.pdf"
+      }
+    },
     "altman1998_nnt": {
       "authors": [
         "Altman, D. G."
@@ -1592,6 +1609,23 @@
         "id": "https://hastie.su.domains/public/Papers/sda_resubm_daniela-final.pdf"
       }
     },
+    "cleves2002_roc": {
+      "authors": [
+        "Cleves, M. A."
+      ],
+      "year": 2002,
+      "title": "Comparative Assessment of Three Common Algorithms for Estimating the Variance of the Area under the Nonparametric Receiver Operating Characteristic Curve",
+      "kind": "article",
+      "venue": "The Stata Journal",
+      "volume": "2",
+      "issue": "3",
+      "pages": "280–289",
+      "doi": "10.1177/1536867x0200200304",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1177/1536867x0200200304"
+      }
+    },
     "clifford1990_hc": {
       "authors": [
         "Clifford, P."
@@ -1869,6 +1903,23 @@
       "verification": {
         "source": "archival_url",
         "id": "https://www.stat.purdue.edu/~dasgupta/expfamily.pdf"
+      }
+    },
+    "davis_goadrich2006": {
+      "authors": [
+        "Davis, J.",
+        "Goadrich, M."
+      ],
+      "year": 2006,
+      "title": "The relationship between Precision-Recall and ROC curves",
+      "kind": "incollection",
+      "venue": "Proceedings of the 23rd International Conference on Machine Learning (ICML '06)",
+      "publisher": "ACM Press",
+      "pages": "233–240",
+      "doi": "10.1145/1143844.1143874",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1145/1143844.1143874"
       }
     },
     "davison2003": {
@@ -3529,6 +3580,26 @@
         "id": "/works/OL3261782W"
       }
     },
+    "goncalves2014_roc": {
+      "authors": [
+        "Gonçalves, L.",
+        "Subtil, A.",
+        "Oliveira, M. R.",
+        "de Zea Bermudez, P."
+      ],
+      "year": 2014,
+      "title": "ROC Curve Estimation: An Overview",
+      "kind": "article",
+      "venue": "REVSTAT–Statistical Journal",
+      "volume": "12",
+      "issue": "1",
+      "pages": "1–20",
+      "url": "https://www.ine.pt/revstat/pdf/rs140101.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.ine.pt/revstat/pdf/rs140101.pdf"
+      }
+    },
     "goodfellow_bengio_courville2016": {
       "authors": [
         "Goodfellow, I.",
@@ -3752,6 +3823,24 @@
       "verification": {
         "source": "crossref",
         "id": "10.1214/aoms/1177730032"
+      }
+    },
+    "hanley_mcneil1982": {
+      "authors": [
+        "Hanley, J. A.",
+        "McNeil, B. J."
+      ],
+      "year": 1982,
+      "title": "The meaning and use of the area under a receiver operating characteristic (ROC) curve",
+      "kind": "article",
+      "venue": "Radiology",
+      "volume": "143",
+      "issue": "1",
+      "pages": "29–36",
+      "doi": "10.1148/radiology.143.1.7063747",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1148/radiology.143.1.7063747"
       }
     },
     "hannay2019_statsdata": {
@@ -6906,6 +6995,25 @@
         "id": "10.1023/a:1008981510081"
       }
     },
+    "pepe_longton_janes2009": {
+      "authors": [
+        "Pepe, M. S.",
+        "Longton, G.",
+        "Janes, H."
+      ],
+      "year": 2009,
+      "title": "Estimation and Comparison of Receiver Operating Characteristic Curves",
+      "kind": "article",
+      "venue": "The Stata Journal",
+      "volume": "9",
+      "issue": "1",
+      "pages": "1–16",
+      "doi": "10.1177/1536867x0900900101",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1177/1536867x0900900101"
+      }
+    },
     "phipson_smyth2010": {
       "authors": [
         "Phipson, B.",
@@ -9198,6 +9306,20 @@
       "verification": {
         "source": "archival_url",
         "id": "https://web.stanford.edu/class/stats305c/lectures/Hotelling_T2.html"
+      }
+    },
+    "stata_roccomp2025": {
+      "authors": [
+        "StataCorp"
+      ],
+      "year": 2025,
+      "title": "Stata 19 Base Reference Manual: roccomp — Tests of equality of ROC areas",
+      "kind": "book",
+      "publisher": "Stata Press",
+      "url": "https://www.stata.com/manuals/rroccomp.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.stata.com/manuals/rroccomp.pdf"
       }
     },
     "statistics_canada2003_survey": {
