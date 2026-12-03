@@ -1384,6 +1384,19 @@ ALIASES.update({
     "Fieller theorem": "fieller-confidence-sets",
     "Fieller–Creasy problem": "fieller-confidence-sets",
     "Fieller-Creasy problem": "fieller-confidence-sets",
+    "ROC curve": "roc-curves-and-auc",
+    "ROC curves": "roc-curves-and-auc",
+    "receiver operating characteristic": "roc-curves-and-auc",
+    "receiver operating characteristic curve": "roc-curves-and-auc",
+    "AUC": "roc-curves-and-auc",
+    "AUROC": "roc-curves-and-auc",
+    "area under the ROC curve": "roc-curves-and-auc",
+    "area under the curve": "roc-curves-and-auc",
+    "c-statistic": "roc-curves-and-auc",
+    "concordance statistic": "roc-curves-and-auc",
+    "Youden's J": "roc-curves-and-auc",
+    "Youden's index": "roc-curves-and-auc",
+    "Youden index": "roc-curves-and-auc",
 })
 
 
@@ -1700,6 +1713,7 @@ LINKS += [
     link(["number needed to treat", "numbers needed to treat", "number needed to harm", "NNTB", "NNTH"], "number-needed-to-treat"),
     link(["Rao score test", "Rao's score test", "score test", "score tests", "Lagrange multiplier test", "Lagrange multiplier tests", "LM test"], "rao-score-test"),
     link(["Fieller confidence sets", "Fieller confidence set", "Fieller confidence intervals", "Fieller confidence interval", "Fieller's theorem", "Fieller interval", "Fieller intervals"], "fieller-confidence-sets"),
+    link(["ROC curves and AUC", "ROC curve", "ROC curves", "receiver operating characteristic curve", "receiver operating characteristic", "area under the ROC curve", "AUROC", "Youden's index", "Youden's J"], "roc-curves-and-auc"),
 ]
 
 RELATED += [
@@ -1905,8 +1919,8 @@ SEARCH_SHORTHANDS: dict[str, str] = {
     "tpr": "articles/sensitivity-and-specificity.html",
     "fpr": "articles/sensitivity-and-specificity.html",
     "sensitivity": "articles/sensitivity-and-specificity.html",
-    "roc": "notes/sl-10-logistic-regression.html#s-interpretation-and-the-decision-boundary",
-    "roc curve": "notes/sl-10-logistic-regression.html#s-interpretation-and-the-decision-boundary",
+    "roc": "articles/roc-curves-and-auc.html",
+    "roc curve": "articles/roc-curves-and-auc.html",
     # Hyphen, distribution, and test variants
     "pvalue": "articles/p-value.html",
     "p-value": "articles/p-value.html",
