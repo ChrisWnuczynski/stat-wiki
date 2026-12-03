@@ -1222,7 +1222,7 @@ export function rankDocuments(docs, query, meta = null) {
 // conversational questions ("what is a p value"), comparisons ("mean vs median"),
 // and disambiguations ("mean", "kernel") always appear in the live dropdown
 // even when Fuse.js returns 0 results or misses the canonical target.
-const SKIP_LINK_PREFIX = /^\s*Skip to main content(?:\s+|$)/;
+const SKIP_LINK_PREFIX = /^\s*Skip to main content(?:\n\s*|$)/;
 
 function cleanIndexDocs(list) {
   if (!Array.isArray(list) || !list.length) return [];

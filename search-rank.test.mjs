@@ -1050,3 +1050,24 @@ test("documentsFromIndex and Quarto autocomplete strip leading Skip to main cont
   assert.match(augmented[0].text, /^Press Enter in the search box/);
 });
 
+test("documentsFromIndex keeps real prose that begins with the label words", () => {
+  const raw = [
+    {
+      objectID: "articles/accessibility.html",
+      href: "articles/accessibility.html",
+      title: "Keyboard navigation",
+      section: "",
+      text: "Skip to main content\nSkip to main content is a visible label for keyboard users.",
+    },
+  ];
+
+  const cleaned = documentsFromIndex(raw);
+  assert.equal(cleaned.length, 1);
+  assert.equal(cleaned[0].text, "Skip to main content is a visible label for keyboard users.");
+
+  // Reading the already-clean record again must not strip the prose.
+  const again = documentsFromIndex(cleaned);
+  assert.equal(again.length, 1);
+  assert.equal(again[0].text, "Skip to main content is a visible label for keyboard users.");
+});
+

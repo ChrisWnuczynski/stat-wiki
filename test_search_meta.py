@@ -104,6 +104,62 @@ class SearchIndexSkipLinkTests(unittest.TestCase):
             self.assertEqual(search_meta.clean_search_index(site), 0)
             self.assertEqual(search_path.read_text(encoding="utf-8"), saved)
 
+    def test_clean_search_index_preserves_prose_that_begins_with_label_words(self) -> None:
+        # Regression (PR #284 fix round): the injected label is followed by a
+        # newline or ends the text; real prose that merely begins with the
+        # same words is not chrome and must survive, both when it follows
+        # injected chrome and when the already-clean index is read again.
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            rows = [
+                {
+                    "objectID": "articles/accessibility.html",
+                    "href": "articles/accessibility.html",
+                    "title": "Keyboard navigation",
+                    "section": "",
+                    "text": "Skip to main content\nSkip to main content is a visible label for keyboard users.",
+                }
+            ]
+            search_path = site / "search.json"
+            search_path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+
+            changed = search_meta.clean_search_index(site)
+            self.assertEqual(changed, 1)
+            cleaned = json.loads(search_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                cleaned[0]["text"],
+                "Skip to main content is a visible label for keyboard users.",
+            )
+            # Already clean: a second pass changes nothing and the
+            # still-begins-with guard does not abort on the prose.
+            self.assertEqual(search_meta.clean_search_index(site), 0)
+            self.assertEqual(
+                search_meta.strip_skip_link_text(
+                    "Skip to main content is a visible label for keyboard users."
+                ),
+                "Skip to main content is a visible label for keyboard users.",
+            )
+
+    def test_redirect_stub_pages_are_left_byte_identical(self) -> None:
+        # Regression (PR #284 fix round): a build_wiki redirect stub carries
+        # both "<title>Redirect</title>" and "var redirects", and
+        # search_meta.main() must skip it entirely — no description rewrite.
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            stub = build_wiki.REDIRECT_HTML.format(target="variance.html", chapter="Variance")
+            page = site / "articles" / "expected-value.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(stub, encoding="utf-8")
+            (site / "search.json").write_text("[]", encoding="utf-8")
+            (site / "sitemap.xml").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                "<url><loc>https://www.statwiki.io/</loc></url></urlset>\n",
+                encoding="utf-8",
+            )
+            search_meta.main(site)
+            self.assertEqual(page.read_text(encoding="utf-8"), stub)
+
     def test_rendered_site_strips_skip_link_from_search_json_and_preserves_skip_link(self) -> None:
         quarto = shutil.which("quarto")
         if not quarto:

@@ -420,7 +420,7 @@ def home_page(text: str) -> str:
     return text.replace("</head>", website_data() + "\n</head>", 1)
 
 
-SKIP_LINK_PREFIX = re.compile(r"^\s*Skip to main content(?:\s+|$)")
+SKIP_LINK_PREFIX = re.compile(r"^\s*Skip to main content(?:\n\s*|\Z)")
 
 
 def strip_skip_link_text(text: str) -> str:
@@ -496,7 +496,7 @@ def main(site_dir: Path = SITE_DIR) -> None:
     own: dict[str, int] = {}
     for path in pages:
         text = path.read_text(encoding="utf-8")
-        if "<title>Redirect</title>" in text and "var redirects" not in text:
+        if "<title>Redirect</title>" in text and "var redirects" in text:
             continue
         texts[path] = text
         mine = existing_description(text)
