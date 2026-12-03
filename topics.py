@@ -1367,6 +1367,14 @@ ALIASES.update({
     "number needed to harm": "number-needed-to-treat",
     "number needed to treat to benefit": "number-needed-to-treat",
     "number needed to treat to harm": "number-needed-to-treat",
+    "Rao's score test": "rao-score-test",
+    "score test": "rao-score-test",
+    "score tests": "rao-score-test",
+    "Lagrange multiplier test": "rao-score-test",
+    "Lagrange multiplier tests": "rao-score-test",
+    "Lagrangian multiplier test": "rao-score-test",
+    "LM test": "rao-score-test",
+    "efficient score test": "rao-score-test",
 })
 
 
@@ -1681,6 +1689,7 @@ LINKS += [
     link(["log-rank test", "Mantel–Cox test", "Mantel-Cox test"], "log-rank-test"),
     link(["competing risks", "competing risk", "cumulative incidence function"], "competing-risks"),
     link(["number needed to treat", "numbers needed to treat", "number needed to harm", "NNTB", "NNTH"], "number-needed-to-treat"),
+    link(["Rao score test", "Rao's score test", "score test", "score tests", "Lagrange multiplier test", "Lagrange multiplier tests", "LM test"], "rao-score-test"),
 ]
 
 RELATED += [

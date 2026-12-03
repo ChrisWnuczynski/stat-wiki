@@ -3530,5 +3530,9 @@
   "number-needed-to-treat": {
     "words": 7775,
     "figures": 0
+  },
+  "rao-score-test": {
+    "words": 9619,
+    "figures": 0
   }
 }
