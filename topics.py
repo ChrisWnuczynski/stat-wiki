@@ -1375,6 +1375,15 @@ ALIASES.update({
     "Lagrangian multiplier test": "rao-score-test",
     "LM test": "rao-score-test",
     "efficient score test": "rao-score-test",
+    "Fieller confidence set": "fieller-confidence-sets",
+    "Fieller confidence interval": "fieller-confidence-sets",
+    "Fieller confidence intervals": "fieller-confidence-sets",
+    "Fieller interval": "fieller-confidence-sets",
+    "Fieller intervals": "fieller-confidence-sets",
+    "Fieller's theorem": "fieller-confidence-sets",
+    "Fieller theorem": "fieller-confidence-sets",
+    "Fieller–Creasy problem": "fieller-confidence-sets",
+    "Fieller-Creasy problem": "fieller-confidence-sets",
 })
 
 
@@ -1690,6 +1699,7 @@ LINKS += [
     link(["competing risks", "competing risk", "cumulative incidence function"], "competing-risks"),
     link(["number needed to treat", "numbers needed to treat", "number needed to harm", "NNTB", "NNTH"], "number-needed-to-treat"),
     link(["Rao score test", "Rao's score test", "score test", "score tests", "Lagrange multiplier test", "Lagrange multiplier tests", "LM test"], "rao-score-test"),
+    link(["Fieller confidence sets", "Fieller confidence set", "Fieller confidence intervals", "Fieller confidence interval", "Fieller's theorem", "Fieller interval", "Fieller intervals"], "fieller-confidence-sets"),
 ]
 
 RELATED += [

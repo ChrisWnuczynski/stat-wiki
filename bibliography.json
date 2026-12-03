@@ -1183,6 +1183,25 @@
         "id": "10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2"
       }
     },
+    "briggs_obrien_blackhouse2002": {
+      "authors": [
+        "Briggs, A. H.",
+        "O'Brien, B. J.",
+        "Blackhouse, G."
+      ],
+      "year": 2002,
+      "title": "Thinking Outside the Box: Recent Advances in the Analysis and Presentation of Uncertainty in Cost-Effectiveness Studies",
+      "kind": "article",
+      "venue": "Annual Review of Public Health",
+      "volume": "23",
+      "issue": "1",
+      "pages": "377–401",
+      "doi": "10.1146/annurev.publhealth.23.100901.140534",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1146/annurev.publhealth.23.100901.140534"
+      }
+    },
     "brockwell_davis1991": {
       "authors": [
         "Brockwell, P. J.",
@@ -1542,6 +1561,20 @@
         "id": "10.1186/s12911-020-1023-5"
       }
     },
+    "christensen2011_plane": {
+      "authors": [
+        "Christensen, R."
+      ],
+      "year": 2011,
+      "title": "Plane Answers to Complex Questions: The Theory of Linear Models",
+      "kind": "book",
+      "publisher": "Springer",
+      "doi": "10.1007/978-1-4419-9816-3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/978-1-4419-9816-3"
+      }
+    },
     "clemmensen2011_sda": {
       "authors": [
         "Clemmensen, L.",
@@ -1726,6 +1759,20 @@
       "verification": {
         "source": "crossref",
         "id": "10.1111/j.2517-6161.1972.tb00899.x"
+      }
+    },
+    "cox2006_inference": {
+      "authors": [
+        "Cox, D. R."
+      ],
+      "year": 2006,
+      "title": "Principles of Statistical Inference",
+      "kind": "book",
+      "publisher": "Cambridge University Press",
+      "doi": "10.1017/cbo9780511813559",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1017/cbo9780511813559"
       }
     },
     "cramer1946": {
@@ -4235,6 +4282,23 @@
       "verification": {
         "source": "openlibrary",
         "id": "/works/OL4850496W"
+      }
+    },
+    "hwang1995_fieller": {
+      "authors": [
+        "Hwang, J. T. G."
+      ],
+      "year": 1995,
+      "title": "Fieller's problems and resampling techniques",
+      "kind": "article",
+      "venue": "Statistica Sinica",
+      "volume": "5",
+      "issue": "1",
+      "pages": "161–171",
+      "url": "https://www3.stat.sinica.edu.tw/statistica/j5n1/j5n110/j5n110.htm",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www3.stat.sinica.edu.tw/statistica/j5n1/j5n110/j5n110.htm"
       }
     },
     "hyndman_athanasopoulos2021": {
@@ -6857,6 +6921,21 @@
       "verification": {
         "source": "crossref",
         "id": "10.2202/1544-6115.1585"
+      }
+    },
+    "piegorsch_bailer2005": {
+      "authors": [
+        "Piegorsch, W. W.",
+        "Bailer, A. J."
+      ],
+      "year": 2005,
+      "title": "Analyzing Environmental Data",
+      "kind": "book",
+      "publisher": "John Wiley & Sons",
+      "doi": "10.1002/0470012234",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/0470012234"
       }
     },
     "pishro_nik2014": {
@@ -9698,6 +9777,24 @@
       "verification": {
         "source": "crossref",
         "id": "10.1007/978-0-387-21706-2"
+      }
+    },
+    "von_luxburg_franz2009": {
+      "authors": [
+        "von Luxburg, U.",
+        "Franz, V. H."
+      ],
+      "year": 2009,
+      "title": "A geometric approach to confidence sets for ratios: Fieller's theorem, generalizations and bootstrap",
+      "kind": "article",
+      "venue": "Statistica Sinica",
+      "volume": "19",
+      "issue": "3",
+      "pages": "1095–1117",
+      "url": "https://www3.stat.sinica.edu.tw/sstest/j19n3/j19n312/j19n312.html",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www3.stat.sinica.edu.tw/sstest/j19n3/j19n312/j19n312.html"
       }
     },
     "von_neumann1951_random_digits": {
