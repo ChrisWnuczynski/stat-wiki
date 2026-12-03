@@ -160,6 +160,89 @@ class IncrementalRenderUnitTests(unittest.TestCase):
             neighbors = ir._sidebar_title_neighbors(prev_qmds, curr_qmds, cfg["sidebar_qmds"])
             self.assertEqual(neighbors, {"index.qmd", "a.qmd", "c.qmd"})
 
+    def test_sidebar_contents_only_quarto_yml_change_keeps_cache_usable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            yml_v1 = (
+                "project:\n  type: website\n  output-dir: _site\n"
+                "website:\n  title: \"StatWiki\"\n  sidebar:\n    style: docked\n"
+                "    contents:\n      - index.qmd\n      - a.qmd\n      - b.qmd\n"
+                "  page-navigation: true\n"
+            )
+            # A new article joining the sidebar changes only the contents list,
+            # which build_wiki.py regenerates on every publish.
+            yml_v2 = yml_v1.replace("      - b.qmd\n", "      - b.qmd\n      - c.qmd\n")
+            self.assertNotEqual(yml_v1, yml_v2)
+            sig1 = ir.compute_global_signature(
+                root, yml_v1.encode("utf-8"), ir.parse_quarto_config(yml_v1), "1.6.40", {}
+            )
+            sig2 = ir.compute_global_signature(
+                root, yml_v2.encode("utf-8"), ir.parse_quarto_config(yml_v2), "1.6.40", {}
+            )
+            self.assertEqual(sig1, sig2)
+
+            site_dir = root / "_site"
+            quarto_dir = root / ".quarto"
+            site_dir.mkdir()
+            quarto_dir.mkdir()
+            for name in ("index.html", "search.json", "sitemap.xml"):
+                (site_dir / name).write_text("x", encoding="utf-8")
+            prev_manifest = {"schema_version": ir.SCHEMA_VERSION, "global_signature": sig1}
+            usable, reason = ir.warm_cache_usable(
+                site_dir, quarto_dir, prev_manifest, sig2, False
+            )
+            self.assertTrue(usable, reason)
+            self.assertEqual(reason, "warm cache valid")
+
+    def test_non_sidebar_quarto_yml_change_invalidates_cache(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            yml_v1 = (
+                "project:\n  type: website\n  output-dir: _site\n"
+                "website:\n  title: \"StatWiki\"\n  sidebar:\n    style: docked\n"
+                "    contents:\n      - index.qmd\n      - a.qmd\n      - b.qmd\n"
+                "  page-navigation: true\n"
+            )
+            sig1 = ir.compute_global_signature(
+                root, yml_v1.encode("utf-8"), ir.parse_quarto_config(yml_v1), "1.6.40", {}
+            )
+            # Changes outside the sidebar contents list — a website setting and
+            # the sidebar's own style — must still invalidate the warm cache.
+            for changed_yml in (
+                yml_v1.replace('title: "StatWiki"', 'title: "StatWiki Renamed"'),
+                yml_v1.replace("style: docked", "style: floating"),
+                yml_v1.replace("page-navigation: true", "page-navigation: false"),
+            ):
+                self.assertNotEqual(changed_yml, yml_v1)
+                sig2 = ir.compute_global_signature(
+                    root,
+                    changed_yml.encode("utf-8"),
+                    ir.parse_quarto_config(changed_yml),
+                    "1.6.40",
+                    {},
+                )
+                self.assertNotEqual(sig1["quarto_yml_sha256"], sig2["quarto_yml_sha256"])
+                usable, reason = ir.warm_cache_usable(
+                    root / "_site",
+                    root / ".quarto",
+                    {"schema_version": ir.SCHEMA_VERSION, "global_signature": sig1},
+                    sig2,
+                    False,
+                )
+                self.assertFalse(usable)
+                self.assertEqual(reason, "global input changed (quarto_yml_sha256)")
+
+    def test_sidebar_neighbors_for_newly_listed_page(self) -> None:
+        prev_qmds = {
+            "index.qmd": {"title": "Home"},
+            "a.qmd": {"title": "Alpha"},
+            "b.qmd": {"title": "Beta"},
+        }
+        curr_qmds = {**prev_qmds, "new.qmd": {"title": "New"}}
+        sidebar_qmds = ["index.qmd", "a.qmd", "new.qmd", "b.qmd"]
+        neighbors = ir._sidebar_title_neighbors(prev_qmds, curr_qmds, sidebar_qmds)
+        self.assertEqual(neighbors, {"index.qmd", "a.qmd", "b.qmd"})
+
     def test_prune_deleted_artifacts_drops_rerendered_page_fragments(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

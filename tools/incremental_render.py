@@ -5,9 +5,15 @@ template includes, post-render scripts, and static resources against the cached
 manifest in ``_build/incremental-manifest.json`` alongside a warm ``_site/``
 and ``.quarto/`` directory.
 
-- When global chrome, sidebar navigation, theme SCSS, template includes, Quarto
-  version, or post-render scripts change (or no valid warm cache exists), wipes
-  ``_site/`` and ``.quarto/`` and runs a clean full ``quarto render``.
+- When global chrome, theme SCSS, template includes, Quarto version,
+  post-render scripts, or any non-sidebar ``_quarto.yml`` setting changes (or
+  no valid warm cache exists), wipes ``_site/`` and ``.quarto/`` and runs a
+  clean full ``quarto render``. The sidebar's ``contents`` list is excluded
+  from the global signature: ``build_wiki.py`` regenerates it on every publish
+  with one entry per article, so a sidebar-contents-only change (a new article
+  joining the sidebar) renders incrementally instead — the new/changed pages
+  and their sidebar neighbours re-render and post-render rebuilds
+  ``sidebar-nav.js``.
 - When only ``1 .. max_incremental_files`` ``.qmd`` pages change, prunes any
   deleted pages/aliases/resources, resets collision-prefixed search descriptions
   so ``search_meta.py`` stays idempotent, renders ``f_1 .. f_{k-1}`` without
@@ -518,6 +524,71 @@ def get_quarto_version(quarto_bin: str = "quarto") -> str:
     return res.stdout.strip()
 
 
+def _quarto_yml_for_signature(quarto_yml_text: str) -> str:
+    """Return ``_quarto.yml`` text with the ``website.sidebar`` ``contents``
+    list replaced by a fixed placeholder, for global-signature hashing.
+
+    ``build_wiki.py`` regenerates the sidebar contents on every publish with
+    one entry per article, so adding an article necessarily changes that list
+    — and with it a whole-file hash — even though no other global
+    configuration moved. Sidebar-contents-only changes are safe to render
+    incrementally: the new and changed pages render,
+    ``_sidebar_title_neighbors`` refreshes adjacent ``page-navigation``
+    links, and post-render rebuilds ``sidebar-nav.js``. Everything else is
+    hashed verbatim — including the sidebar's own settings (``style``,
+    ``collapse-level``) and every non-sidebar key — so any other
+    ``_quarto.yml`` change still invalidates the warm cache.
+    """
+    lines = quarto_yml_text.splitlines(keepends=True)
+    out: list[str] = []
+    in_website = False
+    sidebar_indent: int | None = None
+    skipping_contents = False
+
+    for line in lines:
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip(" "))
+
+        if skipping_contents:
+            if (
+                not stripped
+                or stripped.startswith("#")
+                or indent > sidebar_indent
+                or (indent == sidebar_indent and stripped.startswith("- "))
+            ):
+                continue
+            skipping_contents = False
+            sidebar_indent = None
+
+        if stripped and not stripped.startswith("#"):
+            if indent == 0:
+                in_website = stripped.startswith("website:")
+                sidebar_indent = None
+            elif in_website:
+                if (
+                    sidebar_indent is not None
+                    and indent <= sidebar_indent
+                    and not stripped.startswith("- ")
+                ):
+                    sidebar_indent = None
+                if sidebar_indent is None and re.match(r"^sidebar:\s*(?:#.*)?$", stripped):
+                    sidebar_indent = indent
+                elif (
+                    sidebar_indent is not None
+                    and indent > sidebar_indent
+                    and re.match(r"^contents:\s*(?:#.*)?$", stripped)
+                ):
+                    skipping_contents = True
+                    out.append(
+                        f"{' ' * indent}contents: <excluded from global signature>\n"
+                    )
+                    continue
+
+        out.append(line)
+
+    return "".join(out)
+
+
 def compute_global_signature(
     root: Path,
     quarto_yml_bytes: bytes,
@@ -539,7 +610,9 @@ def compute_global_signature(
     return {
         "schema_version": SCHEMA_VERSION,
         "quarto_version": quarto_version,
-        "quarto_yml_sha256": sha256_bytes(quarto_yml_bytes),
+        "quarto_yml_sha256": sha256_bytes(
+            _quarto_yml_for_signature(quarto_yml_bytes.decode("utf-8")).encode("utf-8")
+        ),
         "template_files": template_hashes,
         "post_render_files": post_render_hashes,
     }
@@ -935,9 +1008,9 @@ def _sidebar_title_neighbors(
     sidebar_qmds: list[str],
 ) -> set[str]:
     """If a sidebar page's frontmatter ``title`` changed without changing
-    ``_quarto.yml`` (e.g. a bare-path sidebar item), return ``index.qmd`` plus
-    its immediate prev/next sidebar neighbors so ``sidebar-nav.js`` and
-    ``page-navigation`` links stay fresh.
+    ``_quarto.yml`` (e.g. a bare-path sidebar item), or a page newly joined
+    the sidebar, return ``index.qmd`` plus its immediate prev/next sidebar
+    neighbors so ``sidebar-nav.js`` and ``page-navigation`` links stay fresh.
     """
     extra: set[str] = set()
     if not sidebar_qmds:
@@ -947,7 +1020,7 @@ def _sidebar_title_neighbors(
         if rel_qmd not in index_by_qmd:
             continue
         prev_info = prev_qmds.get(rel_qmd)
-        if prev_info and prev_info.get("title") != curr_info.get("title"):
+        if prev_info is None or prev_info.get("title") != curr_info.get("title"):
             if "index.qmd" in curr_qmds:
                 extra.add("index.qmd")
             pos = index_by_qmd[rel_qmd]
