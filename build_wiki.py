@@ -4510,6 +4510,11 @@ def topic_blocks(article: dict) -> list[tuple[bool, str, str]]:
     hat = f"{noun} of {where[0]}, part of {p_link}" if where else f"{noun}, part of {p_link}"
     if len(where) > 1:
         hat += " · Also in " + ", ".join(where[1:])
+    card = article.get("card")
+    if card:
+        # A topic page that is also a distribution card gets the same
+        # distribution-sheet clause article_blocks gives the other cards.
+        hat += f" · Also on the [distribution sheet]({href(path, DIST_SHEET)}#{card['anchor']})"
     clash = disambiguation_note(article)
     if clash:
         hat += " · " + clash
@@ -4826,9 +4831,18 @@ def _articles_in_chapter(chapter: Path) -> list[str]:
 
 def study_sequence(slug_: str) -> list[str]:
     """Reading order already recorded for this page: the fundamentals path,
-    otherwise the other articles in its chapter, otherwise its distribution group."""
+    otherwise its distribution group for a distribution page, otherwise the
+    other articles in its chapter, otherwise its distribution group."""
     if slug_ in topic_hubs.FUNDAMENTALS_ORDER:
         return [slug for slug in topic_hubs.FUNDAMENTALS_ORDER if slug in ARTICLES]
+    if topic_hubs.is_distribution_page(slug_, DISTRIBUTIONS):
+        # A distribution page's primary listing is the Probability
+        # distributions topic (see topic_hubs), so its reading order is its
+        # distribution group — the same order the sidebar and the bottom
+        # page navigation use — not the chapter that derives it.
+        for _title, members in topic_hubs.distribution_groups(list(DISTRIBUTIONS.items())):
+            if slug_ in members:
+                return [slug for slug in members if slug in ARTICLES]
     article = ARTICLES.get(slug_)
     chapter = _primary_chapter(article)
     if chapter is not None:
@@ -4867,7 +4881,21 @@ def article_study_guide(article: dict) -> str:
         sentence = "Read " + join_and(unique) + "."
     else:
         sentence = "Nothing else on this path comes first."
-    if primary is not None:
+    if topic_hubs.is_distribution_page(slug_, DISTRIBUTIONS):
+        # The primary listing of a distribution page is the Probability
+        # distributions topic; the chapter that derives it is named as
+        # teaching context instead of as the page's home.
+        topic_page = WIKI / "notes" / "probability-distributions.qmd"
+        sentence += f" This page sits in [Probability distributions]({href(path, topic_page)})."
+        taught: list[str] = []
+        for chapter in chapters:
+            title = PAGE_TITLES.get(chapter) or chapter.stem.replace("-", " ")
+            link = f"[{title}]({href(path, chapter)})"
+            if link not in taught:
+                taught.append(link)
+        if taught:
+            sentence += f" It is taught in {join_and(taught)}."
+    elif primary is not None:
         title = PAGE_TITLES.get(primary) or primary.stem.replace("-", " ")
         sentence += f" This page sits in [{title}]({href(path, primary)})."
     elif article.get("standalone"):
@@ -5539,7 +5567,7 @@ def render_topic_navbox(article: dict) -> str:
             f'<span class="navbox-part">Part: <a href="{html_escape(_html_href(path, topic_target, frag))}">'
             f"{html_escape(topic_name)}</a></span>"
         )
-    elif box:
+    elif box and not article.get("card"):
         hub_title = PAGE_TITLES.get(home, box.get("chapter_title") or home.stem)
         part_name = box.get("part") or PAGE_PART.get(home, "")
         siblings = sorted(
@@ -5555,6 +5583,8 @@ def render_topic_navbox(article: dict) -> str:
             else ""
         )
     else:
+        # No box, or a distribution card: the navbox is the distribution
+        # topic's, whatever chapter derives the page.
         hub_title = "Probability distributions"
         part_name = "Probability distributions"
         siblings = sorted(
