@@ -73,7 +73,12 @@ exact versions in `.github/workflows/publish.yml`; match them locally:
   and `scikit-learn==1.6.1`.
 - R 4.5.0 with the packages the page checks use: `mgcv` 1.9.3, `rpart`
   4.1.24, `proxy` 0.4.27, `e1071` 1.7.13 and `gee` 4.13.25. The workflow
-  installs them from the CRAN archive and asserts those versions.
+  installs them from the CRAN archive and asserts those versions. One
+  more package is optional: `forecast` 8.21.1, which the workflow's
+  "Install forecast 8.21.1 for the seasonal ARIMA check" step installs
+  for the `forecasting-accidental-deaths` check. Without it, that check
+  skips its auto.arima cross-check, so the preflight below does not
+  require it; follow that workflow step for its install recipe.
 - Quarto 1.6.40, the exact version CI uses, so pages render the same way.
 - Node 22 for the `labs/`, `webr/` and search `node --test` suites and the
   Ask widget.
