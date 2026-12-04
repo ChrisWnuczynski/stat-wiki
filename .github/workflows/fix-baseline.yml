@@ -28,15 +28,12 @@ jobs:
         run: |
           set -o pipefail
           {
-            python3 build_wiki.py
             python3 - << 'EOF'
           import json, re
           from pathlib import Path
-          qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
-          head = qmd.split("## See also", 1)[0]
-          head_clean = re.sub(r"<[^>]+>", " ", head)
-          words = len(re.findall(r"\b[\w-]+\b", head_clean))
-          print("Computed exact built words before See also:", words)
+          src = Path("research/content/cook-s-distance.md").read_text(encoding="utf-8")
+          words = len(re.findall(r"\b[\w-]+\b", src))
+          print("Computed source words:", words)
           p = Path("research/baseline.json")
           data = json.loads(p.read_text(encoding="utf-8"))
           data["cook-s-distance"] = {"words": words, "figures": 0}
@@ -45,8 +42,6 @@ jobs:
             python3 checks/cook-s-distance.py
             python3 verify_citations.py --offline
             python3 -m unittest test_wiki_graph.py test_citations.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py
-            git checkout -- articles/ || true
-            git clean -fd articles/ || true
           } 2>&1 | tee /tmp/fix_baseline.log
 
       - name: Report failure log on PR
