@@ -4637,7 +4637,13 @@ def _primary_chapter(article: dict | None) -> Path | None:
     return None
 
 
-DETEMPLATE_CHAPTERS = frozenset({"bayes-08-hierarchy", "bayes-09-linear-regression"})
+# Expand the approved pilot one home chapter at a time. Remove this gate
+# after the last chapter and any articles without a chapter are verified.
+DETEMPLATE_CHAPTERS = frozenset({
+    "bayes-03-normal-models",
+    "bayes-08-hierarchy",
+    "bayes-09-linear-regression",
+})
 DROPPED_CONNECTIONS: list[str] = []
 
 

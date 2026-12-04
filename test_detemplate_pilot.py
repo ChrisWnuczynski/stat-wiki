@@ -53,18 +53,33 @@ class DetemplatePilotTests(unittest.TestCase):
             self.skipTest("Generated wiki directories are not built yet")
 
     def test_pilot_allowlist_matches_exact_29_slugs(self) -> None:
-        self.assertEqual(
-            build_wiki.DETEMPLATE_CHAPTERS,
-            frozenset({"bayes-08-hierarchy", "bayes-09-linear-regression"}),
-        )
+        pilot_chapters = {"bayes-08-hierarchy", "bayes-09-linear-regression"}
+        self.assertLessEqual(pilot_chapters, build_wiki.DETEMPLATE_CHAPTERS)
         matched = []
         for path in sorted(self.articles_dir.glob("*.qmd")):
             text = path.read_text(encoding="utf-8")
             sits = re.search(r"This page sits in \[[^\]]+\]\(\.\./notes/([a-z0-9-]+)\.qmd\)", text)
-            if sits and sits.group(1) in build_wiki.DETEMPLATE_CHAPTERS:
+            if sits and sits.group(1) in pilot_chapters:
                 matched.append(path.stem)
         self.assertEqual(tuple(matched), PILOT_SLUGS)
         self.assertEqual(len(PILOT_SLUGS), 29)
+
+    def test_normal_models_rollout_keeps_question_anchor_and_solution_link(self) -> None:
+        # A real home chapter, not a prerequisite link in another chapter's guide.
+        article = {"box": {"chapter": Path("bayes-03-normal-models.qmd")}}
+        self.assertTrue(build_wiki.is_detemplated_article(article))
+        article["box"]["chapter"] = Path("sp-05-classes-and-reversibility.qmd")
+        self.assertFalse(build_wiki.is_detemplated_article(article))
+
+        slug = "normal-normal-conjugacy"
+        qid = "ex-norm-mean"
+        body = (self.articles_dir / f"{slug}.qmd").read_text(encoding="utf-8")
+        example = body.split(f"{{#example-{qid}}}", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Question page:", example)
+        self.assertIn(f"[Worked answer](../questions/{qid}.qmd#worked-answer)", example)
+        self.assertNotIn('title="Worked answer"', example)
+        question = (ROOT / "questions" / f"{qid}.qmd").read_text(encoding="utf-8")
+        self.assertIn("{#worked-answer", question)
 
     def test_pilot_pages_drop_embedded_worked_answers_and_keep_anchors(self) -> None:
         removed_answers = 0
