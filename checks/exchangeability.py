@@ -24,15 +24,16 @@ assert p10_urn + p01_urn == 1
 assert 0 - F(1, 2)**2 == -F(1, 4)
 
 for fragment in (
-    "## Motivating example", "## Worked example", "**Your turn.**",
+    "## Worked example", "**Your turn.**",
     'title="Proof"', 'title="Answer"', "0.04", "0.333333",
     "-1/4", "4$ tumours among $14$", "$70$ historical",
-    "## Common misconceptions", "#assumptions-and-limits",
+    "de Finetti", "working *correlation*",
 ):
     assert fragment in body, f"Missing section or calculation: {fragment}"
 assert body.count('title="Proof"') == 1
-for link in ("../questions/c-09.qmd", "../notes/bayes-08-hierarchy.qmd#exm-rat-tumour-hierarchy"):
+for link in ("../questions/c-09.qmd", "../questions/c-09.qmd#worked-answer", "rat-tumour-data.qmd"):
     assert link in page, f"Lost inherited link: {link}"
+assert "#exm-rat-tumour-hierarchy" in (root / "articles/rat-tumour-data.qmd").read_text()
 print("exchangeability beta-mixture and finite-draw calculations passed")
 
 assert abs(0.5 * (0.2 * 0.8 + 0.8 * 0.2) - 0.16) < 1e-12
