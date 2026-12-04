@@ -46,7 +46,10 @@ class SearchStatusTests(unittest.TestCase):
             site = Path(tmp)
             shutil.copy(ROOT / "home-search.js", site / "home-search.js")
             shutil.copy(ROOT / "search-rank.js", site / "search-rank.js")
+            shutil.copy(ROOT / "search-data.js", site / "search-data.js")
             (site / "search.json").write_text(INDEX, encoding="utf-8")
+            from tools.search_assets import write_assets
+            write_assets(site)
             (site / "home.html").write_text(HOME, encoding="utf-8")
             with patch.object(build_wiki, "WIKI", site):
                 build_wiki.write_search_page()

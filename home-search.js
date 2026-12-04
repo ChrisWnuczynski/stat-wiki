@@ -1,5 +1,6 @@
-// Homepage search. Uses Quarto's search.json and the same ranker as the search page.
-import { documentsFromIndex, rankDocuments, resultsPageHref, tierOf } from "./search-rank.js";
+// Homepage search uses the same loader and ranking rules as the navbar.
+import { resultsPageHref, tierOf } from "./search-rank.js";
+import { searchLoader } from "./search-data.js";
 
 const form = document.getElementById("home-search");
 const input = document.getElementById("home-search-q");
@@ -11,12 +12,11 @@ if (form && input && list && note) {
   note.setAttribute("aria-live", "polite");
   note.setAttribute("aria-atomic", "true");
   const desktop = window.matchMedia("(min-width: 992px)");
-  let docs = null;
-  let meta = null;
+  const loader = searchLoader(new URL("./", location.href));
   let shown = [];
   let selected = 0;
   let timer = 0;
-  let loading = null;
+  let revision = 0;
 
   function kindOf(href) {
     const path = String(href || "").split("#")[0].replace(/^\//, "");
@@ -28,31 +28,6 @@ if (form && input && list && note) {
     if (tier === 1) return "Chapter";
     if (tier === 3) return "Figure";
     return "Page";
-  }
-
-  function asDocs(payload) {
-    return documentsFromIndex(payload)
-      .map((doc) => ({
-        ...doc,
-        href: doc.href || doc.objectID || "",
-        title: doc.title || doc.href || doc.objectID || "",
-        text: doc.text || "",
-      }))
-      .filter((doc) => doc.href);
-  }
-
-  function load() {
-    if (docs) return Promise.resolve();
-    if (loading) return loading;
-    loading = Promise.all([
-      fetch(new URL("search.json", location.href)),
-      fetch(new URL("search-aliases.json", location.href)).catch(() => null),
-    ]).then(async ([indexRes, aliasRes]) => {
-      if (!indexRes.ok) throw new Error("index unavailable");
-      docs = asDocs(await indexRes.json());
-      meta = aliasRes && aliasRes.ok ? await aliasRes.json() : null;
-    });
-    return loading;
   }
 
   function setExpanded(open) {
@@ -79,7 +54,7 @@ if (form && input && list && note) {
     window.location.href = resultsPageHref(q);
   }
 
-  function render(query) {
+  function render(query, hits) {
     const q = query.trim();
     list.innerHTML = "";
     shown = [];
@@ -89,7 +64,7 @@ if (form && input && list && note) {
       setExpanded(false);
       return;
     }
-    shown = rankDocuments(docs, q, meta).slice(0, 8);
+    shown = hits.slice(0, 8);
     if (!shown.length) {
       note.textContent = "No pages match.";
       setExpanded(false);
@@ -117,17 +92,25 @@ if (form && input && list && note) {
     setExpanded(true);
   }
 
-  async function schedule() {
+  function schedule() {
     window.clearTimeout(timer);
+    const ticket = ++revision;
+    const query = input.value;
+    if (!query.trim()) {
+      render(query, []);
+      return;
+    }
     timer = window.setTimeout(async () => {
       try {
-        await load();
-      } catch (_err) {
+        const { hits } = await loader.search(query, null, (initial) => {
+          if (ticket === revision && initial.length) render(query, initial);
+        });
+        if (ticket === revision) render(query, hits);
+      } catch {
+        if (ticket !== revision) return;
         note.textContent = "The search index is not available.";
         setExpanded(false);
-        return;
       }
-      render(input.value);
     }, 40);
   }
 
