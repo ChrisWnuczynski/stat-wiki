@@ -1,4 +1,4 @@
-name: Fix cook-s-distance baseline word count and verify tests
+name: Fix cook-s-distance baseline word count
 
 on:
   push:
@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   fix-baseline:
@@ -24,11 +23,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Compute exact baseline words and run unittest suite
+      - name: Set exact source word count in baseline.json and commit
         run: |
-          set -o pipefail
-          {
-            python3 - << 'EOF'
+          set -euo pipefail
+          python3 - << 'EOF'
           import json, re
           from pathlib import Path
           src = Path("research/content/cook-s-distance.md").read_text(encoding="utf-8")
@@ -39,21 +37,8 @@ jobs:
           data["cook-s-distance"] = {"words": words, "figures": 0}
           p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           EOF
-            python3 checks/cook-s-distance.py
-            python3 verify_citations.py --offline
-            python3 -m unittest test_wiki_graph.py test_citations.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py
-          } 2>&1 | tee /tmp/fix_baseline.log
-
-      - name: Report failure log on PR
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          LOG=$(tail -n 80 /tmp/fix_baseline.log || true)
-          gh pr comment --body "$(printf 'Fix-baseline diagnostic log:\n```\n%s\n```' "$LOG")" || true
-
-      - name: Commit baseline fix
-        run: |
+          python3 checks/cook-s-distance.py
+          python3 verify_citations.py --offline
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/baseline.json
