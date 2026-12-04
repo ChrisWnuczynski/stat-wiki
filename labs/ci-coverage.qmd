@@ -67,7 +67,7 @@ try {
 
 Panel A stacks the intervals. A miss is in the contrasting colour. Nothing about an interval's own width says whether it is a miss: a short interval can cover and a long one can miss. The truth is the vertical line.
 
-Panel B, for a mean, is the running fraction of hits. Under normality the $t$ interval's reference line is the stated level. The **z with s** line sits below it. The shaded band is a normal approximation to the sampling distribution of that running fraction, $\widehat c\pm z\sqrt{c(1-c)/m}$, using the formula's coverage $c$ rather than the fraction itself. It is a guide to how far $m$ intervals are allowed to wander. It is not a confidence interval for a parameter, and it can fall outside $[0,1]$.
+Panel B, for a mean, is the running fraction of hits. Under normality the $t$ interval's reference line is the stated level. The **z with s** line sits below it. The bar at the final repetition is a normal approximation to the sampling distribution of the hit fraction after all $m$ intervals, $c\pm z_{0.975}\sqrt{c(1-c)/m}$, centred on the formula's coverage $c$ rather than on the fraction itself. The multiplier is fixed at $z_{0.975}\approx 1.96$ whatever level the simulated intervals use, so the range is approximate, not an exact 95% guarantee: with 80% intervals and $m=200$, the bar runs from 0.7446 to 0.8554 around $c=0.8$. It describes only that final fraction: at earlier counts the running fraction is more variable, and nothing is drawn for it. It is not a confidence interval for a parameter. The approximation can fall outside $[0,1]$; the bar is drawn clipped at the boundary.
 
 For a proportion, panel B drops the simulation and draws the exact coverage of Wald and of Wilson against $p$. The dot is the $p$ on the slider. Wald's coverage falls well below the stated level for $p$ near $0$ or $1$. Wilson tracks the stated level more closely and still wiggles, because the binomial distribution is discrete.
 
@@ -79,7 +79,7 @@ The coverage belongs to the procedure. After a particular sample, the interval c
 
 Wald's normal approximation is a large-sample statement. At small $n$, or at a $p$ near the boundary, the exact sum is the coverage, and it is not the stated level. Quoting the interval anyway does not restore the missing probability. Wilson repairs the boundary collapse and improves the coverage; it is still an approximation to a discrete problem, not an identity.
 
-The band on the running fraction treats the hits as independent Bernoulli trials. They are, for independent samples. It says nothing about one interval. If the inputs are not a usable sample size, level, probability, or seed, the figure says so and does not draw intervals.
+The bar on the final fraction treats the hits as independent Bernoulli trials. They are, for independent samples. It says nothing about one interval. If the inputs are not a usable sample size, level, probability, or seed, the figure says so and does not draw intervals.
 
 ## On the theory page
 
