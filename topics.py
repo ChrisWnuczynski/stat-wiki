@@ -1405,6 +1405,11 @@ ALIASES.update({
     "Kendall's tau-b": "kendall-s-tau",
     "Stuart's tau-c": "kendall-s-tau",
     "Kendall's tau-c": "kendall-s-tau",
+    "Cook distance": "cook-s-distance",
+    "Cook's D": "cook-s-distance",
+    "Cook’s D": "cook-s-distance",
+    "Cook’s distance": "cook-s-distance",
+    "Cook's D statistic": "cook-s-distance",
 })
 
 
@@ -1723,6 +1728,7 @@ LINKS += [
     link(["Fieller confidence sets", "Fieller confidence set", "Fieller confidence intervals", "Fieller confidence interval", "Fieller's theorem", "Fieller interval", "Fieller intervals"], "fieller-confidence-sets"),
     link(["ROC curves and AUC", "ROC curve", "ROC curves", "receiver operating characteristic curve", "receiver operating characteristic", "area under the ROC curve", "AUROC", "Youden's index", "Youden's J"], "roc-curves-and-auc"),
     link(["Kendall's tau", "Kendall’s tau", "Kendall rank correlation coefficient", "Kendall's rank correlation coefficient", "Stuart's tau-c"], "kendall-s-tau"),
+    link(["Cook's distance", "Cook’s distance", "Cook distance", "Cook's D", "Cook’s D"], "cook-s-distance"),
 ]
 
 RELATED += [

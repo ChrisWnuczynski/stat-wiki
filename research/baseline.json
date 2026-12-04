@@ -3546,5 +3546,9 @@
   "kendall-s-tau": {
     "words": 8710,
     "figures": 0
+  },
+  "cook-s-distance": {
+    "words": 5006,
+    "figures": 0
   }
 }
