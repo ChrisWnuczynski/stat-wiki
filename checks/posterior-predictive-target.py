@@ -24,18 +24,26 @@ near(n*mean*(1-mean)*(a+b+n)/(a+b+1),float(prob@(k-n*mean)**2))
 # Recompute the reference-prior regression example's variance and scales.
 near(8/(4-1),8/3);near(.1+16/40,.5)
 for h in [.1,.5]:near(math.sqrt(2*(1+h))**2,2*(1+h))
+q24 = (ROOT / "questions" / "q-24.qmd").read_text(encoding="utf-8")
+assert "../questions/q-24.qmd#worked-answer" in article
+def printed_q24(value, decimals=3):
+    global checks
+    token = f"{value:.{decimals}f}"
+    assert token in q24, ("Printed q-24 value missing", token)
+    checks += 1
+
 # All displayed reference-prior regression posterior endpoints use the supplied t quantile.
 n=10;p=2;sse=16;nu=n-p;s2=sse/nu;a=nu/2;b=sse/2;C=np.diag([1/10,1/40]);betahat=np.array([1.,2.]);critical=2.306
-near(a,4);near(b,8);near(s2,2);printed(b/(a-1),4)
-slope_scale=math.sqrt(s2*C[1,1]);printed(critical*slope_scale,4)
-for endpoint in betahat[1]+np.array([-1.,1.])*critical*slope_scale:printed(endpoint,3)
+near(a,4);near(b,8);near(s2,2);printed_q24(b/(a-1),4)
+slope_scale=math.sqrt(s2*C[1,1]);printed_q24(critical*slope_scale,4)
+for endpoint in betahat[1]+np.array([-1.,1.])*critical*slope_scale:printed_q24(endpoint,3)
 for value in [0.,4.]:
  z=np.array([1.,value]);h=z@C@z;near(h,.1 if value==0 else .5);near(z@betahat,1 if value==0 else 9)
- printed(math.sqrt(s2*(1+h)),4)
+ printed_q24(math.sqrt(s2*(1+h)),4)
  if value==0:
   for scale in [math.sqrt(s2*h),math.sqrt(s2*(1+h))]:
-   printed(critical*scale,4)
-   for endpoint in z@betahat+np.array([-1.,1.])*critical*scale:printed(endpoint,3)
+   printed_q24(critical*scale,4)
+   for endpoint in z@betahat+np.array([-1.,1.])*critical*scale:printed_q24(endpoint,3)
 
 
 # Full beta-binomial masses, plug-in binomial masses, and the variance split.

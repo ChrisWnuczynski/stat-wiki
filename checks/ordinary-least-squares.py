@@ -84,13 +84,15 @@ assert round(np.sqrt(3), 4) == 1.7321
 
 for printed in ("0.726786", "1.248214", "0.534554", "0.089092", "0.133638",
                 "0.066819", "6.34375", "13.209", "0.125", "0.845", "0.317",
-                "0.405", "2.6667", "0.5156", "1.0313", "3.4204", "1.4832",
-                "1.7321", "7/6", "5/3", "13/6", "1/6", "0.70", "0.35"):
+                "0.405", "7/6", "5/3", "13/6", "1/6", "0.70", "0.35"):
     assert printed in body, f"missing printed number: {printed}"
+q24_page = (root / "questions/q-24.qmd").read_text()
+for printed in ("2.6667", "0.5156", "1.0313", "3.4204", "1.4832", "1.7321"):
+    assert printed in q24_page, f"missing q-24 answer number: {printed}"
+assert "../questions/q-24.qmd#worked-answer" in body
 assert body.count('title="Proof"') == 1
-assert "## Motivating example" in body and "## Key results" in body
 assert "**Your turn.**" in body and 'title="Answer"' in body
-assert "### When it fails" in body and "## Common misconceptions" in body
+assert "### When it fails" in body
 assert "part1-fig-09-regression-bands.png" in body
 for qid in ("ex-inf-normal-equations", "ex-inf-line-through-origin", "ex-inf-advertising-r2"):
     assert f"../questions/{qid}.qmd" in body

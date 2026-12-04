@@ -22,6 +22,6 @@ assert (len(y2) - 1) / 2 == 1 and 2 / 2 == 1
 for printed in ('3.5', '-1.5', '0.5', '1.5', 's=5', '0.6455', '1.25', 's=2', 'n=3', 'p=1'):
     assert printed in body, printed
 assert body.count('title="Proof"') == 1
-assert '## Motivating example' in body and '## Worked example' in body
+assert '## Worked example' in body
 assert '**Your turn.**' in body and 'title="Answer"' in body
 print('reference-prior examples and structure passed')

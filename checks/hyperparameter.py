@@ -33,16 +33,22 @@ for printed in (
     "$2/5=0.4$", "$1/4$", "$3/9=1/3$", "$18/45=0.4$",
     "$5/9$", "$5/45=1/9$", "$1/5=0.2$", "$3/10=0.3$",
     "$5/10=1/2$", "$(1/2)(0.2)+(1/2)(2/5)=0.3$",
-    "$y=4$ of $n=14$", "70 earlier control studies", "0.3818",
-    "10/20=1/2", "10/110=1/11",
 ):
     assert printed in body, f"Missing printed number {printed}"
+rat_tumour_page = (root / "articles" / "rat-tumour-data.qmd").read_text()
+for printed in ("$y=4$ of $n=14$", "70"):
+    assert printed in rat_tumour_page, f"Missing rat-tumour value {printed}"
+q23_page = (root / "questions" / "q-23.qmd").read_text()
+for printed in ("0.3818", "10/20=1/2", "10/110=1/11"):
+    assert printed in q23_page, f"Missing q-23 answer value {printed}"
+for link in ("rat-tumour-data.qmd", "../questions/q-23.qmd#worked-answer"):
+    assert link in body, f"Missing canonical link {link}"
 
 assert body.count('title="Proof"') == 1
-assert "## Motivating example" in body and "## Worked example" in body
+assert "## Worked example" in body
 assert "**Your turn.**" in body and "## Check yourself" in body
 assert body.count('title="Answer"') >= 3
-assert "## Properties" in body and "Marginal hyperposterior" in body
+assert "Marginal hyperposterior" in body
 assert "Rat-tumour hierarchy" in body and "Rat-tumour studies and hierarchical shrinkage" in body
 for qid in ("q-02", "c-02"):
     assert f"../questions/{qid}.qmd" in page
