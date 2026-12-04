@@ -18,11 +18,13 @@ For rows $(8,2)$ and $(3,7)$, the margins give $n=20$, $r=10$ and $s=11$. The to
 
 **Your turn.** What is the observed cross-product odds ratio for this table? Is it the same object as the exact test's $p$-value?
 
+:::: {.statwiki-keyboard-answer}
 ::: {.callout-tip collapse="true" title="Answer"}
 The sample cross-product ratio is $(8\cdot7)/(2\cdot3)=28/3$. It measures observed association on an odds scale. The $p$-value is a tail probability under a specified null distribution.
 
 For this table, R's `fisher.test` reports a conditional maximum-likelihood odds-ratio estimate of approximately $8.1531$, compared with the sample cross-product ratio $28/3\approx9.3333$. The conditional estimate uses the likelihood with the margins held fixed.
 :::
+::::
 
 ## Check yourself
 

@@ -7,6 +7,9 @@
   --wiki-link: #3366cc;
   --wiki-link-hover: #2a4b8d;
   --wiki-border: #a2a9b1;
+  --wiki-field-border: #72777d;
+  --wiki-focus: #0842a0;
+  --wiki-touch-target: 44px;
   --wiki-rule: #c8ccd1;
   --wiki-panel: #f8f9fa;
   --wiki-panel-head: #eaecf0;
@@ -30,6 +33,8 @@ body.quarto-dark {
   --wiki-link: #88a3e8;
   --wiki-link-hover: #b0c2f2;
   --wiki-border: #54595d;
+  --wiki-field-border: #8b929a;
+  --wiki-focus: #ffe14a;
   --wiki-rule: #404244;
   --wiki-panel: #1b1e22;
   --wiki-panel-head: #27292d;
@@ -51,8 +56,8 @@ body.quarto-dark {
    root because the page's own scrollbar takes its colours from there, while
    Quarto marks dark mode on the body. Safari reads the ::-webkit rules. */
 :root {
-  --scroll-thumb: #c2c2c2;
-  --scroll-thumb-hover: #a0a0a0;
+  --scroll-thumb: #767676;
+  --scroll-thumb-hover: #54595d;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
 
@@ -283,11 +288,8 @@ code, pre, kbd, samp, .sourceCode {
   margin-left: 0.35rem;
   font-size: 0.85rem;
   line-height: 1.5;
-  white-space: nowrap;
-  /* A long title is cut short with an ellipsis rather than widening the page. */
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: calc(100% - 0.35rem);
+  overflow-wrap: anywhere;
   vertical-align: bottom;
 }
 
@@ -346,7 +348,7 @@ code, pre, kbd, samp, .sourceCode {
   flex: 1;
   max-width: 28rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-field-border);
   border-radius: 2px;
   font: inherit;
   background: var(--wiki-bg);
@@ -1246,7 +1248,7 @@ main,
   font-size: 1.15rem;
   line-height: 1.4;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-field-border);
   border-radius: 2px;
   background: var(--wiki-bg);
   color: var(--wiki-text);
@@ -1383,6 +1385,25 @@ main,
 .site-search button {
   font: inherit;
   padding: 0.3rem 0.5rem;
+}
+
+.random-question select,
+.site-search input {
+  border: 1px solid var(--wiki-field-border);
+  background: var(--wiki-bg);
+  color: var(--wiki-text);
+}
+
+@media (pointer: coarse) {
+  .random-question select,
+  .random-question button,
+  .site-search input,
+  .site-search button,
+  .qfilter input,
+  .home-search-input,
+  .navbar-toggler {
+    min-block-size: var(--wiki-touch-target);
+  }
 }
 
 .rq-check {
@@ -1914,6 +1935,10 @@ body.quarto-dark pre.sourceCode:hover > .code-copy-button-checked:hover > .bi::b
   font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+@media (max-width: 559px) {
+  .overview-roadmap { min-width: 0; }
+}
+
 .overview-roadmap a,
 .overview-roadmap .rm-jump {
   text-decoration: none !important;
@@ -2298,12 +2323,8 @@ sup.cite-ref a:focus-visible {
    navbar. A 3px outline clears 3:1 against the light bar (#f8f9fa) and the
    dark bar (#1f1f1f). :focus-visible keeps the ring for keyboard use. */
 :focus-visible {
-  outline: 3px solid #0842a0 !important;
+  outline: 3px solid var(--wiki-focus) !important;
   outline-offset: 2px !important;
-}
-
-body.quarto-dark :focus-visible {
-  outline-color: #ffe14a !important;
 }
 
 /* First in the body, hidden until a keyboard user reaches it. */
@@ -2345,6 +2366,21 @@ body.quarto-dark .skip-link:focus-visible {
   scroll-margin-top: 4.5rem;
 }
 
+main figure figcaption {
+  color: var(--wiki-muted);
+}
+main figure figcaption em {
+  color: inherit;
+}
+
+@media (pointer: coarse) {
+  .quarto-page-breadcrumbs .breadcrumb-item a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--wiki-touch-target);
+  }
+}
+
 /* Figure captions. Darkly sets some captions to #666, which is about 3:1
    on the dark page. #d5d8dc clears 4.5:1 on the page and on the infobox. */
 body.quarto-dark figcaption,
@@ -2364,5 +2400,35 @@ body.quarto-dark .infobox figcaption {
   #navbarCollapse .nav-link:focus-visible,
   #navbarCollapse .dropdown-item:focus-visible {
     outline-offset: -3px !important;
+  }
+}
+
+/* Accessibility preferences also apply to Quarto's inline scrolling styles. */
+@media (prefers-reduced-motion: reduce) {
+  html, body, *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .can-scroll-x {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+#navbarCollapse button.nav-link.dropdown-toggle {
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+@media (pointer: coarse) {
+  #navbarCollapse button.nav-link.dropdown-toggle,
+  .statwiki-answer-toggle {
+    min-block-size: var(--wiki-touch-target);
   }
 }

@@ -25,6 +25,20 @@
    here; Clear and Copy link keep their own names. */
 (function () {
   function nameSearchButtons() {
+    var boxes = document.querySelectorAll("#quarto-search .aa-Autocomplete[role='combobox'], .aa-DetachedContainer .aa-Autocomplete[role='combobox']");
+    for (var b = 0; b < boxes.length; b++) {
+      var box = boxes[b];
+      if ((box.getAttribute("aria-label") || "").trim()) continue;
+      var labels = (box.getAttribute("aria-labelledby") || "").trim().split(/\s+/);
+      var named = labels.some(function (id) {
+        var label = id && document.getElementById(id);
+        return label && label.textContent.trim();
+      });
+      if (!named) {
+        box.removeAttribute("aria-labelledby");
+        box.setAttribute("aria-label", "Search StatWiki");
+      }
+    }
     var buttons = document.querySelectorAll(".aa-DetachedSearchButton");
     for (var i = 0; i < buttons.length; i++) {
       var button = buttons[i];
@@ -42,12 +56,12 @@
 </script>
 <script>
 /* Quarto 1.6.40 emits a click-only DIV for collapsed callouts. Enhance only
-   generated practice answers in Check yourself and standalone Worked answers.
+   generated practice answers, standalone Worked answers and opted-in exercises.
    Bootstrap keeps ownership of collapse state and its transition lifecycle. */
 (function () {
   document.addEventListener("DOMContentLoaded", function () {
     var callouts = document.querySelectorAll(
-      "#check-yourself .statwiki-generated-check-answer > .callout-tip, #worked-answer.callout-tip"
+      "#check-yourself .statwiki-generated-check-answer > .callout-tip, #worked-answer.callout-tip, .statwiki-keyboard-answer > .callout-tip"
     );
     for (var i = 0; i < callouts.length; i++) {
       var header = callouts[i].querySelector(':scope > div.callout-header[data-bs-toggle="collapse"]');
@@ -108,4 +122,30 @@
 /* The first thing in the body: give it the dark-mode class straight away when
    _theme-head.html found dark mode saved, so the page is drawn dark. */
 if (document.documentElement.classList.contains("wiki-dark")) document.body.classList.add("quarto-dark");
+</script>
+<script>
+/* Quarto's top-level section toggles disclose a list. Use buttons so Space
+   and Enter both activate Bootstrap's existing delegated dropdown handler. */
+(function () {
+  var sections = ["Study", "Questions", "Reference", "Laboratories"];
+  document.addEventListener("DOMContentLoaded", function () {
+    var toggles = document.querySelectorAll(
+      '#navbarCollapse a.nav-link.dropdown-toggle[data-bs-toggle="dropdown"]'
+    );
+    for (var i = 0; i < toggles.length; i++) {
+      var old = toggles[i];
+      var name = old.textContent.replace(/\s+/g, " ").trim();
+      if (sections.indexOf(name) < 0 || old.querySelector("a, button, input, select, [tabindex]")) continue;
+      var button = document.createElement("button");
+      for (var j = 0; j < old.attributes.length; j++) {
+        var attr = old.attributes[j];
+        if (attr.name !== "href" && attr.name !== "data-original-href" && attr.name !== "role") button.setAttribute(attr.name, attr.value);
+      }
+      button.type = "button";
+      button.setAttribute("aria-haspopup", "true");
+      while (old.firstChild) button.appendChild(old.firstChild);
+      old.replaceWith(button);
+    }
+  });
+})();
 </script>

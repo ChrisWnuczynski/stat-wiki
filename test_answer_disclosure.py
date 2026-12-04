@@ -133,6 +133,7 @@ class AnswerDisclosureTests(unittest.TestCase):
   render:
     - articles/hinge-loss.qmd
     - articles/hazard-rate.qmd
+    - articles/fisher-s-exact-test.qmd
     - questions/depth-hinge-loss-q1.qmd
     - articles/linear-separators-and-the-margin.qmd
     - article-fixture.qmd
@@ -161,6 +162,7 @@ format:
 ''', encoding="utf-8")
         # Copy complete generated pages, without normalising bodies or fixtures.
         for name in ("articles/hinge-loss.qmd", "articles/hazard-rate.qmd",
+                     "articles/fisher-s-exact-test.qmd",
                      "questions/depth-hinge-loss-q1.qmd",
                      "articles/linear-separators-and-the-margin.qmd"):
             source = ROOT / name
@@ -322,6 +324,22 @@ format:
                     page.screenshot(path=str(self.root / f"{Path(name).stem}-{width}.png"))
                     button.click()
                     self.assert_state(page, button, body, False)
+
+    def test_fisher_manual_answer_opts_in_without_revealing_it(self):
+        page = self.page("articles/fisher-s-exact-test.html")
+        button = page.locator(".statwiki-keyboard-answer").get_by_role("button", name="Answer")
+        self.assertEqual(button.count(), 1)
+        self.assertEqual(button.evaluate("node => node.tabIndex"), 0)
+        body = page.locator("#" + button.get_attribute("aria-controls"))
+        self.assert_state(page, button, body, False)
+        self.tab_to(page, button)
+        page.keyboard.press("Enter")
+        self.assert_state(page, button, body, True)
+        self.assertIn("conditional maximum-likelihood", body.inner_text())
+        page.keyboard.press("Space")
+        self.assert_state(page, button, body, False)
+        button.click()
+        self.assert_state(page, button, body, True)
 
     def test_all_emitters_initial_state_independence_and_scope(self):
         self.assertEqual(self.generated.count("." + MARKER), 3)

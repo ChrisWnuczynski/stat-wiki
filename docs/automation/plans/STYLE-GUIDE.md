@@ -47,6 +47,7 @@ Reader understands why the concept was introduced, how it works, its assumptions
 Cultivate mathematical understanding, not mere familiarity. Formal academic voice with clarity, curiosity and engagement. Make sophisticated ideas comprehensible without making them mathematically superficial.
 
 ## Standing project rules (Chris)
+- A non-core section is written only when the topic has something specific to say there. Never add one to fill the template.
 - Keep every History section (tighten, don't cut).
 - $...$ / $$...$$ maths only.
 - 2-3 Check yourself questions per Concept page.

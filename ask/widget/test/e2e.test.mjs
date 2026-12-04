@@ -157,7 +157,11 @@ test("Escape closes the passage, then the chat", async () => {
 test("on a phone the chat and the passage fill the screen", async () => {
   const { context, tab } = await page({ width: 390, height: 844 })
   await tab.goto(`${server.url}/notes/chapter.html`)
-  await tab.click("#ask-statwiki-launch")
+  const launcher = tab.getByRole("button", { name: "Ask StatWiki" })
+  await launcher.waitFor()
+  assert.ok((await launcher.boundingBox()).height >= 44)
+  assert.ok((await launcher.locator("span").boundingBox()).width > 1)
+  await launcher.click()
   const chat = await tab.locator(".ask-chat").boundingBox()
   assert.equal(Math.round(chat.width), 390)
   assert.equal(await tab.locator("#ask-statwiki-launch").isVisible(), false)
