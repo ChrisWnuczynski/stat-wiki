@@ -28,11 +28,10 @@ jobs:
         run: |
           set -o pipefail
           {
+            python3 build_wiki.py
             python3 - << 'EOF'
           import json, re
           from pathlib import Path
-          import build_wiki
-          build_wiki.build()
           qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
           head = qmd.split("## See also", 1)[0]
           head_clean = re.sub(r"<[^>]+>", " ", head)
@@ -45,7 +44,7 @@ jobs:
           EOF
             python3 checks/cook-s-distance.py
             python3 verify_citations.py --offline
-            python3 -m unittest test_wiki_graph.py test_citations.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py
+            python3 -m unittest test_wiki_graph.py test_citations.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py
             git checkout -- articles/ || true
             git clean -fd articles/ || true
           } 2>&1 | tee /tmp/fix_baseline.log
