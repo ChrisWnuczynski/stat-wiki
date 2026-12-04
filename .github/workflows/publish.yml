@@ -406,6 +406,17 @@ jobs:
       - name: Verify the bibliography offline
         run: python verify_citations.py --offline
 
+      # Four test files in the full suite (test_answer_disclosure,
+      # test_rendered_math_check, test_review_followups, test_search_status)
+      # import Playwright, so the graph job needs it installed — copied
+      # from visual-check.yml. Without this step the suite errors with
+      # ModuleNotFoundError: No module named 'playwright'.
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
       # The full suite, not a picked subset: every test_*.py at the repo
       # root, as the pre-push checklist runs it locally. test_citations.py
       # also runs the standalone checks/*.py set through its own loops,
