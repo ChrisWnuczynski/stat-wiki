@@ -62,6 +62,41 @@ test("normal and t cdf and quantiles match SciPy, including tails to 1e-12", () 
   assert.equal(math.tQuantile(0.5, 5), 0);
 });
 
+test("gamma limits at x = Infinity, and normalCdf at overflow arguments (STA-871)", () => {
+  assert.equal(math.gammaP(1, Infinity), 1);
+  assert.equal(math.gammaQ(1, Infinity), 0);
+  assert.equal(math.gammaP(2.5, Infinity), 1);
+  assert.equal(math.gammaQ(2.5, Infinity), 0);
+  assert.equal(math.normalCdf(-1e200), 0);
+  assert.equal(math.normalCdf(1e200), 1);
+  // Shape 1 is the exponential: P(1, x) = 1 - e^-x and Q(1, x) = e^-x.
+  for (const x of [0.5, 1, 2, 7.25]) {
+    close(math.gammaP(1, x), 1 - Math.exp(-x), 1e-14, 1e-12, `P(1, ${x})`);
+    close(math.gammaQ(1, x), Math.exp(-x), 1e-14, 1e-12, `Q(1, ${x})`);
+  }
+  // Invalid shapes stay NaN, including at infinity.
+  assert.ok(Number.isNaN(math.gammaP(0, Infinity)));
+  assert.ok(Number.isNaN(math.gammaQ(-1, Infinity)));
+  assert.ok(Number.isNaN(math.gammaP(1, NaN)));
+  assert.ok(Number.isNaN(math.gammaQ(1, NaN)));
+});
+
+test("beta survival and quantile keep small-x precision (STA-891)", () => {
+  // For Beta(a, 1) the cdf is x^a, so the survival is 1 - x^a exactly.
+  close(math.betaSurvival(1e-20, 0.1, 1), 0.99, 1e-12, 0, "betaSurvival(1e-20, 0.1, 1)");
+  close(math.betaSurvival(1e-30, 0.5, 1), 1 - 1e-15, 1e-12, 0, "betaSurvival(1e-30, 0.5, 1)");
+  close(math.betaQuantile(0.65, 0.01, 1), 1.9558505399828614e-19, 0, 1e-6, "betaQuantile(0.65, 0.01, 1)");
+  // The exact endpoints are unchanged.
+  assert.equal(math.betaSurvival(0, 0.1, 1), 1);
+  assert.equal(math.betaSurvival(1, 0.1, 1), 0);
+  // A nonzero upper tail near 1: for Beta(1, b) the survival is (1 - x)^b.
+  close(math.betaSurvival(1 - 1e-8, 1, 2), 1e-16, 0, 1e-6, "betaSurvival(1 - 1e-8, 1, 2)");
+  // Survival and cdf still complement at ordinary arguments.
+  for (const [x, a, b] of [[0.3, 2, 5], [0.7, 0.5, 0.5], [0.05, 1, 3]]) {
+    close(math.betaSurvival(x, a, b) + math.betaCdf(x, a, b), 1, 1e-12, 0, `sf + cdf (${x}; ${a}, ${b})`);
+  }
+});
+
 test("binomial and beta-binomial probabilities match SciPy", () => {
   for (const row of reference.binomPmf) close(math.binomPmf(row.k, row.n, row.p), row.value, tol.pmfAbs, tol.pmfRel, `binom(${row.k}; ${row.n}, ${row.p})`);
   for (const row of reference.betaBinomPmf) {
