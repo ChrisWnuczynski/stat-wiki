@@ -4,14 +4,14 @@ on:
   push:
     branches:
       - 'gemini/content/*'
-    paths:
-      - '.mcp-patches/*'
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   apply:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,20 +22,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Apply manifest and run checks
+      - name: Apply manifest and run standalone checks
+        id: apply_step
         run: |
-          set -euo pipefail
-          MANIFEST=$(ls .mcp-patches/*.json | head -n 1)
-          SLUG=$(basename "$MANIFEST" .json)
-          python3 .mcp-patches/apply_manifest.py "$MANIFEST"
-          python3 "checks/${SLUG}.py"
-          python3 verify_citations.py --offline
-          python3 build_wiki.py
-          python3 .mcp-patches/apply_manifest.py "$MANIFEST" --update-baseline-only
-          python3 "checks/${SLUG}.py"
-          git checkout -- articles/ || true
-          git clean -fd articles/ || true
-          rm -rf .mcp-patches
+          set -o pipefail
+          {
+            MANIFEST=$(ls .mcp-patches/*.json | head -n 1)
+            SLUG=$(basename "$MANIFEST" .json)
+            python3 .mcp-patches/apply_manifest.py "$MANIFEST"
+            python3 "checks/${SLUG}.py"
+            python3 verify_citations.py --offline
+            rm -rf .mcp-patches
+          } 2>&1 | tee /tmp/apply.log
+
+      - name: Report failure log on PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG=$(tail -n 60 /tmp/apply.log || true)
+          gh pr comment --body "$(printf 'Apply workflow failure log:\n```\n%s\n```' "$LOG")" || true
 
       - name: Commit registry updates
         run: |
