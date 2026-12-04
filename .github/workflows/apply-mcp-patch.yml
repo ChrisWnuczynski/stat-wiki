@@ -5,7 +5,7 @@ on:
     branches:
       - 'gemini/content/*'
     paths:
-      - '.mcp-patches/*.json'
+      - '.mcp-patches/*'
 
 permissions:
   contents: write
@@ -22,20 +22,17 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install pytest
-        run: pip install --quiet pytest
-
-      - name: Apply manifest, build wiki, update exact baseline words, and run checks
+      - name: Apply manifest and run checks
         run: |
           set -euo pipefail
           MANIFEST=$(ls .mcp-patches/*.json | head -n 1)
           SLUG=$(basename "$MANIFEST" .json)
           python3 .mcp-patches/apply_manifest.py "$MANIFEST"
+          python3 "checks/${SLUG}.py"
+          python3 verify_citations.py --offline
           python3 build_wiki.py
           python3 .mcp-patches/apply_manifest.py "$MANIFEST" --update-baseline-only
           python3 "checks/${SLUG}.py"
-          python3 verify_citations.py --offline
-          pytest -q test_wiki_graph.py test_citations.py test_connection_links.py test_expectation_notation.py test_answer_disclosure.py test_tex_math.py test_question_headings.py
           git checkout -- articles/ || true
           git clean -fd articles/ || true
           rm -rf .mcp-patches

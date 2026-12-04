@@ -8,6 +8,14 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def find_nested_dict(data: dict) -> tuple[str | None, dict]:
+    """Return (wrapper_key, mapping) for JSON files that wrap entries under a top-level key."""
+    for k, v in data.items():
+        if isinstance(v, dict) and len(v) > 20:
+            return k, v
+    return None, data
+
+
 def update_article_leads(m: dict) -> None:
     p = ROOT / "article_leads.json"
     text = p.read_text(encoding="utf-8")
@@ -35,11 +43,15 @@ def update_article_leads(m: dict) -> None:
 def update_bibliography(m: dict) -> None:
     p = ROOT / "bibliography.json"
     data = json.loads(p.read_text(encoding="utf-8"))
-    entries = data["entries"]
+    wrapper, entries = find_nested_dict(data)
     for key, val in m["bib_entries"].items():
         if key not in entries:
             entries[key] = val
-    data["entries"] = dict(sorted(entries.items()))
+    sorted_entries = dict(sorted(entries.items()))
+    if wrapper is not None:
+        data[wrapper] = sorted_entries
+    else:
+        data = sorted_entries
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -67,9 +79,13 @@ def update_citations(m: dict) -> None:
 def update_graph_ids(m: dict) -> None:
     p = ROOT / "graph" / "ids.json"
     data = json.loads(p.read_text(encoding="utf-8"))
-    ids = data["ids"]
+    wrapper, ids = find_nested_dict(data)
     ids[f"article:{m['slug']}"] = "article"
-    data["ids"] = dict(sorted(ids.items()))
+    sorted_ids = dict(sorted(ids.items()))
+    if wrapper is not None:
+        data[wrapper] = sorted_ids
+    else:
+        data = sorted_ids
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -116,16 +132,14 @@ def update_topics(m: dict) -> None:
     prev = m["prev_slug"]
     lines = text.splitlines()
 
-    # 1. Insert aliases right after the last alias pointing to prev_slug
     last_alias_idx = -1
     for i, line in enumerate(lines):
         if f': "{prev}",' in line:
             last_alias_idx = i
     assert last_alias_idx != -1, f"No alias for {prev!r} found in topics.py"
-    alias_lines = [f'    {json.dumps(k, ensure_ascii=False)}: "{slug}",' for k, v in m["topic_aliases"].items()]
+    alias_lines = [f'    {json.dumps(k, ensure_ascii=False)}: "{slug}",' for k in m["topic_aliases"]]
     lines = lines[: last_alias_idx + 1] + alias_lines + lines[last_alias_idx + 1 :]
 
-    # 2. Insert link([...], slug) right after link([...], prev_slug)
     link_idx = -1
     for i, line in enumerate(lines):
         if f', "{prev}"),' in line and line.lstrip().startswith("link("):
