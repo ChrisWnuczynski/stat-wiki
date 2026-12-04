@@ -47,10 +47,10 @@ def page(rel: str) -> tuple[Path, str]:
 
 
 def marked(html: str) -> dict[str, tuple[bool, str | None]]:
-    """Top-bar link text -> (has the active class, aria-current value)."""
+    """Top-bar item text -> (has the active class, aria-current value)."""
     bar = html[html.find('id="navbarCollapse"'): html.find("</nav>")]
     out = {}
-    for tag, text in re.findall(r'(<a\b[^>]*>)<span class="[^"]*">([^<]+)</span>', bar):
+    for tag, text in re.findall(r'(<(?:a|button)\b[^>]*>)<span class="[^"]*">([^<]+)</span>', bar):
         classes = re.search(r'class="([^"]*)"', tag).group(1).split()
         current = re.search(r'aria-current="([^"]*)"', tag)
         out[text] = ("active" in classes, current.group(1) if current else None)
@@ -87,6 +87,30 @@ class StaticTopBarTests(unittest.TestCase):
         path, html = page("questions/q-12.html")
         state = marked(sidebar_share.orient_navbar(html, path))
         self.assertTrue(all(value == (False, None) for value in state.values()), state)
+
+    def test_dropdown_toggles_become_native_menu_buttons(self):
+        path, html = page("articles/variance.html")
+        out = sidebar_share.orient_navbar(html, path)
+        bar = out[out.find('id="navbarCollapse"'): out.find("</nav>")]
+        self.assertNotRegex(bar, r'<a\b[^>]*\bdropdown-toggle\b')
+        toggles = re.findall(r'(<button\b[^>]*\bdropdown-toggle\b[^>]*>)(.*?)</button>', bar, flags=re.S)
+        self.assertEqual(len(toggles), 2)
+        for open_tag, inner in toggles:
+            self.assertIn('type="button"', open_tag)
+            self.assertIn('data-bs-toggle="dropdown"', open_tag)
+            self.assertIn('aria-haspopup="true"', open_tag)
+            self.assertIn('aria-expanded="false"', open_tag)
+            self.assertNotIn("href=", open_tag)
+            self.assertNotIn('role="link"', open_tag)
+            self.assertIn('<span class="menu-text">', inner)
+        # Non-toggle top-bar links and dropdown items remain anchors.
+        self.assertRegex(bar, r'<a\b[^>]*href="\.\./index\.html"[^>]*><span class="menu-text">Main page</span></a>')
+        self.assertRegex(bar, r'<a\b[^>]*class="dropdown-item"[^>]*href="\.\./overview\.html"')
+        # Re-running orient_navbar on an already-converted navbar keeps active updates working.
+        home_path, _ = page("index.html")
+        reoriented = sidebar_share.orient_navbar(out, home_path)
+        self.assertEqual(marked(reoriented)["Study"], (False, None))
+        self.assertEqual(marked(reoriented)["Main page"], (True, "page"))
 
     def test_only_the_top_bar_is_changed_and_a_second_pass_changes_nothing(self):
         path, html = page("articles/variance.html")
