@@ -812,6 +812,13 @@ a.box-article:hover {
   border-right: 1px solid var(--nav-border) !important;
 }
 
+/* Sticky sidebars have their own scrollbars; keep root document scroll
+   anchoring on main content so cold Back/Forward does not jump window.scrollY. */
+#quarto-sidebar,
+#quarto-margin-sidebar {
+  overflow-anchor: none;
+}
+
 #quarto-sidebar > * {
   padding-right: 10px;
 }
