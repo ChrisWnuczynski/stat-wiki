@@ -46,6 +46,7 @@ import re
 import subprocess
 import sys
 import urllib.parse
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -358,7 +359,7 @@ def finish(sentences: list[str]) -> str | None:
 def title_of(text: str) -> str:
     match = re.search(r"<title>(.*?)</title>", text, re.S)
     title = html.unescape(match.group(1)).strip() if match else ""
-    return title.removesuffix(f" – {SITE_NAME}").strip()
+    return title.removesuffix(TITLE_SUFFIX).removesuffix(f" – {SITE_NAME}").strip()
 
 
 HATNOTE = re.compile(
@@ -533,6 +534,13 @@ def edit_target(rel: str, chapters: dict[str, str], anchors: dict[str, str],
     if source is None or source == GENERATOR:
         return None
     return source
+
+
+def file_iso_lastmod(path: Path) -> str:
+    """A file's mtime in the format Quarto stamps sitemap <lastmod> with."""
+    ms = path.stat().st_mtime_ns // 1_000_000
+    dt = datetime.fromtimestamp(ms / 1000.0, tz=timezone.utc)
+    return f"{dt:%Y-%m-%dT%H:%M:%S}.{ms % 1000:03d}Z"
 
 
 def git_lastmods(sources: set[str], root: Path = ROOT) -> dict[str, str]:
@@ -869,53 +877,86 @@ def fix_sitemap(site_dir: Path, chapters: dict[str, str], anchors: dict[str, str
 
     An entry stays only if the page it names calls that URL its canonical
     address; an alias redirect names another page, whose own entry covers
-    it. The home page is listed at the site root, not at index.html.
+    it. The home page is listed at the site root, not at index.html. An
+    entry whose source has no commit date is stamped from its .qmd
+    file's mtime, in Quarto's format: the value is a function of the
+    source tree, never of when the render ran, and an entry must carry
+    some <lastmod> — Quarto's incremental sitemap update drops entries
+    that have none, which would remove the page from the sitemap on the
+    next warm render.
+
+    The file is written by hand in the canonical byte format that
+    tools/incremental_render.py's canonicalize_search_and_sitemap()
+    produces (XML declaration, two-space <url>, four-space children, one
+    trailing newline), so a clean render and a warm render leave
+    byte-identical sitemaps; ElementTree's serialisation does not match
+    that format.
     """
     import xml.etree.ElementTree as ET
 
     path = site_dir / "sitemap.xml"
     if not path.is_file():
         raise SystemExit("Missing sitemap.xml")
-    ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
-    tree = ET.parse(path)
-    root = tree.getroot()
+    root = ET.parse(path).getroot()
+
+    def bare(url: str) -> str:
+        return url.removesuffix("index.html")
+
+    entries: list[list[tuple[str, str]]] = []
     home_listed = False
-    for url in list(root.findall(f"{SITEMAP_NS}url")):
+    for url in root.findall(f"{SITEMAP_NS}url"):
+        children = [
+            (child.tag.removeprefix(SITEMAP_NS), (child.text or "").strip())
+            for child in url
+        ]
         loc = url.find(f"{SITEMAP_NS}loc")
         if loc is None or not (loc.text or "").strip():
+            entries.append(children)
             continue
         href = loc.text.strip()
         if href == f"{SITE}index.html":
             href = SITE
         if not href.startswith(SITE):
+            entries.append(children)
             continue
         rel = href[len(SITE):] or "index.html"
         if rel.endswith("/"):
             rel += "index.html"
         page = site_dir / rel
         if not page.is_file():
+            entries.append(children)
             continue
         canonical = canonical_of(page.read_text(encoding="utf-8"), rel)
-
-        def bare(url: str) -> str:
-            return url.removesuffix("index.html")
-
         if bare(canonical) != bare(href):
-            root.remove(url)
             continue
-        loc.text = SITE if rel == "index.html" else canonical
         if rel == "index.html":
             home_listed = True
+        entry = [("loc", SITE if rel == "index.html" else canonical)]
         source = tracked_source(rel, chapters, anchors)
         date = dates.get(source) if source else None
+        if not date:
+            qmd = ROOT / (rel.removesuffix(".html") + ".qmd")
+            if qmd.is_file():
+                date = file_iso_lastmod(qmd)
+            else:
+                stamped = url.find(f"{SITEMAP_NS}lastmod")
+                date = (stamped.text or "").strip() if stamped is not None else None
         if date:
-            lastmod = url.find(f"{SITEMAP_NS}lastmod")
-            if lastmod is None:
-                lastmod = ET.SubElement(url, f"{SITEMAP_NS}lastmod")
-            lastmod.text = date
+            entry.append(("lastmod", date))
+        entries.append(entry)
     if not home_listed:
         raise SystemExit("sitemap.xml does not list the home page")
-    tree.write(path, encoding="utf-8", xml_declaration=True)
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for entry in entries:
+        lines.append("  <url>")
+        for tag, text in entry:
+            lines.append(f"    <{tag}>{html.escape(text, quote=False)}</{tag}>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def describe(rel: str, text: str) -> str:

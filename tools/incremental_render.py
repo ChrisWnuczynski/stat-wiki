@@ -841,7 +841,6 @@ def canonicalize_search_and_sitemap(
         base = site_url.rstrip("/") + "/"
         url_blocks = re.findall(r"<url>\s*(.*?)\s*</url>", raw_sm, flags=re.S)
         if url_blocks:
-            has_lastmod = any("<lastmod>" in blk for blk in url_blocks)
             blocks_by_rel: dict[str, tuple[str, str]] = {}
             extra_blocks: list[str] = []
             for blk in url_blocks:
@@ -855,6 +854,14 @@ def canonicalize_search_and_sitemap(
                 elif loc.startswith(base):
                     rel_html = loc[len(base) :]
                     canon_loc = loc
+                    if rel_html.endswith("/"):
+                        # A directory loc is that directory's index page
+                        # in canonical form; key it as the page so it
+                        # takes its page-order place (and merges with
+                        # the index.html entry Quarto's incremental
+                        # update appends for the same page). The loc
+                        # itself is still emitted in directory form.
+                        rel_html += "index.html"
                 else:
                     extra_blocks.append(f"  <url>\n    {blk}\n  </url>")
                     continue
@@ -869,28 +876,27 @@ def canonicalize_search_and_sitemap(
                     continue
                 canon_loc, orig_blk = blocks_by_rel.pop(rel_html)
                 escaped_loc = html.escape(canon_loc, quote=False)
-                if has_lastmod:
-                    qmd_path = root / (rel_html[:-5] + ".qmd")
-                    if qmd_path.is_file():
-                        lastmod = _qmd_iso_lastmod(qmd_path)
-                    else:
-                        lm_m = re.search(r"<lastmod>(.*?)</lastmod>", orig_blk, flags=re.S)
-                        lastmod = lm_m.group(1).strip() if lm_m else _qmd_iso_lastmod(site_dir / rel_html)
-                    out_lines.append("  <url>")
-                    out_lines.append(f"    <loc>{escaped_loc}</loc>")
-                    out_lines.append(f"    <lastmod>{lastmod}</lastmod>")
-                    out_lines.append("  </url>")
-                else:
-                    out_lines.append("  <url>")
-                    out_lines.append(f"    <loc>{escaped_loc}</loc>")
-                    out_lines.append("  </url>")
+                # A block's <lastmod> was written by search_meta.py's
+                # fix_sitemap() during the post-render that just ran —
+                # the source's last-commit date, or for a page with no
+                # commit date its .qmd file's mtime in Quarto's format.
+                # Either way it is a function of the source tree, so
+                # preserve it verbatim: recomputing it here from the
+                # .qmd mtime would stamp build dates over the git dates
+                # a clean render leaves, and the two would diverge.
+                lm_m = re.search(r"<lastmod>(.*?)</lastmod>", orig_blk, flags=re.S)
+                out_lines.append("  <url>")
+                out_lines.append(f"    <loc>{escaped_loc}</loc>")
+                if lm_m:
+                    out_lines.append(f"    <lastmod>{lm_m.group(1).strip()}</lastmod>")
+                out_lines.append("  </url>")
 
             for canon_loc, orig_blk in blocks_by_rel.values():
                 escaped_loc = html.escape(canon_loc, quote=False)
                 lm_m = re.search(r"<lastmod>(.*?)</lastmod>", orig_blk, flags=re.S)
                 out_lines.append("  <url>")
                 out_lines.append(f"    <loc>{escaped_loc}</loc>")
-                if has_lastmod and lm_m:
+                if lm_m:
                     out_lines.append(f"    <lastmod>{lm_m.group(1).strip()}</lastmod>")
                 out_lines.append("  </url>")
 
