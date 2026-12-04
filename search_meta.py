@@ -432,7 +432,8 @@ def clean_search_index(site_dir: Path) -> int:
     path = site_dir / "search.json"
     if not path.is_file():
         raise SystemExit("Missing search.json")
-    rows = json.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_text(encoding="utf-8")
+    rows = json.loads(raw)
     if not isinstance(rows, list):
         raise SystemExit("search.json must contain a JSON array")
     base_counts: dict[str, int] = {}
@@ -461,8 +462,16 @@ def clean_search_index(site_dir: Path) -> int:
             if SKIP_LINK_PREFIX.match(row["text"]):
                 raise SystemExit(f"search.json still begins with skip-link text: {row.get('href')}")
         kept.append(row)
-    if changed:
-        path.write_text(json.dumps(kept, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Always leave search.json in the canonical serialisation shared with
+    # tools/incremental_render.py's canonicalize_search_and_sitemap —
+    # json.dumps(indent=2) with no trailing newline, matching Quarto's Deno
+    # JSON.stringify writer — even when no record changed in this pass.
+    # Writing only on change (or in any other form) leaves warm and clean
+    # renders of the same records differing byte-for-byte, because the two
+    # writers run last in opposite render modes.
+    canonical = json.dumps(kept, ensure_ascii=False, indent=2)
+    if raw != canonical:
+        path.write_text(canonical, encoding="utf-8", newline="\n")
     return changed
 
 
