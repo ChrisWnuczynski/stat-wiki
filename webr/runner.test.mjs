@@ -148,6 +148,44 @@ test("edited code is what runs, for the block and for the blocks above", async (
   assert.deepEqual(log.filter(([k]) => k === "run").map(([, c]) => c), ["a <- 2", "a"]);
 });
 
+test("changing previously run code restarts R and replays the prefix, including after Reset", async () => {
+  const codes = ["a <- 1; obsolete <- TRUE", "a"];
+  const { s, log, starts } = session(codes);
+  await s.run(1);
+  codes[0] = "a <- 2";
+  assert.deepEqual(s.plan(1), [0, 1]);
+  log.length = 0;
+  await s.run(1);
+  assert.deepEqual(log, [["close"], ["start"], ["run", "a <- 2"], ["run", "a"]]);
+  assert.equal(starts(), 2);
+  log.length = 0;
+  await s.run(1);
+  assert.deepEqual(log, [["run", "a"]]);
+  codes[0] = "a <- 1; obsolete <- TRUE";
+  await s.run(1);
+  assert.equal(starts(), 3);
+  assert.equal(s.ran.get(0), codes[0]);
+});
+
+test("an edit while starting the engine is applied on the next Run", async () => {
+  const codes = ["x <- 1", "x"];
+  const log = [];
+  let finish;
+  const starting = new Promise((resolve) => { finish = resolve; });
+  const s = new PageSession({ codeOf: (i) => codes[i], count: 2, startEngine: async () => {
+    await starting;
+    return fakeEngine(log);
+  } });
+  const running = s.run(1);
+  codes[0] = "x <- dplyr::n()";
+  finish();
+  await running;
+  assert.deepEqual(log, [["run", "x <- 1"], ["run", "x"]]);
+  log.length = 0;
+  await s.run(1);
+  assert.deepEqual(log, [["close"], ["install", ["dplyr"]], ["run", codes[0]], ["run", "x"]]);
+});
+
 test("R that fails to start is reported and the next Run tries again", async () => {
   let starts = 0;
   const s = new PageSession({
