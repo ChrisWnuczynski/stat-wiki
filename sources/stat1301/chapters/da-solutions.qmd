@@ -82,7 +82,7 @@ $H_0:p=0.519$ against $H_1:p\neq 0.519$. The observed leave proportion is 0.46. 
 
 []{#sol-da-shuffle} **[A shuffling machine](#ex-da-shuffle).**
 
-$H_0:p=1/2$ against $H_1:p>1/2$, with $X\sim\Bin(20,p)$ the number of red top cards. The observed value is 17. The p-value $\Pr(X\ge 17\mid p=1/2)=0.00174$, so the machine is not consistent with a fair top card.
+$H_0:p=1/2$ against $H_1:p>1/2$, with $X\sim\Bin(20,p)$ the number of red top cards. The observed value is 17. The p-value $\Pr(X\ge 17\mid p=1/2)=0.00129$, so the machine is not consistent with a fair top card.
 
 []{#sol-da-two-proportions} **[Two proportions](#ex-da-two-proportions).**
 
@@ -90,7 +90,7 @@ $H_0:p_X=p_Y$ against $H_1:p_X>p_Y$. The p-value 0.23 does not reject at level 0
 
 []{#sol-da-home-ground} **[Home-ground wins](#ex-da-home-ground).**
 
-$H_0$ is equal home and away win probabilities. $H_1$ is that they differ. The p-value 0.2526 does not reject equality at level 0.05. These games do not show a home-ground advantage.
+$H_0$ is equal home and away win probabilities. $H_1$ is that they differ. The two-sided p-value 0.505 does not reject equality at level 0.05. These games do not show a home-ground advantage.
 
 []{#sol-da-sickle-anova} **[Haemoglobin and sickle-cell type](#ex-da-sickle-anova).**
 
