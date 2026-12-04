@@ -437,5 +437,123 @@ class VisualBrowserTests(unittest.TestCase):
                 self.assertTrue(any('.katex-error' in p for p in hits))
 
 
+class BaselineComparisonTests(unittest.TestCase):
+    def test_finding_key_collapses_whitespace_and_compares_text_details_verbatim(self):
+        from tools.visual_check import finding_key
+        self.assertEqual(
+            finding_key("captions", "articles/x.html", "Accuracy  ( )"),
+            finding_key("captions", "articles/x.html", "Accuracy ( )"),
+        )
+        self.assertNotEqual(
+            finding_key("maths", "articles/x.html", ".katex-error (x1)"),
+            finding_key("maths", "articles/x.html", ".katex-error (x2)"),
+        )
+        self.assertNotEqual(
+            finding_key("captions", "articles/x.html", "( )"),
+            finding_key("captions", "articles/y.html", "( )"),
+        )
+
+    def test_finding_key_normalises_layout_measurements_but_not_step_labels(self):
+        from tools.visual_check import finding_key
+        base = "sidebar history at 1363, BFCache=False: Forward to second Sampling bias: body history "
+        self.assertEqual(
+            finding_key("layout", "", base + "0 -> 105"),
+            finding_key("layout", "", base + "0 -> 97"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", base + "0 -> 105"),
+            finding_key("layout", "", "sidebar history at 1363, BFCache=False: "
+                                     "Forward to first Explorer: body history 320 -> 324"),
+        )
+
+    def test_classify_splits_new_known_and_stale(self):
+        from tools.visual_check import classify_findings
+        entries = [
+            {"check": "captions", "page": "articles/a.html", "detail": "Cutoff ( )", "note": ""},
+            {"check": "maths", "page": "articles/b.html", "detail": "\\(", "note": ""},
+        ]
+        findings = [
+            ("captions", "articles/a.html", "Cutoff ( )"),
+            ("dead-links", "articles/c.html", "/missing.html"),
+        ]
+        new, known, stale = classify_findings(findings, entries, {"maths", "captions", "dead-links"})
+        self.assertEqual(known, [("captions", "articles/a.html", "Cutoff ( )")])
+        self.assertEqual(new, [("dead-links", "articles/c.html", "/missing.html")])
+        self.assertEqual([entry["page"] for entry in stale], ["articles/b.html"])
+
+    def test_stale_ignores_checks_that_did_not_run(self):
+        from tools.visual_check import classify_findings
+        entries = [
+            {"check": "layout", "page": "", "detail": "sidebar history at 1: x", "note": ""},
+        ]
+        new, known, stale = classify_findings([], entries, {"maths", "captions", "dead-links"})
+        self.assertEqual((new, known, stale), ([], [], []))
+        new, known, stale = classify_findings([], entries, {"layout"})
+        self.assertEqual(len(stale), 1)
+
+    def test_baseline_round_trip_preserves_notes(self):
+        import tempfile
+        from pathlib import Path
+        from tools.visual_check import load_baseline, write_baseline
+        previous = [
+            {"check": "captions", "page": "articles/a.html", "detail": "Cutoff ( )", "note": "STA-1"},
+        ]
+        findings = [
+            ("captions", "articles/a.html", "Cutoff ( )"),
+            ("layout", "", "sidebar history at 1: x"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "baseline.json"
+            write_baseline(path, findings, previous)
+            entries = load_baseline(path)
+        by_check = {entry["check"]: entry for entry in entries}
+        self.assertEqual(by_check["captions"]["note"], "STA-1")
+        self.assertEqual(by_check["layout"]["detail"], "sidebar history at 1: x")
+
+    def test_cli_update_baseline_then_known_passes_and_new_fails(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        script = Path(__file__).parent / 'tools/visual_check.py'
+        caption = r'<table><caption class="a11y-caption">Dose \log_{10} x</caption></table>'
+        changed = r'<table><caption class="a11y-caption">Dose \log_{10} y</caption></table>'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / 'site'
+            site.mkdir()
+            page = site / 'index.html'
+            page.write_text(caption, encoding='utf-8')
+            baseline = root / 'baseline.json'
+            report = root / 'report.md'
+
+            def run(*extra):
+                return subprocess.run(
+                    [sys.executable, str(script), '--site', str(site), '--skip-browser',
+                     '--baseline', str(baseline), '--report', str(report), *extra],
+                    capture_output=True, text=True)
+
+            adopted = run('--update-baseline')
+            self.assertEqual(adopted.returncode, 0, adopted.stderr)
+            self.assertTrue(baseline.is_file())
+            self.assertIn('baseline updated', adopted.stdout)
+
+            rerun = run()
+            self.assertEqual(rerun.returncode, 0, rerun.stderr)
+            self.assertIn('known findings (in baseline): 1', rerun.stdout)
+            text = report.read_text()
+            self.assertIn('Post-publish visual check: PASSED', text)
+            self.assertIn('**Known findings (in the baseline, not failing):** 1', text)
+
+            page.write_text(changed, encoding='utf-8')
+            failed = run()
+            self.assertEqual(failed.returncode, 1, failed.stderr)
+            self.assertIn('new findings: 1', failed.stdout)
+            text = report.read_text()
+            self.assertIn('Post-publish visual check: FAILED', text)
+            self.assertIn('**New findings (not in the baseline):** 1', text)
+            self.assertIn('**Stale baseline entries (no longer occurring):** 1', text)
+
+
 if __name__ == "__main__":
     unittest.main()
