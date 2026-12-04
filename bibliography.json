@@ -714,6 +714,26 @@
         "openlibrary": "/works/OL15459656W"
       }
     },
+    "berry_johnston_zahran_mielke2009": {
+      "authors": [
+        "Berry, K. J.",
+        "Johnston, J. E.",
+        "Zahran, S.",
+        "Mielke, P. W."
+      ],
+      "year": 2009,
+      "title": "Stuart's tau measure of effect size for ordinal variables: Some methodological considerations",
+      "kind": "article",
+      "venue": "Behavior Research Methods",
+      "volume": "41",
+      "issue": "4",
+      "pages": "1144–1148",
+      "doi": "10.3758/BRM.41.4.1144",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3758/BRM.41.4.1144"
+      }
+    },
     "bertsekas_tsitsiklis2008_summary": {
       "authors": [
         "Bertsekas, D. P.",
@@ -2720,6 +2740,25 @@
         "id": "10.1007/978-1-4757-3454-6"
       }
     },
+    "fang_fang_kotz2002": {
+      "authors": [
+        "Fang, H.-B.",
+        "Fang, K.-T.",
+        "Kotz, S."
+      ],
+      "year": 2002,
+      "title": "The Meta-elliptical Distributions with Given Marginals",
+      "kind": "article",
+      "venue": "Journal of Multivariate Analysis",
+      "volume": "82",
+      "issue": "1",
+      "pages": "1–16",
+      "doi": "10.1006/jmva.2001.2017",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1006/jmva.2001.2017"
+      }
+    },
     "fatou1906": {
       "authors": [
         "Fatou, P."
@@ -3973,6 +4012,21 @@
       "verification": {
         "source": "crossref",
         "id": "10.1093/biomet/57.1.97"
+      }
+    },
+    "helsel_hirsch2002": {
+      "authors": [
+        "Helsel, D. R.",
+        "Hirsch, R. M."
+      ],
+      "year": 2002,
+      "title": "Statistical Methods in Water Resources",
+      "kind": "book",
+      "publisher": "U.S. Geological Survey",
+      "doi": "10.3133/twri04a3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3133/twri04a3"
       }
     },
     "henderson1975": {
@@ -5915,6 +5969,20 @@
       "verification": {
         "source": "crossref",
         "id": "10.2307/2344614"
+      }
+    },
+    "nelsen2006": {
+      "authors": [
+        "Nelsen, R. B."
+      ],
+      "year": 2006,
+      "title": "An Introduction to Copulas",
+      "kind": "book",
+      "publisher": "Springer, New York",
+      "doi": "10.1007/0-387-28678-0",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/0-387-28678-0"
       }
     },
     "neyman1934": {
@@ -8198,6 +8266,23 @@
       "verification": {
         "source": "crossref",
         "id": "10.1080/00031305.1975.10479121"
+      }
+    },
+    "sepulveda2025_kendallknight": {
+      "authors": [
+        "Sepulveda, M. V."
+      ],
+      "year": 2025,
+      "title": "Kendallknight: An R package for efficient implementation of Kendall's correlation coefficient computation",
+      "kind": "article",
+      "venue": "PLOS One",
+      "volume": "20",
+      "issue": "6",
+      "pages": "e0326090",
+      "doi": "10.1371/journal.pone.0326090",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1371/journal.pone.0326090"
       }
     },
     "sethuraman1994": {

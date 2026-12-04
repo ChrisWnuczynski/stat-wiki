@@ -3542,5 +3542,9 @@
   "roc-curves-and-auc": {
     "words": 9858,
     "figures": 0
+  },
+  "kendall-s-tau": {
+    "words": 8710,
+    "figures": 0
   }
 }
