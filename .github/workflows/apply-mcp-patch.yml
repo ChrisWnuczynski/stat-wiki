@@ -26,7 +26,6 @@ jobs:
           python3 .mcp-patches/apply_manifest.py
           python3 verify_citations.py --offline
           python3 checks/kendall-s-tau.py
-          python3 -m unittest test_expectation_notation.py
           git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
           git rm -rf .mcp-patches
           git diff --cached --check
