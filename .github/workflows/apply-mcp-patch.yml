@@ -1,0 +1,50 @@
+name: Apply MCP registry manifest
+
+on:
+  push:
+    branches:
+      - 'gemini/content/*'
+    paths:
+      - '.mcp-patches/*.json'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: pip install --quiet pytest
+
+      - name: Apply manifest, build wiki, update exact baseline words, and run checks
+        run: |
+          set -euo pipefail
+          MANIFEST=$(ls .mcp-patches/*.json | head -n 1)
+          SLUG=$(basename "$MANIFEST" .json)
+          python3 .mcp-patches/apply_manifest.py "$MANIFEST"
+          python3 build_wiki.py
+          python3 .mcp-patches/apply_manifest.py "$MANIFEST" --update-baseline-only
+          python3 "checks/${SLUG}.py"
+          python3 verify_citations.py --offline
+          pytest -q test_wiki_graph.py test_citations.py test_connection_links.py test_expectation_notation.py test_answer_disclosure.py test_tex_math.py test_question_headings.py
+          git checkout -- articles/ || true
+          git clean -fd articles/ || true
+          rm -rf .mcp-patches
+
+      - name: Commit registry updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
+          git add -u .mcp-patches
+          git commit -m "B-006: register cook-s-distance in shared registries"
+          git push
