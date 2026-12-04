@@ -1,0 +1,43 @@
+name: Diagnose test_wiki_graph on cook-s-distance
+
+on:
+  push:
+    branches:
+      - 'gemini/content/*'
+    paths:
+      - '.github/workflows/diag-graph.yml'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install poppler-utils and run build_wiki + test_wiki_graph
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          set +e
+          {
+            python3 build_wiki.py
+            python3 -m unittest test_wiki_graph.py
+          } 2>&1 | tee /tmp/diag.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          echo "EXIT_CODE=$EXIT_CODE" >> /tmp/diag.log
+          exit 0
+
+      - name: Post diagnostic tail to PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG=$(tail -n 90 /tmp/diag.log || true)
+          gh pr comment --body "$(printf 'diag-graph log:\n```\n%s\n```' "$LOG")" || true
