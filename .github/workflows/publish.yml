@@ -430,10 +430,42 @@ jobs:
           git fetch --no-tags origin "${GITHUB_BASE_REF}"
           git diff --check "origin/${GITHUB_BASE_REF}...HEAD"
 
-      # A handful of pages through Quarto, so a render break fails the
-      # pull request instead of surfacing on the next publish to main.
+      # A handful of pages through Quarto, one per call so Quarto does not
+      # forward extra targets to Pandoc. Post-render hooks check the full
+      # _site tree (redirect targets, sitemap, index.html), so strip
+      # project.post-render via tools/incremental_render.py for this partial
+      # smoke render and restore _quarto.yml afterwards.
       - name: Render smoke test (a handful of pages)
-        run: quarto render overview.qmd 404.qmd labs/index.qmd labs/ci-coverage.qmd
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, ".")
+          from tools.incremental_render import strip_post_render_block
+
+          yml_path = Path("_quarto.yml")
+          original = yml_path.read_bytes()
+          stripped = strip_post_render_block(original.decode("utf-8"))
+          if "post-render:" in stripped:
+              raise SystemExit("Failed to strip post-render block from _quarto.yml")
+          pages = [
+              ("overview.qmd", "_site/overview.html"),
+              ("404.qmd", "_site/404.html"),
+              ("labs/index.qmd", "_site/labs/index.html"),
+              ("labs/ci-coverage.qmd", "_site/labs/ci-coverage.html"),
+          ]
+          yml_path.write_text(stripped, encoding="utf-8")
+          try:
+              for qmd, html in pages:
+                  subprocess.run(["quarto", "render", qmd], check=True)
+                  out = Path(html)
+                  if not out.is_file() or out.stat().st_size == 0:
+                      raise SystemExit(f"Smoke render missing output: {html}")
+          finally:
+              yml_path.write_bytes(original)
+          PY
 
   # Pull requests only: the Ask worker and harness tests, and the chat widget's
   # type check, unit tests and browser tests against a stand-in Worker.
