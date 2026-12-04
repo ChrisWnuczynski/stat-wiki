@@ -1,0 +1,139 @@
+{
+  "slug": "kendall-s-tau",
+  "prev_slug": "roc-curves-and-auc",
+  "article_lead": {
+    "field": "nonparametric statistics and dependence modelling",
+    "article": "",
+    "term": "Kendall's tau",
+    "verb": "is",
+    "proper": true,
+    "description": "a rank-based measure of monotone association between two paired variables defined by the difference between the probabilities of concordance and discordance across independent pairs"
+  },
+  "topic_hub_standalone": {
+    "slug": "kendall-s-tau",
+    "term": "Kendall's tau",
+    "field": "nonparametric statistics and dependence modelling",
+    "article": "",
+    "verb": "is",
+    "description": "a rank-based measure of monotone association between two paired variables defined by the difference between the probabilities of concordance and discordance across independent pairs",
+    "topic": "Data analysis"
+  },
+  "topics_aliases": {
+    "Kendall tau": "kendall-s-tau",
+    "Kendall rank correlation coefficient": "kendall-s-tau",
+    "Kendall's rank correlation coefficient": "kendall-s-tau",
+    "Kendall’s rank correlation coefficient": "kendall-s-tau",
+    "Kendall's tau-a": "kendall-s-tau",
+    "Kendall's tau-b": "kendall-s-tau",
+    "Stuart's tau-c": "kendall-s-tau",
+    "Kendall's tau-c": "kendall-s-tau"
+  },
+  "topics_link_terms": [
+    "Kendall's tau",
+    "Kendall’s tau",
+    "Kendall rank correlation coefficient",
+    "Kendall's rank correlation coefficient",
+    "Stuart's tau-c"
+  ],
+  "citations_refs": [
+    "nelsen2006",
+    "vandervaart1998",
+    "agresti2002",
+    "berry_johnston_zahran_mielke2009",
+    "fang_fang_kotz2002",
+    "helsel_hirsch2002",
+    "sepulveda2025_kendallknight",
+    "dodge2008"
+  ],
+  "baseline": {
+    "words": 8710,
+    "figures": 0
+  },
+  "bibliography": {
+    "berry_johnston_zahran_mielke2009": {
+      "authors": [
+        "Berry, K. J.",
+        "Johnston, J. E.",
+        "Zahran, S.",
+        "Mielke, P. W."
+      ],
+      "year": 2009,
+      "title": "Stuart's tau measure of effect size for ordinal variables: Some methodological considerations",
+      "kind": "article",
+      "venue": "Behavior Research Methods",
+      "volume": "41",
+      "issue": "4",
+      "pages": "1144–1148",
+      "doi": "10.3758/BRM.41.4.1144",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3758/BRM.41.4.1144"
+      }
+    },
+    "fang_fang_kotz2002": {
+      "authors": [
+        "Fang, H.-B.",
+        "Fang, K.-T.",
+        "Kotz, S."
+      ],
+      "year": 2002,
+      "title": "The Meta-elliptical Distributions with Given Marginals",
+      "kind": "article",
+      "venue": "Journal of Multivariate Analysis",
+      "volume": "82",
+      "issue": "1",
+      "pages": "1–16",
+      "doi": "10.1006/jmva.2001.2017",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1006/jmva.2001.2017"
+      }
+    },
+    "helsel_hirsch2002": {
+      "authors": [
+        "Helsel, D. R.",
+        "Hirsch, R. M."
+      ],
+      "year": 2002,
+      "title": "Statistical Methods in Water Resources",
+      "kind": "book",
+      "publisher": "U.S. Geological Survey",
+      "doi": "10.3133/twri04a3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3133/twri04a3"
+      }
+    },
+    "nelsen2006": {
+      "authors": [
+        "Nelsen, R. B."
+      ],
+      "year": 2006,
+      "title": "An Introduction to Copulas",
+      "kind": "book",
+      "publisher": "Springer, New York",
+      "doi": "10.1007/0-387-28678-0",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/0-387-28678-0"
+      }
+    },
+    "sepulveda2025_kendallknight": {
+      "authors": [
+        "Sepulveda, M. V."
+      ],
+      "year": 2025,
+      "title": "Kendallknight: An R package for efficient implementation of Kendall's correlation coefficient computation",
+      "kind": "article",
+      "venue": "PLOS One",
+      "volume": "20",
+      "issue": "6",
+      "pages": "e0326090",
+      "doi": "10.1371/journal.pone.0326090",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1371/journal.pone.0326090"
+      }
+    }
+  }
+}
