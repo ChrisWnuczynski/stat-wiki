@@ -87,6 +87,7 @@ assert round(float(regB["D"][3]), 3) == 0.287
 
 # Regime C: high-leverage outlier (7, 7)
 regC = slr_diagnostics(x_mot, [-1, -2, 1, 0, 7])
+assert regC["sxx"] == 50 and regC["sxy"] == 48 and regC["syy"] == 50
 assert (regC["b0"], regC["b1"]) == (F(1, 25), F(24, 25))
 assert regC["rss"] == F(98, 25) and regC["s2"] == F(98, 75)
 assert regC["e"] == [F(22, 25), F(-27, 25), F(24, 25), F(-25, 25), F(6, 25)]
