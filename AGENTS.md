@@ -14,6 +14,7 @@ Cursor, Claude, and the research bots maintain this repository. Every change fol
 
 - Never push to `main`. Open a pull request from a fresh branch cut off current `main`. Do not base that branch on another pull request's branch.
 - Name the branch `<bot>/<type>/<short-purpose>`, for example `cursor/docs/agent-ground-rules` or `dot/fix/infobox-keyboard`. Use a branch for one pull request only.
+- A non-core section is written only when the topic has something specific to say there. Never add one to fill the template.
 - One pull request, one purpose. The title and the description say what changed and why. Put a bulk content batch in a single pull request that names its range.
 - A pull request that combines or continues others says `Supersedes #N` and recommends that Chris close the originals. Do not close them yourself.
 - Merge only after a separate, independent review approves the exact current head SHA, all required checks and CI are green, and the pull request is mergeable. New-article and gap-batch merges require no separate owner sign-off; they merge on the same conditions, subject to any specific holds in force. Squash-merge, then delete the branch.

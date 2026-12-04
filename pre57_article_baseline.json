@@ -1155,7 +1155,7 @@
         "../figures/part1-fig-08-hyperposterior-grid.png": 1,
         "../figures/part1-fig-08-shrinkage.png": 1
       },
-      "words": 3395
+      "words": 2940
     },
     "hierarchical-clustering": {
       "figures": {},
@@ -1944,7 +1944,7 @@
     },
     "normal-inverse-gamma-prior": {
       "figures": {},
-      "words": 2936
+      "words": 2197
     },
     "normal-inverse-gamma-variance-update": {
       "figures": {},
