@@ -2022,9 +2022,13 @@ class HistoryAndHomeTests(unittest.TestCase):
 
     def test_homepage_search_script_is_keyboard_accessible(self) -> None:
         script = (build_wiki.WIKI / "home-search.js").read_text(encoding="utf-8")
-        self.assertIn("rankDocuments", script)
-        self.assertIn("search.json", script)
-        self.assertIn("search-aliases.json", script)
+        self.assertIn('from "./search-data.js"', script)
+        self.assertIn("loader.search(query", script)
+        loader = (build_wiki.WIKI / "search-data.js").read_text(encoding="utf-8")
+        self.assertIn("rankDocuments", loader)
+        self.assertIn('"search-primary.json"', loader)
+        self.assertIn('"search-aliases.json"', loader)
+        self.assertNotIn('"search.json"', loader)
         self.assertIn("ArrowDown", script)
         self.assertIn("ArrowUp", script)
         self.assertIn('event.key === "Enter"', script)

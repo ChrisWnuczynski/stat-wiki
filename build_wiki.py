@@ -1665,11 +1665,14 @@ RANDOM_AND_FILTER_JS = """<script>
   var allSearchDocs = [];
   var arrowMoved = false;
   var rankModPromise = import(new URL(offset + "search-rank.js", location.href).href).catch(function () { return null; });
+  var searchDataPromise = import(new URL(offset + "search-data.js", location.href).href).catch(function () { return null; });
   function loadAliases() {
     if (aliasPromise) return aliasPromise;
-    aliasPromise = fetch(new URL(offset + "search-aliases.json", location.href))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { aliasMeta = data; return data; })
+    aliasPromise = searchDataPromise.then(function (module) {
+      if (module) return module.searchLoader(new URL(offset || "./", location.href)).metadata();
+      return fetch(new URL(offset + "search-aliases.json", location.href))
+        .then(function (r) { return r.ok ? r.json() : null; });
+    }).then(function (data) { aliasMeta = data; return data; })
       .catch(function () { return null; });
     return aliasPromise;
   }
@@ -1692,14 +1695,26 @@ RANDOM_AND_FILTER_JS = """<script>
     NativeFuse.prototype.search = function (query, opts) {
       var self = this;
       var rawHits = OrigSearch.call(self, query, opts);
-      return Promise.all([loadAliases(), rankModPromise]).then(function (loaded) {
+      return Promise.all([loadAliases(), rankModPromise, searchDataPromise]).then(async function (loaded) {
         var metaData = loaded[0] || aliasMeta;
         var rankMod = loaded[1];
         var augment = (rankMod && rankMod.augmentQuartoSearchItems) || window.wikiAugmentQuartoSearchItems;
         if (!augment) return rawHits;
         var fuseDocs = rawHits.map(function (r) { return r.item; });
         var cap = (opts && typeof opts.limit === "number") ? opts.limit : 25;
-        var merged = augment(fuseDocs, query, metaData, allSearchDocs, cap);
+        var docs = allSearchDocs;
+        if (loaded[2]) {
+          try {
+            var search = await loaded[2].searchLoader(new URL(offset || "./", location.href)).search(
+              query, allSearchDocs.length ? { docs: allSearchDocs, meta: metaData } : null
+            );
+            docs = search.docs;
+            metaData = search.meta || metaData;
+          } catch (_) {
+            // Keep Quarto's own primary matches if an optional asset failed.
+          }
+        }
+        var merged = augment(fuseDocs, query, metaData, docs, cap);
         return merged.map(function (item, idx) {
           return { item: item, refIndex: idx, score: 0 };
         });
@@ -6558,6 +6573,7 @@ def write_glossary(questions: list[dict]) -> None:
         return re.sub(r"[^a-z0-9 ]", "", term)
 
     seen, rows_by_letter = set(), {}
+    search_heads: dict[str, list[str]] = {}
     for entry in sorted(entries, key=sort_key):
         key = (entry["term"].lower(), entry["page"], entry["anchor"])
         if key in seen:
@@ -6566,11 +6582,20 @@ def write_glossary(questions: list[dict]) -> None:
         first = (sort_key(entry) or "#")[0]
         letter = first.upper() if first.isalpha() else "#"
         target = href(page, entry["page"]) + (f"#{entry['anchor']}" if entry["anchor"] else "")
+        search_target = href(WIKI / "index.qmd", entry["page"])
+        if search_target.endswith(".qmd"):
+            search_target = search_target.removesuffix(".qmd") + ".html"
+        if entry["anchor"]:
+            search_target += f"#{entry['anchor']}"
+        search_heads.setdefault(search_target, []).append(entry["term"])
         term = f"[{cell(entry['term'])}]({target})"
         kind = f"[{entry['kind']}]{{.gtype}}"
         meaning = cell(" ".join(entry["snippet"].split())) if entry.get("keep_links") else clean_snippet(entry["snippet"])
         rows_by_letter.setdefault(letter, []).append(f"| {term} {kind} | {meaning} | {cell(entry['where'])} |")
 
+    (WIKI / "search-glossary-heads.json").write_text(
+        json.dumps(search_heads, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
     letters = sorted(rows_by_letter, key=lambda l: (l == "#", l))
     jump = " · ".join(f"[{'Other' if l == '#' else l}](#letter-{l.lower() if l != '#' else 'other'})" for l in letters)
     n_articles = len(ARTICLES)
@@ -7030,14 +7055,14 @@ Press Enter in the search box at the top to open this page. Each page appears on
 <ol id="site-search-results"></ol>
 <script type="module">
 import {
-  rankDocuments,
   resolveExactMatch,
   resolveDisambiguation,
   resolveComparison,
-  documentsFromIndex,
   expandedTerms,
   tierOf,
 } from "./search-rank.js";
+
+import { searchLoader } from "./search-data.js";
 
 const form = document.getElementById("site-search");
 const input = document.getElementById("site-search-q");
@@ -7051,21 +7076,9 @@ const params = new URLSearchParams(location.search);
 const hashParams = new URLSearchParams(location.hash.startsWith("#") ? location.hash.slice(1) : "");
 input.value = params.get("query") || params.get("q") || hashParams.get("q") || "";
 
-let cachedDocs = null;
-let cachedMeta = null;
+const loader = searchLoader(new URL("./", location.href));
 let lastRenderedQuery = "";
-
-async function loadData() {
-  if (cachedDocs) return { docs: cachedDocs, meta: cachedMeta };
-  const [indexRes, aliasRes] = await Promise.all([
-    fetch(new URL("search.json", location.href)),
-    fetch(new URL("search-aliases.json", location.href)).catch(() => null),
-  ]);
-  if (!indexRes.ok) throw new Error("index unavailable");
-  cachedDocs = documentsFromIndex(await indexRes.json());
-  cachedMeta = aliasRes && aliasRes.ok ? await aliasRes.json() : null;
-  return { docs: cachedDocs, meta: cachedMeta };
-}
+let searchRevision = 0;
 
 function kindOf(href) {
   const path = String(href || "").split("#")[0].replace(/^\\//, "");
@@ -7099,17 +7112,19 @@ async function run(query, allowRedirect = false) {
   exactBox.textContent = "";
   const q = query.trim();
   lastRenderedQuery = q;
+  const revision = ++searchRevision;
   if (!q) {
     note.textContent = "Type a word, phrase, question, or abbreviation (such as sd, t test, Bayes theorem, ANOVA, or what is a p value).";
     return;
   }
-  let docs, meta;
+  let docs, meta, found;
   try {
-    ({ docs, meta } = await loadData());
+    ({ docs, meta, hits: found } = await loader.search(q));
   } catch (_err) {
-    note.textContent = "The search index is not available.";
+    if (revision === searchRevision) note.textContent = "The search index is not available.";
     return;
   }
+  if (revision !== searchRevision) return;
   const disambig = resolveDisambiguation(q, meta);
   const comparison = !disambig ? resolveComparison(q, meta, docs) : null;
   const exact = !disambig && !comparison ? resolveExactMatch(q, meta, docs) : null;
@@ -7172,7 +7187,6 @@ async function run(query, allowRedirect = false) {
     exactBox.hidden = false;
   }
 
-  const found = rankDocuments(docs, q, meta);
   const terms = expandedTerms(q);
   const pageWord = found.length === 1 ? "page" : "pages";
   note.textContent = terms.length > 1
@@ -8537,6 +8551,7 @@ project:
   post-render:
     - canonical_redirects.py
     - search_meta.py
+    - tools/search_assets.py
     - share_preview.py
     - sidebar_share.py
   # Render the generated pages only, not the course files copied into sources/.
@@ -8555,6 +8570,7 @@ project:
 {chr(10).join(f"    - webr/{name}" for name in WEBR_FILES)}
     - robots.txt
     - search-rank.js
+    - search-data.js
     - home-search.js
     - search-aliases.json
     # Redirects from heading pages that are no longer made to their chapters.
