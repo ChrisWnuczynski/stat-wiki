@@ -1,6 +1,6 @@
 # Information and bounds
 
-Mean squared error compares the estimators one already has. It does not say whether a better unbiased estimator is still possible. The bound on this page does. It is built from the score, the derivative of the log-likelihood, and from the Fisher information, the variance of that score. The same information is the large-sample variance of the [maximum likelihood estimator](inf-10-large-sample-estimation.qmd#s-asymptotic-normality-of-maximum-likelihood), and it is what a [generalised linear model](01-introduction-to-glms.qmd) prints as a standard error.
+Mean squared error compares the estimators one already has. It does not say whether a better unbiased estimator is still possible. The bound on this page does. It is built from the score, the derivative of the log-likelihood, and from the Fisher information, the variance of that score. The inverse of the sample information gives the large-sample variance approximation of a regular [maximum likelihood estimator](inf-10-large-sample-estimation.qmd#s-asymptotic-normality-of-maximum-likelihood); for a [generalised linear model](01-introduction-to-glms.qmd), the fitted inverse information matrix estimates the coefficient covariance matrix and the square roots of its diagonal entries give the printed standard errors (just as a Bernoulli sample of size $n=100$ at $\widehat\theta=0.5$ has observed information $400$, inverse $0.0025$, and standard error $0.05$).
 
 ## Mean of the score {#s-mean-of-the-score}
 
@@ -86,7 +86,7 @@ $$
 
 so a sample of size $n$ has $\mathcal{I}(\theta)=n/\{\theta(1-\theta)\}$. The observed information at an interior $\widehat\theta=\overline X$ is $n/\{\widehat\theta(1-\widehat\theta)\}$. Its inverse estimates the variance of the sample proportion; the square root, $\sqrt{\widehat\theta(1-\widehat\theta)/n}$, is the usual standard error. For $n=100$ and $\widehat\theta=0.5$, the information is $400$, its inverse is $0.0025$, and the standard error is $0.05$.
 
-For a $\Poisson(\lambda)$ sample the log-likelihood is $-n\lambda+(\sum X_j)\log\lambda$, up to a term free of $\lambda$. Then $S(\lambda)=(\sum X_j)/\lambda-n$ and $\mathcal{I}(\lambda)=n/\lambda$. The second derivative is $-(\sum X_j)/\lambda^2$, so the observed information at $\widehat\lambda=\overline X$ is $n/\widehat\lambda$, the same plug-in of the expected information.
+For a $\Poisson(\lambda)$ sample with $\lambda>0$, the log-likelihood is $-n\lambda+(\sum X_j)\log\lambda$, up to a term free of $\lambda$. Then $S(\lambda)=(\sum X_j)/\lambda-n$ and $\mathcal{I}(\lambda)=n/\lambda$. The second derivative is $-(\sum X_j)/\lambda^2$, so when $\sum X_j>0$ the interior maximum likelihood estimate is $\widehat\lambda=\overline X>0$ and the observed information at $\widehat\lambda$ is $n/\widehat\lambda$, matching the plug-in of the expected information. If every observation is zero ($\sum X_j=0$), however, $\ell(\lambda)=-n\lambda$ has observed information $(\sum X_j)/\lambda^2=0$ across $\lambda>0$ while the plug-in $n/\lambda$ diverges as $\lambda\downarrow 0$: there is no attained MLE on $\lambda>0$ (and $\widehat\lambda=0$ lies on the boundary if the degenerate $\Poisson(0)$ law is included), so that plug-in identity has no finite value to attach to.
 
 When $\theta$ is a vector, the score is the gradient and the information is the matrix
 
@@ -139,13 +139,13 @@ For a normal mean the score is proportional to $\overline X-\mu$, the bound is a
 
 ## Attaining the bound {#s-attaining-the-bound}
 
-Equality holds in Cauchy–Schwarz exactly when the two variables are linear functions of each other. So $T$ attains the bound for $g(\theta)$ if and only if, at every $\theta$,
+Assuming $0<\mathcal{I}(\theta)<\infty$ and score regularity, equality holds in Cauchy–Schwarz exactly when $T-g(\theta)$ and $S(\theta)$ are linearly related almost surely: $T-g(\theta)=\bigl(g'(\theta)/\mathcal{I}(\theta)\bigr)S(\theta)$ a.s. (If $g'(\theta)=0$ everywhere—a constant target $g(\theta)\equiv c$—the zero bound is attained trivially by $T=c$, whereas $S(\theta)$ cannot be identically zero when $\mathcal{I}(\theta)>0$.) Whenever $g'(\theta)\neq 0$ for every $\theta$, that almost-sure relation can be rewritten as
 
 $$
 S(\theta)=k(\theta)\bigl\{T-g(\theta)\bigr\}
 $$
 
-for some $k$ that does not depend on the sample. Taking variances of both sides gives $\mathcal{I}(\theta)=k(\theta)^2\Var(T)$. Combined with the bound at equality, $\Var(T)=|g'(\theta)/k(\theta)|$ when $g'(\theta)$ and $k(\theta)$ have the same sign, and $\mathcal{I}(\theta)=|k(\theta)g'(\theta)|$.
+with $k(\theta)=\mathcal{I}(\theta)/g'(\theta)$ free of the sample. Taking variances gives $\mathcal{I}(\theta)=k(\theta)^2\Var(T)$, while $\Cov\{T,S(\theta)\}=k(\theta)\Var(T)=g'(\theta)$ shows $k(\theta)$ has the same sign as $g'(\theta)$, so $\Var(T)=g'(\theta)/k(\theta)$ and $\mathcal{I}(\theta)=k(\theta)g'(\theta)$.
 
 The Bernoulli sample is the check. With $T=\overline X$ and $g(\theta)=\theta$,
 
@@ -161,7 +161,7 @@ $$
 L(\theta)=b(x_1,\ldots,x_n)\,\exp\bigl\{c(\theta)\,T\bigr\}/a(\theta).
 $$
 
-That is a one-parameter exponential family with sufficient statistic $T$. So an unbiased estimator that attains the bound for every $\theta$ can exist only inside that family. The [exponential family](bayes-07-exponential-families.qmd) page records the same shape from the other direction: a fixed-dimension sufficient statistic, under regularity, characterises the family. Attaining the bound is the estimation consequence of that shape.
+That is a one-parameter exponential family with sufficient statistic $T$. So under score regularity, an unbiased estimator attaining the bound for a non-constant target ($g'(\theta)\neq 0$) across $\theta$ can exist only inside that family. The [exponential family](bayes-07-exponential-families.qmd) page records the same shape from the other direction: a fixed-dimension sufficient statistic, under regularity, characterises the family. Attaining the bound is the estimation consequence of that shape.
 
 One warning follows from the equality. Suppose $T$ attains the bound for $g(\theta)$. An unbiased estimator of some other function $h(\theta)$ attains the bound only if $h$ is a linear function of $g$. The score can be proportional to $T-g(\theta)$ and to $U-h(\theta)$ at once only if those two centred statistics are multiples of each other. Estimating $\theta(1-\theta)$ unbiasedly from Bernoulli data is not a matter of plugging $\overline X$ into $\theta(1-\theta)$ and quoting the bound: that plug-in is biased, and no unbiased estimator of the variance attains $1/\mathcal{I}(\theta)$ scaled by the derivative of $\theta(1-\theta)$.
 
@@ -179,7 +179,7 @@ An estimator that attains the bound is unbiased and has the smallest variance am
 
 ::: {.callout-note}
 ## Key idea
-The score has mean zero. Its variance is the Fisher information, and it also equals the expected negative second derivative of the log-likelihood. When $0<\mathcal{I}(\theta)<\infty$, no regular unbiased estimator has variance below $\{g'(\theta)\}^2/\mathcal{I}(\theta)$. The estimators that meet the bound are the ones for which the score is proportional to the estimation error, which is the exponential-family case.
+Under score regularity, the score has mean zero, its variance is the Fisher information, and it equals the expected negative second derivative of the log-likelihood. When $0<\mathcal{I}(\theta)<\infty$, no regular unbiased estimator has variance below $\{g'(\theta)\}^2/\mathcal{I}(\theta)$. When $g'(\theta)\neq 0$, attaining the bound for all $\theta$ requires $T-g(\theta)$ to be proportional to the score almost surely (so the score is proportional to the estimation error), which yields a one-parameter exponential family.
 :::
 
 ## Exercises

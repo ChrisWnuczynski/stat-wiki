@@ -1085,15 +1085,6 @@ def solution_link(body: str) -> str | None:
     return match.group(1) if match else None
 
 
-def exercise_list(items: list[tuple[str, str]], link_for) -> str:
-    blocks = ["## Exercises", "", "Each question is on its own page. Worked answers, where the source has them, are separate.", ""]
-    for lead, target in items:
-        if lead:
-            blocks.extend([lead, ""])
-        blocks.append(f"- [{target[0]}]({link_for(target[1])})")
-    return "\n".join(blocks)
-
-
 def convert_figures() -> None:
     dest = WIKI / "figures"
     dest.mkdir(parents=True, exist_ok=True)
@@ -1572,11 +1563,6 @@ def plain_question_title(title: str) -> str:
     return cleaned
 
 
-def short_label(q: dict) -> str:
-    """The question's title, for lists that used to show Q22 or C37."""
-    return q["title"]
-
-
 def cell(text: str) -> str:
     return text.replace("|", "\\|")
 
@@ -2035,28 +2021,97 @@ def heading_slug(text: str) -> str:
     return "s-" + (re.sub(r"[^a-z0-9]+", "-", plain(text).lower()).strip("-") or "section")
 
 
+def _cell_tail(text: str) -> str:
+    """Cell text without trailing citation markers, for end-of-cell tests."""
+    text = text.rstrip()
+    text = re.sub(r"(\s*\{\{cite:[^}]+\}\}(\s*\([^)]*\))?)+\s*$", "", text)
+    text = re.sub(r"(\s*\[\d+\])+\s*$", "", text)
+    return text.rstrip()
+
+
+# Words after which a full stop is a locator or an abbreviation, never a
+# sentence end: "p. 87", "Ch. 3", "et al." and their kin. Snippets are
+# citation-dense, so splitting after one of these cuts a cell in two.
+_NO_SPLIT_AFTER = frozenset(
+    {
+        "p", "pp", "ch", "fig", "tbl", "no", "vol", "eq", "sec",
+        "e", "i", "cf", "vs", "approx", "ed", "eds", "al",
+        "dr", "mr", "mrs", "ms", "st", "jr", "sr",
+    }
+)
+
+
+_CITE_CLUSTER_AT = re.compile(r"(\s*\{\{cite:[^}]+\}\}(\s*\([^)]*\))?)*")
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split prose into sentences at [.!?] with even $ parity.
+
+    A boundary also needs the next sentence to open with an upper-case
+    letter, a digit, a bracket or a formula, so decimals and abbreviations
+    such as "e. g." do not split; and the word before the stop must not be
+    a citation locator or abbreviation ("p.", "Ch.", "et al."), nor a
+    single-letter initial. The final piece is kept even when it has no
+    terminal punctuation; callers decide whether an unfinished piece
+    is usable.
+    """
+    pieces, start = [], 0
+    for match in re.finditer(r"[.!?]", text):
+        if text[: match.start()].count("$") % 2:
+            continue
+        words = text[: match.start()].rstrip().rsplit(None, 1)
+        last = words[-1].strip("({[\"'") if words else ""
+        if last.lower() in _NO_SPLIT_AFTER or (len(last) == 1 and last.isalpha()):
+            continue
+        end = match.end()
+        cluster = _CITE_CLUSTER_AT.match(text, end)
+        if cluster and cluster.end() > end:
+            end = cluster.end()  # citations belong to the sentence they follow
+        rest = text[end:]
+        if rest and not rest[0].isspace():
+            continue  # a decimal point, or a stop inside a word or formula
+        nxt = rest.lstrip()[:1]
+        if nxt and not (nxt.isupper() or nxt.isdigit() or nxt in "$([\"'"):
+            continue
+        pieces.append(text[start:end])
+        start = end
+    pieces.append(text[start:])
+    return [p.strip() for p in pieces if p.strip()]
+
+
+def _is_list_line(text: str) -> bool:
+    """A numbered or bulleted list item: procedures are not prose excerpts."""
+    return bool(re.match(r"(\d+[.)]|[-*+])\s", text))
+
+
 def snippet_from(lines: list[str]) -> str:
-    """The first sentence or two of a definition, short enough for a table cell."""
+    """Whole sentences from the top of a block, short enough for a table cell.
+
+    Never cuts mid-sentence and never appends an ellipsis: sentences are
+    kept whole up to the length cap, and the result is "" when not even
+    one complete sentence is available (callers then fall back to the
+    whole block or the reviewed plain lead).
+    """
     text = []
     for line in lines:
         if not line.strip():
             if text:
                 break
             continue
-        if line.lstrip().startswith(("$$", ":::", "#", "|", "!")):
+        if line.lstrip().startswith(("$$", ":::", "#", "|", "!")) or _is_list_line(line.strip()):
             break
         text.append(line.strip())
-    out = " ".join(text)
-    # Never cut inside inline math: stop at a sentence end with even $ parity.
-    if len(out) > 240:
-        cut = None
-        for match in re.finditer(r"[.;:](\s|$)", out):
-            if match.end() > 240:
-                break
-            if out[: match.start()].count("$") % 2 == 0:
-                cut = match.end()
-        out = out[:cut].strip() if cut else ""
-    return out.rstrip(",;:") + (" …" if out and not out.endswith((".", "?")) else "")
+    kept = ""
+    for sentence in _split_sentences(" ".join(text)):
+        if not _cell_tail(sentence).endswith((".", "?", "!")):
+            break  # the prose runs on unfinished (into an equation, say)
+        candidate = f"{kept} {sentence}".strip()
+        if kept and len(candidate) > 240:
+            break
+        kept = candidate
+        if len(kept) > 240:
+            break
+    return kept
 
 
 # ---------------------------------------------------------------------------
@@ -3962,6 +4017,8 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
         add_page(note["path"], note["title"], "Final preparation", "final", blocks)
 
     # Questions. Previous and next walk the other questions on the same topic.
+    from citations import plain_attr_text
+
     for q in questions:
         group = q["group"]
         notes_href = href(q["path"], q["notes_path"]) if q.get("notes_path") else None
@@ -3974,7 +4031,7 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
         total = len(seq)
 
         def pos_link(other: dict, label: str) -> str:
-            title = cell(other["title"]).replace('"', "'")
+            title = cell(plain_attr_text(other["title"])).replace('"', "'")
             return f'[{label}]({href(q["path"], other["path"])} "{title}"){{.qnav}}'
 
         nav = [f'<span class="qpos">{index + 1} of {total}</span>']
@@ -4808,7 +4865,13 @@ def _primary_chapter(article: dict | None) -> Path | None:
     return None
 
 
-DETEMPLATE_CHAPTERS = frozenset({"bayes-08-hierarchy", "bayes-09-linear-regression"})
+# Expand the approved pilot one home chapter at a time. Remove this gate
+# after the last chapter and any articles without a chapter are verified.
+DETEMPLATE_CHAPTERS = frozenset({
+    "bayes-03-normal-models",
+    "bayes-08-hierarchy",
+    "bayes-09-linear-regression",
+})
 DROPPED_CONNECTIONS: list[str] = []
 
 
@@ -5147,6 +5210,164 @@ def glossary_plain_lead(article: dict) -> str:
     return f"{subject} {verb} {description}."
 
 
+# A definition cell must open with the definition itself. These openings
+# mark a derivation step or a continuation of an argument, not a
+# standalone definition (accessibility session 26, STA-969).
+_CONNECTIVE_OPENINGS = frozenset(
+    {
+        "therefore", "thus", "hence", "so", "consequently", "accordingly",
+        "however", "moreover", "furthermore", "with", "then",
+        "multiply", "multiplying", "dividing", "drop", "dropping",
+        "using", "applying", "substituting", "taking",
+    }
+)
+
+
+def _opens_with_connective(text: str) -> bool:
+    """True when text opens with a connective or an imperative derivation step."""
+    words = re.findall(r"[A-Za-z']+", re.sub(r"[*_`]+", "", text.strip()))
+    return bool(words) and words[0].lower() in _CONNECTIVE_OPENINGS
+
+
+def _splice_equation(text: str, tex: str) -> str:
+    """Inline a display equation where the prose points at it.
+
+    "The adjusted $R^2$ is then the following." plus its equation becomes
+    "The adjusted $R^2$ is then $R^2_{\\mathrm{adj}} = \\ldots$"; a colon
+    ending or a mid-sentence verb takes the equation directly. No full
+    stop is added: prose after the equation may complete the sentence.
+    """
+    tex = tex.strip()
+    if tex.endswith("."):
+        tex = tex[:-1].rstrip()  # the sentence's full stop, re-added after the closing $
+    eq = f"${tex}$"
+    cites = ""
+    cite_match = re.search(r"(\s*\{\{cite:[^}]+\}\}(\s*\([^)]*\))?)+\s*$", text)
+    if cite_match:
+        cites = text[cite_match.start() :].strip()
+        text = text[: cite_match.start()]
+    text = re.sub(r"\s+the following\s*[.:]?$", "", text.rstrip(), flags=re.I)
+    text = re.sub(r"\s+follows\s*[.:]?$", "", text, flags=re.I)
+    out = f"{text} {eq}" if text else eq
+    if cites:
+        out = f"{out} {cites}"
+    return out
+
+
+_DEFINITION_CELL_CAP = 600
+
+
+def definition_cell(lines: list[str]) -> str:
+    """A complete standalone definition from a definition box's own lines.
+
+    Sentences and the first display equation are taken whole, the equation
+    inlined where the prose points at it, so the cell states the page's
+    actual definition instead of a length-cut opening excerpt. Leading
+    derivation steps (sentences opening with a connective or an
+    imperative) are dropped when the definition itself follows. Returns
+    "" when the box cannot yield a compliant cell; the caller then falls
+    back to the reviewed plain lead.
+    """
+    tokens: list[tuple[str, str]] = []  # ("prose", sentence) | ("math", tex)
+    prose: list[str] = []
+
+    def flush_prose() -> None:
+        if prose:
+            tokens.extend(("prose", s) for s in _split_sentences(" ".join(prose)))
+            prose.clear()
+
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        if stripped.startswith("$$"):
+            flush_prose()
+            rest = stripped[2:]
+            if "$$" in rest:
+                tex = rest.split("$$", 1)[0]
+                i += 1
+            else:
+                parts = [rest] if rest else []
+                i += 1
+                while i < len(lines) and "$$" not in lines[i]:
+                    parts.append(lines[i].strip())
+                    i += 1
+                if i < len(lines):
+                    parts.append(lines[i].split("$$", 1)[0].strip())
+                    i += 1
+                tex = " ".join(p for p in parts if p)
+            tokens.append(("math", " ".join(tex.split())))
+            continue
+        if not stripped:
+            i += 1
+            continue
+        if stripped.startswith((":::", "#", "|", "!")) or stripped.startswith("\\begin{") or _is_list_line(stripped):
+            break
+        prose.append(stripped)
+        i += 1
+    flush_prose()
+
+    while len(tokens) > 1 and tokens[0][0] == "prose" and _opens_with_connective(tokens[0][1]):
+        tokens.pop(0)
+
+    out = ""
+    saw_math = False
+    for idx, (kind, value) in enumerate(tokens):
+        if kind == "math":
+            if saw_math:
+                break
+            if re.search(r"\\begin\{(align|align\*|multline|multline\*|eqnarray|gather)", value):
+                break  # a multi-equation environment cannot inline into a cell
+            saw_math = True
+            out = _splice_equation(out, value)
+            continue
+        nxt = tokens[idx + 1] if idx + 1 < len(tokens) else None
+        if saw_math and nxt and nxt[0] == "math" and not _cell_tail(value).endswith((".", "?", "!")):
+            break  # a lead-in to a later equation, which the cell does not take
+        if out and _cell_tail(out).endswith((".", "?", "!")) and len(out) + len(value) + 1 > _DEFINITION_CELL_CAP:
+            break
+        out = f"{out} {value}".strip() if out else value
+    out = " ".join(out.split())
+    tail = _cell_tail(out)
+    if tail.endswith("$"):
+        out = tail + "." + out[len(tail) :] if len(tail) < len(out) else out + "."
+    if not out or len(out) > _DEFINITION_CELL_CAP + 200:
+        return ""
+    if glossary_cell_problems("definition", out):
+        return ""
+    return out
+
+
+def glossary_cell_problems(kind: str, meaning: str) -> list[str]:
+    """Ways a glossary Meaning cell fails the standalone-cell rules.
+
+    Every cell must end a complete sentence: a trailing ellipsis, comma,
+    semicolon or colon, or an unbalanced $...$, means the generator cut
+    the source text mid-sentence. A definition cell must also open with
+    the definition itself, not a connective or a derivation step, and
+    must not point at an equation it does not contain. write_glossary
+    fails the build when this returns anything, so a cut cell cannot
+    regress silently (accessibility session 26, STA-969).
+    """
+    problems = []
+    tail = _cell_tail(meaning)
+    if not tail:
+        return ["empty cell"]
+    if tail.endswith("…"):
+        problems.append("ends with an ellipsis (cut mid-sentence)")
+    elif tail.endswith((",", ";", ":")):
+        problems.append(f"ends with '{tail[-1]}' (cut mid-sentence)")
+    elif not re.search(r"[.!?][\"')\]]*$", tail) and not tail.endswith("$"):
+        problems.append("does not end with a complete sentence (cut mid-sentence)")
+    if tail.count("$") % 2:
+        problems.append("unbalanced $...$ math")
+    if "definition" in kind:
+        if _opens_with_connective(tail):
+            problems.append("definition opens with a connective or derivation step, not the definition")
+        if re.search(r"\b(the following|as follows)\s*[.:]?$", tail, flags=re.I):
+            problems.append("definition points at an equation it does not contain")
+    return problems
+
+
 def glossary_question_meanings() -> dict[str, str]:
     """One-sentence definitions for question rows whose text would only repeat the question."""
     path = WIKI / "research" / "glossary-meanings.json"
@@ -5269,8 +5490,6 @@ def theorem_article_template(article: dict, blocks: list[tuple[bool, str, str]])
     if article["slug"] == "interior-dirichlet-mode":
         statement = statement.replace("Consequently,", "The $k$th coordinate of its joint mode is", 1)
         statement = statement.replace(r"\operatorname{mode}(P_k)", r"\widehat p_{k,\mathrm{joint\,MAP}}", 1)
-        statement = statement.replace("Otherwise the mode may lie on a face or corner of the simplex.",
-                                      "If any concentration is at most one, the density may maximise on the boundary or be unbounded there.", 1)
     if depth.get("intuition"):
         intuition = depth["intuition"] + "\n\n" + intuition
     if researched.get("Intuition"):
@@ -5841,8 +6060,6 @@ OPERATOR_SLUGS = {
     "Gamma": "gamma-distribution",
     "Poisson": "poisson-distribution",
 }
-# Shape-rate letters: the kernel table writes Beta(a,b); the distribution sheet writes Beta(alpha,beta).
-GREEK_PARAMS = {"beta-distribution", "gamma-distribution", "inverse-gamma-distribution"}
 
 
 def first_operator(cell_text: str) -> str | None:
@@ -5878,11 +6095,6 @@ def read_formula_tables(notes: dict) -> None:
             CONJ_ROWS.append({"likelihood": likelihood, "prior": prior, "posterior": posterior, "lik": lik, "pri": pri})
     if not KERNEL_ROWS or not CONJ_ROWS:
         raise SystemExit("Could not read the kernel table or the conjugate map from the formula lookup")
-
-
-def to_greek(tex: str) -> str:
-    tex = re.sub(r"(?<![\\A-Za-z])a(?![A-Za-z])", r"\\alpha", tex)
-    return re.sub(r"(?<![\\A-Za-z])b(?![A-Za-z])", r"\\beta", tex)
 
 
 def short_caption(caption: str) -> str:
@@ -6624,24 +6836,40 @@ def write_check_gaps(slugs: list[str]) -> None:
     path.write_bytes(text.replace("\n", newline).encode("utf-8"))
 
 
-_SNIPPET_CITE_ATOM = r"(?:<sup\b[^>]*>.*?</sup>|\{\{cite:[^}]+\}\})"
-_SNIPPET_CITE_LOCATOR = r"\((?:[^()\n]|\([^()\n]*\))*\)"
-_SNIPPET_CITE_UNCLOSED = r"\([^\n)]*\Z"
+_SNIPPET_CITE_SUP = (
+    r"<sup\b(?:"
+    r'[^>]*\b(?:class=(?:"[^"]*\bcite-ref\b[^"]*"|\'[^\']*\bcite-ref\b[^\']*\')|id=(?:"cite_ref-[^"]*"|\'cite_ref-[^\']*\')|data-cite-key=)[^>]*>(?:(?!<sup\b|</sup>).)*?'
+    r"|[^>]*>(?:(?!<sup\b|</sup>).)*?#cite_note-(?:(?!<sup\b|</sup>).)*?"
+    r")</sup>"
+)
+_SNIPPET_CITE_ATOM = rf"(?:{_SNIPPET_CITE_SUP}|\{{\{{cite:[^}}]+\}}\}})"
+_SNIPPET_LOCATOR_LEAD = (
+    r"(?:§§?|"
+    r"(?:Ch|Sec|App|Thm|Prop|Lem|Cor|Def|Exs?|Tbl|Fig|Eqs?|pp?|Vol|No|Paras?)\.|"
+    r"(?:Chapter|Section|Appendix|Theorem|Proposition|Lemma|Corollary|Definition|Glossary|Description|Format|Usage|Details|Summary|Introduction|Abstract|Background|Algorithm|Link[ \t]+function)\b|"
+    r"(?:Table|Figure|Equations?|Example|Part|Box|Slide|Entry)(?=[ \t]+(?:\d|[IVX]+|[\"“‘]))|"
+    r'\[(?:§§?|Ch\.|Sec\.|App\.|Thm\.|pp?\.|Glossary|\d)[^\]]*\]|'
+    r'\[[^\]]*\]\(https?://[^)\n]*\)(?=[ \t]*(?:[,;)]|\Z))|'
+    r'["“‘][^"”’()\n]+["”’](?:[ \t]+and[ \t]+["“‘][^"”’()\n]+["”’])?(?=[ \t]*(?:[,;)]|\Z))|'
+    r"https?://)"
+)
+_SNIPPET_CITE_LOCATOR = rf"\([ \t]*{_SNIPPET_LOCATOR_LEAD}(?:[^()\n]|\([^()\n]*\))*\)"
+_SNIPPET_CITE_UNCLOSED = rf"\([ \t]*{_SNIPPET_LOCATOR_LEAD}[^\n)]*\Z"
 _SNIPPET_CITE_ITEM = (
-    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*(?:[ \t]*{_SNIPPET_CITE_UNCLOSED})?"
+    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*(?:{_SNIPPET_CITE_LOCATOR}|{_SNIPPET_CITE_UNCLOSED}))?"
 )
 _SNIPPET_CITE_CLUSTER_RE = re.compile(
     rf"[ \t]*{_SNIPPET_CITE_ITEM}(?:[ \t]*[;,]?[ \t]*{_SNIPPET_CITE_ITEM})*[ \t]*",
     re.S | re.I,
 )
 _SNIPPET_CITE_UNCLOSED_RE = re.compile(
-    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*[ \t]*{_SNIPPET_CITE_UNCLOSED}",
+    rf"{_SNIPPET_CITE_ATOM}[ \t]*{_SNIPPET_CITE_UNCLOSED}",
     re.S | re.I,
 )
 
 
 def _strip_snippet_citations(text: str) -> str:
-    if "<sup" not in text.lower() and "{{cite:" not in text:
+    if 'cite-ref' not in text.lower() and 'cite_ref-' not in text.lower() and 'data-cite-key' not in text.lower() and '#cite_note-' not in text.lower() and "{{cite:" not in text:
         return text
     had_unclosed = bool(_SNIPPET_CITE_UNCLOSED_RE.search(text))
     cleaned = text
@@ -6665,9 +6893,13 @@ def _strip_snippet_citations(text: str) -> str:
     cleaned = re.sub(r"([.?!])\s+…\Z", r"\1", cleaned)
     cleaned = re.sub(r"[,;:]\s+(?=…\Z)", " ", cleaned)
     if had_unclosed:
-        stripped = cleaned.rstrip()
-        if stripped and not stripped.endswith((".", "?", "…")):
-            cleaned = stripped.rstrip(",;:") + " …"
+        # A citation was cut in two by the excerpt: drop the dangling
+        # remnant and keep only complete sentences, never an ellipsis.
+        kept = ""
+        for sentence in _split_sentences(cleaned):
+            if _cell_tail(sentence).endswith((".", "?", "!")):
+                kept = f"{kept} {sentence}".strip()
+        cleaned = kept
     return cleaned
 
 
@@ -6683,6 +6915,25 @@ def clean_snippet(text: str) -> str:
     text = re.sub(r"\\eqref\{([^{}]+)\}", lambda m: eq_number(EQ_LABELS.get(m.group(1), (None,))[0]), text)
     text = re.sub(r"@(eq-[\w-]+)", lambda m: eq_number(m.group(1)), text)
     return cell(" ".join(text.split()))
+
+
+def _article_glossary_snippet(article: dict, kinds: list[str]) -> str:
+    """The Meaning cell for an article's glossary row.
+
+    A definition box's cell is built from the box itself by
+    definition_cell(), so it is the page's actual definition, complete;
+    other articles keep their stored snippet, and anything empty falls
+    back to the reviewed plain lead.
+    """
+    box = article["box"]
+    if box and "definition" in kinds:
+        built = definition_cell(box["lines"])
+        if built:
+            return built
+        if box.get("snippet") and not glossary_cell_problems("definition", clean_snippet(box["snippet"])):
+            return box["snippet"]
+        return glossary_plain_lead(article)
+    return (box["snippet"] if box and box.get("snippet") else "") or glossary_plain_lead(article)
 
 
 def write_glossary(questions: list[dict]) -> None:
@@ -6702,7 +6953,7 @@ def write_glossary(questions: list[dict]) -> None:
                 "page": article["path"],
                 "anchor": "",
                 "where": where,
-                "snippet": (box["snippet"] if box and box.get("snippet") else "") or glossary_plain_lead(article),
+                "snippet": _article_glossary_snippet(article, kinds),
                 "home": article_home(article),
             }
         )
@@ -6755,6 +7006,7 @@ def write_glossary(questions: list[dict]) -> None:
         return re.sub(r"[^a-z0-9 ]", "", term)
 
     seen, rows_by_letter = set(), {}
+    problems: list[str] = []
     search_heads: dict[str, list[str]] = {}
     for entry in sorted(entries, key=sort_key):
         key = (entry["term"].lower(), entry["page"], entry["anchor"])
@@ -6773,7 +7025,15 @@ def write_glossary(questions: list[dict]) -> None:
         term = f"[{cell(entry['term'])}]({target})"
         kind = f"[{entry['kind']}]{{.gtype}}"
         meaning = cell(" ".join(entry["snippet"].split())) if entry.get("keep_links") else clean_snippet(entry["snippet"])
+        problems.extend(f"{entry['term']}: {problem}" for problem in glossary_cell_problems(entry["kind"], meaning))
         rows_by_letter.setdefault(letter, []).append(f"| {term} {kind} | {meaning} | {cell(entry['where'])} |")
+
+    if problems:
+        shown = "\n  ".join(problems[:25])
+        more = f"\n  and {len(problems) - 25} more" if len(problems) > 25 else ""
+        raise SystemExit(
+            f"glossary: {len(problems)} Meaning cell(s) are cut mid-sentence or are not standalone definitions:\n  {shown}{more}"
+        )
 
     (WIKI / "search-glossary-heads.json").write_text(
         json.dumps(search_heads, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
@@ -7229,7 +7489,7 @@ Press Enter in the search box at the top to open this page. Each page appears on
 ```{=html}
 <form id="site-search" class="site-search" role="search">
   <label for="site-search-q">Search</label>
-  <input id="site-search-q" type="search" name="q" autocomplete="off">
+  <input id="site-search-q" type="search" name="query" autocomplete="off">
   <button type="submit">Search</button>
 </form>
 <div id="site-search-exact" class="search-exact" hidden></div>
@@ -7419,6 +7679,7 @@ form.addEventListener("submit", async function (event) {
   }
   const url = new URL(location.href);
   if (q) url.searchParams.set("query", q); else url.searchParams.delete("query");
+  url.searchParams.delete("q");
   url.searchParams.delete("go");
   url.hash = "";
   history.replaceState(null, "", url);
@@ -7862,9 +8123,9 @@ toc: false
 
 ```{{=html}}
 <p class="home-tagline">A study wiki for probability, inference, and the calculations that connect a sample to a conclusion.</p>
-<form id="home-search" class="home-search" role="search">
+<form id="home-search" class="home-search" role="search" action="search.html" method="get">
   <label class="home-search-label" for="home-search-q">Search</label>
-  <input id="home-search-q" class="home-search-input" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Concepts, chapters, questions" role="combobox" aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false">
+  <input id="home-search-q" class="home-search-input" type="search" name="query" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Concepts, chapters, questions" role="combobox" aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false">
 </form>
 <p id="home-search-note" class="home-search-note" role="status" aria-live="polite" aria-atomic="true"></p>
 <ul id="home-search-results" class="home-search-results" role="listbox" hidden></ul>

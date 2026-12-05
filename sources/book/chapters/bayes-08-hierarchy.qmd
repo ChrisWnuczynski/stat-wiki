@@ -369,7 +369,7 @@ Let $\vect{\phi}=(\alpha,\beta)^{\mathsf T}$. A full Bayesian model assigns a hy
  p(\vect y\given\thetavec,\alpha,\beta)
  &=p(\vect y\given\thetavec)
  =\prod_{j=1}^Jp(y_j\given\theta_j).
-\end{align*} The second equality follows because the data are conditionally independent of the hyperparameters given the study rates. Therefore \begin{align}
+\end{align*} In the second line, the first equality drops the hyperparameters because the data are conditionally independent of $(\alpha,\beta)$ given the study rates $\thetavec$, and the second equality factors the likelihood across studies because $y_1,\ldots,y_J$ are conditionally independent given $\thetavec$ with each observation $y_j$ depending only on its own rate $\theta_j$. Therefore \begin{align}
  p(\thetavec,\alpha,\beta\given\vect y)
  &\propto
  p(\alpha,\beta)

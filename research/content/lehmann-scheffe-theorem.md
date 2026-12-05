@@ -52,10 +52,10 @@ There are six ordered pairs of distinct trials. Each pair succeeds with probabil
 
 [Practice question](../questions/exr-completeness-binomial.qmd)
 
-In three independent Bernoulli trials let T be the success count. Show that h(T)=T(T-1)/6 is unbiased for p², and evaluate it at T=2. Why is this function unique among unbiased functions of T when p ranges over (0,1)?
+In three independent Bernoulli trials let $T$ be the success count. Show that $h(T)=T(T-1)/6$ is unbiased for $p^2$, and evaluate it at $T=2$. Why is this function unique among unbiased functions of $T$ when $p$ ranges over $(0,1)$?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-There are six ordered pairs of distinct trials. Each pair succeeds with probability p², so E[T(T-1)/6]=p². At T=2 the estimate is 2/6=1/3. If another function of T were unbiased for p², its difference from h would have expectation zero for every p. The binomial count is complete on (0,1), so the difference is zero almost surely.
+There are six ordered pairs of distinct trials. Each pair succeeds with probability $p^2$, so $\E[T(T-1)/6]=p^2$. At $T=2$ the estimate is $2/6=1/3$. If another function of $T$ were unbiased for $p^2$, its difference from $h$ would have expectation zero for every $p$. The binomial count is complete on $(0,1)$, so the difference is zero almost surely.
 :::
 
 ### Conditioning an estimator {#self-check-ex-inf-rao-blackwell-variance}

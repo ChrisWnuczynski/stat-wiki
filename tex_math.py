@@ -15,6 +15,10 @@ from __future__ import annotations
 import re
 
 _FENCE = re.compile(r"(?ms)^(```+|~~~+)[^\n]*\n.*?\n\1[ \t]*$")
+_CITE_AND_LOCATOR = re.compile(
+    r"\{\{cite:[^}]+\}\}(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?"
+)
+_UNICODE_MATH = re.compile(r"[²³ᵀ∂ℓΦη≤≥]")
 
 
 def convert_tex_delimiters(text: str) -> str:
@@ -24,13 +28,27 @@ def convert_tex_delimiters(text: str) -> str:
     return _convert_fenced(text)
 
 
-def tex_delimiter_offenders(text: str) -> list[str]:
-    """Snippets of \\( or \\[ outside code and outside dollar maths."""
-    if "\\(" not in text and "\\[" not in text:
+def unicode_math_offenders(text: str) -> list[str]:
+    """Snippets with plain-text Unicode maths [²³ᵀ∂ℓΦη≤≥] outside code, maths, and citations."""
+    if not _UNICODE_MATH.search(text):
         return []
     hits: list[str] = []
     for segment in _plain_segments(text):
-        hits.extend(_odd_backslash_hits(segment))
+        stripped = _CITE_AND_LOCATOR.sub(" ", _mask_tex_delimiters(segment))
+        for match in _UNICODE_MATH.finditer(stripped):
+            snippet = stripped[max(0, match.start() - 36) : match.end() + 36].replace("\n", " ")
+            hits.append(snippet.strip())
+    return hits
+
+
+def tex_delimiter_offenders(text: str, *, include_unicode: bool = False) -> list[str]:
+    """Snippets of \\( or \\[ (and optionally Unicode maths) outside code and dollar maths."""
+    hits: list[str] = []
+    if "\\(" in text or "\\[" in text:
+        for segment in _plain_segments(text):
+            hits.extend(_odd_backslash_hits(segment))
+    if include_unicode:
+        hits.extend(unicode_math_offenders(text))
     return hits
 
 

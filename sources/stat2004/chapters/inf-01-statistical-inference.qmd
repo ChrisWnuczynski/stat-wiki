@@ -40,7 +40,7 @@ It would be wrong to set $\mu=1.0512$. A second batch of 10 cartons would give a
 ::: {#def-random-sample .definition}
 ## Random sample
 
-$X_1,\ldots,X_n$ are a random sample from a distribution $F$ when they are independent and each has distribution $F$.{{cite:siegrist2022_random_samples}} (§6.1, “Random Samples”) Equivalently, their joint law is the product measure of the $n$ copies of $F$ ($\Pr(X_1\le x_1,\ldots,X_n\le x_n)=\prod_{i=1}^n F(x_i)$ for all $x_1,\ldots,x_n\in\mathbb{R}$), even when $F$ has neither a Lebesgue density nor a discrete mass function—for example, half point mass at $0$ plus half $\operatorname{Unif}(0,1)$. In the special cases where $F$ is absolutely continuous with density $f$ or discrete with probability mass function $p$, the joint density or mass function is $\prod_{i=1}^n f(x_i)$ or $\prod_{i=1}^n p(x_i)$, respectively.{{cite:siegrist2022_random_samples}} (§6.1, “Random Samples”)
+$X_1,\ldots,X_n$ are a random sample from a distribution $F$ when they are independent and each has distribution $F$.{{cite:siegrist2022_random_samples}} (§6.1, “Introduction”) Equivalently, their joint law is the product measure of the $n$ copies of $F$ ($\Pr(X_1\le x_1,\ldots,X_n\le x_n)=\prod_{i=1}^n F(x_i)$ for all $x_1,\ldots,x_n\in\mathbb{R}$), even when $F$ has neither a Lebesgue density nor a discrete mass function—for example, half point mass at $0$ plus half $\operatorname{Unif}(0,1)$. In the special cases where $F$ is absolutely continuous with density $f$ or discrete with probability mass function $p$, the joint density or mass function is $\prod_{i=1}^n f(x_i)$ or $\prod_{i=1}^n p(x_i)$, respectively.{{cite:siegrist2022_random_samples}} (§6.1, “Introduction”)
 
 :::
 
@@ -76,7 +76,7 @@ $$
 \E\overline X=\mu,\qquad \Var(\overline X)=\frac{\sigma^2}{n},\qquad \E s^2=\sigma^2.
 $$
 
-No normality is needed.{{cite:siegrist2022_sample_variance}} (§6.5, “The Standard Sample Variance”)
+No normality is needed.{{cite:siegrist2022_sample_variance}} (§6.5, “The Sample Variance”)
 
 :::
 
@@ -148,9 +148,9 @@ $$
 
 The right side is a sum of $n-1$ independent squared standard normals, so it is $\chi^2_{n-1}$. It is a function of $W_2,\ldots,W_n$ only, while $\overline X=\mu+\sigma W_1/\sqrt n$ is a function of $W_1$ only. Independence of the coordinates gives independence of $\overline X$ and $s^2$.
 
-The one degree of freedom lost is the coordinate $W_1$ spent on estimating the mean. That accounting reappears in every chi-squared statistic later in the section: each estimated mean parameter removes one squared normal from the sum.
+The one degree of freedom lost is the coordinate $W_1$ spent on estimating the mean. That accounting reappears across Gaussian linear-model chi-squared statistics: estimating independent linear restrictions on the mean removes an orthogonal projection of that rank, rather than mechanically one squared normal per named parameter (redundant parameterisations, such as two identical intercept columns, fit only one mean direction and cost only one degree of freedom).
 
-The theorem is exact only for normal samples. For a large sample that is not normal, the central limit theorem gives $\overline X$ an approximately normal law, and $s^2$ is close to $\sigma^2$ by the law of large numbers. That is enough for the approximate intervals and tests for a proportion and for a mean.
+The theorem is exact only for normal samples. For a large iid sample that is not normal, assuming a finite positive variance $\sigma^2$, the central limit theorem gives $\overline X$ an approximately normal law, and $s^2$ is close to $\sigma^2$ by the law of large numbers. That is enough for the approximate intervals and tests for a proportion and for a mean.
 
 ## What the rest of this section does
 

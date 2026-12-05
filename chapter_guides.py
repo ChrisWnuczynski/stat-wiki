@@ -438,7 +438,7 @@ GUIDES: dict[str, dict] = {
     ),
     "sl-01-multivariate-normal.qmd": _g(
         "intermediate",
-        "Several measurements on the same unit move together, and the covariance says how. The multivariate normal is the distribution fixed by that mean vector and that covariance.",
+        "Covariance describes how several measurements on the same unit vary together. The multivariate normal is the family whose members are determined entirely by a mean vector and a covariance matrix.",
         ("prob-04-joint-distributions.qmd", "prob-02-random-variables.qmd"),
     ),
     "sl-02-normal-inference.qmd": _g(

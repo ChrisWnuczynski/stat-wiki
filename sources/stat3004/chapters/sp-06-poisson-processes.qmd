@@ -123,7 +123,7 @@ $$
 \Pr(R>r)=\Pr\{N(B_r)=0\}=e^{-\lambda\pi r^2}, \qquad r\ge 0,
 $$
 
-so the distribution function is $F_R(r)=1-e^{-\lambda\pi r^2}$.{{cite:kingman1993}} For a varying spatial intensity $\lambda(x)$, replace $\lambda|A|$ by $\int_A\lambda(x)\,dx$. The void probability is still the exponential of minus that integral.
+so the distribution function is $F_R(r)=1-e^{-\lambda\pi r^2}$ for $r\ge 0$, and $F_R(r)=0$ for $r<0$.{{cite:kingman1993}} For a varying spatial intensity $\lambda(x)$, replace $\lambda|A|$ by $\int_A\lambda(x)\,dx$. The void probability is still the exponential of minus that integral; setting $R=\infty$ when there are no points gives $\Pr(R=\infty)=\exp\bigl(-\int_{\mathbb{R}^2}\lambda(x)\,dx\bigr)$, which equals $0$ when the total intensity is infinite and captures the remaining point-free mass when the integral is finite.
 
 The same marking idea used in time works in space. If points of intensity $\lambda$ are kept independently with probability $r(x)$, the kept intensity is $\lambda r(x)$, and the mean count in $A$ is $\int_A\lambda r(x)\,dx$. That is a model for a detection probability that varies across a survey region. Clustering in the original pattern is a different departure from the Poisson process, and thinning does not remove it.
 

@@ -214,7 +214,7 @@ Assume that $\operatorname{rank}(\mat X)=p$. Then $\mat X^\top\mat X$ is inverti
  \label{eq:lm-fitted-sse}
 \end{equation}
 
-The maximum-likelihood estimator of $\sigma^2$ is $\operatorname{SSE}/n$.{{cite:shalizi2025_truth_regression}} (Ch. 12, §12.4, pp. 208–209) Estimating $p$ coefficients consumes $p$ degrees of freedom, so the usual unbiased estimator is \begin{equation}
+Under the Gaussian model with $\sigma^2>0$, the maximum-likelihood estimator of $\sigma^2$ is $\operatorname{SSE}/n$ provided $\operatorname{SSE}>0$ (if $\operatorname{SSE}=0$, the Gaussian likelihood diverges as $\sigma^2\to 0^+$).{{cite:shalizi2025_truth_regression}} (Ch. 12, §12.4, pp. 208–209) Estimating $p$ coefficients consumes $p$ degrees of freedom, so when $n>p$ the usual unbiased estimator is \begin{equation}
  s^2=\widehat\sigma^2=\frac{\operatorname{SSE}}{n-p}.
  \label{eq:lm-s2}
 \end{equation}
@@ -246,7 +246,7 @@ To see the sampling distribution of the OLS estimator, substitute $\vect Y=\mat 
  \sim\Normal_p\!\left(
    \betavec,\sigma^2(\mat X^\top\mat X)^{-1}\right).
  \label{eq:lm-frequentist-beta-law}
-\end{equation} Also, \begin{equation}
+\end{equation} With $\sigma^2>0$, $\operatorname{rank}(\mat X)=p$, and $n>p$, \begin{equation}
  \frac{\operatorname{SSE}}{\sigma^2}\sim\chi^2_{n-p},
  \qquad
  \widehat\betavec\ \text{is independent of }\operatorname{SSE}.
@@ -266,7 +266,7 @@ If $c_{jj}=[(\mat X^\top\mat X)^{-1}]_{jj}$, then
  \frac{\widehat\beta_j-\beta_j}{s\sqrt{c_{jj}}}
  \sim t_{n-p}.
  \label{eq:lm-student-pivot}
-\end{equation} Thus $\widehat\betavec$ itself has the normal distribution \eqref{eq:lm-frequentist-beta-law}; the Student distribution appears only after replacing the unknown $\sigma$ by $s$ and standardising.{{cite:shalizi2025_truth_regression}} (Ch. 12, §12.4, pp. 208–209)
+\end{equation} This exact $t_{n-p}$ law requires $\sigma^2>0$, $\operatorname{rank}(\mat X)=p$, and $n>p$ (and evaluating the observed ratio on realised data also requires $s>0$). Thus $\widehat\betavec$ itself has the normal distribution \eqref{eq:lm-frequentist-beta-law}; the Student distribution appears only after replacing the unknown $\sigma$ by $s$ and standardising.{{cite:shalizi2025_truth_regression}} (Ch. 12, §12.4, pp. 208–209)
 
 :::
 
@@ -853,7 +853,7 @@ $$
  &=387.9175
  -\frac{244.2}{336}(50.75)-\frac{419.4}{336}(280.80)\\
  &\approx0.534554.
-\end{align*} The exact coefficients are kept here rather than the six-figure decimals printed above. The subtraction cancels almost everything: two quantities near $387.9$ leave a remainder near $0.53$, so rounding $\widehat\betavec$ first costs about four significant figures in $\operatorname{SSE}$. Summing the squared residuals directly avoids the cancellation entirely.
+\end{align*} The exact coefficients are kept here rather than the six-figure decimals printed above. The subtraction cancels two quantities near $387.9$ to leave the exact remainder $\operatorname{SSE}\approx 0.5345535714$; substituting the rounded six-decimal coefficients $(0.726786,\,1.248214)$ into $\yvec^\top\yvec-\widehat\betavec^\top\mat X^\top\yvec$ gives $0.5346193000$ (an absolute error of $6.57\times 10^{-5}$), whereas summing the squared residuals directly with those same rounded coefficients changes $\operatorname{SSE}$ by only about $1.14\times 10^{-11}$. The direct residual sum avoids subtracting two large totals, rather than eliminating all rounding error.
 
 Thus $n-p=6$ and
 

@@ -153,13 +153,13 @@ $$
 ::: {#def-chi-squared-test-of-independence .definition}
 ## Chi-squared test of independence
 
-For an $r\times c$ contingency table with fitted counts $E_{ij}=R_iC_j/n$, the statistic
+For an $r\times c$ contingency table with positive total $n>0$ and positive row and column margins ($R_i>0$ and $C_j>0$, so every fitted count $E_{ij}=R_iC_j/n$ is positive), the Pearson statistic
 
 $$
 T=\sum_{i=1}^r\sum_{j=1}^c\frac{(O_{ij}-E_{ij})^2}{E_{ij}}
 $$
 
-is approximately $\chi^2_{(r-1)(c-1)}$ when the row and column factors are independent.{{cite:fisher1922_chisq}}{{cite:agresti2002}} Large values are evidence against independence.{{cite:pearson1900}}
+is defined without $0/0$ terms. Under a full-support multinomial model with $r\ge 2$ rows, $c\ge 2$ columns, and sufficiently large expected counts, $T$ is approximately $\chi^2_{(r-1)(c-1)}$ when the row and column factors are independent.{{cite:fisher1922_chisq}}{{cite:agresti2002}} Large values are evidence against independence.{{cite:pearson1900}} If a whole row or column has total zero (such as the $3\times 2$ table with rows $(8,2)$, $(2,8)$, and $(0,0)$), the $r\times c$ formula hits $0/0$; distinguishing a category absent by design—where the intended $2\times 2$ table has fitted counts all $5$ and $T=7.2$ on $1$ degree of freedom—from an unexpected sampling zero on the full $r\times c$ model determines the valid comparison rather than dropping sampling-zero categories automatically.
 
 :::
 
@@ -199,7 +199,7 @@ The usual test looks at the right tail: a large statistic is evidence against th
 
 On $3$ degrees of freedom, Pearson's statistic equal to $0.08$ has left-tail probability about $0.006$. The lower $5\%$ point of $\chi^2_3$ is $0.352$, so $0.08$ falls in the rejection region of a two-sided goodness-of-fit test even though every cell is within one count of its expectation. The right-tail probability is essentially $1$. A report that says only "not significant" has missed the tail that is small.
 
-Two mechanisms produce a statistic this small. The observations may not be independent. Measuring the same unit twice and entering both measurements as separate individuals, pseudo-replication, cuts the apparent noise and pulls every cell toward a proportion estimated from too little information. Or the counts may have been adjusted toward the fitted proportions after the data were seen. Either way the chi-squared approximation's independence assumption is false, and the left tail is the diagnostic. A statistic that is small but still above the lower critical point, such as the four-class example on the likelihood-ratio page with value $0.47$, is a close fit and not yet this warning.
+Two mechanisms invalidating the null model explain a suspiciously small statistic. One is negative within-group dependence or rounding/smoothing during collection that keeps observed counts artificially close to expected proportions (note that ordinary pseudo-replication—entering duplicate units as separate observations—preserves cell proportions and actually *multiplies* the Pearson statistic by the duplication factor, invalidating the chi-squared calibration without shrinking it). The other is adjusting counts toward the fitted or expected proportions after the data were seen. Either way, the multinomial independence assumption fails, and the left tail is the diagnostic. A statistic that is small but still above the lower critical point, such as the four-class example on the likelihood-ratio page with value $0.47$, is a close fit and not yet this warning.
 
 ::: {.callout-note}
 ## Key idea

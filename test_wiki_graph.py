@@ -2014,7 +2014,8 @@ class BayesianResultDepthBatchTests(unittest.TestCase):
         statement = mode.split("## Statement {#statement}", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn(r"\operatorname{mode}(P_k)", statement)
         self.assertIn(r"\widehat p_{k,\mathrm{joint\,MAP}}", statement)
-        self.assertIn("density may maximise on the boundary", statement)
+        self.assertIn("approaches a finite supremum on a boundary face without attaining it on the open simplex", statement)
+        self.assertIn("unbounded near the boundary", statement)
 
 
 class HistoryAndHomeTests(unittest.TestCase):
@@ -2346,6 +2347,9 @@ class SidebarTopicTests(unittest.TestCase):
         self.assertIn("notes/prob-02-random-variables.qmd", [href for _k, _t, href, _i in items])
         fund = next(item for item in items if item[:2] == ("section", build_wiki.yaml_quote("Fundamentals")))
         self.assertIsNone(fund[2])
+
+
+from test_search_meta import SearchIndexSkipLinkTests  # noqa: E402, F401
 
 
 if __name__ == "__main__":

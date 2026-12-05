@@ -16,12 +16,12 @@ Prediction from a regularised fit can still have small error. Attribution of tha
 
 ### The rank of the sample covariance
 
-For a single data set with $p>n-1$ the sample covariance matrix is singular, hence not invertible. The $n\times p$ data matrix $X_{\mathrm{all}}$ has rank at most $\min(n,p)$. With $A=\sum_{i=1}^{n}(x_i-\bar x)(x_i-\bar x)^\top$ and $S=\frac{1}{n-1}A$, the matrices $A$ and $S$ have the same rank. Each observation can contribute one dimension, and centring spends one of them: the rows of the centred matrix sum to zero.
+For a single data set with $n\ge 2$ and $p>n-1$ the sample covariance matrix is singular, hence not invertible. The $n\times p$ data matrix $X_{\mathrm{all}}$ has rank at most $\min(n,p)$. With $A=\sum_{i=1}^{n}(x_i-\bar x)(x_i-\bar x)^\top$ and, for $n\ge 2$, $S=\frac{1}{n-1}A$ (with $n=1$, scatter $A=0$ while dividing by $n-1=0$ leaves $S$ undefined), the matrices $A$ and $S$ have the same rank. Each observation can contribute one dimension, and centring spends one of them: the rows of the centred matrix sum to zero.
 
 ::: {#thm-sl-18-rank .theorem}
 ## Rank bound
 
-$\operatorname{rank}(S)\le\min(n-1,p)$. Hence $S$ is invertible only if $p\le n-1$ and the centred data have rank $p${{cite:dempster1958}}{{cite:hastie_esl2009}}{{cite:james_islr2021}}.
+$\operatorname{rank}(S)\le\min(n-1,p)$ for $n\ge 2$. Hence $S$ is invertible only if $p\le n-1$ and the centred data have rank $p${{cite:dempster1958}}{{cite:hastie_esl2009}}{{cite:james_islr2021}}.
 
 :::
 
@@ -34,7 +34,7 @@ The key dependence is $1^\top X_c=0^\top$: each column of the centred matrix lie
 
 **Question.** Three observations are recorded on five variables. What fails if this sample covariance is dropped into a Mahalanobis distance, Hotelling's $T^2$, or an unregularised Gaussian discriminant rule?
 
-**Solution.** $S$ has rank at most two. At least three eigenvalues are zero. Those procedures need $S^{-1}$, which does not exist. The Gaussian likelihood itself is still defined for a candidate positive-definite population covariance. The problem is that its unrestricted covariance maximum-likelihood estimate is not a positive-definite matrix. For quadratic discrimination, $n_g-1\ge p$ is necessary in each class. For linear discrimination with $G$ nonempty classes, $n-G\ge p$ is necessary for an invertible pooled estimate. Collinearity can make either estimate singular even when those inequalities hold.
+**Solution.** $S$ has rank at most two. At least three eigenvalues are zero. Those procedures need $S^{-1}$, which does not exist. The Gaussian likelihood itself is still defined at every candidate positive-definite population covariance, so singular scatter means there is no *attained* unrestricted positive-definite Gaussian covariance MLE (nor a singular matrix maximiser): after fitting the mean $\bar x$, letting one population eigenvalue $t\to 0^+$ along an empirical null direction of $A$ while fixing the remaining eigenvalues at $1$ leaves the trace term unchanged while $-\tfrac n2\log t$ diverges to $+\infty$. For quadratic discrimination, $n_g-1\ge p$ is necessary in each class. For linear discrimination with $G$ nonempty classes, $n-G\ge p$ is necessary for an invertible pooled estimate. Collinearity can make either estimate singular even when those inequalities hold.
 
 :::
 

@@ -1,6 +1,6 @@
 # Rao–Blackwell and UMVU
 
-The Cramér–Rao bound names the best variance an unbiased estimator can have, and it is attained only in a regular exponential family. Many parameters still have a best unbiased estimator when that bound is not the right comparison. The construction uses a sufficient statistic. Conditioning an unbiased estimator on a sufficient statistic keeps it unbiased and cannot increase its variance. If the sufficient statistic is complete, the result is the unique uniformly minimum-variance unbiased estimator.
+Under regularity conditions, the Cramér–Rao bound names the best variance an unbiased estimator can have, and for a non-constant target ($g'(\theta)\neq 0$) it is attained across $\theta$ only in a one-parameter exponential family. Many parameters still have a best unbiased estimator when that bound is not the right comparison. The construction uses a sufficient statistic. Conditioning an unbiased estimator on a sufficient statistic keeps it unbiased and cannot increase its variance. If the sufficient statistic is complete, the result is the unique (almost surely) uniformly minimum-variance unbiased estimator.
 
 Sufficiency, completeness and the Lehmann–Scheffé theorem are stated with the [exponential family](bayes-07-exponential-families.qmd). This page proves the variance reduction and works the Poisson probability the bound does not deliver directly.
 
@@ -16,13 +16,13 @@ The Rao–Blackwell theorem says three things.
 
 1. $W(T)$ does not depend on $\theta$.{{cite:siegrist2022_sufficient_complete}} (§ “Properties of Sufficient Statistics”, Rao–Blackwell theorem) Sufficiency means the conditional distribution of the sample given $T$ is free of $\theta$, and $U$ is a function of the sample, so the conditional expectation is a function of $T$ alone. It can be computed from the data.
 2. $W$ is unbiased for $\theta$.{{cite:durrett2019}} (§4.1, pp. 212–213) The tower property gives $\E\{W(T)\}=\E(U)=\theta$.
-3. $\Var\{W(T)\}\le\Var(U)$, with equality if and only if $U$ is already a function of $T$.{{cite:durrett2019}} (§4.1, Thm. 4.1.15, p. 213) The conditional-variance formula is
+3. $\Var\{W(T)\}\le\Var(U)$, with equality at $\theta$ if and only if $U$ equals $W(T)$ (a function of $T$) almost surely under $\theta$.{{cite:durrett2019}} (§4.1, Thm. 4.1.15, p. 213) The conditional-variance formula is
 
 $$
 \Var(U)=\Var\{\E(U\mid T)\}+\E\{\Var(U\mid T)\}=\Var\{W(T)\}+\E\{\Var(U\mid T)\}.
 $$
 
-The second term is nonnegative, and it is zero precisely when $U$ does not vary once $T$ is known.
+The second term is nonnegative, and it is zero precisely when, under $\theta$, $U$ is almost surely constant given $T$.
 
 So any unbiased estimator that ignores a sufficient statistic can be improved by averaging it over that statistic. There is no point searching for a UMVU estimator outside the functions of $T$.
 
@@ -44,13 +44,13 @@ Rao–Blackwell reduces the search to functions of $T$: any unbiased estimator t
 
 Completeness is what identifies the UMVU estimator through Lehmann–Scheffé, not what makes a UMVU estimator unique: if two unbiased estimators $U$ and $V$ both attain the minimum variance $v(\theta)$ at each parameter value, their average $(U+V)/2$ is unbiased with variance $v(\theta)-\frac{1}{4}\Var_\theta(U-V)$, forcing $\Var_\theta(U-V)=0$ and hence $U=V$ almost surely. Without completeness, two different functions of a sufficient statistic can share a mean, so sufficiency alone does not isolate the UMVU candidate. A curved subfamily of an exponential family is the standard warning, recorded with the definition of completeness.
 
-The normal sample variance shows a UMVU estimator that is not a minimum-variance-bound estimator of the information type for $\sigma^2$ in the one-parameter sense. For $X_i$ independent $\Normal(\mu,\sigma^2)$, the complete sufficient statistic for $(\mu,\sigma^2)$ is $(\overline X,\sum(X_i-\overline X)^2)$, and
+The normal sample variance shows a UMVU estimator that stays strictly above the Cramér–Rao variance bound when the mean $\mu$ is an unknown nuisance parameter. For $X_i$ independent $\Normal(\mu,\sigma^2)$ with $n\ge 2$, the complete sufficient statistic for $(\mu,\sigma^2)$ is $(\overline X,\sum(X_i-\overline X)^2)$, and
 
 $$
 s^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\overline X)^2
 $$
 
-is unbiased for $\sigma^2$. It is the UMVU estimator. The divisor $n$ has smaller mean squared error, but it is biased, so it is not in the competition this theorem describes.
+is unbiased for $v=\sigma^2$. It is the UMVU estimator. Because the Fisher information matrix in $(\mu,v)$ is diagonal, the Cramér–Rao bound for $v$ is $2v^2/n$, the same as if $\mu$ were known. With $\mu$ unknown, $\Var(s^2)=2v^2/(n-1)>2v^2/n$ because estimating $\mu$ consumes one degree of freedom; by contrast, when $\mu$ is known, $\frac{1}{n}\sum_{i=1}^n(X_i-\mu)^2$ has variance $2v^2/n$ and attains the bound (at $n=3$ and $v=1$, $\Var(s^2)=1$ versus the bound $2/3$). With unknown $\mu$, the divisor $n$ in $\frac{1}{n}\sum_{i=1}^n(X_i-\overline X)^2$ has smaller mean squared error, but it is biased, so it is not in the competition this theorem describes.
 
 ## Estimating a Poisson probability {#s-estimating-a-poisson-probability}
 
@@ -113,7 +113,7 @@ The same $T$ produces both estimators. Rao–Blackwell does not change the suffi
 
 ::: {.callout-note}
 ## Key idea
-Condition an unbiased estimator on a sufficient statistic. The result is still unbiased, it has smaller variance unless the original estimator was already a function of the statistic, and under completeness it is the only UMVU estimator.
+Condition an unbiased estimator on a sufficient statistic. The result is still unbiased, it has smaller variance at any parameter value where the original estimator is not already equal almost surely to a function of the statistic, and under completeness it is the only UMVU estimator (up to null sets).
 :::
 
 ## Exercises

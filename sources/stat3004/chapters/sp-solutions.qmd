@@ -171,7 +171,7 @@ $$
 
 []{#sol-sp-generator-rows} **[Why a generator row sums to zero](#ex-sp-generator-rows).**
 
-Off-diagonal rates $q_{ij}$ for $j\neq i$ are non-negative: they are rates of jumps. The diagonal entry is defined to be minus their sum, $q_{ii}=-\nu_i\le 0$, which is the rate of leaving $i$. Each row then sums to $\sum_{j\neq i}q_{ij}+q_{ii}=0$. A row of probabilities would sum to $1$. A row of rates sums to $0$ because the outflow is recorded on the diagonal with a minus sign.
+Off-diagonal rates $q_{ij}$ for $j\neq i$ are non-negative: they are rates of jumps, and their sum $\nu_i=\sum_{j\neq i}q_{ij}\ge 0$ is the exit rate (rate of leaving $i$). The diagonal entry is defined to be its negative, $q_{ii}=-\nu_i\le 0$ (as in the preceding example, where state $0$ has exit rate $\nu_0=2$ and diagonal entry $q_{00}=-2$). Each row then sums to $\sum_{j\neq i}q_{ij}+q_{ii}=0$. A row of probabilities would sum to $1$. A row of rates sums to $0$ because the outflow is recorded on the diagonal with a minus sign.
 
 ## Chapter 8
 
