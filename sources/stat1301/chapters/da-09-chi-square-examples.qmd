@@ -59,7 +59,7 @@ chisq.test(esp)
 chisq.test(esp)$expected   # the fitted counts R_i C_j / n
 ```
 
-For a $2\times2$ table R applies Yates' continuity correction by default, which subtracts $1/2$ from each $|O-E|$ before squaring and makes the test more conservative. For 40 of 70 against 50 of 100,
+For an asymptotic $2\times 2$ test (when `simulate.p.value = FALSE`), R applies Yates' continuity correction by default unless `correct = FALSE` (simulated $p$-values omit it). The correction caps each shifted deviation at zero before squaring, using numerator $\max(|O-E|-1/2,\,0)^2$ so cells with $|O-E|\le 1/2$ contribute zero rather than squaring a negative difference (making the asymptotic test more conservative). For 40 of 70 against 50 of 100,
 
 ```r
 tab <- matrix(c(40, 30, 50, 50), nrow = 2, byrow = TRUE)
@@ -71,7 +71,7 @@ The uncorrected statistic is the square of the [two-proportion z statistic](inf-
 
 ::: {.callout-note}
 ## Key idea
-The chi-squared approximation is good when every expected count is about 5 or more, which a simulation makes visible. `chisq.test` computes the statistic; for fitted goodness-of-fit probabilities, the $k-1-r$ shortcut applies to a regular fit by maximum likelihood from the grouped counts used in the statistic, with $r$ identifiable fitted directions and $k-1-r>0$. Estimation from individual observations needs its own calibration. A $2\times2$ table gets a continuity correction unless it is turned off.
+The chi-squared approximation is good when every expected count is about 5 or more, which a simulation makes visible. `chisq.test` computes the statistic; for fitted goodness-of-fit probabilities, the $k-1-r$ shortcut applies to a regular fit by maximum likelihood from the grouped counts used in the statistic, with $r$ identifiable fitted directions and $k-1-r>0$. Estimation from individual observations needs its own calibration. For a $2\times 2$ table, `chisq.test` applies Yates' capped continuity correction by default only when using the asymptotic $p$-value (not when `simulate.p.value = TRUE`) unless turned off with `correct = FALSE`.
 :::
 
 ## Exercises
