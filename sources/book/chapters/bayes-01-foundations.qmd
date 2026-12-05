@@ -196,13 +196,13 @@ $$
  A highest-posterior-density set chooses a level $c$ so that 
 
 $$
- \mathcal H_c=\{\theta:p(\theta\given x)\geq c\},
+ \{\theta:p(\theta\given x)>c\}\subseteq\mathcal H_c\subseteq\{\theta:p(\theta\given x)\geq c\},
  \qquad
  \int_{\mathcal H_c}p(\theta\given x)\dd\theta=0.95.
 $$
 
 
- Every included point then has density at least as large as every excluded point.{{cite:wang2025_foundations}} (Ch. 20, Def. 34) For a continuous unimodal posterior this gives the minimum-width interval; for a multimodal posterior the highest-density set can be disjoint.{{cite:wang2025_foundations}} (Ch. 20, Thm. 35) For a symmetric unimodal density, the mean, median, and mode coincide and the equal-tailed and highest-density intervals agree.{{cite:wang2025_foundations}} (Ch. 20, Remark 37)
+ Every included point then has density at least as large as every excluded point.{{cite:wang2025_foundations}} (Ch. 20, Def. 34) When the posterior density has a flat plateau at level $c$ (for example, a uniform posterior whose full superlevel set jumps from mass $1$ to $0$), the set selects only enough of the tied level to reach mass $0.95$, so an HPD set exists without being unique. For a continuous unimodal posterior without a flat plateau at the cutoff this gives the unique minimum-width interval; for a multimodal posterior the highest-density set can be disjoint.{{cite:wang2025_foundations}} (Ch. 20, Thm. 35) For a symmetric unimodal density with a finite mean and a unique central mode, the mean, median, and mode coincide and the equal-tailed and highest-density intervals agree.{{cite:wang2025_foundations}} (Ch. 20, Remark 37)
 
 :::
 

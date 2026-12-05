@@ -237,7 +237,7 @@ Consequently, \begin{equation}
  \operatorname{mode}(P_k)
  =\frac{\alpha_k-1}{\alpha_0-K}.
  \label{eq:dir-mode-book}
-\end{equation} This derivation requires every $\alpha_k>1$.{{cite:tokdar2018_dirichlet}} (p. 1, density exponents and interior-mode condition) Otherwise the mode may lie on a face or corner of the simplex.{{cite:tokdar2018_dirichlet}} (p. 1, boundary behavior from density exponents)
+\end{equation} This derivation requires every $\alpha_k>1$.{{cite:tokdar2018_dirichlet}} (p. 1, density exponents and interior-mode condition) Otherwise the open-simplex density has no unique interior maximiser: if every $\alpha_k=1$ the density is constant; if $\min_k\alpha_k=1$ with some $\alpha_j>1$ the density approaches a finite supremum on a boundary face without attaining it on the open simplex (for example, $\BetaDist(1,2)$ approaches $2$ at $0$ without attaining it on $(0,1)$); and if some $\alpha_k<1$ the density is unbounded near the boundary $p_k=0$ (as in $\BetaDist(1/2,2)$).{{cite:tokdar2018_dirichlet}} (p. 1, boundary behavior from density exponents)
 
 :::
 

@@ -2,7 +2,7 @@
 The calculation combines the starting frequency of a hypothesis with the probability of the finding under each alternative.{{cite:wang2025_foundations}} (Ch. 1, §2.11.2, Thm. 45; §2.12.1)
 
 ## Motivating example
-A positive test result is more informative when the tested condition is common than when it is rare, even if the test has the same sensitivity. Bayes’ rule combines the test’s behaviour with the condition’s prevalence to answer the question a patient actually asks: among positive results, how many indicate the condition?{{cite:wang2025_foundations}} (Ch. 1, §2.12.1, Example 46)
+With sensitivity and false-positive rate held fixed, the condition is more probable after a positive test when prevalence is higher, while a positive result multiplies the prior odds by the same likelihood ratio. Bayes’ rule combines the test’s behaviour with the condition’s prevalence to answer the question a patient actually asks: among positive results, how many indicate the condition?{{cite:wang2025_foundations}} (Ch. 1, §2.12.1, Example 46)
 
 ## Statement
 The event formula above requires both conditional probabilities to exist: $\mathbb P(A)>0$ to define $\mathbb P(B\mid A)$, and $\mathbb P(B)>0$ to define the posterior $\mathbb P(A\mid B)$. Here $A$ is the hypothesis event, $B$ is the observed event, $\mathbb P(A)$ is the prior probability, and $\mathbb P(B\mid A)$ is the probability of the observation if $A$ occurs. The denominator is the overall probability of $B$.{{cite:wang2025_foundations}} (Ch. 1, §2.11.2, Thm. 45)
@@ -33,7 +33,7 @@ $$
 
 The sum accounts for every hypothesis in the partition that can produce $B$. Omitting a term with positive probability changes the denominator.{{cite:wang2025_foundations}} (Ch. 1, §2.11.2, Thm. 45)
 
-If $p(\theta)=0$ throughout a region, then $p(\theta\mid x)=0$ there whenever the posterior is defined. Data can change the relative weights of parameter values in the prior's support, but multiplication by a likelihood cannot give positive posterior density to a region assigned zero prior density. In the question below, this is why 80 successes out of 100 cannot put posterior mass above $1/2$ when the prior rules out that region.{{cite:wang2025_foundations}} (Ch. 20, §23, Def. 4)
+If $p(\theta)=0$ throughout a region, then $p(\theta\mid x)=0$ there whenever the posterior is defined. Data can change the relative weights of parameter values in the prior's support, but multiplication by a likelihood cannot give positive posterior density to a region assigned zero prior density.{{cite:wang2025_foundations}} (Ch. 20, §23, Def. 4)
 
 ## Proof
 ::: {.callout-note collapse="true" title="Proof"}
