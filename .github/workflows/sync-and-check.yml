@@ -145,8 +145,8 @@ jobs:
           th_path = Path("topic_hubs.py")
           th = th_path.read_text(encoding="utf-8")
           if '"cook-s-distance"' not in th:
-              m = re.search(r'(?ms)^STANDALONE_ARTICLES\s*=\s*\[(.*?)\n\]', th)
-              assert m, "STANDALONE_ARTICLES not found in topic_hubs.py"
+              m = re.search(r'(?ms)^STANDALONE\s*(?::[^=]+)?=\s*\[(.*?)\n\]', th)
+              assert m, "STANDALONE not found in topic_hubs.py"
               entry = '    {"slug": "cook-s-distance", "term": "Cook\'s distance", "field": "regression analysis and diagnostics", "article": "", "verb": "is", "description": "a deletion diagnostic in linear regression that measures the aggregate shift in all fitted values—and equivalently in the estimated coefficient vector—when a single observation is omitted, combining its squared studentised residual with its hat-matrix leverage", "topic": "Statistical inference"},\n'
               insert_at = m.end() - 1
               th = th[:insert_at] + entry + th[insert_at:]
@@ -195,7 +195,6 @@ jobs:
             python3 -c '
           import json, re
           from pathlib import Path
-          import test_wiki_graph
           qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
           wc = len(re.findall(r"\S+", qmd))
           bl_path = Path("research/baseline.json")
