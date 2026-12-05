@@ -2177,24 +2177,51 @@ def register_standalone_articles() -> None:
         article["term"] = row["term"]
 
 
+_STANDALONE_TARGET_CACHE: dict[str, tuple[Path, str]] = {}
+_ARTICLE_HOME_CACHE: dict[tuple, tuple[Path, str]] = {}
+
+
 def standalone_topic_target(topic_name: str) -> tuple[Path, str]:
     """Hub page and optional fragment for a standalone article's topic."""
+    cached = _STANDALONE_TARGET_CACHE.get(topic_name)
+    if cached is not None:
+        return cached
     if topic_name == "Fundamentals":
-        return WIKI / "notes" / "fundamentals.qmd", ""
-    if topic_name == "Probability distributions":
-        return WIKI / "notes" / "probability-distributions.qmd", ""
-    if topic_name == "Applications":
-        return WIKI / "notes" / "applications.qmd", ""
-    if topic_name == "History":
-        return WIKI / "history.qmd", ""
-    return WIKI / "notes" / "index.qmd", slug(topic_name)
+        target = WIKI / "notes" / "fundamentals.qmd", ""
+    elif topic_name == "Probability distributions":
+        target = WIKI / "notes" / "probability-distributions.qmd", ""
+    elif topic_name == "Applications":
+        target = WIKI / "notes" / "applications.qmd", ""
+    elif topic_name == "History":
+        target = WIKI / "history.qmd", ""
+    else:
+        target = WIKI / "notes" / "index.qmd", slug(topic_name)
+    _STANDALONE_TARGET_CACHE[topic_name] = target
+    return target
+
+
+def _article_home_entry(article: dict) -> tuple[Path, str]:
+    box = article.get("box")
+    topic_name = article.get("standalone")
+    key = (article.get("slug"), topic_name, id(box) if box is not None else 0)
+    cached = _ARTICLE_HOME_CACHE.get(key)
+    if cached is not None:
+        return cached
+    if topic_name:
+        home = standalone_topic_target(topic_name)[0]
+    else:
+        home = box["chapter"] if box else DIST_SHEET
+    entry = (home, str(home))
+    _ARTICLE_HOME_CACHE[key] = entry
+    return entry
 
 
 def article_home(article: dict) -> Path:
-    topic_name = article.get("standalone")
-    if topic_name:
-        return standalone_topic_target(topic_name)[0]
-    return article["box"]["chapter"] if article["box"] else DIST_SHEET
+    return _article_home_entry(article)[0]
+
+
+def article_home_str(article: dict) -> str:
+    return _article_home_entry(article)[1]
 
 
 MD_LINK_TARGET = re.compile(r"(!?\[(?:[^\[\]]|\[[^\]]*\])*\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
@@ -3301,6 +3328,102 @@ def layout_blocks(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+_WORD_TOKEN_RE = re.compile(r"[^\W_]+")
+_BOUNDARY_PREFIX = r"(?<![\w–-])(?:"
+_BOUNDARY_SUFFIX = r")(?![\w–-])"
+_AUTOLINK_INDEX_CACHE: tuple[tuple[int, ...], list[tuple], list[tuple[int, dict[str, list[int]]]], tuple[int, ...]] | None = None
+
+
+def _extract_alt_prefixes(alt: str) -> list[str] | None:
+    """Return lowercase alphanumeric prefixes (len >= 2) one of which must start
+    any match of ``alt``, or ``None`` if no guaranteed literal prefix exists."""
+    s = alt.strip()
+    if not s:
+        return None
+    if s.startswith("(?:"):
+        depth = 0
+        close = -1
+        i = 0
+        while i < len(s):
+            if s[i] == "\\":
+                i += 2
+                continue
+            if s[i] == "(":
+                depth += 1
+            elif s[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    close = i
+                    break
+            i += 1
+        if close > 3:
+            if close + 1 < len(s) and s[close + 1] in "?*{":
+                return None
+            out: list[str] = []
+            for sub in split_alternatives(s[3:close]):
+                prefs = _extract_alt_prefixes(sub)
+                if not prefs:
+                    return None
+                out.extend(prefs)
+            return out
+    lit: list[str] = []
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch.isalnum():
+            lit.append(ch)
+            i += 1
+        else:
+            break
+    if lit and i < len(s) and s[i] in "?*{":
+        lit.pop()
+    token = "".join(lit).lower()
+    return [token] if len(token) >= 2 else None
+
+
+def _extract_pattern_prefixes(pattern: re.Pattern | None) -> list[str] | None:
+    if pattern is None:
+        return []
+    raw = pattern.pattern
+    if not (raw.startswith(_BOUNDARY_PREFIX) and raw.endswith(_BOUNDARY_SUFFIX)):
+        return None
+    inner = raw[len(_BOUNDARY_PREFIX) : -len(_BOUNDARY_SUFFIX)]
+    out: list[str] = []
+    for alt in split_alternatives(inner):
+        prefs = _extract_alt_prefixes(alt)
+        if not prefs:
+            return None
+        out.extend(prefs)
+    return out
+
+
+def _get_autolink_index() -> tuple[list[tuple], list[tuple[int, dict[str, list[int]]]], tuple[int, ...]]:
+    global _AUTOLINK_INDEX_CACHE
+    key = tuple(map(id, _COMPILED))
+    if _AUTOLINK_INDEX_CACHE is not None and _AUTOLINK_INDEX_CACHE[0] == key:
+        return _AUTOLINK_INDEX_CACHE[1], _AUTOLINK_INDEX_CACHE[2], _AUTOLINK_INDEX_CACHE[3]
+    entries: list[tuple] = []
+    by_len: dict[int, dict[str, list[int]]] = {}
+    always: list[int] = []
+    for idx, (loose, strict, target, anchor, scope, home, exclude) in enumerate(_COMPILED):
+        entries.append((loose, strict, target, anchor, scope, home, exclude, str(target), str(home)))
+        loose_prefs = _extract_pattern_prefixes(loose)
+        strict_prefs = _extract_pattern_prefixes(strict)
+        if loose_prefs is None or strict_prefs is None:
+            always.append(idx)
+            continue
+        combined = set(loose_prefs) | set(strict_prefs)
+        if not combined:
+            always.append(idx)
+            continue
+        for pref in combined:
+            by_len.setdefault(len(pref), {}).setdefault(pref, []).append(idx)
+    by_len_items = sorted(by_len.items())
+    always_tuple = tuple(always)
+    _AUTOLINK_INDEX_CACHE = (key, entries, by_len_items, always_tuple)
+    return entries, by_len_items, always_tuple
+
+
 def autolink(text: str, page: Path, part: str | None, linked: set | None = None) -> str:
     """Link the first mention of each term on the page to its definition.
 
@@ -3323,21 +3446,44 @@ def autolink(text: str, page: Path, part: str | None, linked: set | None = None)
         last = end
     segments.append([text[last:], False])
     done: set[tuple[Path, str]] = linked if linked is not None else set()
-    for loose, strict, target, anchor, scope, home, exclude in _COMPILED:
+    entries, by_len_items, always = _get_autolink_index()
+    words = {tok.lower() for seg, prot in segments if not prot and seg for tok in _WORD_TOKEN_RE.findall(seg)}
+    candidates = set(always)
+    for length, table in by_len_items:
+        for word in words:
+            if len(word) >= length:
+                bucket = table.get(word[:length])
+                if bucket is not None:
+                    candidates.update(bucket)
+    page_str = str(page)
+    page_stem = page.stem
+    probe = "\x00".join(seg for seg, prot in segments if not prot and seg)
+    for idx in sorted(candidates):
+        loose, strict, target, anchor, scope, _home, exclude, target_str, home_str = entries[idx]
         # No link to the page itself, nor from the chapter that teaches the term.
-        if target == page or home == page or (target, anchor) in done:
+        if target_str == page_str or home_str == page_str or (target, anchor) in done:
             continue
         if scope is not None and part not in scope:
             continue
-        if page.stem in exclude:
+        if page_stem in exclude:
+            continue
+        has_loose = loose is not None and loose.search(probe) is not None
+        has_strict = strict is not None and strict.search(probe) is not None
+        if not has_loose and not has_strict:
             continue
         for i, (segment, protected) in enumerate(segments):
-            if protected:
+            if protected or not segment:
                 continue
-            hits = [m for m in (loose.search(segment) if loose else None, strict.search(segment) if strict else None) if m]
-            if not hits:
+            m_loose = loose.search(segment) if has_loose else None
+            m_strict = strict.search(segment) if has_strict else None
+            if m_loose is None and m_strict is None:
                 continue
-            m = min(hits, key=lambda h: h.start())
+            if m_loose is None:
+                m = m_strict
+            elif m_strict is None:
+                m = m_loose
+            else:
+                m = m_loose if m_loose.start() <= m_strict.start() else m_strict
             link = f"[{m.group(0)}]({href(page, target)}{'#' + anchor if anchor else ''}){{.term}}"
             segments[i : i + 1] = [[segment[: m.start()], False], [link, True], [segment[m.end() :], False]]
             done.add((target, anchor))
@@ -4604,8 +4750,9 @@ def article_tail(article, links, forward, questions, by_topic) -> list[tuple[boo
     for source, _, _ in links:
         if source["kind"] == "article" and source["path"] != path:
             near.append(article_paths[source["path"]])
+    home_str = article_home_str(article)
     for other in ARTICLES.values():
-        if other["path"] != path and article_home(other) == home:
+        if other["path"] != path and article_home_str(other) == home_str:
             near.append(other)
     n_related = len({r for group in topics.RELATED if article["slug"] in group for r in group}) - (1 if any(article["slug"] in g for g in topics.RELATED) else 0)
     unique = list(dict.fromkeys(a["slug"] for a in near))[: max(8, n_related + 4)]
@@ -5347,8 +5494,9 @@ def render_topic_navbox(article: dict) -> str:
     elif box and not article.get("card"):
         hub_title = PAGE_TITLES.get(home, box.get("chapter_title") or home.stem)
         part_name = box.get("part") or PAGE_PART.get(home, "")
+        home_str = article_home_str(article)
         siblings = sorted(
-            [a for a in ARTICLES.values() if article_home(a) == home],
+            [a for a in ARTICLES.values() if article_home_str(a) == home_str],
             key=lambda a: a["term"].lower(),
         )
         aria = f"Concepts in {hub_title}"
