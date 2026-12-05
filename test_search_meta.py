@@ -296,6 +296,33 @@ class SearchIndexSkipLinkTests(unittest.TestCase):
         res = subprocess.run([node, "-e", probe], text=True, capture_output=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
+    def test_approved_description_overrides_win_even_with_existing_meta(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "index.html").write_text(
+                "<html><head><title>StatWiki</title></head><body><main><p>Home</p></main></body></html>",
+                encoding="utf-8",
+            )
+            (site / "sitemap.xml").write_text(
+                f"<urlset><url><loc>{search_meta.SITE}</loc></url></urlset>",
+                encoding="utf-8",
+            )
+            (site / "search.json").write_text("[]", encoding="utf-8")
+            for rel, expected in search_meta.DESCRIPTION_OVERRIDES.items():
+                page = site / rel
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text(
+                    "<html><head><title>Test Page</title>"
+                    f'<meta name="description" content="Stale long unique description for {rel} that should be replaced cleanly."> '
+                    "</head><body><main><p>Body text.</p></main></body></html>",
+                    encoding="utf-8",
+                )
+                self.assertEqual(search_meta.describe(rel, page.read_text(encoding="utf-8")), expected)
+            search_meta.main(site)
+            for rel, expected in search_meta.DESCRIPTION_OVERRIDES.items():
+                html = (site / rel).read_text(encoding="utf-8")
+                self.assertEqual(search_meta.existing_description(html), expected)
+
 
 if __name__ == "__main__":
     unittest.main()
