@@ -3568,7 +3568,7 @@ PREVIEW_JS = r"""<div id="wiki-preview" role="tooltip" hidden></div>
     for (var i = 0; i < nodes.length && used < limit; i++) {
       var n = nodes[i];
       if (n.nodeType !== 1) continue;
-      if (n.matches(".hatnote, .callout, .statwiki-generated-check-answer, #worked-answer, .qtable, .infobox, .mainarticle, .topic-navbox, .wiki-categories, .cite-this-page, script, nav, details, h1, h2, h3, header, .quarto-title-block, #title-block-header, .glossary-jump, .qfilter")) continue;
+      if (n.matches(".hatnote, .callout, .statwiki-generated-check-answer, .statwiki-answer-disclosure, #worked-answer, .qtable, .infobox, .mainarticle, .topic-navbox, .wiki-categories, .cite-this-page, script, nav, details, h1, h2, h3, header, .quarto-title-block, #title-block-header, .glossary-jump, .qfilter")) continue;
       if (!n.textContent.trim() && !n.querySelector("img, .math")) continue;
       out.appendChild(n.cloneNode(true));
       used += n.textContent.length;
