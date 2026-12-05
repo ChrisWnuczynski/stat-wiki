@@ -12,7 +12,7 @@ Green's later commentary describes the same decomposition: preferences for descr
 When the response is treated as interval-scaled, ordinary least squares is one of the estimators in the classification Green and Srinivasan gave for this problem, as Haaijer reports it. Methods that assume only an order, including MONANOVA, PREFMAP, and LINMAP, form a second class. Paired comparisons in a choice context are analysed with a binary logit or probit model. Choice data, in which the respondent picks one alternative from a set, are analysed with a multinomial logit.{{cite:haaijer1999}} (Ch. 2, §2.2, pp. 8–9; §2.3, pp. 10–11)
 
 ## Properties
-If preferences add, a weakness on one attribute can be offset by a strength on another. A cheap unfamiliar brand can tie an expensive familiar one. The rank order of profiles is then determined by the sums. The range of part-worths within an attribute, divided by the sum of the ranges, is a rough importance of that attribute, and it is an importance relative to the ranges that were actually shown. When every attribute has the same number of levels, the absolute part-worths indicate relative importance. An attribute that is given more levels tends to look more important in ranking, rating, and choice data. Wittink and co-authors called that the number-of-levels effect. Even with equal numbers of levels, the importances are interpretable with respect to the ranges that were used.{{cite:haaijer1999}} (Ch. 2, §2.2, pp. 6–7)
+If preferences add, a weakness on one attribute can be offset by a strength on another. A cheap unfamiliar brand can tie an expensive familiar one. The rank order of profiles is then determined by the sums. Provided the sum of attribute ranges is strictly positive (if every attribute has zero range across its levels, the ratio is $0/0$ undefined), the range of part-worths within an attribute divided by the sum of the ranges gives a rough importance relative to the shown levels. Even when every attribute has the same number of levels, individual absolute part-worth values are not directly comparable as importance measures because each attribute can absorb an arbitrary additive origin without changing preferences (adding $100$ to both brand part-worths leaves every profile ranking, utility difference, and attribute range unchanged). An attribute that is given more levels also tends to look more important in ranking, rating, and choice data, which Wittink and co-authors called the number-of-levels effect. Even with equal numbers of levels, importance shares remain relative to the attribute ranges that were actually presented.{{cite:haaijer1999}} (Ch. 2, §2.2, pp. 6–7)
 
 Ranking or rating every possible combination is often impossible. Three attributes with four levels and two with three levels already give $4^3 \times 3^2 = 576$ profiles. A fractional factorial keeps a subset from which the main effects, and the interactions the design was built to separate, can still be estimated. The design, not the utility formula, decides which interactions can be separated from main effects.{{cite:haaijer1999}} (Ch. 2, §2.2, p. 7)
 
@@ -36,10 +36,10 @@ $$
 
 The highest utility is brand B at the low price. The range for brand is $2-0=2$ and the range for price is $3-0=3$. The share of the total range that belongs to price is $3/(2+3)=3/5$.{{cite:haaijer1999}} (Ch. 2, §2.2, pp. 6–7)
 
-**Your turn.** Using the same part-worths, what is the share of the total range that belongs to brand?
+**Your turn.** If the high-price part-worth rises from $0$ to $1$ while brand A ($0$), brand B ($2$), and low price ($3$) stay unchanged, what do the price range, the brand share of the total range, and the winning profile become?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-The brand range is 2 and the total of the ranges is 5, so the share is $2/5$.
+The price range becomes $3-1=2$ and the brand range remains $2$, so the brand share becomes $2/(2+2)=1/2$. Brand B at low price still wins with utility $2+3=5$.
 :::
 
 ## Common misconceptions

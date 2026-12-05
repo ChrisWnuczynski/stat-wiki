@@ -1,11 +1,11 @@
 ## Lead context
-A randomised block design assigns every treatment inside each block, so that a nuisance difference between blocks is not mistaken for a treatment effect.
+A randomised block design groups similar units into blocks and randomises treatment assignment within each block so nuisance differences between blocks are not mistaken for treatment effects (in a complete block design every treatment appears in every block, whereas incomplete-block designs assign a subset per block).
 
 ## Motivating example
 Four laboratory tips can look interchangeable if the coupons they measure are ignored. Coupon 4 may read high under every tip. A one-way analysis folds that coupon shift into the error and can miss a tip difference that is consistent once the coupon is held fixed. Blocking keeps the coupon in the model.{{cite:dodge2008}} (p. 447)
 
 ## Intuition — Hold the nuisance still, then randomise
-A block is a group of experimental units that are similar before any treatment is applied. Every treatment appears in every block, and the assignment inside the block is random. Comparisons of treatments are then made within blocks. Differences between blocks are removed from the treatment contrast instead of inflating the residual. Randomisation inside the block is what keeps the remaining uncontrolled factors from lining up with a treatment.{{cite:dodge2008}} (p. 447){{cite:nist_randomized_block}} (§5.3.3.2, blocking)
+A block is a group of experimental units that are similar before any treatment is applied. In a complete block design every treatment appears in every block, whereas incomplete-block designs allocate only a subset of treatments per block; in both cases, assignment inside each block is random. Comparisons of treatments adjust for block differences instead of inflating the residual. Randomisation inside the block is what keeps the remaining uncontrolled factors from lining up with a treatment.{{cite:dodge2008}} (p. 447){{cite:nist_randomized_block}} (§5.3.3.2, blocking)
 
 ## Definition — One observation per cell
 With $b$ blocks and $t$ treatments, and one observation in every cell,
