@@ -44,7 +44,7 @@ $$
 =\frac{f_g(\mathbf{x})\,\pi_g}{f_X(\mathbf{x})},
 $$
 
-where $f_g(\mathbf{x})$ is the density of class $g$ and $f_X(\mathbf{x})$ is the marginal density of the measurements{{cite:james_islr2013}} (§4.4.1, pp. 138–140, Bayes classifier). (If $f_X(\mathbf{x})=0$—for example two classes uniform on $[0,1]$ and $[2,3]$ evaluated at $x=1.5$—the quotient is $0/0$ and undefined at that point.) The marginal is the mixture of the class densities,
+where $f_g(\mathbf{x})$ is the density of class $g$ and $f_X(\mathbf{x})$ is the marginal density of the measurements{{cite:james_islr2013}} (§4.4.1, pp. 138–140, Bayes classifier). When $f_X(\mathbf{x})=0$, for example with two classes uniform on $[0,1]$ and $[2,3]$ evaluated at $x=1.5$, the quotient is $0/0$ and undefined at that point. The marginal is the mixture of the class densities,
 
 $$
 f_X(\mathbf{x})=\sum_{g=1}^{G}\pi_g f_g(\mathbf{x}).
