@@ -113,13 +113,13 @@ A probability row vector $\pi$ is a stationary distribution of $P$ when $\pi P=\
 
 For the weather chain, $\pi_S+\pi_R=1$ and the balance of probability across the two off-diagonal entries is $0.2\pi_S=0.3\pi_R$. Hence $\pi_S=1.5\pi_R$, and $\pi=(0.6,0.4)$. The initial state affects short-run probabilities. It does not appear in the stationary equation.
 
-If $P$ is doubly stochastic, every column sums to $1$ as well as every row. On a finite set with $m$ states the uniform row $(1/m,\ldots,1/m)$ then satisfies
+If $P$ is doubly stochastic, every column sums to $1$ as well as every row. On a finite set with $m$ states, the uniform row $u=(1/m,\ldots,1/m)$ satisfies
 
 $$
-(\pi P)_j=\sum_{i=1}^m \frac{1}{m} p_{ij}=\frac{1}{m},
+(uP)_j=\sum_{i=1}^m \frac{1}{m} p_{ij}=\frac{1}{m}\sum_{i=1}^m p_{ij}.
 $$
 
-because column $j$ sums to $1$. Uniformity is stationary.{{cite:levin_peres2017}} (§1.5.1, p. 11, uniform stationary law) Doubly stochastic is a sufficient condition, not a necessary one: the weather chain has a stationary distribution and its columns do not sum to $1$.
+Thus $uP=u$ if and only if every column of $P$ sums to $1$: for a *uniform* stationary distribution on a finite state space, double stochasticity is both necessary and sufficient.{{cite:levin_peres2017}} (§1.5.1, p. 11, uniform stationary law) By contrast, double stochasticity is not necessary for a *general* (nonuniform) stationary distribution to exist: the weather chain has column sums $1.1$ and $0.9$ (so $(uP)=(0.55,0.45)\neq u$), yet has stationary distribution $(0.6,0.4)$.
 
 Multiplying by $P$ moves a probability distribution forward one step. A stationary distribution is a fixed point of that map. Whether an arbitrary starting distribution approaches the fixed point is a separate question. The sampling use of the same fixed-point equation is the [stationary distribution](bayes-04-mcmc.qmd#def-stationarity-and-detailed-balance) of a Monte Carlo chain.
 
