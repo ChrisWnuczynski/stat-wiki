@@ -57,7 +57,7 @@ The interquartile range is the difference between the third and first quartiles.
 ::: {#def-sample-variance-and-standard-deviation .definition}
 ## Sample variance and standard deviation
 
-The sample variance is $s^2=\frac1{n-1}\sum_{i=1}^n(x_i-\overline x)^2$.{{cite:fisher1925_smrw}} The sample standard deviation is $s=\sqrt{s^2}$, in the units of the data.{{cite:student1908}} The divisor $n-1$ makes $s^2$ an unbiased estimator of the population variance; the reason is in [Statistical inference](inf-01-statistical-inference.qmd#prp-moments-of-the-sample-mean-and-variance).{{cite:fisher1925_smrw}}
+For $n\ge 2$, the sample variance is $s^2=\frac1{n-1}\sum_{i=1}^n(x_i-\overline x)^2$.{{cite:fisher1925_smrw}} The sample standard deviation is $s=\sqrt{s^2}$, in the units of the data.{{cite:student1908}} When $n\ge 2$ and the observations come from independent draws from a common distribution with finite variance, the divisor $n-1$ makes $s^2$ an unbiased estimator of that population variance (dependence can defeat the divisor, as when $X_1=X_2$ forces $s^2=0$ identically); the reason is in [Statistical inference](inf-01-statistical-inference.qmd#prp-moments-of-the-sample-mean-and-variance).{{cite:fisher1925_smrw}}
 
 :::
 

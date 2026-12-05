@@ -7,6 +7,7 @@
   --wiki-link: #3366cc;
   --wiki-link-hover: #2a4b8d;
   --wiki-border: #a2a9b1;
+  --wiki-field-border: #72777d;
   --wiki-rule: #c8ccd1;
   --wiki-panel: #f8f9fa;
   --wiki-panel-head: #eaecf0;
@@ -30,6 +31,7 @@ body.quarto-dark {
   --wiki-link: #88a3e8;
   --wiki-link-hover: #b0c2f2;
   --wiki-border: #54595d;
+  --wiki-field-border: #767d85;
   --wiki-rule: #404244;
   --wiki-panel: #1b1e22;
   --wiki-panel-head: #27292d;
@@ -51,8 +53,8 @@ body.quarto-dark {
    root because the page's own scrollbar takes its colours from there, while
    Quarto marks dark mode on the body. Safari reads the ::-webkit rules. */
 :root {
-  --scroll-thumb: #c2c2c2;
-  --scroll-thumb-hover: #a0a0a0;
+  --scroll-thumb: #767676;
+  --scroll-thumb-hover: #595959;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
 
@@ -147,12 +149,18 @@ body.quarto-dark nav.quarto-page-breadcrumbs .breadcrumb-item::before {
   color: #d5d8dc !important;
 }
 
+.aa-Form,
+.aa-Input,
+#quarto-search input {
+  border-color: var(--wiki-field-border) !important;
+}
+
 body.quarto-dark .aa-Form,
 body.quarto-dark .aa-Input,
 body.quarto-dark #quarto-search input {
   background-color: var(--wiki-bg) !important;
   color: var(--wiki-text) !important;
-  border-color: var(--wiki-border) !important;
+  border-color: var(--wiki-field-border) !important;
 }
 
 /* The book draws matrices in blue; keep them readable on a dark page. */
@@ -283,11 +291,9 @@ code, pre, kbd, samp, .sourceCode {
   margin-left: 0.35rem;
   font-size: 0.85rem;
   line-height: 1.5;
-  white-space: nowrap;
-  /* A long title is cut short with an ellipsis rather than widening the page. */
+  white-space: normal;
+  overflow-wrap: break-word;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   vertical-align: bottom;
 }
 
@@ -346,7 +352,7 @@ code, pre, kbd, samp, .sourceCode {
   flex: 1;
   max-width: 28rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-field-border);
   border-radius: 2px;
   font: inherit;
   background: var(--wiki-bg);
@@ -602,6 +608,21 @@ body.quarto-dark main table.can-scroll-x {
   box-shadow: inset -18px 0 14px -6px rgba(255, 255, 255, 0.55);
 }
 
+@media (forced-colors: active) {
+  .katex-display.can-scroll-x,
+  .callout.can-scroll-x,
+  .theorem.can-scroll-x,
+  .infobox.can-scroll-x,
+  .infobox td.can-scroll-x,
+  .qtable.can-scroll-x,
+  .qtable table.can-scroll-x,
+  main table.can-scroll-x {
+    box-shadow: none;
+    border-inline-end: 3px solid CanvasText;
+    outline: 1px solid CanvasText;
+  }
+}
+
 /* Compact summaries are enabled only after their native control is ready. */
 .infobox.is-compact {
   float: none;
@@ -810,6 +831,13 @@ a.box-article:hover {
 #quarto-sidebar {
   padding-left: 10px;
   border-right: 1px solid var(--nav-border) !important;
+}
+
+/* Sticky sidebars have their own scrollbars; keep root document scroll
+   anchoring on main content so cold Back/Forward does not jump window.scrollY. */
+#quarto-sidebar,
+#quarto-margin-sidebar {
+  overflow-anchor: none;
 }
 
 #quarto-sidebar > * {
@@ -1246,7 +1274,7 @@ main,
   font-size: 1.15rem;
   line-height: 1.4;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-field-border);
   border-radius: 2px;
   background: var(--wiki-bg);
   color: var(--wiki-text);
@@ -1383,6 +1411,14 @@ main,
 .site-search button {
   font: inherit;
   padding: 0.3rem 0.5rem;
+}
+
+.random-question select,
+.site-search input {
+  border: 1px solid var(--wiki-field-border);
+  border-radius: 2px;
+  background: var(--wiki-bg);
+  color: var(--wiki-text);
 }
 
 .rq-check {
@@ -1861,6 +1897,22 @@ body.quarto-dark pre.sourceCode:hover > .code-copy-button-checked:hover > .bi::b
   content: "Next";
 }
 
+@media (max-width: 767px) {
+  .page-navigation {
+    flex-direction: column;
+  }
+
+  .page-navigation .nav-page {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .page-navigation .nav-page-next a {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
 /* Beginner orientation map and SVG roadmap at the top of overview.qmd */
 
 .overview-map {
@@ -1912,6 +1964,12 @@ body.quarto-dark pre.sourceCode:hover > .code-copy-button-checked:hover > .bi::b
   min-width: 31rem;
   height: auto;
   font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (max-width: 560px) {
+  .overview-roadmap {
+    min-width: 0;
+  }
 }
 
 .overview-roadmap a,
@@ -2364,5 +2422,20 @@ body.quarto-dark .infobox figcaption {
   #navbarCollapse .nav-link:focus-visible,
   #navbarCollapse .dropdown-item:focus-visible {
     outline-offset: -3px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

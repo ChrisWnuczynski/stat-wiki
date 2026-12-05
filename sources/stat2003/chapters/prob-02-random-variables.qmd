@@ -210,9 +210,9 @@ $X$ has the Poisson distribution with mean $\lambda>0$, written $X\sim\Poisson(\
 $$
 \Pr(X=x)=e^{-\lambda}\frac{\lambda^x}{x!},\qquad x=0,1,2,\ldots
 $$
-{{cite:siegrist2022_poisson_distribution}} (§4, Basic Theory)
+{{cite:siegrist2022_poisson_distribution}} (§13.4, Basic Theory)
 
-Then $\E X=\Var(X)=\lambda$.{{cite:siegrist2022_poisson_distribution}} (§4, Moments)
+Then $\E X=\Var(X)=\lambda$.{{cite:siegrist2022_poisson_distribution}} (§13.4, Moments)
 
 :::
 

@@ -38,7 +38,7 @@ $$
 S(\theta)=\frac{X}{\theta}-\frac{1-X}{1-\theta}=\frac{X-\theta}{\theta(1-\theta)}.
 $$
 
-The mean is $(\theta-\theta)/\{\theta(1-\theta)\}=0$. For a sample of size $n$ the score is the sum of the one-observation scores, so its mean is still zero. The same cancellation is the reason a [likelihood equation](inf-02-estimation.qmd#def-maximum-likelihood) can have an unbiased root: the equation sets a mean-zero random variable to zero.
+The mean is $(\theta-\theta)/\{\theta(1-\theta)\}=0$. For a sample of size $n$ the score is the sum of the one-observation scores, so its mean is still zero. Solving $S(\theta)=0$ for $\widehat{\theta}$ sets a random function whose expectation is zero at the truth to zero, which does not make the random root $\widehat{\theta}$ unbiased in general: for an iid exponential sample with rate $\lambda$, the score $S(\lambda)=n/\lambda-\sum_{i=1}^n X_i$ has $\E_\lambda[S(\lambda)]=0$, yet the [likelihood-equation](inf-02-estimation.qmd#def-maximum-likelihood) root $\widehat{\lambda}=n/\sum_{i=1}^n X_i$ has expectation $n\lambda/(n-1)$ for $n>1$ (and $2\lambda$ at $n=2$).
 
 A model that violates the support condition need not have a mean-zero score. The uniform density on $(0,\theta)$ is zero for $x>\theta$, so the set where the density is positive moves with $\theta$. The maximum $M$ is a useful estimator there, and the bound on this page does not apply to it. That comparison is the uniform endpoint already worked in [Estimation](inf-02-estimation.qmd#exm-two-estimators-of-a-uniform-endpoint).
 

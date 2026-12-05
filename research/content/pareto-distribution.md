@@ -2,7 +2,7 @@
 A claim size that is usually a little above a minimum, and occasionally enormous, is a poor match for a distribution whose variance is tied to its mean by a fixed factor. The Pareto law puts a power-law tail on values above a minimum $x_m$. The tail parameter decides whether the mean exists, and whether the variance exists, before any sample average is interpreted.
 
 ## Intuition
-On the unit minimum, the density $b/x^{b+1}$ falls as a power, not as an exponential. A larger shape $b$ pulls probability toward the minimum. Scaling the minimum to $x_m$ stretches the axis and multiplies the density by $1/x_m$ in the usual way, which produces $\alpha x_m^\alpha/x^{\alpha+1}$ with $\alpha=b$. The survival probability is the remaining power $(x_m/x)^\alpha$. Moments are integrals of that tail, and the integral at infinity converges only when the power is steep enough.{{cite:siegrist2022_exponential}} (§14.2, related laws and transformations)
+On the unit minimum, the density $b/x^{b+1}$ falls as a power, not as an exponential. A larger shape $b$ pulls probability toward the minimum. Scaling the minimum to $x_m$ stretches the axis and multiplies the density by $1/x_m$ in the usual way, which produces $\alpha x_m^\alpha/x^{\alpha+1}$ with $\alpha=b$. The survival probability is the remaining power $(x_m/x)^\alpha$. Moments are integrals of that tail, and the integral at infinity converges only when the power is steep enough.{{cite:siegrist2022_pareto}} (“Distribution Functions”, “Moments”)
 
 ## Definition
 SciPy's standardised Pareto density is $f(x)=b/x^{b+1}$ for $x\ge 1$ and $b>0$, which is the classical Pareto law with minimum $1$ and tail parameter $b$. The call `pareto.pdf(x, b, loc, scale)` is the density of $\mathrm{scale}\cdot Y+\mathrm{loc}$ where $Y$ has the standardised law. With $\mathrm{loc}=0$ and $\mathrm{scale}=x_m$, that is the law of $x_m Y$, density $\alpha x_m^\alpha/x^{\alpha+1}$ for $x\ge x_m$ and $\alpha=b$. Putting the minimum in `loc` instead of `scale` shifts a unit-minimum variable and is a different distribution.
@@ -21,7 +21,7 @@ The median of the unit-minimum law solves $(1/m)^\alpha=1/2$, so $m=2^{1/\alpha}
 
 ::: {.callout-note collapse="true" title="Proof"}
 ::: {.proof}
-Integrate $\alpha x_m^\alpha u^{-\alpha-1}$ from $x$ to infinity, for $x\ge x_m$ and $\alpha>0$. The antiderivative is $-x_m^\alpha u^{-\alpha}$, and the boundary term at infinity vanishes, leaving $(x_m/x)^\alpha$.{{cite:siegrist2022_exponential}} (§14.2, related laws and transformations)
+Integrate $\alpha x_m^\alpha u^{-\alpha-1}$ from $x$ to infinity, for $x\ge x_m$ and $\alpha>0$. The antiderivative is $-x_m^\alpha u^{-\alpha}$, and the boundary term at infinity vanishes, leaving $(x_m/x)^\alpha$.{{cite:siegrist2022_pareto}} (“Distribution Functions”)
 
 Since $\Pr(X>t)=1$ for $0\le t<x_m$, the layer-cake formula for the mean gives
 

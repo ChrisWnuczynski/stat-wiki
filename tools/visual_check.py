@@ -5,12 +5,20 @@ and ignores KaTeX, so a dropped command cannot hide inside a formula.
 Generated captions are visually clipped by the site CSS; raw TeX there is
 reported separately as defective accessible text, and still fails the audit.
 
+A run fails only on findings that are not in the checked-in baseline
+(tools/visual_check_baseline.json): already-diagnosed findings are reported
+as known, and baseline entries that no longer occur are reported as stale so
+the baseline is pruned as fixes land. `--update-baseline` rewrites the
+baseline from the current run's findings, for deliberate adoption after a
+reviewed change.
+
     python tools/visual_check.py --site _site --screenshots /opt/cursor/artifacts
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -903,6 +911,165 @@ def sidebar_history_checks(browser, site: Path, screenshots: Path | None, *, bfc
     return problems
 
 
+# --- Known-findings baseline -------------------------------------------------
+# A run fails only on findings that are not in the checked-in baseline
+# (tools/visual_check_baseline.json, next to this script). Baseline entries
+# record already-diagnosed findings so one known defect stops re-failing
+# every publish; entries that no longer occur are reported as stale so the
+# baseline is pruned as fixes land. `--update-baseline` rewrites the baseline
+# from the current run's findings, for deliberate adoption after a reviewed
+# change.
+
+Finding = tuple[str, str, str]  # (check, page, detail); page is "" for layout
+
+BASELINE_PATH = Path(__file__).resolve().parent / "visual_check_baseline.json"
+
+
+def collect_findings(
+    bad_maths: list[tuple[str, str]],
+    bad_captions: list[tuple[str, str]],
+    dead_links: list[tuple[str, str]],
+    layout_problems: list[str],
+) -> list[Finding]:
+    findings: list[Finding] = [("maths", page, detail) for page, detail in bad_maths]
+    findings += [("captions", page, detail) for page, detail in bad_captions]
+    findings += [("dead-links", page, detail) for page, detail in dead_links]
+    findings += [("layout", "", problem) for problem in layout_problems]
+    return findings
+
+
+_SCROLL_PAIR_RE = re.compile(r"(?<![\w.-])(-?\d+(?:\.\d+)?)\s*->\s*(-?\d+(?:\.\d+)?)(?![\w.-])")
+_MEASURED_PX_RE = re.compile(r"(?<!\()(?<![\w.-])(-?\d+(?:\.\d+)?)px(?!\s+(?:light|dark)\))")
+
+
+def _bucket_signed_px(value: float, *, include_plus: bool = False) -> str:
+    """Bucket a pixel measurement by sign and magnitude, anchored at the 2px tolerance."""
+    if value < 0:
+        sign = "-"
+    elif include_plus and value > 0:
+        sign = "+"
+    else:
+        sign = ""
+    mag = abs(value)
+    if mag <= 2:
+        band = "<=2px"
+    elif mag <= 10:
+        band = "2..10px"
+    elif mag <= 40:
+        band = "10..40px"
+    elif mag <= 160:
+        band = "40..160px"
+    elif mag <= 400:
+        band = "160..400px"
+    elif mag <= 1000:
+        band = "400..1000px"
+    else:
+        band = ">1000px"
+    return f"{sign}{band}"
+
+
+def _normalise_layout_detail(signature: str) -> str:
+    """Bucket measured pixel offsets and scroll deltas while keeping identity numbers."""
+    signature = _SCROLL_PAIR_RE.sub(
+        lambda m: f"delta({_bucket_signed_px(float(m.group(2)) - float(m.group(1)), include_plus=True)})",
+        signature,
+    )
+    signature = _MEASURED_PX_RE.sub(
+        lambda m: _bucket_signed_px(float(m.group(1))),
+        signature,
+    )
+    return signature
+
+
+def finding_key(check: str, page: str, detail: str) -> tuple[str, str, str]:
+    """Stable identity of a finding for baseline comparison.
+
+    Whitespace is collapsed. For layout details, identity numbers (such as
+    viewport widths in `at N` or `(Npx light|dark)`) are kept verbatim, while
+    measured pixel offsets and `A -> B` scroll deltas are bucketed by sign and
+    order of magnitude anchored at the checker's 2px tolerance. Other checks
+    compare their detail verbatim.
+    """
+    signature = " ".join(str(detail).split())
+    if check == "layout":
+        signature = _normalise_layout_detail(signature)
+    return (check, page, signature)
+
+
+def load_baseline(path: Path) -> list[dict[str, str]]:
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"warning: cannot read baseline {path}: {exc}", file=sys.stderr)
+        return []
+    return [
+        {
+            "check": str(item.get("check", "")),
+            "page": str(item.get("page", "")),
+            "detail": str(item.get("detail", "")),
+            "note": str(item.get("note", "")),
+        }
+        for item in data.get("findings", [])
+    ]
+
+
+def classify_findings(
+    findings: list[Finding],
+    baseline_entries: list[dict[str, str]],
+    checks_run: set[str],
+) -> tuple[list[Finding], list[Finding], list[dict[str, str]]]:
+    """Split findings into new vs known, and baseline entries into stale.
+
+    An entry is stale only when its check actually ran and produced no
+    matching finding; a check that was skipped (layout under
+    --skip-browser) leaves its entries untouched.
+    """
+    baseline_keys = {finding_key(e["check"], e["page"], e["detail"]) for e in baseline_entries}
+    current_keys: set[tuple[str, str, str]] = set()
+    new: list[Finding] = []
+    known: list[Finding] = []
+    for finding in findings:
+        key = finding_key(*finding)
+        current_keys.add(key)
+        (known if key in baseline_keys else new).append(finding)
+    stale = [
+        entry
+        for entry in baseline_entries
+        if entry["check"] in checks_run
+        and finding_key(entry["check"], entry["page"], entry["detail"]) not in current_keys
+    ]
+    return new, known, stale
+
+
+def write_baseline(path: Path, findings: list[Finding], previous_entries: list[dict[str, str]]) -> None:
+    notes = {
+        finding_key(e["check"], e["page"], e["detail"]): e["note"]
+        for e in previous_entries
+        if e["note"]
+    }
+    entries = []
+    for check, page, detail in sorted(findings):
+        entry: dict[str, str] = {"check": check, "page": page, "detail": detail}
+        note = notes.get(finding_key(check, page, detail))
+        if note:
+            entry["note"] = note
+        entries.append(entry)
+    payload = {"version": 1, "findings": entries}
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _format_finding(check: str, page: str, detail: str) -> str:
+    if check == "dead-links":
+        body = f"`{page}` -> `{detail}`"
+    elif page:
+        body = f"`{page}`: `{detail}`"
+    else:
+        body = detail
+    return f"- [{check}] {body}"
+
+
 def write_report(
     report_path: Path,
     total_pages: int,
@@ -911,8 +1078,16 @@ def write_report(
     dead_links: list[tuple[str, str]],
     layout_problems: list[str],
     skipped_browser: bool,
+    new_findings: list[Finding] | None = None,
+    known_findings: list[Finding] | None = None,
+    stale_entries: list[dict[str, str]] | None = None,
 ) -> None:
-    status = "FAILED" if (bad_maths or bad_captions or dead_links or layout_problems) else "PASSED"
+    if new_findings is None:
+        new_findings = collect_findings(bad_maths, bad_captions, dead_links, layout_problems)
+    known_findings = known_findings or []
+    stale_entries = stale_entries or []
+    new_keys = {finding_key(*finding) for finding in new_findings}
+    status = "FAILED" if new_findings else "PASSED"
     lines = [
         f"## Post-publish visual check: {status}",
         "",
@@ -922,27 +1097,44 @@ def write_report(
         f"- **Dead internal links:** {len(dead_links)}",
         f"- **Rendered layout / viewport checks (390/1024/1280/1920 px, light & dark):** "
         + ("skipped (`--skip-browser`)" if skipped_browser else f"{len(layout_problems)} issue(s)"),
+        f"- **New findings (not in the baseline):** {len(new_findings)}",
+        f"- **Known findings (in the baseline, not failing):** {len(known_findings)}",
+        f"- **Stale baseline entries (no longer occurring):** {len(stale_entries)}",
     ]
-    if bad_maths:
+    new_maths = [(p, d) for p, d in bad_maths if finding_key("maths", p, d) in new_keys]
+    new_captions = [(p, d) for p, d in bad_captions if finding_key("captions", p, d) in new_keys]
+    new_dead = [(p, d) for p, d in dead_links if finding_key("dead-links", p, d) in new_keys]
+    new_layout = [p for p in layout_problems if finding_key("layout", "", p) in new_keys]
+    if new_maths:
         lines.append("")
         lines.append("### Visible maths / `.katex-error`")
-        for path, hit in bad_maths[:50]:
+        for path, hit in new_maths[:50]:
             lines.append(f"- `{path}`: `{hit}`")
-    if bad_captions:
+    if new_captions:
         lines.extend(["", "### Raw TeX in generated captions / accessible names",
                       "", "These captions are visually clipped by the site CSS; their raw TeX still fails the audit."])
-        for path, text in bad_captions[:50]:
+        for path, text in new_captions[:50]:
             lines.append(f"- `{path}`: `{text}`")
-    if dead_links:
+    if new_dead:
         lines.append("")
         lines.append("### Dead internal links")
-        for page, href in dead_links[:50]:
+        for page, href in new_dead[:50]:
             lines.append(f"- `{page}` -> `{href}`")
-    if layout_problems:
+    if new_layout:
         lines.append("")
         lines.append("### Layout / rendered issues")
-        for problem in layout_problems[:50]:
+        for problem in new_layout[:50]:
             lines.append(f"- {problem}")
+    if known_findings:
+        lines.append("")
+        lines.append("### Known findings (in the baseline, not failing)")
+        for check, page, detail in known_findings[:50]:
+            lines.append(_format_finding(check, page, detail))
+    if stale_entries:
+        lines.append("")
+        lines.append("### Stale baseline entries (no longer occurring — prune them)")
+        for entry in stale_entries[:50]:
+            lines.append(_format_finding(entry["check"], entry["page"], entry["detail"]))
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -953,6 +1145,12 @@ def main() -> int:
     parser.add_argument("--screenshots", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--skip-browser", action="store_true")
+    parser.add_argument("--baseline", type=Path, default=BASELINE_PATH)
+    parser.add_argument(
+        "--update-baseline",
+        action="store_true",
+        help="rewrite the baseline from this run's findings and pass",
+    )
     args = parser.parse_args()
     site = args.site
     if not site.is_dir():
@@ -972,9 +1170,37 @@ def main() -> int:
     problems = [] if args.skip_browser else layout_checks(site, args.screenshots)
     for problem in problems:
         print("layout:", problem)
+    findings = collect_findings(bad, bad_captions, dead, problems)
+    checks_run = {"maths", "captions", "dead-links"}
+    if not args.skip_browser:
+        checks_run.add("layout")
+    baseline_entries = load_baseline(args.baseline)
+    if args.update_baseline:
+        adopted = list(findings)
+        if args.skip_browser:
+            # Layout did not run; keep its existing entries rather than dropping them.
+            current = {finding_key(*finding) for finding in adopted}
+            adopted += [
+                (entry["check"], entry["page"], entry["detail"])
+                for entry in baseline_entries
+                if entry["check"] == "layout"
+                and finding_key(entry["check"], entry["page"], entry["detail"]) not in current
+            ]
+        write_baseline(args.baseline, adopted, baseline_entries)
+        print(f"baseline updated at {args.baseline}: {len(adopted)} finding(s) recorded")
+        baseline_entries = load_baseline(args.baseline)
+    new, known, stale = classify_findings(findings, baseline_entries, checks_run)
+    print(f"new findings: {len(new)}")
+    for check, page, detail in new:
+        print(f"  NEW [{check}] {page + ': ' if page else ''}{detail}")
+    print(f"known findings (in baseline): {len(known)}")
+    print(f"stale baseline entries: {len(stale)}")
     if args.report:
-        write_report(args.report, total, bad, bad_captions, dead, problems, args.skip_browser)
-    if bad or bad_captions or dead or problems:
+        write_report(
+            args.report, total, bad, bad_captions, dead, problems, args.skip_browser,
+            new, known, stale,
+        )
+    if new:
         return 1
     print("visual checks passed")
     return 0

@@ -436,6 +436,292 @@ class VisualBrowserTests(unittest.TestCase):
                 self.assertTrue(any('horizontal overflow' in p for p in hits))
                 self.assertTrue(any('.katex-error' in p for p in hits))
 
+    def test_cold_history_preserves_body_scroll_with_delayed_quarto_header_offset(self):
+        from functools import partial
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        from pathlib import Path
+        import tempfile
+        from threading import Thread
+        import build_wiki
+
+        root = Path(__file__).resolve().parent
+        site_css = (root / 'styles.css').read_text(encoding='utf-8')
+
+        class QuietHandler(SimpleHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+        # Reproduce Quarto's 64px static body padding vs 62px fixed-header ResizeObserver
+        # macrotask plus zenscroll's auto -> manual scrollRestoration switch.
+        fixture_template = """<!doctype html><html><head><style>
+        body.nav-fixed {{ margin: 0; padding-top: 64px; }}
+        header.fixed-top {{ position: fixed; top: 0; left: 0; right: 0; height: 62px; }}
+        .quarto-container {{ display: grid; grid-template-columns: 280px 1fr; }}
+        .sidebar {{ position: sticky; overflow-y: auto; max-height: 100vh; }}
+        {site_css}
+        </style>
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {{
+          const headerEl = document.querySelector("header.fixed-top");
+          const observer = new ResizeObserver(() => {{
+            setTimeout(() => {{
+              const top = headerEl.clientHeight;
+              document.body.setAttribute("data-bs-offset", top);
+              document.body.style.paddingTop = top + "px";
+              document.querySelectorAll(".sidebar").forEach(sb => {{
+                sb.style.top = top + "px";
+                sb.style.maxHeight = "calc(100vh - " + top + "px)";
+              }});
+            }}, 0);
+          }});
+          observer.observe(headerEl);
+        }});
+        </script></head>
+        <body class="nav-sidebar docked nav-fixed">
+        <header id="quarto-header" class="headroom fixed-top"></header>
+        <div id="quarto-content" class="quarto-container">
+          <nav id="quarto-sidebar" class="sidebar docked">
+            <div class="sidebar-menu-container"><ul data-hydrated="true">
+              {sidebar_items}
+            </ul></div>
+          </nav>
+          <main style="height: 2600px;"><h1 id="title">{title}</h1></main>
+        </div>
+        {sidebar_js}
+        <script>
+        history.scrollRestoration = "auto";
+        window.addEventListener("load", function () {{
+          setTimeout(function () {{ history.scrollRestoration = "manual"; }}, 9);
+        }});
+        </script>
+        </body></html>"""
+
+        items = "\n".join(
+            f'<li class="sidebar-item"><div class="sidebar-item-container">'
+            f'<a class="sidebar-link" href="/p{(i % 2) + 1}.html">Item {i}</a></div></li>'
+            for i in range(60)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            for idx in (1, 2):
+                (site / f'p{idx}.html').write_text(
+                    fixture_template.format(
+                        site_css=site_css,
+                        sidebar_items=items,
+                        title=f'Page {idx}',
+                        sidebar_js=build_wiki.SIDEBAR_JS,
+                    ),
+                    encoding='utf-8',
+                )
+            with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(site))) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                base = f'http://127.0.0.1:{server.server_port}'
+                context = self.browser.new_context(viewport={'width': 1363, 'height': 936})
+                try:
+                    page = context.new_page()
+                    page.goto(f'{base}/p1.html', wait_until='networkidle')
+                    page.wait_for_timeout(150)
+                    self.assertEqual(
+                        page.locator('#quarto-sidebar').evaluate('el => getComputedStyle(el).overflowAnchor'),
+                        'none',
+                    )
+                    page.locator('#quarto-sidebar a[href="/p2.html"]').first.click()
+                    page.wait_for_url('**/p2.html')
+                    page.wait_for_load_state('load')
+                    page.wait_for_timeout(150)
+                    page.mouse.move(900, 450)
+                    page.mouse.wheel(0, 320)
+                    page.wait_for_timeout(150)
+                    self.assertEqual(page.evaluate('window.scrollY'), 320)
+                    page.locator('#quarto-sidebar a[href="/p1.html"]').nth(5).click()
+                    page.wait_for_url('**/p1.html')
+                    page.wait_for_load_state('load')
+                    page.wait_for_timeout(150)
+                    page.locator('#quarto-sidebar a[href="/p2.html"]').nth(8).click()
+                    page.wait_for_url('**/p2.html')
+                    page.wait_for_load_state('load')
+                    page.wait_for_timeout(150)
+
+                    for action, expected_y in (
+                        ('back', 0),
+                        ('back', 320),
+                        ('back', 0),
+                        ('forward', 320),
+                        ('forward', 0),
+                        ('forward', 0),
+                    ):
+                        (page.go_back if action == 'back' else page.go_forward)(wait_until='commit')
+                        page.wait_for_load_state('load')
+                        page.wait_for_timeout(200)
+                        self.assertEqual(page.evaluate('window.scrollY'), expected_y)
+                finally:
+                    context.close()
+                    server.shutdown()
+                    thread.join()
+
+
+class BaselineComparisonTests(unittest.TestCase):
+    def test_finding_key_collapses_whitespace_and_compares_text_details_verbatim(self):
+        from tools.visual_check import finding_key
+        self.assertEqual(
+            finding_key("captions", "articles/x.html", "Accuracy  ( )"),
+            finding_key("captions", "articles/x.html", "Accuracy ( )"),
+        )
+        self.assertNotEqual(
+            finding_key("maths", "articles/x.html", ".katex-error (x1)"),
+            finding_key("maths", "articles/x.html", ".katex-error (x2)"),
+        )
+        self.assertNotEqual(
+            finding_key("captions", "articles/x.html", "( )"),
+            finding_key("captions", "articles/y.html", "( )"),
+        )
+
+    def test_finding_key_buckets_layout_measurements_and_preserves_identities(self):
+        from tools.visual_check import finding_key, load_baseline, BASELINE_PATH
+
+        # 1. Small vs large overflow/escape/width regressions produce different keys.
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 200px"),
+        )
+        self.assertEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.5px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 2px"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 200px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: body column is 490px"),
+            finding_key("layout", "", "beta-distribution at 1024: body column is 200px"),
+        )
+
+        # 2. Different viewport widths produce different keys.
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 390: table escapes the infobox by 2.1px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "index.html (1024px light): horizontal overflow of 20px"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 20px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "sidebar history at 1363, BFCache=False: Forward to first Explorer: body history 320 -> 324"),
+            finding_key("layout", "", "sidebar history at 1024, BFCache=False: Forward to first Explorer: body history 320 -> 324"),
+        )
+
+        # 3. Seeded STA-1595 scroll-race baseline entries match re-runs of the same race,
+        # while distinct steps, opposite directions, or much larger jumps do not match.
+        seeded = load_baseline(BASELINE_PATH)
+        seeded_layout_keys = {
+            finding_key(entry["check"], entry["page"], entry["detail"])
+            for entry in seeded
+            if entry["check"] == "layout"
+        }
+        self.assertEqual(len(seeded_layout_keys), 2)
+
+        explorer_prefix = "sidebar history at 1363, BFCache=False: Forward to first Explorer: body history "
+        sampling_prefix = "sidebar history at 1363, BFCache=False: Forward to second Sampling bias: body history "
+        self.assertIn(finding_key("layout", "", explorer_prefix + "318 -> 323"), seeded_layout_keys)
+        self.assertIn(finding_key("layout", "", sampling_prefix + "0 -> 97"), seeded_layout_keys)
+        self.assertIn(finding_key("layout", "", sampling_prefix + "0 -> 64"), seeded_layout_keys)
+        self.assertNotIn(finding_key("layout", "", explorer_prefix + "320 -> 520"), seeded_layout_keys)
+        self.assertNotIn(finding_key("layout", "", sampling_prefix + "105 -> 0"), seeded_layout_keys)
+        self.assertNotEqual(
+            finding_key("layout", "", sampling_prefix + "0 -> 105"),
+            finding_key("layout", "", explorer_prefix + "320 -> 324"),
+        )
+
+    def test_classify_splits_new_known_and_stale(self):
+        from tools.visual_check import classify_findings
+        entries = [
+            {"check": "captions", "page": "articles/a.html", "detail": "Cutoff ( )", "note": ""},
+            {"check": "maths", "page": "articles/b.html", "detail": "\\(", "note": ""},
+        ]
+        findings = [
+            ("captions", "articles/a.html", "Cutoff ( )"),
+            ("dead-links", "articles/c.html", "/missing.html"),
+        ]
+        new, known, stale = classify_findings(findings, entries, {"maths", "captions", "dead-links"})
+        self.assertEqual(known, [("captions", "articles/a.html", "Cutoff ( )")])
+        self.assertEqual(new, [("dead-links", "articles/c.html", "/missing.html")])
+        self.assertEqual([entry["page"] for entry in stale], ["articles/b.html"])
+
+    def test_stale_ignores_checks_that_did_not_run(self):
+        from tools.visual_check import classify_findings
+        entries = [
+            {"check": "layout", "page": "", "detail": "sidebar history at 1: x", "note": ""},
+        ]
+        new, known, stale = classify_findings([], entries, {"maths", "captions", "dead-links"})
+        self.assertEqual((new, known, stale), ([], [], []))
+        new, known, stale = classify_findings([], entries, {"layout"})
+        self.assertEqual(len(stale), 1)
+
+    def test_baseline_round_trip_preserves_notes(self):
+        import tempfile
+        from pathlib import Path
+        from tools.visual_check import load_baseline, write_baseline
+        previous = [
+            {"check": "captions", "page": "articles/a.html", "detail": "Cutoff ( )", "note": "STA-1"},
+        ]
+        findings = [
+            ("captions", "articles/a.html", "Cutoff ( )"),
+            ("layout", "", "sidebar history at 1: x"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "baseline.json"
+            write_baseline(path, findings, previous)
+            entries = load_baseline(path)
+        by_check = {entry["check"]: entry for entry in entries}
+        self.assertEqual(by_check["captions"]["note"], "STA-1")
+        self.assertEqual(by_check["layout"]["detail"], "sidebar history at 1: x")
+
+    def test_cli_update_baseline_then_known_passes_and_new_fails(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        script = Path(__file__).parent / 'tools/visual_check.py'
+        caption = r'<table><caption class="a11y-caption">Dose \log_{10} x</caption></table>'
+        changed = r'<table><caption class="a11y-caption">Dose \log_{10} y</caption></table>'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / 'site'
+            site.mkdir()
+            page = site / 'index.html'
+            page.write_text(caption, encoding='utf-8')
+            baseline = root / 'baseline.json'
+            report = root / 'report.md'
+
+            def run(*extra):
+                return subprocess.run(
+                    [sys.executable, str(script), '--site', str(site), '--skip-browser',
+                     '--baseline', str(baseline), '--report', str(report), *extra],
+                    capture_output=True, text=True)
+
+            adopted = run('--update-baseline')
+            self.assertEqual(adopted.returncode, 0, adopted.stderr)
+            self.assertTrue(baseline.is_file())
+            self.assertIn('baseline updated', adopted.stdout)
+
+            rerun = run()
+            self.assertEqual(rerun.returncode, 0, rerun.stderr)
+            self.assertIn('known findings (in baseline): 1', rerun.stdout)
+            text = report.read_text()
+            self.assertIn('Post-publish visual check: PASSED', text)
+            self.assertIn('**Known findings (in the baseline, not failing):** 1', text)
+
+            page.write_text(changed, encoding='utf-8')
+            failed = run()
+            self.assertEqual(failed.returncode, 1, failed.stderr)
+            self.assertIn('new findings: 1', failed.stdout)
+            text = report.read_text()
+            self.assertIn('Post-publish visual check: FAILED', text)
+            self.assertIn('**New findings (not in the baseline):** 1', text)
+            self.assertIn('**Stale baseline entries (no longer occurring):** 1', text)
+
 
 if __name__ == "__main__":
     unittest.main()

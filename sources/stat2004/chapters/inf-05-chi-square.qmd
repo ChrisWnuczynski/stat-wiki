@@ -12,7 +12,7 @@ $$
 \Pr(X_1=x_1,\ldots,X_k=x_k)=\frac{n!}{x_1!\cdots x_k!}\,p_1^{x_1}\cdots p_k^{x_k},\qquad x_1+\cdots+x_k=n.
 $$
 
-Each $X_i$ is $\Bin(n,p_i)$ on its own, so $\E X_i=np_i$. The counts are not independent, because they must add to $n$. Data become multinomial whenever individuals are sorted into classes.
+Each $X_i$ is $\Bin(n,p_i)$ on its own, so $\E X_i=np_i$. The counts are not independent, because they must add to $n$. Sorting individuals into classes gives multinomial counts when the observations come from a fixed number of independent trials with common cell probabilities and exactly one category per trial.
 
 ::: {#exm-army-recruits-by-iq-class .example}
 ## Army recruits by IQ class
