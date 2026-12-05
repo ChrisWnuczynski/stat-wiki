@@ -47,7 +47,7 @@
 (function () {
   document.addEventListener("DOMContentLoaded", function () {
     var callouts = document.querySelectorAll(
-      "#check-yourself .statwiki-generated-check-answer > .callout-tip, #worked-answer.callout-tip"
+      "#check-yourself .statwiki-generated-check-answer > .callout-tip, .statwiki-answer-disclosure > .callout-tip, #worked-answer.callout-tip"
     );
     for (var i = 0; i < callouts.length; i++) {
       var header = callouts[i].querySelector(':scope > div.callout-header[data-bs-toggle="collapse"]');

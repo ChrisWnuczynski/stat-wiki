@@ -6,7 +6,7 @@ A Wikipedia-style study wiki for data analysis, probability, stochastic processe
 
 `build_wiki.py` turns the files in `sources/` into the wiki's pages. `quarto render` then turns those pages into the website in `_site/`.
 
-On every push to `main`, the publish workflow runs both steps and publishes the result. It takes about 4 minutes. The generated pages are not stored in the repository.
+On every push to `main`, the publish workflow runs both steps and publishes the result; check the per-job status on the workflow run (render, deploy, and cache purge) rather than elapsed time before treating a publish as stuck. The generated pages are not stored in the repository.
 
 ## What to edit
 
@@ -59,6 +59,49 @@ Before starting a research depth pass, run `python research/check_sources.py`. I
 checks the private Dodge source outside the repository and stops with a clear
 error when the index, extracted pages, or PDF are missing. Set
 `STATWIKI_DODGE_DIR` if the source is in another directory.
+
+### Full validation setup
+
+The quick start above is enough to build and preview pages, but the full
+check suite — `python -m unittest discover` plus every script in `checks/` —
+needs more. Several page checks shell out to R, and the browser tests and
+`tools/visual_check.py` need Playwright's Chromium. Without them the suite
+fails partway with missing-tool errors instead of real failures. CI pins the
+exact versions in `.github/workflows/publish.yml`; match them locally:
+
+- Python 3.12 with `matplotlib==3.10.8`, `scipy==1.17.0`, `sympy==1.14.0`
+  and `scikit-learn==1.6.1`.
+- R 4.5.0 with the packages the page checks use: `mgcv` 1.9.3, `rpart`
+  4.1.24, `proxy` 0.4.27, `e1071` 1.7.13, `gee` 4.13.25 and `forecast`
+  8.21.1. The workflow installs them (Posit binaries, falling back to the
+  CRAN archive tarballs) and asserts those exact versions in its
+  "Pin-check the R packages" step. `forecast` is only used by the
+  `forecasting-accidental-deaths` check; without it that check skips its
+  auto.arima cross-check, so the preflight below does not require it.
+- Quarto 1.6.40, the exact version CI uses, so pages render the same way.
+- Node 22 for the `labs/`, `webr/` and search `node --test` suites and the
+  Ask widget.
+- Playwright with Chromium, in two separate flavours. The Ask widget's
+  browser tests use Node Playwright from the widget lockfile (`npx
+  playwright install --with-deps chromium` in `ask/widget`). The Python
+  browser tests and `tools/visual_check.py` use Python Playwright, which
+  CI installs unpinned in its "Install Playwright and Chromium" step:
+  `pip install playwright`, then `python -m playwright install
+  --with-deps chromium`. The `--with-deps` step matters on Linux — it
+  installs Chromium's system libraries, without which the browser
+  download succeeds but `chromium.launch()` fails on a fresh host.
+- Poppler (`poppler-utils`: `pdfinfo`, `pdftocairo`) and `fonts-liberation`.
+
+Run this preflight before the full suite; it fails fast with a clear message
+when a piece is missing:
+
+```
+Rscript -e 'for (p in c("mgcv", "rpart", "e1071", "gee", "proxy")) if (!requireNamespace(p, quietly = TRUE)) stop("missing R package: ", p); cat("R packages OK\n")'
+python -c "from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.chromium.launch(); print('Chromium OK', b.version); b.close(); p.stop()"
+```
+
+The commands to run before every push are listed in
+[AGENTS.md](AGENTS.md) under "Before every push".
 
 ## Desktop app
 

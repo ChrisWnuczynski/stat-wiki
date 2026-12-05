@@ -1727,6 +1727,23 @@
         "id": "https://openlibrary.org/authors/OL712611A"
       }
     },
+    "cook1977": {
+      "authors": [
+        "Cook, R. D."
+      ],
+      "year": 1977,
+      "title": "Detection of Influential Observation in Linear Regression",
+      "kind": "article",
+      "venue": "Technometrics",
+      "volume": "19",
+      "issue": "1",
+      "pages": "15–18",
+      "doi": "10.1080/00401706.1977.10489493",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00401706.1977.10489493"
+      }
+    },
     "cook_sackett1995": {
       "authors": [
         "Cook, R. J.",
@@ -1743,6 +1760,21 @@
       "verification": {
         "source": "crossref",
         "id": "10.1136/bmj.310.6977.452"
+      }
+    },
+    "cook_weisberg1982": {
+      "authors": [
+        "Cook, R. D.",
+        "Weisberg, S."
+      ],
+      "year": 1982,
+      "title": "Residuals and Influence in Regression",
+      "kind": "book",
+      "publisher": "Chapman and Hall",
+      "url": "https://conservancy.umn.edu/server/api/core/bitstreams/1d2f06b5-2a93-4831-af8c-c174f3da0b84/content",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://conservancy.umn.edu/server/api/core/bitstreams/1d2f06b5-2a93-4831-af8c-c174f3da0b84/content"
       }
     },
     "cortes_vapnik1995": {
@@ -4114,6 +4146,39 @@
         "id": "10.1109/34.709601"
       }
     },
+    "hoaglin_welsch1977": {
+      "authors": [
+        "Hoaglin, D. C.",
+        "Welsch, R. E."
+      ],
+      "year": 1977,
+      "title": "The Hat Matrix in Regression and ANOVA",
+      "kind": "article",
+      "venue": "Sloan School of Management, Massachusetts Institute of Technology, Working Paper 901-77",
+      "url": "https://dspace.mit.edu/entities/publication/3253493c-f031-4482-9957-b292be171269",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://dspace.mit.edu/entities/publication/3253493c-f031-4482-9957-b292be171269"
+      }
+    },
+    "hoaglin_welsch1978": {
+      "authors": [
+        "Hoaglin, D. C.",
+        "Welsch, R. E."
+      ],
+      "year": 1978,
+      "title": "The Hat Matrix in Regression and ANOVA",
+      "kind": "article",
+      "venue": "The American Statistician",
+      "volume": "32",
+      "issue": "1",
+      "pages": "17–22",
+      "doi": "10.1080/00031305.1978.10479237",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00031305.1978.10479237"
+      }
+    },
     "hoerl_kennard1970": {
       "authors": [
         "Hoerl, A. E.",
@@ -4356,6 +4421,22 @@
       "verification": {
         "source": "openalex",
         "id": "W2099756352"
+      }
+    },
+    "huber_ronchetti2009": {
+      "authors": [
+        "Huber, P. J.",
+        "Ronchetti, E. M."
+      ],
+      "year": 2009,
+      "title": "Robust Statistics",
+      "kind": "book",
+      "edition": "2nd ed.",
+      "publisher": "John Wiley & Sons",
+      "doi": "10.1002/9780470434697",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/9780470434697"
       }
     },
     "hubert_arabie1985": {
@@ -5117,6 +5198,20 @@
       "verification": {
         "source": "crossref",
         "id": "10.1038/44565"
+      }
+    },
+    "leemis2023": {
+      "authors": [
+        "Leemis, L. M."
+      ],
+      "year": 2023,
+      "title": "Statistical Modeling: Regression, Survival Analysis, and Time Series Analysis",
+      "kind": "book",
+      "publisher": "William & Mary Press",
+      "url": "https://www.math.wm.edu/~leemis/otext.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.math.wm.edu/~leemis/otext.pdf"
       }
     },
     "legendre1805": {
@@ -8461,9 +8556,9 @@
         "Siegrist, K."
       ],
       "year": 2020,
-      "title": "Introduction to the Poisson Process",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §14.1: Introduction to the Poisson Process",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes, RandomServices / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/14:_The_Poisson_Process/14.01:_Introduction_to_the_Poisson_Process",
       "verification": {
         "source": "archival_url",
@@ -8573,7 +8668,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Combinatorial Structures",
+      "title": "Random Services: Combinatorial Structures",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/foundations/Structures.html",
@@ -8615,9 +8710,9 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "The Exponential Distribution",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §14.2: The Exponential Distribution",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/14:_The_Poisson_Process/14.02:_The_Exponential_Distribution",
       "verification": {
         "source": "archival_url",
@@ -8629,9 +8724,9 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "The Gamma Distribution",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §5.8: The Gamma Distribution",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/05:_Special_Distributions/5.08:_The_Gamma_Distribution",
       "verification": {
         "source": "archival_url",
@@ -8643,9 +8738,9 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Gamma Waiting Times in the Poisson Process",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §14.3: Gamma Waiting Times in the Poisson Process",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/14:_The_Poisson_Process/14.03:_The_Gamma_Distribution",
       "verification": {
         "source": "archival_url",
@@ -8785,7 +8880,7 @@
       "year": 2022,
       "title": "The Poisson Distribution",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / RandomServices",
+      "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/Poisson.html",
       "verification": {
         "source": "archival_url",
@@ -8804,6 +8899,20 @@
       "verification": {
         "source": "archival_url",
         "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03:_Distributions/3.06:_Distribution_and_Quantile_Functions"
+      }
+    },
+    "siegrist2022_transformations": {
+      "authors": [
+        "Siegrist, K."
+      ],
+      "year": 2022,
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §3.7: Transformations of Random Variables",
+      "kind": "book",
+      "publisher": "Statistics LibreTexts",
+      "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03:_Distributions/3.07:_Transformations_of_Random_Variables",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03:_Distributions/3.07:_Transformations_of_Random_Variables"
       }
     },
     "siegrist2022_random_experiments": {
@@ -8904,6 +9013,20 @@
         "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/09:_Hypothesis_Testing/9.01:_Introduction_to_Hypothesis_Testing"
       }
     },
+    "siegrist2022_testing_normal_model": {
+      "authors": [
+        "Siegrist, K."
+      ],
+      "year": 2022,
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §9.2: Tests in the Normal Model",
+      "kind": "book",
+      "publisher": "Statistics LibreTexts",
+      "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/09:_Hypothesis_Testing/9.02:_Tests_in_the_Normal_Model",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/09:_Hypothesis_Testing/9.02:_Tests_in_the_Normal_Model"
+      }
+    },
     "siegrist2022_uniform_interval": {
       "authors": [
         "Siegrist, K."
@@ -8923,7 +9046,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Convergence in Distribution",
+      "title": "Random Services: Convergence in Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/dist/Convergence.html",
@@ -8937,7 +9060,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Vector Spaces of Random Variables",
+      "title": "Random Services: Vector Spaces of Random Variables",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/expect/Spaces.html",
@@ -8951,7 +9074,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Convergence",
+      "title": "Random Services: Convergence",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/prob/Convergence.html",
@@ -9468,6 +9591,23 @@
       "verification": {
         "source": "archival_url",
         "id": "https://www.math.mcgill.ca/dstephens/559/Handouts/Math559-Fall2023-01-DeFinetti.pdf"
+      }
+    },
+    "stevens1984": {
+      "authors": [
+        "Stevens, J. P."
+      ],
+      "year": 1984,
+      "title": "Outliers and Influential Data Points in Regression Analysis",
+      "kind": "article",
+      "venue": "Psychological Bulletin",
+      "volume": "95",
+      "issue": "2",
+      "pages": "334–344",
+      "doi": "10.1037/0033-2909.95.2.334",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0033-2909.95.2.334"
       }
     },
     "stigler2010_galton_multivariate": {
@@ -10244,6 +10384,21 @@
         "id": "10.1115/1.4010337"
       }
     },
+    "weisberg2005": {
+      "authors": [
+        "Weisberg, S."
+      ],
+      "year": 2005,
+      "title": "Applied Linear Regression",
+      "kind": "book",
+      "edition": "3rd ed.",
+      "publisher": "John Wiley & Sons",
+      "doi": "10.1002/0471704091",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/0471704091"
+      }
+    },
     "welch1947": {
       "authors": [
         "Welch, B. L."
@@ -10868,7 +11023,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Maximum Likelihood",
+      "title": "Random Services: Maximum Likelihood",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/point/Likelihood.html",
@@ -10930,7 +11085,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Expected Value as an Integral",
+      "title": "Random Services: Expected Value as an Integral",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/expect/Integral.html",
@@ -11069,7 +11224,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Transition Matrices and Generators of Continuous-Time Chains",
+      "title": "Random Services: Transition Matrices and Generators of Continuous-Time Chains",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/markov/Transition.html",
@@ -11083,7 +11238,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Weibull Distribution",
+      "title": "Random Services: The Weibull Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/special/Weibull.html",
@@ -11097,7 +11252,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Nonhomogeneous Poisson Processes",
+      "title": "Random Services: Nonhomogeneous Poisson Processes",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/Nonhomogeneous.html",
@@ -11188,7 +11343,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Hypergeometric Distribution",
+      "title": "Random Services: The Hypergeometric Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/urn/Hypergeometric.html",
@@ -11309,7 +11464,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Continuous-Time Birth-Death Chains",
+      "title": "Random Services: Continuous-Time Birth-Death Chains",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/markov/BirthDeath2.html",
@@ -11479,7 +11634,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Continuous-Time Queuing Chains",
+      "title": "Random Services: Continuous-Time Queuing Chains",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/markov/Queuing2.html",
@@ -11616,7 +11771,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Beta-Bernoulli Process",
+      "title": "Random Services: The Beta-Bernoulli Process",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/bernoulli/BetaBernoulli.html",
@@ -11821,7 +11976,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Bayes' Estimators",
+      "title": "Random Services: Bayes' Estimators",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/point/Bayes.html",
@@ -11853,7 +12008,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Thinning and Superposition",
+      "title": "Random Services: Thinning and Superposition",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/Splitting.html",
@@ -13655,7 +13810,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Multivariate Normal Distribution",
+      "title": "Random Services: The Multivariate Normal Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/special/MultiNormal.html",
@@ -13922,7 +14077,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Poisson Processes on General Spaces",
+      "title": "Random Services: Poisson Processes on General Spaces",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/General.html",
@@ -14923,21 +15078,481 @@
         "id": "https://stat.ethz.ch/R-manual/R-devel/library/survival/html/cox.zph.html"
       }
     },
-    "cook1977": {
+    "stevens1946": {
       "authors": [
-        "Cook, R. D."
+        "Stevens, S. S."
       ],
-      "year": 1977,
-      "title": "Detection of Influential Observation in Linear Regression",
+      "year": 1946,
+      "title": "On the Theory of Scales of Measurement",
       "kind": "article",
-      "venue": "Technometrics",
-      "volume": "19",
-      "issue": "1",
-      "pages": "15–18",
-      "doi": "10.1080/00401706.1977.10489493",
+      "venue": "Science",
+      "volume": "103",
+      "issue": "2684",
+      "pages": "677–680",
+      "doi": "10.1126/science.103.2684.677",
       "verification": {
         "source": "crossref",
-        "id": "10.1080/00401706.1977.10489493"
+        "id": "10.1126/science.103.2684.677"
+      }
+    },
+    "oconnor_robertson1998_cardan": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1998,
+      "title": "Girolamo Cardano",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/"
+      }
+    },
+    "oconnor_robertson1996_pascal": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1996,
+      "title": "Blaise Pascal",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/"
+      }
+    },
+    "oconnor_robertson2002_fermat": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2002,
+      "title": "Pierre de Fermat",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/"
+      }
+    },
+    "oconnor_robertson1997_huygens": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1997,
+      "title": "Christiaan Huygens",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/"
+      }
+    },
+    "oconnor_robertson1998_bernoulli_jacob": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1998,
+      "title": "Jacob (Jacques) Bernoulli",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/"
+      }
+    },
+    "oconnor_robertson2004_de_moivre": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2004,
+      "title": "Abraham de Moivre",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/"
+      }
+    },
+    "oconnor_robertson2004_bayes": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2004,
+      "title": "Thomas Bayes",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/"
+      }
+    },
+    "oconnor_robertson1999_laplace": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1999,
+      "title": "Pierre-Simon Laplace",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/"
+      }
+    },
+    "oconnor_robertson1999_legendre": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1999,
+      "title": "Adrien-Marie Legendre",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/"
+      }
+    },
+    "oconnor_robertson1996_gauss": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1996,
+      "title": "Johann Carl Friedrich Gauss",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/"
+      }
+    },
+    "oconnor_robertson2000_adrain": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2000,
+      "title": "Robert Adrain",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Adrain/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Adrain/"
+      }
+    },
+    "oconnor_robertson2006_boscovich": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2006,
+      "title": "Ruggero Giuseppe Boscovich",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/"
+      }
+    },
+    "oconnor_robertson2006_quetelet": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2006,
+      "title": "Lambert Adolphe Jacques Quetelet",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Quetelet/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Quetelet/"
+      }
+    },
+    "oconnor_robertson2003_galton": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Francis Galton",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Galton/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Galton/"
+      }
+    },
+    "oconnor_robertson2003_pearson": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Karl Pearson",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/"
+      }
+    },
+    "oconnor_robertson2003_gosset": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "William Sealy Gosset",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gosset/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Gosset/"
+      }
+    },
+    "oconnor_robertson2003_fisher": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Ronald Aylmer Fisher",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fisher/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Fisher/"
+      }
+    },
+    "oconnor_robertson2003_neyman": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Jerzy Neyman",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Neyman/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Neyman/"
+      }
+    },
+    "oconnor_robertson1999_kolmogorov": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1999,
+      "title": "Andrey Nikolaevich Kolmogorov",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Kolmogorov/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Kolmogorov/"
+      }
+    },
+    "oconnor_robertson2001_wald": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2001,
+      "title": "Abraham Wald",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Wald/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Wald/"
+      }
+    },
+    "oconnor_robertson2004_tukey": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2004,
+      "title": "John Wilder Tukey",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Tukey/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Tukey/"
+      }
+    },
+    "oconnor_robertson2003_von_neumann": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "John von Neumann",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Von_Neumann/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Von_Neumann/"
+      }
+    },
+    "oconnor_robertson2024_ulam": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2024,
+      "title": "Stanisław Marcin Ulam",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ulam/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Ulam/"
+      }
+    },
+    "oconnor_robertson2006_markov": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2006,
+      "title": "Andrei Andreyevich Markov",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Markov/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Markov/"
+      }
+    },
+    "wright2000_tukey_guardian": {
+      "authors": [
+        "Wright, P."
+      ],
+      "year": 2000,
+      "title": "John Tukey (Guardian obituary)",
+      "kind": "article",
+      "venue": "The Guardian (archived at MacTutor History of Mathematics)",
+      "url": "https://mathshistory.st-andrews.ac.uk/Obituaries/Tukey_Guardian/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Obituaries/Tukey_Guardian/"
+      }
+    },
+    "yates_mather1963": {
+      "authors": [
+        "Yates, F.",
+        "Mather, K."
+      ],
+      "year": 1963,
+      "title": "Ronald Aylmer Fisher, 1890-1962",
+      "kind": "article",
+      "venue": "Biographical Memoirs of Fellows of the Royal Society",
+      "volume": "9",
+      "pages": "91–129",
+      "doi": "10.1098/rsbm.1963.0006",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1098/rsbm.1963.0006"
+      }
+    },
+    "fisher_mackenzie1923": {
+      "authors": [
+        "Fisher, R. A.",
+        "Mackenzie, W. A."
+      ],
+      "year": 1923,
+      "title": "Studies in crop variation. II. The manurial response of different potato varieties",
+      "kind": "article",
+      "venue": "The Journal of Agricultural Science",
+      "volume": "13",
+      "issue": "3",
+      "pages": "311–320",
+      "doi": "10.1017/s0021859600003592",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1017/s0021859600003592"
+      }
+    },
+    "pearson1920_correlation": {
+      "authors": [
+        "Pearson, K."
+      ],
+      "year": 1920,
+      "title": "Notes on the History of Correlation",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "13",
+      "issue": "1",
+      "pages": "25–45",
+      "doi": "10.1093/biomet/13.1.25",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/13.1.25"
+      }
+    },
+    "stigler1986_laplace1774": {
+      "authors": [
+        "Stigler, S. M."
+      ],
+      "year": 1986,
+      "title": "Laplace's 1774 Memoir on Inverse Probability",
+      "kind": "article",
+      "venue": "Statistical Science",
+      "volume": "1",
+      "issue": "3",
+      "pages": "359–363",
+      "doi": "10.1214/ss/1177013620",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/ss/1177013620"
+      }
+    },
+    "wald1941": {
+      "authors": [
+        "Wald, A."
+      ],
+      "year": 1941,
+      "title": "Asymptotically Most Powerful Tests of Statistical Hypotheses",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "12",
+      "issue": "1",
+      "pages": "1–19",
+      "doi": "10.1214/aoms/1177731783",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731783"
       }
     },
     "cook1979": {

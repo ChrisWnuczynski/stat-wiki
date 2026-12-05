@@ -8,14 +8,14 @@ Spatial analysis, or spatial statistics, is the analysis of observations distrib
 
 Geostatistics is the branch aimed at geology and hydrology, and more generally at variables measured at known coordinates. The modelling slogan recorded for it is local models, assembled into a global analysis. Simple conditional models are built at each level of a hierarchy, and the joint model that results can be complex while the analysis of the pieces remains possible. The aim is to describe and forecast how a variable is distributed in space and, when the series requires it, in time. The word geostatistics was used by Hart in 1954 in a geographical context. Areal data, the other large class, are values on regions rather than on a continuous coordinate. Spatial autocorrelation is the dependence among those values. Positive autocorrelation means similar values cluster. Negative autocorrelation means dissimilar values sit next to each other.{{cite:dodge2008}} (p. 229){{cite:moraga2023}} (§8.1)
 
-Global Moran's $I$ is the index that turns that description into a number. For regions with values $Y_i$ and mean $\bar Y$, and with spatial weights $w_{ij}$ that say which regions are neighbours,
+Global Moran's $I$ is the index that turns that description into a number. For $n\ge 2$ regions with values $Y_i$ that do not all coincide, sample mean $\bar Y$, and spatial weights $w_{ij}$ with nonzero total off-diagonal weight $\sum_{i\neq j}w_{ij}\neq 0$,
 
 $$
 I = \frac{n\sum_i\sum_j w_{ij}(Y_i-\bar Y)(Y_j-\bar Y)}{\bigl(\sum_{i\neq j} w_{ij}\bigr)\sum_i (Y_i-\bar Y)^2},
 $$
 
 
-where $n$ is the number of regions and $w_{ii}=0$. The weights depend on the variable and the setting. Under a null hypothesis of no spatial autocorrelation, the $Y_i$ are independent and identically distributed, and $I$ is treated as asymptotically normal with mean $-1/(n-1)$. Values significantly above that mean indicate positive autocorrelation, neighbouring regions with similar values. Values significantly below it indicate negative autocorrelation, neighbours with dissimilar values. Values near the null mean indicate the absence of a spatial pattern of that form. The index usually ranges from $-1$ to $1$, though the exact attainable range depends on the weights.{{cite:moraga2023}} (§8.1)
+where $n\ge 2$ is the number of regions, $w_{ii}=0$, $\sum_{i\neq j}w_{ij}\neq 0$, and the $Y_i$ do not all coincide (otherwise the statistic, and for $n=1$ the null mean $-1/(n-1)$, is undefined). The weights depend on the variable and the setting. Under a null hypothesis of no spatial autocorrelation, the $Y_i$ are independent and identically distributed, and $I$ is treated as asymptotically normal with mean $-1/(n-1)$. Values significantly above that mean indicate positive autocorrelation, neighbouring regions with similar values. Values significantly below it indicate negative autocorrelation, neighbours with dissimilar values. Values near the null mean indicate the absence of a spatial pattern of that form. The index usually ranges from $-1$ to $1$, though the exact attainable range depends on the weights.{{cite:moraga2023}} (§8.1)
 
 ## Properties
 

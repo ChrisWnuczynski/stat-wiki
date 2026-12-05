@@ -134,7 +134,7 @@ If $\mathbf{X}$ has independent standard normal coordinates and $\Sigma=BB^\top$
 
 :::
 
-In two dimensions, with means $\mu_1,\mu_2$, variances $\sigma_1^2,\sigma_2^2$ and correlation $\rho$, the density has level sets that are ellipses tilted by $\rho$. The case $\rho=0$ is independence. That is special to the normal family: for jointly normal coordinates, zero covariance is independence, because the quadratic form in the exponent then splits into a sum.
+In two dimensions, with means $\mu_1,\mu_2$, positive marginal variances $\sigma_1^2>0,\sigma_2^2>0$, and correlation $|\rho|<1$, the nondegenerate bivariate density has level sets that are ellipses tilted by $\rho$ (if either variance is zero or $|\rho|=1$, $\Sigma$ is singular and no two-dimensional density exists). The case $\rho=0$ is independence. That is special to the normal family: for jointly normal coordinates, zero covariance is independence, because the quadratic form in the exponent then splits into a sum.
 
 ::: {#thm-affine-normal .theorem}
 ## Affine images of normal vectors
@@ -192,7 +192,7 @@ This is a probability statement about $\mathbf{Y}$ once $\boldsymbol\beta$ and $
 
 ## Limit theorems
 
-Let $X_1,X_2,\ldots$ be independent, identically distributed, with $\E X_i=\mu$, and write $S_n=X_1+\cdots+X_n$.
+Let $X_1,X_2,\ldots$ be independent, identically distributed random variables and write $S_n=X_1+\cdots+X_n$. In the theorems below, the law of large numbers assumes integrability ($\E|X_1|<\infty$, with $\mu=\E X_1$), while the usual standardised central limit theorem assumes a finite positive variance ($0<\sigma^2=\Var(X_1)<\infty$) and gives convergence in distribution.
 
 ::: {#thm-law-of-large-numbers .theorem}
 ## Law of large numbers
@@ -236,11 +236,13 @@ Lindeberg's 1922 work extended the normal limit beyond the identically distribut
 
 The shape of the parent distribution washes out of the centred and scaled sum. What remains is the standard normal distribution. For large $n$, $S_n$ is approximately $\Normal(n\mu, n\sigma^2)$, and the sample average is approximately $\Normal(\mu,\sigma^2/n)$.
 
-A binomial count $X\sim\Bin(n,p)$ is a sum of $n$ Bernoulli trials, so for large $n$ {{cite:demoivre1756}}{{cite:siegrist2022_binomial_distribution}} (§11.2, “The Normal Approximation”)
+A binomial count $X\sim\Bin(n,p)$ is a sum of $n$ Bernoulli trials, so for fixed $0<p<1$ and large $n$ {{cite:demoivre1756}}{{cite:siegrist2022_binomial_distribution}} (§11.2, “The Normal Approximation”)
 
 $$
 \Pr(X\le k)\approx \Phi\Bigl(\frac{k-np}{\sqrt{np(1-p)}}\Bigr).
 $$
+
+At $p=0$ or $p=1$, $X$ is deterministic and the denominator vanishes; large $n$ alone is not enough when $p$ varies with $n$—for instance, at $n=1000$ and $p=1/1000$, the Poisson regime governs and exact $\Pr(X=0)=0.36770$, whereas the uncorrected normal formula gives $\Phi(-1.0005)=0.15853$.
 
 ![The central limit theorem at work. Histograms of the standardised sum of $n$ independent uniforms (top) and of $n$ independent exponentials (bottom), for $n=1$, $2$ and $10$, each from 20 000 simulated sums, with the standard normal density overlaid. The symmetric uniform is close to normal by $n=10$. The skewed exponential still leans to the right.](../figures/prob-clt.pdf){#fig-prob-clt}
 
@@ -263,17 +265,17 @@ $$
 \Pr(X\le8)\approx\Phi\Bigl(\frac{8.5-10}{\sqrt5}\Bigr)=\Phi(-0.671)=0.251,
 $$
 
-almost exact. A usual rule of thumb asks for both $np$ and $n(1-p)$ to be above 5.{{cite:siegrist2022_binomial_distribution}} (§11.2, “The Normal Approximation”)
+almost exact. A common rule-of-thumb heuristic asks for both $np$ and $n(1-p)$ to be above 5 (this is only a guide, not a guarantee of uniform accuracy).{{cite:siegrist2022_binomial_distribution}} (§11.2, “The Normal Approximation”)
 
 :::
 
-![The distribution function of $\Bin(20,1/2)$, a staircase, against the $\Normal(10,5)$ distribution function. The normal curve passes through the middle of each step, which is why the continuity correction reads it half a unit to the right.](../figures/prob-binomial-normal.pdf){#fig-prob-binomial-normal}
+![The distribution function of $\Bin(20,1/2)$, a staircase, against the $\Normal(10,5)$ distribution function. The normal curve illustrates reading the continuity-corrected approximation at the middle of each step, half a unit to the right, rather than matching every step value there exactly.](../figures/prob-binomial-normal.pdf){#fig-prob-binomial-normal}
 
 The same approximation, applied to a sum of independent uniforms or to a sum of independent exponential variables, is how a probability about an average is evaluated when the exact distribution is awkward. The distribution function $\Phi$ is the one attached to the normal law on the [common distributions](../reference/distributions.qmd) page.
 
 ::: {.callout-note}
 ## Key idea
-Monotone maps change the density by the derivative of the inverse. Smooth maps in several dimensions change it by the absolute value of the Jacobian. Averages of independent copies converge to the mean, and the scaled fluctuation converges to a standard normal variable.
+Monotone maps change the density by the derivative of the inverse. Smooth maps in several dimensions change it by the absolute value of the Jacobian. For independent, identically distributed copies with a finite mean, averages converge to the mean; when the variance is also finite and positive, the scaled fluctuation converges in distribution to a standard normal variable.
 :::
 
 ## Exercises
@@ -511,7 +513,7 @@ Blueberry diameters are $\Normal(1, 0.1^2)$, in centimetres. A sieve of diameter
 ::: {#ex-prob-ten-components .exercise}
 ## Ten successive exponential components
 
-A component has an exponential lifetime with expectation $1/2$ year. On failure it is replaced at once by an identical new component. Ten components are used this way, and $T$ is the time at which the tenth fails.
+A component has an exponential lifetime with expectation $1/2$ year. On failure it is replaced at once by a new component whose lifetime is independent and has the same distribution. Ten components are used this way, and $T$ is the time at which the tenth fails.
 
 (a) Find $\E T$ and $\Var(T)$.
 

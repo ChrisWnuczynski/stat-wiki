@@ -841,9 +841,9 @@ function pressKey(target, fields) {
 }
 
 test("homepage Enter navigates to the search results page", async () => {
-  assert.equal(resultsPageHref("ba"), "search.html?q=ba");
-  assert.equal(resultsPageHref(" Bayes theorem "), "search.html?q=Bayes%20theorem");
-  assert.equal(resultsPageHref("p&q"), "search.html?q=p%26q");
+  assert.equal(resultsPageHref("ba"), "search.html?query=ba");
+  assert.equal(resultsPageHref(" Bayes theorem "), "search.html?query=Bayes%20theorem");
+  assert.equal(resultsPageHref("p&q"), "search.html?query=p%26q");
 
   const previous = {
     window: globalThis.window,
@@ -906,12 +906,12 @@ test("homepage Enter navigates to the search results page", async () => {
     assert.equal(location.href, home, "composition keyCode 229 leaves the page alone");
 
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=Bayes%20%26%20odds");
+    assert.equal(location.href, "search.html?query=Bayes%20%26%20odds");
 
     location.href = home;
     input.value = "variance";
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=variance");
+    assert.equal(location.href, "search.html?query=variance");
 
     location.href = home;
     input.value = "bayes";
@@ -928,14 +928,14 @@ test("homepage Enter navigates to the search results page", async () => {
 
     input.value = "median";
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=median");
+    assert.equal(location.href, "search.html?query=median");
 
     location.href = home;
     input.value = "likelihood";
     pressKey(input, { key: "Escape" });
     assert.equal(location.href, home);
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=likelihood");
+    assert.equal(location.href, "search.html?query=likelihood");
 
     location.href = home;
     input.value = "posterior";
@@ -947,7 +947,7 @@ test("homepage Enter navigates to the search results page", async () => {
       },
     });
     assert.equal(submitted, true);
-    assert.equal(location.href, "search.html?q=posterior");
+    assert.equal(location.href, "search.html?query=posterior");
   } finally {
     globalThis.window = previous.window;
     globalThis.document = previous.document;
@@ -1001,6 +1001,80 @@ test("a normal multi-word query keeps its current top results", () => {
   );
 });
 
+test("documentsFromIndex and Quarto autocomplete strip leading Skip to main content", () => {
+  const raw = [
+    {
+      objectID: "search.html",
+      href: "search.html",
+      title: "Search",
+      section: "",
+      text: "Skip to main content\n\n\nPress Enter in the search box at the top to open this page.",
+    },
+    {
+      objectID: "files/figure.html",
+      href: "files/figure.html",
+      title: "Roughness penalty",
+      section: "",
+      text: "Skip to main content",
+    },
+    {
+      objectID: "files/figure.html#summary",
+      href: "files/figure.html#summary",
+      title: "Roughness penalty",
+      section: "Summary",
+      text: "Summary\nSmoothing spline curvature penalty across knots.",
+    },
+    {
+      objectID: "articles/accessibility.html",
+      href: "articles/accessibility.html",
+      title: "Keyboard navigation",
+      section: "",
+      text: "A page discussing how a Skip to main content link works.",
+    },
+  ];
+
+  const cleaned = documentsFromIndex(raw);
+  assert.equal(cleaned.length, 3);
+  assert.equal(cleaned[0].text, "Press Enter in the search box at the top to open this page.");
+  assert.equal(cleaned[1].href, "files/figure.html#summary");
+  assert.equal(cleaned[1].text, "Summary\nSmoothing spline curvature penalty across knots.");
+  assert.equal(cleaned[2].text, "A page discussing how a Skip to main content link works.");
+  assert.ok(cleaned.every((doc) => !doc.text.startsWith("Skip to main content")));
+
+  const penaltyHits = rankDocuments(cleaned, "roughness penalty");
+  assert.equal(penaltyHits.length, 1);
+  assert.match(penaltyHits[0].text, /Smoothing spline curvature penalty/);
+  assert.ok(!penaltyHits[0].text.includes("Skip to main content"));
+
+  const skipHits = rankDocuments(cleaned, "skip").map((doc) => doc.href);
+  assert.deepEqual(skipHits, ["articles/accessibility.html"]);
+
+  const augmented = augmentQuartoSearchItems(raw.slice(0, 1), "search", null, raw);
+  assert.equal(augmented[0].href, "search.html");
+  assert.ok(!augmented[0].text.startsWith("Skip to main content"));
+  assert.match(augmented[0].text, /^Press Enter in the search box/);
+});
+
+test("documentsFromIndex keeps real prose that begins with the label words", () => {
+  const raw = [
+    {
+      objectID: "articles/accessibility.html",
+      href: "articles/accessibility.html",
+      title: "Keyboard navigation",
+      section: "",
+      text: "Skip to main content\nSkip to main content is a visible label for keyboard users.",
+    },
+  ];
+
+  const cleaned = documentsFromIndex(raw);
+  assert.equal(cleaned.length, 1);
+  assert.equal(cleaned[0].text, "Skip to main content is a visible label for keyboard users.");
+
+  // Reading the already-clean record again must not strip the prose.
+  const again = documentsFromIndex(cleaned);
+  assert.equal(again.length, 1);
+  assert.equal(again[0].text, "Skip to main content is a visible label for keyboard users.");
+});
 
 // Winners observed with the original live full index before the search split.
 const canonicalWinners = [

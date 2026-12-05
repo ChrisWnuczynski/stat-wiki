@@ -6,7 +6,7 @@ Suppose a toxicity experiment records whether an animal responds to a dose, with
 
 For a given success probability, the probit asks where that probability falls on the standard normal axis. A probability of one half corresponds to a probit of zero; probabilities above one half have positive probits, and probabilities below one half have negative probits. In a regression, the covariates add on that quantile scale. The inverse link, $\Phi$, maps any real predictor back into a probability. The coefficient is therefore a change in *normal-score units*, not a change in probability or log-odds.{{cite:nelder_wedderburn1972}} (§3.3, pp. 379–380)
 
-## Definition — p = Φ(xᵀβ)
+## Definition — Mapping the linear predictor through the standard normal CDF
 
 For $Y_i\mid x_i\sim\operatorname{Bernoulli}(p_i)$, a probit [generalised linear model](generalised-linear-model.qmd) specifies
 

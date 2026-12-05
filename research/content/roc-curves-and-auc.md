@@ -10,7 +10,7 @@ Reducing the curve to a single threshold-free scalar via its **area under the cu
 
 Consider a continuous high-sensitivity cardiac biomarker $S$ (in $\text{ng/L}$) evaluated against an adjudicated reference diagnosis $D \in \{0, 1\}$ ($D = 1$ for myocardial injury, $D = 0$ for unaffected controls). Suppose that within each reference class the biomarker distribution is identical across two clinical settings — an emergency chest-pain unit where injury prevalence is $\pi = \mathbb{P}(D = 1) = 0.50$ and an outpatient screening cohort where prevalence is $\pi = 0.05$ — and four candidate decision cutoffs $c \in \{50, 30, 20, 10\}\text{ ng/L}$ produce the operating rates below.
 
-| Cutoff $c$ ($\text{ng/L}$) | False-positive rate $\mathrm{FPR}(c)$ | Specificity $\mathrm{Sp}(c)$ | True-positive rate $\mathrm{TPR}(c)$ | Accuracy ($\pi = 0.50$) | Accuracy ($\pi = 0.05$) | $\mathrm{PPV}$ ($\pi = 0.05$) |
+| Cutoff $c$ (ng/L) | False-positive rate $\mathrm{FPR}(c)$ | Specificity $\mathrm{Sp}(c)$ | True-positive rate $\mathrm{TPR}(c)$ | Balanced accuracy ($\pi = 0.50$) | Screening accuracy ($\pi = 0.05$) | Positive predictive value $\mathrm{PPV}$ ($\pi = 0.05$) |
 |---:|---:|---:|---:|---:|---:|---:|
 | $50$ | $0.02 = 1/50$ | $0.98$ | $0.50 = 1/2$ | $0.7400 = 37/50$ | $0.9560 = 239/250$ | $25/44 \approx 0.5682$ |
 | $30$ | $0.10 = 1/10$ | $0.90$ | $0.80 = 4/5$ | $0.8500 = 17/20$ | $0.8950 = 179/200$ | $8/27 \approx 0.2963$ |
@@ -189,7 +189,7 @@ Suppose a diagnostic biomarker is measured on $n_1 = 4$ diseased cases with scor
 
 **1. Empirical operating vertices and trapezoidal $\widehat{\mathrm{AUC}}$.** Sweeping $c$ downward across the $K = 8$ distinct pooled values $(9, 7, 6, 5, 4, 3, 2, 1)$ generates the cumulative counts and operating points $(u_k, t_k) = (\widehat{\mathrm{FPR}}(v_{(k)}), \widehat{\mathrm{TPR}}(v_{(k)}))$ below, alongside Youden's $J(v_{(k)}) = t_k - u_k$ and each step's trapezoid area $\Delta u_k \cdot \frac{1}{2}(t_k + t_{k-1})$.
 
-| Threshold $c$ | $\mathrm{FP}$ ($\le 5$) | $\mathrm{TP}$ ($\le 4$) | $\widehat{\mathrm{FPR}} = u_k$ | $\widehat{\mathrm{TPR}} = t_k$ | Youden $J = t_k - u_k$ | Trapezoid area $(u_k - u_{k-1})(t_k + t_{k-1})/2$ |
+| Threshold $c$ | False positives $\mathrm{FP}$ ($\le 5$) | True positives $\mathrm{TP}$ ($\le 4$) | False-positive rate $\widehat{\mathrm{FPR}} = u_k$ | True-positive rate $\widehat{\mathrm{TPR}} = t_k$ | Youden $J = t_k - u_k$ | Trapezoid area $(u_k - u_{k-1})(t_k + t_{k-1})/2$ |
 |---|---:|---:|---:|---:|---:|---:|
 | $> 9$ | $0$ | $0$ | $0$ | $0$ | $0$ | — |
 | $9$ | $0$ | $1$ | $0$ | $1/4 = 0.25$ | $0.25$ | $0$ |

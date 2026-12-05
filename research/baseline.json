@@ -900,7 +900,7 @@
     "figures": 0
   },
   "full-conditionals-under-independent-priors": {
-    "words": 4221,
+    "words": 2812,
     "figures": 0
   },
   "galton-watson-process": {
@@ -1780,7 +1780,7 @@
     "figures": 0
   },
   "normal-inverse-gamma-variance-update": {
-    "words": 2998,
+    "words": 1621,
     "figures": 0
   },
   "normal-linear-model": {
@@ -1788,11 +1788,11 @@
     "figures": 0
   },
   "normal-normal-conjugacy": {
-    "words": 2154,
+    "words": 1501,
     "figures": 0
   },
   "normal-normal-model": {
-    "words": 2839,
+    "words": 1536,
     "figures": 0
   },
   "normal-quantile-plot": {
@@ -3545,6 +3545,10 @@
   },
   "kendall-s-tau": {
     "words": 8710,
+    "figures": 0
+  },
+  "leverage": {
+    "words": 5006,
     "figures": 0
   },
   "cook-s-distance": {

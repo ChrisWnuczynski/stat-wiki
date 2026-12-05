@@ -99,11 +99,13 @@ The approximation is good to three decimal places, because with reliable compone
 
 ## Lifetimes
 
-Give each component a lifetime $T_i$ with distribution function $F_i$, and assume the lifetimes are independent. The component is working at time $t$ when $T_i>t$, so its reliability at time $t$ is $1-F_i(t)$. The system lifetime $T$ satisfies
+Give each component a lifetime $T_i$ with distribution function $F_i$, and assume the lifetimes are independent and components are nonrepairable under a monotone structure function $\varphi$. Then system operation is nonincreasing over time, so the system has failed by time $t$ ($T\le t$) if and only if it is down at time $t$; the component reliability at time $t$ is $\Pr(T_i>t)=1-F_i(t)$, and the system lifetime $T$ satisfies
 
 $$
 \Pr(T\le t)=1-r\bigl(1-F_1(t),\ldots,1-F_n(t)\bigr).
 $$
+
+(Without monotonicity the right-hand side need not even be a distribution function: if a two-component system works only when *exactly* one independent $\Exp(1)$ component works, its working probability is $2e^{-t}(1-e^{-t})$, which rises from $0$ to $1/2$ at $t=\log 2$, so its complement decreases on $(0,\log 2)$.)
 
 A string of bulbs in series fails at the first bulb failure. If 20 bulbs have independent exponential lifetimes with mean 1000 hours, the rate of each bulb is $1/1000$, the minimum is exponential with rate $20/1000$, and the expected life of the string is 50 hours. That is the series formula $r(\mathbf{p})=\prod p_i$ with $p_i=e^{-t/1000}$.
 
@@ -130,7 +132,7 @@ The 2-out-of-3 system lives on average *less* long than a single component, even
 
 :::
 
-![Survival functions for exponential components with mean 1: one component, two in parallel, two in series and a 2-out-of-3 system. The 2-out-of-3 curve starts above the single component and crosses below it at $t=\log2=0.69$, which is why its mean lifetime is shorter.](../figures/prob-system-survival.pdf){#fig-prob-system-survival}
+![Survival functions for exponential components with mean 1: one component, two in parallel, two in series and a 2-out-of-3 system. The 2-out-of-3 curve starts above the single component and crosses below it at $t=\log2=0.69$; its mean lifetime is shorter ($5/6$ versus $1$) because the later area deficit below the single-component curve ($5/24$) outweighs the earlier gain above it ($1/24$), leaving a net deficit of $1/6$.](../figures/prob-system-survival.pdf){#fig-prob-system-survival}
 
 ## Hazard and the Weibull law
 

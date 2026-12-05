@@ -7,7 +7,7 @@ A model for a species count can include lake distance and the logarithm of lake 
 ## Intuition — Coefficients add before the link returns a mean
 The predictor is a bookkeeping device for how inputs contribute before the mean is brought back to its natural scale. A positive coefficient raises the predictor when its column rises, holding the other columns fixed. Whether that means an additive change in a mean, a multiplier of a mean, or a multiplier of odds depends on the chosen link. If an interaction column is included, the effect of one raw input can vary with another even though the sum remains linear in its coefficients.{{cite:nelder_wedderburn1972}} (§§1.2–1.3, pp. 372–373)
 
-## Definition — η = xᵀβ, after the columns are built
+## Definition — Weighted sum of encoded design columns
 For observation $i$, let $Y_i$ be the random response, $\mu_i=\mathbb E(Y_i\mid\mathbf x_i)$ its conditional mean, and $\mathbf x_i=(1,x_{i1},\ldots,x_{ip})^\top$ a column of specified covariate values including an intercept. With coefficient vector $\boldsymbol\beta=(\beta_0,\beta_1,\ldots,\beta_p)^\top$, the **linear predictor** is
 
 $$
@@ -37,7 +37,7 @@ For an exposure offset, insert $o_i=\log t_i$ into $\log\mu_i=o_i+\mathbf x_i^\t
 :::
 :::
 
-## Statistical use — Record units, reference levels, and the scale of η
+## Statistical use — Record units, reference levels, and the linear scale
 Construct the design columns before fitting, record their units and reference levels, and state the response distribution and link. For a log link, a one-unit input change must say which unit; rescaling kilometres to metres changes the numerical coefficient. For a factor, report the reference category so an indicator coefficient has a defined comparison. For an interaction, calculate contrasts at named values of the other input instead of giving one unconditional slope.{{cite:nelder_wedderburn1972}} (§1.2, p. 372)
 
 Fitting the model estimates $\boldsymbol\beta$ under the stated response law and link. Nelder and Wedderburn derived iterative weighted linear regression for maximum-likelihood fitting. The fitted $\eta_i$ is on the link scale; applying the inverse link gives the fitted mean $\mu_i$. With a log link the mean stays positive, and with a logit link it stays between zero and one. Report the response family, link, and scale of each fitted value.{{cite:nelder_wedderburn1972}} (§§1.3–2, pp. 372–376)

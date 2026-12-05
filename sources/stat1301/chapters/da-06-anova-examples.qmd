@@ -52,7 +52,7 @@ The $F$ test assumes independent normal errors with the same variance in every g
 plot(coldsore.lm, 1:2)    # residuals against fitted values, and a normal Q-Q plot
 ```
 
-Independence is not something a residual plot can verify. It comes from the design: here, from assigning treatments to separate patients at random.
+Independence is not something a residual plot can verify. It rests on the patients being separate experimental units with no shared sources of dependence—such as shared clinics, days, or measurement conditions—whereas random treatment assignment protects against systematic allocation bias rather than creating independent response errors.
 
 ### Which groups differ?
 
@@ -83,7 +83,7 @@ Y_{ijk}=\mu+\alpha_i+\beta_j+\gamma_{ij}+\varepsilon_{ijk},
 \qquad \varepsilon_{ijk}\ \text{independent}\ \Normal(0,\sigma^2).
 $$
 
-Here $\mu$ is a baseline mean, $\alpha_i$ and $\beta_j$ are the main effects of the two factors, and $\gamma_{ij}$ is their interaction.{{cite:nist_two_way_anova2002}} (§7.4.3.7, model for the two-way factorial experiment) The parameters are not all identifiable as written; R fixes them by setting the effects of the first level of each factor to zero. Those contrast constraints, the sum-to-zero alternative, and the $F$ tests as linear hypotheses are derived in [Two-factor analysis of variance](inf-15-two-factor-anova.qmd).
+Here $\mu$ is an intercept (baseline mean), $\alpha_i$ and $\beta_j$ are the main effects of the two factors, and $\gamma_{ij}$ is their interaction.{{cite:nist_two_way_anova2002}} (§7.4.3.7, model for the two-way factorial experiment) The parameters are not all identifiable as written, and the meaning of $\mu$ depends on the coding chosen. Under R's default **treatment coding** for unordered factors, $\alpha_1 = \beta_1 = 0$ and the interaction's reference row and column vanish ($\gamma_{1j} = \gamma_{i1} = 0$), so $\mu$ equals the reference cell mean $\mu_{11}$; under sum-to-zero coding, $\mu$ is the unweighted grand mean of the cell means (for $2\times 2$ cell means $2, 6$ and $4, 12$, the intercept is $2$ under treatment coding versus $6$ under sum coding). Those contrast constraints, the sum-to-zero alternative, and the $F$ tests as linear hypotheses are derived in [Two-factor analysis of variance](inf-15-two-factor-anova.qmd).
 
 ::: {#def-interaction .definition}
 ## Interaction
@@ -92,9 +92,9 @@ Two factors interact when the effect of one depends on the level of the other: t
 
 :::
 
-An interaction plot draws the cell means of one factor against its levels, one line per level of the other factor. Parallel lines mean no interaction. With interaction present, the main effects on their own are hard to interpret: "the effect of fertilizer" is not a single number if it depends on the region.{{cite:nist_interactions2002}} (§3.4.2.3)
+An interaction plot draws the sample cell means of one factor against its levels, one line per level of the other factor. In the underlying population, parallel cell-mean profiles mean additivity (no interaction); plotted sample cell means only estimate those profiles and can look non-parallel from sampling variability alone even when all true cell means are equal (for example, sample cell means $(0,0)$ and $(0,1)$ show a unit interaction contrast $0 - 0 - 0 + 1 = 1$). When genuine interaction is present, the main effects on their own are hard to interpret: "the effect of fertilizer" is not a single number if it depends on the region.{{cite:nist_interactions2002}} (§3.4.2.3)
 
-The two-factor ANOVA table splits the total sum of squares into a part for each factor, a part for the interaction, and the error:
+With balanced, fully crossed replication, the two-factor ANOVA table splits the total sum of squares uniquely into a part for each factor, a part for the interaction, and the error. When cell counts are unequal, that orthogonal split breaks down and R's `anova()` reports sequential (Type I) sums of squares whose main-effect values depend on the order in which terms appear in the formula (for instance, with observations $0$ at $(A_1,B_1)$, $1$ at $(A_1,B_2)$, $0$ at $(A_2,B_1)$, and $0,2$ at $(A_2,B_2)$, putting $A$ first gives $SS_A = 1/30$ whereas fitting $B$ first gives $SS_{A\mid B} = 0$, with residual sum of squares $2$):
 
 | Source | Df | $F$ |
 |---|---|---|
@@ -127,7 +127,7 @@ anova(lm(yield ~ region * fertilizer))
 
 **Question.** Do region and fertilizer affect yield, and do they interact?
 
-**Solution.** The interaction is negligible: $F=0.13$ with $p$-value $0.99$, and the interaction plot shows nearly parallel lines. Dropping it gives the additive model, `lm(yield ~ region + fertilizer)`, whose error mean square, $0.719$ on 30 degrees of freedom, pools the interaction into the error. Both main effects are then clear: region with $F=13.6$ and $p=9\times10^{-6}$, fertilizer with $F=5.95$ and $p=0.007$. Mean yields rise from 8.70 in region 1 to 10.96 in region 4; fertilizer 2 gives the highest mean, 10.61, against 9.91 and 9.42 for the others.
+**Solution.** There is little evidence of interaction ($F=0.13$, $p=0.99$), and the interaction plot shows nearly parallel lines. Dropping it gives the additive model, `lm(yield ~ region + fertilizer)`, whose error mean square, $0.719$ on 30 degrees of freedom, pools the interaction into the error. Both main effects are then clear: region with $F=13.6$ and $p=9\times10^{-6}$, fertilizer with $F=5.95$ and $p=0.007$. Mean yields rise from 8.70 in region 1 to 10.96 in region 4; fertilizer 2 gives the highest mean, 10.61, against 9.91 and 9.42 for the others.
 
 Analysing one region alone throws information away. In region 1 by itself, `anova(lm(yield ~ fertilizer, subset = region == "Region 1"))` gives $F=1.87$ and $p=0.23$: with only 9 observations, the error variance is poorly estimated, and the fertilizer effect that the full analysis finds is not visible.
 

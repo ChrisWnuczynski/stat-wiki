@@ -28,7 +28,7 @@ $$
 h\bigl(\tau_1(x)\bigr)=\beta^\top x=\beta_0+\beta_1 x_1+\cdots+\beta_p x_p.
 $$
 
-The inverse link has to return values in $(0,1)$, and it has to be non-decreasing, so that a larger linear predictor means a larger probability of class $1$. The standard normal distribution function $\Phi$ meets both requirements and gives probit regression: the inverse link is $\Phi$, the distribution function of $\Normal(0,1)$. The logistic function is the usual choice, because its inverse is the log odds and the derivatives needed for fitting stay simple. Write $\sigma(\eta)=1/(1+e^{-\eta})$. The model probability is
+For an invertible monotone link like logit or probit, the inverse link must be a strictly increasing bijection from $\R$ to $(0,1)$ (merely non-decreasing is too weak for an invertible link, while strict monotonicity ensures a larger linear predictor gives a strictly larger probability of class $1$). The standard normal distribution function $\Phi$ is one such bijection from $\R$ onto $(0,1)$ and gives probit regression. The logistic function is the usual choice, because it is also a strictly increasing bijection onto $(0,1)$ whose inverse is the log odds and the derivatives needed for fitting stay simple. Write $\sigma(\eta)=1/(1+e^{-\eta})$. The model probability is
 
 $$
 \tau_1(x)=\sigma(\beta^\top x)=\frac{1}{1+e^{-\beta^\top x}}.
@@ -150,7 +150,7 @@ Complete separation is a concrete failure. Suppose there is a direction $v$ such
 
 ### Iteratively reweighted least squares
 
-Newton–Raphson updates follow from the score and Hessian above.{{cite:nelder_wedderburn1972}} (§2.1, pp. 372–374, iterative weighted least squares)
+Newton–Raphson updates follow from the score and Hessian above whenever the design matrix $X$ has full column rank (so at any finite $\beta$, the positive diagonal weights $W_{ii}=p_i(1-p_i)>0$ make $X^\top W X$ positive definite and invertible; without full column rank, $W$ stays positive yet $X^\top W X$ is singular—for instance, an intercept plus a duplicate constant predictor on labels $(0,1)$ has $\beta=(0,0)$ maximising the likelihood while every entry of $X^\top W X$ equals $1/2$ and rank is $1$).{{cite:nelder_wedderburn1972}} (§2.1, pp. 372–374, iterative weighted least squares)
 
 $$
 \beta\leftarrow\beta+(X^\top W X)^{-1}X^\top(y-p).

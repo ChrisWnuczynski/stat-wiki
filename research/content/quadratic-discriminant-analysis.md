@@ -12,7 +12,7 @@ For class $k$ with prior $\pi_k$, mean $\boldsymbol\mu_k$ and covariance $\Sigma
 $$
 \delta_k(\mathbf{x})=-\frac12\log|\Sigma_k|-\frac12(\mathbf{x}-\boldsymbol\mu_k)^\top\Sigma_k^{-1}(\mathbf{x}-\boldsymbol\mu_k)+\log\pi_k.
 $$
-The plug-in rule replaces each unknown quantity by its class-wise estimate and predicts the class with the largest score. The boundary between two classes is the set where the two scores agree.{{cite:hastie_esl2009}} (§4.3, eq. 4.12, p. 109)
+The plug-in rule replaces each unknown quantity by its class-wise estimate and predicts the class with the largest score. With two classes, the decision boundary is the set where the two scores agree; in a multiclass rule, pairwise equality $\delta_k(\mathbf{x})=\delta_\ell(\mathbf{x})$ defines only a candidate boundary, lying on the actual decision boundary only where those tied scores are also maximal among all classes.{{cite:hastie_esl2009}} (§4.3, eq. 4.12, p. 109)
 
 ::: {.callout-note collapse="true" title="Proof"}
 ::: {.proof}

@@ -29,7 +29,7 @@ $$
 $$
 
 
-The proportion of cases in the study is $40/80=0.5$ because the design chose equal numbers, not because half the population is a case. Adding four unexposed controls changes the control counts to 10 and 34 and the odds ratio to $(24\times 34)/(16\times 10)=5.1$. The population risk is still unidentified from these counts alone.{{cite:hernan_robins2020}} (p. 112)
+The proportion of cases in the study is $40/80=0.5$ because the design chose equal numbers, not because half the population is a case. The population risk is still unidentified from these counts alone.{{cite:hernan_robins2020}} (p. 112)
 
 ## Worked example
 

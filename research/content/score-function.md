@@ -6,7 +6,7 @@ In a binary-response model, an estimated probability can be too low for the obse
 
 The likelihood grades a candidate parameter by the probability or density it assigns to the observed sample. Differentiating its logarithm asks how rapidly that grade changes for a small parameter move. A positive one-dimensional score favors an increase *locally*; a negative score favors a decrease. For a vector parameter, the score is a gradient and its components depend on how the model is parameterized. In a canonical-link GLM, each observation contributes a covariate vector multiplied by an observed-minus-fitted response. The logistic and Poisson score formulas illustrate that pattern.{{cite:nelder_wedderburn1972}} (§2.1, pp. 372–373, score equations)
 
-## Definition — U = ∂ℓ/∂θ, and a zero at an interior maximum
+## Definition — Derivative of the log-likelihood and its zero at interior maxima
 
 For a differentiable log-likelihood $\ell(\theta;x)$, the score is $U(\theta;x)=\partial\ell(\theta;x)/\partial\theta$, or the gradient $\nabla_\theta\ell$ for a parameter vector. The observed data $x$ are held fixed in this derivative. A finite interior maximum of a smooth likelihood is a stationary point, so it satisfies $U(\hat\theta;x)=0$; the converse needs information about the likelihood's shape. A boundary maximum or a supremum reached only as coefficients diverge need not provide a finite score root.{{cite:nelder_wedderburn1972}} (§2.1, pp. 372–373){{cite:albert_anderson1984}} (§§1–2, pp. 1–3, existence of logistic estimates)
 

@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import article_extras
@@ -24,13 +27,14 @@ ROOT = Path(__file__).resolve().parent
 
 
 def _note_contains_locator(refs: str, locator: str) -> bool:
-    """The note shows the locator, with ``$...$`` replaced by its maths."""
-    plain = re.sub(
-        r"\$\$([^$]+)\$\$|\$([^$]+)\$",
-        lambda match: (match.group(1) or match.group(2)).strip(),
-        locator,
+    """The note shows the locator, comparing plain-rendered maths against data-locator."""
+    plain = citations.plain_attr_text(locator)
+    rendered = re.sub(
+        r'<span class="math (?:inline|display)">(.*?)</span>',
+        lambda m: citations.plain_attr_text("$" + html.unescape(m.group(1)) + "$"),
+        refs,
     )
-    visible = html.unescape(re.sub(r"<[^>]+>", "", refs))
+    visible = citations.plain_attr_text(html.unescape(re.sub(r"<[^>]+>", "", rendered)))
     return plain in visible
 
 BANNED_VISIBLE = re.compile(
@@ -156,8 +160,12 @@ class CitationTests(unittest.TestCase):
                 "A result.",
             ),
             (
+                # A snippet cut mid-citation has no complete sentence to
+                # keep: since STA-969 it cleans to "" rather than being
+                # marked with an ellipsis, and the glossary generator's
+                # own check fails the build on an empty cell.
                 "Built to estimate the bias {{cite:dodge2008}} (pp. 271–272) and the standard error {{cite:efron1979}} (§5, pp.",
-                "Built to estimate the bias and the standard error …",
+                "",
             ),
             (
                 "The $1$-nearest-neighbour rule predicts the label of the closest training point."
@@ -172,6 +180,30 @@ class CitationTests(unittest.TestCase):
             (
                 "Suppose $f$ is zero outside $[a,b]$[^note] and $|x|$ is bounded.",
                 "Suppose $f$ is zero outside $[a,b]$ and $\\|x\\|$ is bounded.",
+            ),
+            (
+                "Area is measured in m<sup>2</sup><sup class=\"cite-ref\">[1](#cite_note-1)</sup>.",
+                "Area is measured in m<sup>2</sup>.",
+            ),
+            (
+                "Area is measured in m<sup>2</sup> (square metres).",
+                "Area is measured in m<sup>2</sup> (square metres).",
+            ),
+            (
+                "A result {{cite:gauss1809}} (p. 12) (for continuous distributions) holds in m<sup>2</sup>.",
+                "A result (for continuous distributions) holds in m<sup>2</sup>.",
+            ),
+            (
+                "The sample variance<sup id=\"cite_ref-1\" class=\"cite-ref\" data-cite-key=\"openintro2019\"><a href=\"#cite_note-1\">[1]</a></sup> (in squared units) is nonnegative.",
+                "The sample variance (in squared units) is nonnegative.",
+            ),
+            (
+                "A result {{cite:gauss1809}} (p. 12) (“RSS” for short) stays intact, while {{cite:fisher1922}} (“Distribution Functions”) strips.",
+                "A result (“RSS” for short) stays intact, while strips.",
+            ),
+            (
+                "A result {{cite:gauss1809}} (assuming finite variance) preserves prose parens.",
+                "A result (assuming finite variance) preserves prose parens.",
             ),
         ]
         for raw, expected in cases:
@@ -715,22 +747,47 @@ class CitationTests(unittest.TestCase):
             if int(rank) > completed:
                 continue
             path = ROOT / "checks" / f"{slug}.py"
-            source = path.read_text(encoding="utf-8")
-            self.assertTrue('"articles"' in source or "articles/" in source, f"{slug} does not inspect its generated article")
-            run = subprocess.run([sys.executable, str(path)], cwd=ROOT, capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, f"{slug}: {run.stdout}{run.stderr}")
+            with self.subTest(slug=slug):
+                self.assertTrue(path.is_file(), f"Missing check script for {slug}: {path}")
+                source = path.read_text(encoding="utf-8")
+                self.assertTrue(
+                    '"articles"' in source or "articles/" in source,
+                    f"{slug} does not inspect its generated article",
+                )
 
     def test_every_check_script_runs_without_pending_files(self) -> None:
         scripts = sorted((ROOT / "checks").glob("*.py"))
         self.assertGreater(len(scripts), 100)
         pending_mention = re.compile(r"research/pending|research[\"']\s*/\s*[\"']pending")
+        has_articles = (ROOT / "articles").is_dir()
+        to_run: list[Path] = []
         for path in scripts:
             source = path.read_text(encoding="utf-8")
-            self.assertIsNone(pending_mention.search(source), path.name)
-            if path.stem == "kyphosis-data":
+            with self.subTest(static=path.name):
+                self.assertIsNone(pending_mention.search(source), path.name)
+            if path.stem == "kyphosis-data" and not has_articles:
                 continue
+            to_run.append(path)
+
+        def _run_one(path: Path) -> tuple[str, int, float, str]:
+            started = time.perf_counter()
             run = subprocess.run([sys.executable, str(path)], cwd=ROOT, capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, f"{path.name}: {run.stdout}{run.stderr}")
+            elapsed = time.perf_counter() - started
+            return path.name, run.returncode, elapsed, f"{run.stdout}{run.stderr}"
+
+        workers = max(1, os.cpu_count() or 1)
+        wall_start = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_run_one, to_run))
+        wall_elapsed = time.perf_counter() - wall_start
+
+        slowest = sorted(results, key=lambda item: item[2], reverse=True)[:10]
+        summary = ", ".join(f"{name} ({sec:.2f}s)" for name, _, sec, _ in slowest)
+        print(f"\nRan {len(results)} check scripts in {wall_elapsed:.2f}s ({workers} workers); slowest: {summary}")
+
+        for name, code, _sec, output in results:
+            with self.subTest(script=name):
+                self.assertEqual(code, 0, f"{name}: {output}")
 
 
 def _prose_paths() -> list[Path]:
@@ -824,15 +881,31 @@ class InlineCitationTests(unittest.TestCase):
 
     def test_locator_maths_are_typeset_and_a_bare_note_has_one_space(self) -> None:
         located = citations.PageCitationLinker(("lehmann_casella1998",), self.works)
-        located.process_text("The bias is of order {{cite:lehmann_casella1998}} ($n$).")
+        out = located.process_text("The bias is of order {{cite:lehmann_casella1998}} (pooled estimate of $\\sigma^2$).")
+        self.assertIn('data-locator="pooled estimate of σ²"', out)
+        self.assertNotIn("$", out)
         section = located.render_references_section()
-        self.assertIn('<span class="math inline">n</span>', section)
-        self.assertNotIn("$n$", section)
+        self.assertIn('<span class="math inline">\\sigma^2</span>', section)
+        self.assertNotIn("$\\sigma^2$", section)
         bare = citations.PageCitationLinker(("lehmann_casella1998",), self.works)
         bare.process_text("The claim.{{cite:lehmann_casella1998}}")
         note = bare.render_references_section()
         self.assertNotIn("</span>  ", note)
         self.assertRegex(note, r'</span> Lehmann')
+        articles = ROOT / "articles"
+        if articles.is_dir():
+            for folder in ("articles", "notes", "questions"):
+                for path in sorted((ROOT / folder).glob("*.qmd")):
+                    text = path.read_text(encoding="utf-8")
+                    for m in re.finditer(r'data-locator="([^"]*)"', text):
+                        val = html.unescape(m.group(1))
+                        self.assertNotIn("$", val, f"{path}: {val}")
+                        self.assertNotIn("\\", val, f"{path}: {val}")
+            for path in sorted((ROOT / "questions").glob("*.qmd")):
+                text = path.read_text(encoding="utf-8")
+                for m in re.finditer(r'\[[^\]]+\]\([^)\s]+\s+"([^"]*)"\)\{\.qnav\}', text):
+                    self.assertNotIn("$", m.group(1), f"{path}: {m.group(1)}")
+                    self.assertNotIn("\\", m.group(1), f"{path}: {m.group(1)}")
 
     def test_explicit_marker_follows_punctuation_and_unknown_key_fails(self) -> None:
         linker = citations.PageCitationLinker(("student1908",), self.works)

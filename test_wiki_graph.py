@@ -1590,9 +1590,12 @@ class DistributionDepthBatchTests(unittest.TestCase):
     def test_first_batch_preserves_previous_build(self) -> None:
         baseline = json.loads((build_wiki.WIKI / "depth_distribution_baseline.json").read_text(encoding="utf-8"))
         self.assertEqual(baseline["commit"], "5dc5301")
-        # STA-866/880/882/889/987 correct these six historical infobox values.
+        # STA-866/870/880/882/889/927/986/987 correct these historical infobox values.
         # Pin their replacements while retaining every other baseline row.
         corrected_rows = {
+            ("beta-distribution", "CDF"): (
+                r"$F(x)=0$ for $x\le0$; $I_x(\alpha,\beta)$ for $0<x<1$; $1$ for $x\ge1$"
+            ),
             ("beta-distribution", "Mode"): (
                 r"$(\alpha-1)/(\alpha+\beta-2)$ for $\alpha,\beta>1$; "
                 r"every $x\in(0,1)$ for $\alpha=\beta=1$. Otherwise no attained mode: "
@@ -1600,6 +1603,10 @@ class DistributionDepthBatchTests(unittest.TestCase):
                 r"or $\alpha$ as $x\uparrow1$ for $\beta=1,\alpha>1$; "
                 r"density diverges as $x\downarrow0$ if $\alpha<1$ "
                 r"and as $x\uparrow1$ if $\beta<1$"
+            ),
+            ("binomial-distribution", "CDF"): (
+                r"$F(k)=0$ for $k<0$; $\sum_{j=0}^{\lfloor k\rfloor}\binom njp^j(1-p)^{n-j}$ "
+                r"for $0\le k<n$; $1$ for $k\ge n$"
             ),
             ("binomial-distribution", "Mode"): (
                 r"$0$ for $p=0$; $n$ for $p=1$. For $0<p<1$, $\lfloor(n+1)p\rfloor$; "
@@ -1609,10 +1616,16 @@ class DistributionDepthBatchTests(unittest.TestCase):
                 r"No attained mode on $x>0$: the density decreases strictly, "
                 r"approaching the supremum $\lambda$ as $x\downarrow0$"
             ),
+            ("gamma-distribution", "CDF"): (
+                r"$F(x)=0$ for $x\le0$; $\gamma(\alpha,\lambda x)/\Gamma(\alpha)$ for $x>0$"
+            ),
             ("gamma-distribution", "Mode"): (
                 r"$(\alpha-1)/\lambda$ for $\alpha>1$. For $\alpha\le1$, no attained mode: "
                 r"the density decreases on $x>0$, approaching the finite supremum $\lambda$ "
                 r"as $x\downarrow0$ when $\alpha=1$, and diverging there when $0<\alpha<1$"
+            ),
+            ("geometric-distribution", "CDF"): (
+                r"$F(k)=0$ for $k<1$; $1-(1-p)^{\lfloor k\rfloor}$ for $k\ge1$"
             ),
             ("geometric-distribution", "Median"): (
                 r"Lower median $k=\lceil\log(1/2)/\log(1-p)\rceil$ for $0<p<1$; "
@@ -1622,6 +1635,18 @@ class DistributionDepthBatchTests(unittest.TestCase):
             ("hypergeometric-distribution", "Variance"): (
                 r"$\operatorname{Var}(X)=np(1-p)(N-n)/(N-1)$ for $N>1$; "
                 r"$0$ for $N=1$, when $X=nr$ is deterministic"
+            ),
+            ("lognormal-distribution", "CDF"): (
+                r"$F(x)=0$ for $x\le0$; $\Phi((\log x-\mu)/\sigma)$ for $x>0$"
+            ),
+            ("pareto-distribution", "CDF"): (
+                r"$F(x)=0$ for $x<x_m$; $1-(x_m/x)^\alpha$ for $x\ge x_m$"
+            ),
+            ("poisson-distribution", "CDF"): (
+                r"$F(k)=0$ for $k<0$; $e^{-\lambda}\sum_{j=0}^{\lfloor k\rfloor}\lambda^j/j!$ for $k\ge0$"
+            ),
+            ("weibull-distribution", "CDF"): (
+                r"$F(x)=0$ for $x<0$; $1-e^{-(x/\lambda)^k}$ for $x\ge0$"
             ),
         }
         for slug, old in baseline["articles"].items():
@@ -1989,7 +2014,8 @@ class BayesianResultDepthBatchTests(unittest.TestCase):
         statement = mode.split("## Statement {#statement}", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn(r"\operatorname{mode}(P_k)", statement)
         self.assertIn(r"\widehat p_{k,\mathrm{joint\,MAP}}", statement)
-        self.assertIn("density may maximise on the boundary", statement)
+        self.assertIn("approaches a finite supremum on a boundary face without attaining it on the open simplex", statement)
+        self.assertIn("unbounded near the boundary", statement)
 
 
 class HistoryAndHomeTests(unittest.TestCase):
@@ -2321,6 +2347,9 @@ class SidebarTopicTests(unittest.TestCase):
         self.assertIn("notes/prob-02-random-variables.qmd", [href for _k, _t, href, _i in items])
         fund = next(item for item in items if item[:2] == ("section", build_wiki.yaml_quote("Fundamentals")))
         self.assertIsNone(fund[2])
+
+
+from test_search_meta import SearchIndexSkipLinkTests  # noqa: E402, F401
 
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ prop.test(x = 8, n = 10, p = 0.5, alternative = "greater", correct = FALSE)$p.va
 # 0.02889
 ```
 
-The two $p$-values differ by a factor of two, and they fall on opposite sides of $0.05$. Ten observations are too few for the central limit theorem, so the exact test is the one to report. For small samples use `binom.test`.
+The two $p$-values differ by a factor of two, and they fall on opposite sides of $0.05$. Because the count is discrete and the uncorrected normal approximation flips the $5\%$ decision ($0.02889$ against the exact binomial tail $56/1024=0.0546875$, while a continuity correction at $7.5$ gives about $0.05692$—closer, though still an approximation), the exact binomial test is the one to report here rather than relying on a sample-size cutoff. For small counts use `binom.test`.
 
 :::
 
@@ -96,14 +96,14 @@ lab2 <- c(25, 21, 31, 27, 11, 10, 25, 26, 29, 28, 26, 23, 22, 25, 17)
 
 **Question.** Do the labs differ on average?
 
-**Solution.** The two columns are not independent: a patient with a low value gets it from both labs, as patient 6 does with 8 and 10. So analyse the differences $D_i=X_i-Y_i$ as one sample, $D_i\sim\Normal(\delta,\sigma^2)$, and test $H_0:\delta=0$ against $\delta\neq0$:
+**Solution.** The two columns are not independent: a patient with a low value gets it from both labs, as patient 6 does with 8 and 10. With 15 independent patients, analyse the differences $D_i=X_i-Y_i$ as one independent, identically distributed sample, $D_i\sim\Normal(\delta,\sigma^2)$, and test $H_0:\delta=0$ against $\delta\neq0$:
 
 ```r
 t.test(lab1, lab2, paired = TRUE)
 # t = -1.7618, df = 14, p-value = 0.0999
 ```
 
-The mean difference is $-0.93$ with standard deviation $2.05$, so $t=-0.93/(2.05/\sqrt{15})=-1.76$ and $p=0.10$. There is weak evidence, at most, that lab 2 reads higher. Ignoring the pairing and running a two-sample test gives $t=-0.42$ and $p=0.68$: the large differences between patients swamp the small, consistent difference between labs. Pairing removes the patient effect.
+The mean difference is $-0.93$ with standard deviation $2.05$, so $t=-0.93/(2.05/\sqrt{15})=-1.76$ and $p=0.10$. There is weak evidence, at most, that lab 2 reads higher. Ignoring the pairing and running a two-sample test gives $t=-0.42$ and $p=0.68$: the large differences between patients swamp the small, consistent difference between labs. Subtraction removes any shared additive patient effect on the measurement scale (if a patient baseline $U_i$ contributes unequally, say $X_i=U_i+\varepsilon_{1i}$ and $Y_i=2U_i+\varepsilon_{2i}$, then $X_i-Y_i=-U_i+\varepsilon_{1i}-\varepsilon_{2i}$ still retains $-U_i$).
 
 :::
 
@@ -169,7 +169,7 @@ Rods should be at least 6 cm in diameter. A sample of 100 rods has mean 6.1 cm a
 ::: {#ex-da-shuffle .exercise}
 ## A shuffling machine
 
-Twenty fresh packs are shuffled. Seventeen have a red card on top. Test whether the top card is still equally likely to be red or black, against the alternative that red is more likely than $1/2$. The one-sided binomial p-value is 0.00174.
+Twenty fresh packs are shuffled independently. Seventeen have a red card on top. Test whether the top card is still equally likely to be red or black, against the alternative that red is more likely than $1/2$. The one-sided binomial p-value is 0.00129.
 
 [Solution](#sol-da-shuffle)
 
@@ -193,7 +193,7 @@ Independent samples give $\widehat p_X$ and $\widehat p_Y$. The test of $H_0:p_X
 ::: {#ex-da-home-ground .exercise}
 ## Home-ground wins
 
-Of 25 home games, 20 were wins. Of 75 away games, 55 were wins. Each game is an independent Bernoulli trial, with a probability that depends only on home or away. The two-sample test of equal win probabilities has p-value 0.2526.
+Of 25 home games, 20 were wins. Of 75 away games, 55 were wins. Each game is an independent Bernoulli trial, with a probability that depends only on home or away. The uncorrected pooled two-proportion z test of equal win probabilities has two-sided p-value 0.505.
 
 State the hypotheses and the conclusion at level 0.05.
 

@@ -33,7 +33,7 @@ These rows were not centred, so 9 and 4 are eigenvalues of $A^TA$, not automatic
 **Your turn.** If the singular values are 5, 3 and 1, what is the squared Frobenius error of the best rank-one approximation?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-It is 3²+1²=10. The first squared singular value, 25, is the captured part of the total 35.
+It is $3^2+1^2=10$. The first squared singular value, 25, is the captured part of the total 35.
 :::
 
 ## Assumptions and limits — A factorisation is not a population model
@@ -42,7 +42,7 @@ The SVD exists for every finite real matrix and requires no positive-definite co
 Reducing dimension by squared reconstruction error also sets a particular objective. A small singular direction may contain useful information for a response, and an outlier can create a large singular value. Assess the approximation against the intended use rather than treating the ordering alone as a guarantee of scientific relevance.{{cite:jolliffe_cadima2016}} (§2(a), descriptive PCA and low-rank approximation)
 
 ## Statistical use — Singular values, covariance eigenvalues and dimensions
-A centred matrix with $n=6$ rows and a singular value $10$ contributes covariance eigenvalue $10^2/(6-1)=20$. The divisor belongs to the sample covariance, not to the singular value. In the rectangular example the singular values are $3$ and $2$, the squared values $9$ and $4$ sum to $13$, and the best rank-one approximation keeps $9/13=0.692308$ of the squared Frobenius norm. The discarded part is $4$. If the singular values were $5,3,1$, the best rank-one squared error would be $3^2+1^2=10$, and the captured part would be $25$ out of a total $35$. The ordering of squared singular values is what makes the leading terms optimal for this norm.{{cite:jolliffe_cadima2016}} (§2(a), equations 2.2–2.5)
+A centred matrix with $n=6$ rows and a singular value $10$ contributes covariance eigenvalue $10^2/(6-1)=20$. The divisor belongs to the sample covariance, not to the singular value. In the rectangular example the singular values are $3$ and $2$, the squared values $9$ and $4$ sum to $13$, and the best rank-one approximation keeps $9/13=0.692308$ of the squared Frobenius norm. The discarded part is $4$. The ordering of squared singular values is what makes the leading terms optimal for this norm.{{cite:jolliffe_cadima2016}} (§2(a), equations 2.2–2.5)
 
 A $20\times5$ matrix of rank $3$ has compact factors $U$, $\Sigma$ and $V$ of shapes $20\times3$, $3\times3$ and $5\times3$. The economy factorisation that also returns two zero singular values would use five columns and then require a separate decision to drop the zeros. The compact statement above keeps only the positive singular values, so the products $U^TU$ and $V^TV$ are $3\times3$ identities. Sign flips of a matched pair of columns in $U$ and $V$ leave $U\Sigma V^T$ unchanged. A comparison of two programs should check the reconstructed matrix, or the subspace, when the vectors themselves are defined only up to those signs.{{cite:goodfellow_bengio_courville2016}} (§2.8, equations 2.43–2.45){{cite:jolliffe_cadima2016}} (§2(a), equation 2.3 and dimensions)
 

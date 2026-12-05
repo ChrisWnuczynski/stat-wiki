@@ -25,12 +25,12 @@ To solve $Ax=b$, first solve $Lv=b$, then $L^\top x=v$. Also $b^\top A^{-1}b=\|L
 ## Worked example — Simulation and a quadratic form
 For
 $$
-A=\begin{pmatrix}4&2\\2&3\end{pmatrix},\qquad
-L=\begin{pmatrix}2&0\\1&\sqrt2\end{pmatrix},
+A=\begin{pmatrix}1&2\\2&8\end{pmatrix},\qquad
+L=\begin{pmatrix}1&0\\2&2\end{pmatrix},
 $$
-the determinant is eight and the log determinant is $2.079442$. With $b=(1,2)^\top$, triangular solves give $x=A^{-1}b=(-1/8,3/4)^\top$, hence $b^\top A^{-1}b=11/8=1.375$.
+the determinant is four and the log determinant is $1.386294$. With $b=(1,1)^\top$, triangular solves give $x=A^{-1}b=(3/2,-1/4)^\top$, hence $b^\top A^{-1}b=5/4=1.25$.
 
-If $Z_1,Z_2$ are independent standard normals, then $(2Z_1,Z_1+\sqrt2Z_2)^\top$ has covariance $A$. Its covariance is $LL^\top$, not $L^2$. A spectral factor $\Gamma\Lambda^{1/2}$ can produce the same covariance without being triangular; covariance factors need not be unique when the triangular positivity conditions are omitted.{{cite:rasmussen_williams2006}} (§A.2, p. 201)
+If $Z_1,Z_2$ are independent standard normals, then $(Z_1,2Z_1+2Z_2)^\top$ has covariance $A$. Its covariance is $LL^\top$, not $L^2$. A spectral factor $\Gamma\Lambda^{1/2}$ can produce the same covariance without being triangular; covariance factors need not be unique when the triangular positivity conditions are omitted.{{cite:rasmussen_williams2006}} (§A.2, p. 201)
 
 **Your turn.** Find the positive-diagonal lower factor of $\begin{pmatrix}9&3\\3&2\end{pmatrix}$ and its determinant.
 

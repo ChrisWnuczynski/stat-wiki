@@ -25,7 +25,7 @@ For coefficients $c=(1,-1,0)$, the quadratic form is $c^TKc=2(1-e^{-1/2})=0.7869
 **Your turn.** With length scale one, at what distance does similarity equal $e^{-2}$?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-Solve exp(−r²/2)=exp(−2). The nonnegative distance is r=2.
+Solve $\exp(-r^2/2)=\exp(-2)$. The nonnegative distance is $r=2$.
 :::
 
 ## Statistical use — Input scaling and kernel width interact
