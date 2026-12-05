@@ -180,6 +180,30 @@ class CitationTests(unittest.TestCase):
                 "Suppose $f$ is zero outside $[a,b]$[^note] and $|x|$ is bounded.",
                 "Suppose $f$ is zero outside $[a,b]$ and $\\|x\\|$ is bounded.",
             ),
+            (
+                "Area is measured in m<sup>2</sup><sup class=\"cite-ref\">[1](#cite_note-1)</sup>.",
+                "Area is measured in m<sup>2</sup>.",
+            ),
+            (
+                "Area is measured in m<sup>2</sup> (square metres).",
+                "Area is measured in m<sup>2</sup> (square metres).",
+            ),
+            (
+                "A result {{cite:gauss1809}} (p. 12) (for continuous distributions) holds in m<sup>2</sup>.",
+                "A result (for continuous distributions) holds in m<sup>2</sup>.",
+            ),
+            (
+                "The sample variance<sup id=\"cite_ref-1\" class=\"cite-ref\" data-cite-key=\"openintro2019\"><a href=\"#cite_note-1\">[1]</a></sup> (in squared units) is nonnegative.",
+                "The sample variance (in squared units) is nonnegative.",
+            ),
+            (
+                "A result {{cite:gauss1809}} (p. 12) (“RSS” for short) stays intact, while {{cite:fisher1922}} (“Distribution Functions”) strips.",
+                "A result (“RSS” for short) stays intact, while strips.",
+            ),
+            (
+                "A result {{cite:gauss1809}} (assuming finite variance) preserves prose parens.",
+                "A result (assuming finite variance) preserves prose parens.",
+            ),
         ]
         for raw, expected in cases:
             with self.subTest(raw=raw):
