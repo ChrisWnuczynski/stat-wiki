@@ -2,7 +2,7 @@
 A sample mean two units from its target can be a large discrepancy or a small one, depending on the variability and number of measurements. The Student statistic measures that discrepancy in estimated standard-error units. Squaring it removes its direction and reveals the quadratic form that extends to several response variables.{{cite:nist_handbook2002}} (§6.5.4.3, univariate calculation)
 
 ## Definition — The one-dimensional pivot
-For $n>1$ independent normal observations with positive variance, the Student statistic is
+For $n>1$ independent identically distributed normal observations with a common mean and strictly positive common variance $\sigma^2>0$, the Student statistic is
 $$t=\frac{\bar X-\mu_0}{s/\sqrt n}.$$
 Under the null, the standardised mean $Z=\sqrt n(\bar X-\mu_0)/\sigma$ is standard normal, while $W=(n-1)s^2/\sigma^2$ is chi-squared on $n-1$ degrees of freedom and independent of $Z$. Thus $t=Z/\sqrt{W/(n-1)}$ has the Student distribution. Orthogonal projection of the Gaussian observation vector onto the constant-vector direction and its perpendicular residual space explains the independence: the mean uses one coordinate and residual sum of squares uses the other $n-1$.{{cite:openintro2019}} (§7.1, “One-sample means with the t-distribution”)
 
