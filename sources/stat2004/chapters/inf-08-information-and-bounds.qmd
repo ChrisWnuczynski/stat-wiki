@@ -1,6 +1,6 @@
 # Information and bounds
 
-Mean squared error compares the estimators one already has. It does not say whether a better unbiased estimator is still possible. The bound on this page does. It is built from the score, the derivative of the log-likelihood, and from the Fisher information, the variance of that score. The same information is the large-sample variance of the [maximum likelihood estimator](inf-10-large-sample-estimation.qmd#s-asymptotic-normality-of-maximum-likelihood), and it is what a [generalised linear model](01-introduction-to-glms.qmd) prints as a standard error.
+Mean squared error compares the estimators one already has. It does not say whether a better unbiased estimator is still possible. The bound on this page does. It is built from the score, the derivative of the log-likelihood, and from the Fisher information, the variance of that score. The inverse of the sample information gives the large-sample variance approximation of a regular [maximum likelihood estimator](inf-10-large-sample-estimation.qmd#s-asymptotic-normality-of-maximum-likelihood); for a [generalised linear model](01-introduction-to-glms.qmd), the fitted inverse information matrix estimates the coefficient covariance matrix and the square roots of its diagonal entries give the printed standard errors (just as a Bernoulli sample of size $n=100$ at $\widehat\theta=0.5$ has observed information $400$, inverse $0.0025$, and standard error $0.05$).
 
 ## Mean of the score {#s-mean-of-the-score}
 
