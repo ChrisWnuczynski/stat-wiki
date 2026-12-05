@@ -6849,24 +6849,40 @@ def write_check_gaps(slugs: list[str]) -> None:
     path.write_bytes(text.replace("\n", newline).encode("utf-8"))
 
 
-_SNIPPET_CITE_ATOM = r"(?:<sup\b[^>]*>.*?</sup>|\{\{cite:[^}]+\}\})"
-_SNIPPET_CITE_LOCATOR = r"\((?:[^()\n]|\([^()\n]*\))*\)"
-_SNIPPET_CITE_UNCLOSED = r"\([^\n)]*\Z"
+_SNIPPET_CITE_SUP = (
+    r"<sup\b(?:"
+    r'[^>]*\b(?:class=(?:"[^"]*\bcite-ref\b[^"]*"|\'[^\']*\bcite-ref\b[^\']*\')|id=(?:"cite_ref-[^"]*"|\'cite_ref-[^\']*\')|data-cite-key=)[^>]*>(?:(?!<sup\b|</sup>).)*?'
+    r"|[^>]*>(?:(?!<sup\b|</sup>).)*?#cite_note-(?:(?!<sup\b|</sup>).)*?"
+    r")</sup>"
+)
+_SNIPPET_CITE_ATOM = rf"(?:{_SNIPPET_CITE_SUP}|\{{\{{cite:[^}}]+\}}\}})"
+_SNIPPET_LOCATOR_LEAD = (
+    r"(?:§§?|"
+    r"(?:Ch|Sec|App|Thm|Prop|Lem|Cor|Def|Exs?|Tbl|Fig|Eqs?|pp?|Vol|No|Paras?)\.|"
+    r"(?:Chapter|Section|Appendix|Theorem|Proposition|Lemma|Corollary|Definition|Glossary|Description|Format|Usage|Details|Summary|Introduction|Abstract|Background|Algorithm|Link[ \t]+function)\b|"
+    r"(?:Table|Figure|Equations?|Example|Part|Box|Slide|Entry)(?=[ \t]+(?:\d|[IVX]+|[\"“‘]))|"
+    r'\[(?:§§?|Ch\.|Sec\.|App\.|Thm\.|pp?\.|Glossary|\d)[^\]]*\]|'
+    r'\[[^\]]*\]\(https?://[^)\n]*\)(?=[ \t]*(?:[,;)]|\Z))|'
+    r'["“‘][^"”’()\n]+["”’](?:[ \t]+and[ \t]+["“‘][^"”’()\n]+["”’])?(?=[ \t]*(?:[,;)]|\Z))|'
+    r"https?://)"
+)
+_SNIPPET_CITE_LOCATOR = rf"\([ \t]*{_SNIPPET_LOCATOR_LEAD}(?:[^()\n]|\([^()\n]*\))*\)"
+_SNIPPET_CITE_UNCLOSED = rf"\([ \t]*{_SNIPPET_LOCATOR_LEAD}[^\n)]*\Z"
 _SNIPPET_CITE_ITEM = (
-    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*(?:[ \t]*{_SNIPPET_CITE_UNCLOSED})?"
+    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*(?:{_SNIPPET_CITE_LOCATOR}|{_SNIPPET_CITE_UNCLOSED}))?"
 )
 _SNIPPET_CITE_CLUSTER_RE = re.compile(
     rf"[ \t]*{_SNIPPET_CITE_ITEM}(?:[ \t]*[;,]?[ \t]*{_SNIPPET_CITE_ITEM})*[ \t]*",
     re.S | re.I,
 )
 _SNIPPET_CITE_UNCLOSED_RE = re.compile(
-    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*[ \t]*{_SNIPPET_CITE_UNCLOSED}",
+    rf"{_SNIPPET_CITE_ATOM}[ \t]*{_SNIPPET_CITE_UNCLOSED}",
     re.S | re.I,
 )
 
 
 def _strip_snippet_citations(text: str) -> str:
-    if "<sup" not in text.lower() and "{{cite:" not in text:
+    if 'cite-ref' not in text.lower() and 'cite_ref-' not in text.lower() and 'data-cite-key' not in text.lower() and '#cite_note-' not in text.lower() and "{{cite:" not in text:
         return text
     had_unclosed = bool(_SNIPPET_CITE_UNCLOSED_RE.search(text))
     cleaned = text
