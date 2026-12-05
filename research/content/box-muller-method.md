@@ -21,7 +21,7 @@ f_{Z_1,Z_2}(z_1,z_2)=\frac1{2\pi}
 \exp\left(-\frac{z_1^2+z_2^2}{2}\right)
 =\phi(z_1)\phi(z_2).
 $$
-The factorisation establishes independence as well as both marginal normal distributions. The exceptional origin and angle boundary have probability zero and do not change the joint law.{{cite:siegrist2022_normal_distribution}} (§5.6, polar-coordinate density calculation);{{cite:grinstead_snell1997}} (§5.2, p. 213)
+The factorisation establishes independence as well as both marginal normal distributions. The exceptional origin and angle boundary have probability zero and do not change the joint law.{{cite:siegrist2022_transformations}} (§3.7, Box–Muller construction);{{cite:grinstead_snell1997}} (§5.2, p. 213)
 
 ::: {.callout-note collapse="true" title="Proof"}
 ::: {.proof}
