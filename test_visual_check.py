@@ -561,5 +561,167 @@ class VisualBrowserTests(unittest.TestCase):
                     thread.join()
 
 
+class BaselineComparisonTests(unittest.TestCase):
+    def test_finding_key_collapses_whitespace_and_compares_text_details_verbatim(self):
+        from tools.visual_check import finding_key
+        self.assertEqual(
+            finding_key("captions", "articles/x.html", "Accuracy  ( )"),
+            finding_key("captions", "articles/x.html", "Accuracy ( )"),
+        )
+        self.assertNotEqual(
+            finding_key("maths", "articles/x.html", ".katex-error (x1)"),
+            finding_key("maths", "articles/x.html", ".katex-error (x2)"),
+        )
+        self.assertNotEqual(
+            finding_key("captions", "articles/x.html", "( )"),
+            finding_key("captions", "articles/y.html", "( )"),
+        )
+
+    def test_finding_key_buckets_layout_measurements_and_preserves_identities(self):
+        from tools.visual_check import finding_key, load_baseline, BASELINE_PATH
+
+        # 1. Small vs large overflow/escape/width regressions produce different keys.
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 200px"),
+        )
+        self.assertEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.5px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 2px"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 200px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: body column is 490px"),
+            finding_key("layout", "", "beta-distribution at 1024: body column is 200px"),
+        )
+
+        # 2. Different viewport widths produce different keys.
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 390: table escapes the infobox by 2.1px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "index.html (1024px light): horizontal overflow of 20px"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 20px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "sidebar history at 1363, BFCache=False: Forward to first Explorer: body history 320 -> 324"),
+            finding_key("layout", "", "sidebar history at 1024, BFCache=False: Forward to first Explorer: body history 320 -> 324"),
+        )
+
+        # 3. Seeded STA-1595 scroll-race baseline entries match re-runs of the same race,
+        # while distinct steps, opposite directions, or much larger jumps do not match.
+        seeded = load_baseline(BASELINE_PATH)
+        seeded_layout_keys = {
+            finding_key(entry["check"], entry["page"], entry["detail"])
+            for entry in seeded
+            if entry["check"] == "layout"
+        }
+        self.assertEqual(len(seeded_layout_keys), 2)
+
+        explorer_prefix = "sidebar history at 1363, BFCache=False: Forward to first Explorer: body history "
+        sampling_prefix = "sidebar history at 1363, BFCache=False: Forward to second Sampling bias: body history "
+        self.assertIn(finding_key("layout", "", explorer_prefix + "318 -> 323"), seeded_layout_keys)
+        self.assertIn(finding_key("layout", "", sampling_prefix + "0 -> 97"), seeded_layout_keys)
+        self.assertIn(finding_key("layout", "", sampling_prefix + "0 -> 64"), seeded_layout_keys)
+        self.assertNotIn(finding_key("layout", "", explorer_prefix + "320 -> 520"), seeded_layout_keys)
+        self.assertNotIn(finding_key("layout", "", sampling_prefix + "105 -> 0"), seeded_layout_keys)
+        self.assertNotEqual(
+            finding_key("layout", "", sampling_prefix + "0 -> 105"),
+            finding_key("layout", "", explorer_prefix + "320 -> 324"),
+        )
+
+    def test_classify_splits_new_known_and_stale(self):
+        from tools.visual_check import classify_findings
+        entries = [
+            {"check": "captions", "page": "articles/a.html", "detail": "Cutoff ( )", "note": ""},
+            {"check": "maths", "page": "articles/b.html", "detail": "\\(", "note": ""},
+        ]
+        findings = [
+            ("captions", "articles/a.html", "Cutoff ( )"),
+            ("dead-links", "articles/c.html", "/missing.html"),
+        ]
+        new, known, stale = classify_findings(findings, entries, {"maths", "captions", "dead-links"})
+        self.assertEqual(known, [("captions", "articles/a.html", "Cutoff ( )")])
+        self.assertEqual(new, [("dead-links", "articles/c.html", "/missing.html")])
+        self.assertEqual([entry["page"] for entry in stale], ["articles/b.html"])
+
+    def test_stale_ignores_checks_that_did_not_run(self):
+        from tools.visual_check import classify_findings
+        entries = [
+            {"check": "layout", "page": "", "detail": "sidebar history at 1: x", "note": ""},
+        ]
+        new, known, stale = classify_findings([], entries, {"maths", "captions", "dead-links"})
+        self.assertEqual((new, known, stale), ([], [], []))
+        new, known, stale = classify_findings([], entries, {"layout"})
+        self.assertEqual(len(stale), 1)
+
+    def test_baseline_round_trip_preserves_notes(self):
+        import tempfile
+        from pathlib import Path
+        from tools.visual_check import load_baseline, write_baseline
+        previous = [
+            {"check": "captions", "page": "articles/a.html", "detail": "Cutoff ( )", "note": "STA-1"},
+        ]
+        findings = [
+            ("captions", "articles/a.html", "Cutoff ( )"),
+            ("layout", "", "sidebar history at 1: x"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "baseline.json"
+            write_baseline(path, findings, previous)
+            entries = load_baseline(path)
+        by_check = {entry["check"]: entry for entry in entries}
+        self.assertEqual(by_check["captions"]["note"], "STA-1")
+        self.assertEqual(by_check["layout"]["detail"], "sidebar history at 1: x")
+
+    def test_cli_update_baseline_then_known_passes_and_new_fails(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        script = Path(__file__).parent / 'tools/visual_check.py'
+        caption = r'<table><caption class="a11y-caption">Dose \log_{10} x</caption></table>'
+        changed = r'<table><caption class="a11y-caption">Dose \log_{10} y</caption></table>'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / 'site'
+            site.mkdir()
+            page = site / 'index.html'
+            page.write_text(caption, encoding='utf-8')
+            baseline = root / 'baseline.json'
+            report = root / 'report.md'
+
+            def run(*extra):
+                return subprocess.run(
+                    [sys.executable, str(script), '--site', str(site), '--skip-browser',
+                     '--baseline', str(baseline), '--report', str(report), *extra],
+                    capture_output=True, text=True)
+
+            adopted = run('--update-baseline')
+            self.assertEqual(adopted.returncode, 0, adopted.stderr)
+            self.assertTrue(baseline.is_file())
+            self.assertIn('baseline updated', adopted.stdout)
+
+            rerun = run()
+            self.assertEqual(rerun.returncode, 0, rerun.stderr)
+            self.assertIn('known findings (in baseline): 1', rerun.stdout)
+            text = report.read_text()
+            self.assertIn('Post-publish visual check: PASSED', text)
+            self.assertIn('**Known findings (in the baseline, not failing):** 1', text)
+
+            page.write_text(changed, encoding='utf-8')
+            failed = run()
+            self.assertEqual(failed.returncode, 1, failed.stderr)
+            self.assertIn('new findings: 1', failed.stdout)
+            text = report.read_text()
+            self.assertIn('Post-publish visual check: FAILED', text)
+            self.assertIn('**New findings (not in the baseline):** 1', text)
+            self.assertIn('**Stale baseline entries (no longer occurring):** 1', text)
+
+
 if __name__ == "__main__":
     unittest.main()
