@@ -28,7 +28,7 @@ jobs:
           sudo apt-get install -y -qq poppler-utils
           python3 -m pip install -q numpy scipy matplotlib
 
-      - name: Merge main, polish lead, register 7 shared files, build and test
+      - name: Merge main, polish lead & prose, register 7 shared files, build and test
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -46,7 +46,7 @@ jobs:
           import json
           from pathlib import Path
 
-          # 1. Plain-language Lead context (zero $ math delimiters)
+          # 1. Plain-language Lead context (zero $ math delimiters) + remove forbidden word 'textbook'
           art_path = Path("research/content/chi-squared-goodness-of-fit.md")
           art_text = art_path.read_text(encoding="utf-8")
           marker = "## Motivating example"
@@ -59,7 +59,9 @@ jobs:
           ]
           new_lead = "\n\n".join(lead_paras) + "\n\n"
           assert "$" not in new_lead, "Math delimiter found in new_lead!"
-          art_path.write_text(new_lead + art_text[idx:], encoding="utf-8")
+          body_rest = art_text[idx:].replace("Conservative textbook rule:", "Conservative standard rule:")
+          assert "textbook" not in body_rest.lower(), "textbook still present!"
+          art_path.write_text(new_lead + body_rest, encoding="utf-8")
 
           # 2. article_leads.json
           al_path = Path("article_leads.json")
@@ -167,7 +169,7 @@ jobs:
               new_line = " (('chi-squared-goodness-of-fit',), ('pearson1900', 'fisher1922', 'cochran1952', 'cochran1954', 'chernoff_lehmann1954', 'cressie_read1984', 'agresti2002')),\n"
               cit_path.write_text(cit_text.replace(anchor, anchor + new_line, 1), encoding="utf-8")
 
-          # 5. graph/ids.json (find the dict containing article:cook-s-distance)
+          # 5. graph/ids.json
           ids_path = Path("graph/ids.json")
           ids = json.loads(ids_path.read_text(encoding="utf-8"))
           target_key = None
