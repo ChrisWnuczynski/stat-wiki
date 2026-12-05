@@ -14,7 +14,7 @@ $$
 \Pr(K=k)=\frac{\binom{n_1}{k}\binom{n_2}{c-k}}{\binom{n}{c}},
 $$
 
-for every $k$ the margins allow, namely $\max(0,c-n_2)\le k\le\min(n_1,c)$. The $p$-value is the probability, under this law, of a table at least as extreme as the one observed. A one-sided $p$-value sums the probabilities on the observed side of $k$. A two-sided $p$-value sums every table whose probability is no larger than the probability of the observed table.{{cite:agresti1992_exact_survey}} (§§1.3–2.1, pp. 133–135){{cite:dodge2008}} (p. 247, Hypergeometric Distribution)
+for every $k$ the margins allow, namely $\max(0,c-n_2)\le k\le\min(n_1,c)$. The $p$-value is the probability, under this law, of a table at least as extreme as the one observed. A one-sided $p$-value sums probabilities in the tail specified by the prespecified alternative ($\Pr(K\ge k)$ for an upper-tail alternative or $\Pr(K\le k)$ for a lower-tail alternative), rather than picking the side of $k$ after observing the data. Under this chapter's probability-ordering two-sided convention, the two-sided $p$-value sums every permissible table whose probability is no larger than the probability of the observed table.{{cite:agresti1992_exact_survey}} (§§1.3–2.1, pp. 133–135){{cite:dodge2008}} (p. 247, Hypergeometric Distribution)
 
 The same counting argument applies to a larger table. Conditional on all margins, its null law is multiple hypergeometric: each table is weighted by the number of label allocations that produce it. The tables themselves are not assigned equal probabilities. A two-by-two table permits a short one-dimensional sum; larger tables require enumeration or another exact calculation over the permissible tables.
 
