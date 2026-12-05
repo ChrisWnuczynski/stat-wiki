@@ -100,6 +100,22 @@ test("t cdf and quantile keep precision near the median (STA-886)", () => {
   assert.equal(math.tQuantile(0.5, 5), 0);
 });
 
+test("beta survival and quantile keep small-x precision (STA-891)", () => {
+  // For Beta(a, 1) the cdf is x^a, so the survival is 1 - x^a exactly.
+  close(math.betaSurvival(1e-20, 0.1, 1), 0.99, 1e-12, 0, "betaSurvival(1e-20, 0.1, 1)");
+  close(math.betaSurvival(1e-30, 0.5, 1), 1 - 1e-15, 1e-12, 0, "betaSurvival(1e-30, 0.5, 1)");
+  close(math.betaQuantile(0.65, 0.01, 1), 1.9558505399828614e-19, 0, 1e-6, "betaQuantile(0.65, 0.01, 1)");
+  // The exact endpoints are unchanged.
+  assert.equal(math.betaSurvival(0, 0.1, 1), 1);
+  assert.equal(math.betaSurvival(1, 0.1, 1), 0);
+  // A nonzero upper tail near 1: for Beta(1, b) the survival is (1 - x)^b.
+  close(math.betaSurvival(1 - 1e-8, 1, 2), 1e-16, 0, 1e-6, "betaSurvival(1 - 1e-8, 1, 2)");
+  // Survival and cdf still complement at ordinary arguments.
+  for (const [x, a, b] of [[0.3, 2, 5], [0.7, 0.5, 0.5], [0.05, 1, 3]]) {
+    close(math.betaSurvival(x, a, b) + math.betaCdf(x, a, b), 1, 1e-12, 0, `sf + cdf (${x}; ${a}, ${b})`);
+  }
+});
+
 test("binomial and beta-binomial probabilities match SciPy", () => {
   for (const row of reference.binomPmf) close(math.binomPmf(row.k, row.n, row.p), row.value, tol.pmfAbs, tol.pmfRel, `binom(${row.k}; ${row.n}, ${row.p})`);
   for (const row of reference.betaBinomPmf) {
