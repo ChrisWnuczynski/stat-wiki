@@ -66,7 +66,7 @@ Rearrange the inequality to isolate $\theta$. The rearrangement does not change 
 
 ## One normal sample
 
-Let $X_1,\ldots,X_n$ be independent and $\Normal(\mu,\sigma^2)$.
+Let $X_1,\ldots,X_n$ be independent and $\Normal(\mu,\sigma^2)$, with $n\ge1$ and $\sigma^2>0$.
 
 If $\sigma$ is known,
 
@@ -87,7 +87,7 @@ If $\sigma$ is unknown, replace it by $s$. The pivot is no longer normal.
 ::: {#thm-one-sample-t .theorem}
 ## One-sample t pivot
 
-If $X_1,\ldots,X_n$ are independent and $\Normal(\mu,\sigma^2)$, then
+If $X_1,\ldots,X_n$ are independent and $\Normal(\mu,\sigma^2)$, with $n\ge2$ and $\sigma^2>0$, then
 
 $$
 T=\frac{\overline X-\mu}{s/\sqrt n}
@@ -97,7 +97,9 @@ has a Student $t$ distribution with $n-1$ degrees of freedom.{{cite:student1908}
 
 :::
 
-To see this, divide top and bottom by $\sigma/\sqrt n$:
+At $n=1$, the sample variance $s^2$ with divisor $n-1$ is undefined. For $n\ge2$, an observed $s=0$ instead makes the computed $t$ quotient undefined; this zero-spread event has probability zero under the stated positive-variance normal model.
+
+To derive the stated Student $t$ distribution, divide the numerator and denominator of $T$ by $\sigma/\sqrt n$:
 
 $$
 T=\frac{(\overline X-\mu)/(\sigma/\sqrt n)}{\sqrt{\dfrac{(n-1)s^2/\sigma^2}{n-1}}}=\frac{Z}{\sqrt{V/(n-1)}}.
@@ -132,7 +134,7 @@ $$
 
 ### A variance
 
-The variance uses the chi-squared pivot $(n-1)s^2/\sigma^2$, which is $\chi^2_{n-1}$ by the normal sample theorem. Writing $\chi^2_{m;q}$ for its quantile of order $q$,
+For an independent $\Normal(\mu,\sigma^2)$ sample with $n\ge2$ and $\sigma^2>0$, the variance uses the chi-squared pivot $(n-1)s^2/\sigma^2$, which is $\chi^2_{n-1}$ by the normal sample theorem. Here an observed $s^2=0$ gives a zero numerator, not an undefined quotient, though it has probability zero under this model. Writing $\chi^2_{m;q}$ for its quantile of order $q$,
 
 $$
 \Pr\Bigl(\chi^2_{n-1;\,\alpha/2}<\frac{(n-1)s^2}{\sigma^2}<\chi^2_{n-1;\,1-\alpha/2}\Bigr)=1-\alpha.
@@ -165,11 +167,11 @@ for $\sigma^2$, and $(1.02,\ 1.81)$ mg for $\sigma$. The interval for $\sigma$ e
 
 ## Two normal samples
 
-Let the first sample have size $n_1$, mean $\overline X_1$ and variance $s_1^2$, and the second sample size $n_2$, mean $\overline X_2$ and variance $s_2^2$. The samples are independent, the first is $\Normal(\mu_1,\sigma_1^2)$, and the second is $\Normal(\mu_2,\sigma_2^2)$.
+Let the first sample have size $n_1\ge2$, mean $\overline X_1$ and variance $s_1^2$, and the second sample size $n_2\ge2$, mean $\overline X_2$ and variance $s_2^2$. The samples are independent, with iid observations within each: the first is $\Normal(\mu_1,\sigma_1^2)$, and the second is $\Normal(\mu_2,\sigma_2^2)$, where $\sigma_1^2,\sigma_2^2>0$. The pooled sample variance, pooled $t$ and variance-ratio $F$ formulas below use both sample variances as written, so each requires $n_1,n_2\ge2$. A one-observation group has no sample variance, however large the other group is.
 
 ### A difference of means
 
-The construction is like the one-sample case, with one extra assumption: the two variances are equal, $\sigma_1^2=\sigma_2^2=\sigma^2$. Then
+The construction is like the one-sample case, with one extra assumption: the two variances are equal, $\sigma_1^2=\sigma_2^2=\sigma^2>0$. Then
 
 $$
 \frac{(\overline X_1-\overline X_2)-(\mu_1-\mu_2)}{\sigma\sqrt{1/n_1+1/n_2}}
@@ -180,13 +182,13 @@ is standard normal, and the common variance is estimated by pooling.
 ::: {#def-pooled-variance .definition}
 ## Pooled variance
 
-For two independent samples assumed to share a variance $\sigma^2$, the pooled sample variance is
+For two independent samples with iid observations within each group, sizes $n_1,n_2\ge2$ and a finite common variance $\sigma^2$, the pooled sample variance is
 
 $$
 s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}.
 $$
 
-It is unbiased for $\sigma^2$, and $(n_1+n_2-2)s_p^2/\sigma^2$ is $\chi^2_{n_1+n_2-2}$.{{cite:fisher1925_smrw}}{{cite:casella_berger2002}}{{cite:wasserman2004}}
+It is unbiased for $\sigma^2$ under these assumptions; normality is not needed for unbiasedness. If the observations in each group are also normal and $\sigma^2>0$, then $(n_1+n_2-2)s_p^2/\sigma^2$ is $\chi^2_{n_1+n_2-2}$.{{cite:fisher1925_smrw}}{{cite:casella_berger2002}}{{cite:wasserman2004}}
 
 :::
 
@@ -195,7 +197,7 @@ The pooled variance weights each sample variance by its degrees of freedom. The 
 ::: {#thm-two-sample-t-pivot .theorem}
 ## Two-sample t pivot
 
-For two independent normal samples with a common variance,
+For two independent normal samples, each with iid observations, sizes $n_1,n_2\ge2$ and a common variance $\sigma^2>0$,
 
 $$
 T=\frac{(\overline X_1-\overline X_2)-(\mu_1-\mu_2)}{s_p\sqrt{1/n_1+1/n_2}}
@@ -204,6 +206,8 @@ $$
 has a $t$ distribution with $n_1+n_2-2$ degrees of freedom.{{cite:siegrist2022_normals}} (§6.08, “The Two Sample Model”)
 
 :::
+
+An observed $s_p=0$ makes this computed $t$ quotient undefined. With both sample sizes at least 2, it is a zero-spread event of probability zero under the stated positive-common-variance normal model.
 
 The proof is the one-sample argument again. The numerator over $\sigma\sqrt{1/n_1+1/n_2}$ is standard normal, the pooled chi-squared variable is $(n_1+n_2-2)s_p^2/\sigma^2$, and the two are independent because each sample mean is independent of its own sample variance and the samples are independent of each other. The resulting interval for $\mu_1-\mu_2$ is
 
@@ -226,7 +230,7 @@ The pooled interval assumes equal variances. An interval for $\sigma_1^2/\sigma_
 ::: {#thm-variance-ratio-f-pivot .theorem}
 ## Variance-ratio F pivot
 
-For two independent normal samples,
+For two independent normal samples, each with iid observations, sizes $n_1,n_2\ge2$ and population variances $\sigma_1^2,\sigma_2^2>0$,
 
 $$
 \frac{s_1^2/\sigma_1^2}{s_2^2/\sigma_2^2}
@@ -235,6 +239,8 @@ $$
 has the $F$ distribution with $(n_1-1,\,n_2-1)$ degrees of freedom.{{cite:siegrist2022_normals}} (§6.08, “Ratios of Sample Variances”)
 
 :::
+
+An observed $s_2^2=0$ makes the computed $F$ quotient undefined. If $s_1^2=0$ but $s_2^2>0$, the quotient is zero and is defined. Either sample having zero spread is a probability-zero event under the stated normal model with positive population variances.
 
 Write $U=(n_1-1)s_1^2/\sigma_1^2$ and $V=(n_2-1)s_2^2/\sigma_2^2$. These are independent $\chi^2_{n_1-1}$ and $\chi^2_{n_2-1}$ variables, and the ratio is $\{U/(n_1-1)\}/\{V/(n_2-1)\}$, which is the definition of $F_{n_1-1,n_2-1}$. Placing the pivot between its quantiles and using $1/F_{m_1,m_2;\,\alpha/2}=F_{m_2,m_1;\,1-\alpha/2}$ gives the interval{{cite:siegrist2022_normals}} (§6.08, “Ratios of Sample Variances”)
 
@@ -300,7 +306,15 @@ $$
 n\ge\Bigl(\frac{z_{1-\alpha/2}\,\sigma}{E}\Bigr)^2.
 $$
 
-Halving the half-width needs four times the sample.{{cite:neyman1937}}{{cite:casella_berger2002}} For a proportion the same calculation with $\sigma^2=p(1-p)\le1/4$ gives the conservative $n\ge z_{1-\alpha/2}^2/(4E^2)$.{{cite:wasserman2004}} A poll accurate to $\pm3$ percentage points with 95% confidence needs about $1.96^2/(4\times0.03^2)\approx1068$ people, whatever the size of the population.
+Halving the half-width needs four times the sample.{{cite:neyman1937}}{{cite:casella_berger2002}} For a proportion under independent sampling, the normal approximation with $\sigma^2=p(1-p)\le1/4$ gives the worst-case planning count $n\ge n_0=z_{1-\alpha/2}^2/(4E^2)$.{{cite:wasserman2004}} For a margin of $\pm3$ percentage points at approximate 95% confidence, $n_0=1.96^2/(4\times0.03^2)=1067.111\ldots$, which rounds up to 1068 people. This assumes independent draws, as with sampling with replacement, or a population large enough that the finite population correction is negligible.
+
+For a simple random sample without replacement from $N>1$ people, the variance instead is
+
+$$
+\Var(\widehat p)=\frac{p(1-p)}{n}\,\frac{N-n}{N-1},\qquad 1\le n\le N.
+$$
+
+Using $p(1-p)\le1/4$ in the same normal-approximation calculation gives $n\ge n_0/[1+(n_0-1)/N]$. At $N=2000$, the unrounded $n_0$ above gives $696.068\ldots$, rounded up to 697 people. A census ($n=N$) has no sampling variance. These are planning counts for the stated sampling designs, not a coverage guarantee for arbitrary surveys; clustering or other dependence changes the variance.
 
 ::: {.callout-note}
 ## Key idea

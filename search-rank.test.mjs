@@ -1,5 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync as readSearchAsset } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { resolve as resolvePath } from "node:path";
+import { createSearchLoader } from "./search-data.js";
+import "./search-data.test.mjs";
 import {
   augmentQuartoSearchItems,
   canonicalHref,
@@ -874,7 +879,7 @@ test("homepage Enter navigates to the search results page", async () => {
     if (href.endsWith("search-aliases.json")) {
       return { ok: true, json: async () => ({ pages: {}, aliases: {} }) };
     }
-    if (href.endsWith("search.json")) {
+    if (href.endsWith("search-primary.json")) {
       return {
         ok: true,
         json: async () => [
@@ -1071,3 +1076,71 @@ test("documentsFromIndex keeps real prose that begins with the label words", () 
   assert.equal(again[0].text, "Skip to main content is a visible label for keyboard users.");
 });
 
+// Winners observed with the original live full index before the search split.
+const canonicalWinners = [
+  ["normal distribution", "articles/normal-distribution.html"],
+  ["binomial distribution", "articles/binomial-distribution.html"],
+  ["poisson distribution", "articles/poisson-distribution.html"],
+  ["negative binomial distribution", "articles/negative-binomial-distribution.html"],
+  ["geometric distribution", "articles/geometric-distribution.html"],
+  ["hypergeometric distribution", "articles/hypergeometric-distribution.html"],
+  ["gamma distribution", "articles/gamma-distribution.html"],
+  ["beta distribution", "articles/beta-distribution.html"],
+  ["exponential distribution", "articles/exponential-distribution.html"],
+  ["uniform distribution", "articles/uniform-distribution.html"],
+  ["lognormal distribution", "articles/lognormal-distribution.html"],
+  ["weibull distribution", "articles/weibull-distribution.html"],
+  ["Pareto distribution", "articles/pareto-distribution.html"],
+  ["Cauchy distribution", "articles/cauchy-distribution.html"],
+  ["chi square distribution", "articles/chi-squared-distribution.html"],
+  ["student t distribution", "articles/student-t-distribution.html"],
+  ["F distribution", "articles/f-distribution.html"],
+  ["central limit theorem", "articles/central-limit-theorem.html"],
+  ["law of large numbers", "articles/law-of-large-numbers.html"],
+  ["Bayes theorem", "articles/bayes-rule.html"],
+  ["conditional probability", "articles/conditional-probability.html"],
+  ["total probability", "articles/law-of-total-probability.html"],
+  ["independence", "articles/independent-events.html"],
+  ["expected value", "articles/expectation.html"],
+  ["variance", "articles/variance.html"],
+  ["covariance", "articles/covariance.html"],
+  ["correlation", "articles/correlation.html"],
+  ["moment generating function", "articles/moment-generating-function.html"],
+  ["probability generating function", "articles/probability-generating-function.html"],
+  ["delta method", "articles/delta-method.html"],
+  ["maximum likelihood", "articles/maximum-likelihood.html"],
+  ["Fisher information", "articles/fisher-information.html"],
+  ["confidence interval", "articles/confidence-interval.html"],
+  ["p value", "articles/p-value.html"],
+  ["likelihood ratio test", "articles/likelihood-ratio-test.html"],
+  ["sign test", "articles/sign-test.html"],
+  ["Fisher exact test", "articles/fisher-s-exact-test.html"],
+  ["t test", "articles/one-sample-t-test.html"],
+  ["ANOVA", "articles/one-way-analysis-of-variance.html"],
+  ["ordinary least squares", "articles/ordinary-least-squares.html"],
+  ["linear regression", "notes/inf-06-regression.html"],
+  ["logistic regression", "notes/sl-10-logistic-regression.html"],
+  ["bootstrap", "articles/bootstrap.html"],
+  ["kernel density estimation", "articles/kernel-density-discriminant-analysis.html"],
+  ["Markov chain", "articles/markov-chain.html"],
+  ["stationary distribution", "articles/stationary-distribution.html"],
+  ["Poisson process", "notes/sp-06-poisson-processes.html"],
+  ["Gibbs sampling", "articles/gibbs-sampling.html"],
+  ["Metropolis Hastings", "articles/metropolis-hastings-algorithm.html"],
+  ["Kaplan Meier", "articles/kaplan-meier-estimator.html"],
+];
+const packedSearch = pathToFileURL(resolvePath(process.env.STATWIKI_SEARCH_TEST_SITE || "_site") + "/");
+test("50 canonical queries keep their current winner after search is packed", {
+  skip: existsSync(new URL("search-primary.json", packedSearch)) ? false : "requires rendered search assets",
+}, async () => {
+  const loader = createSearchLoader(packedSearch, async (url) => {
+    if (!existsSync(url)) return { ok: false };
+    return { ok: true, json: async () => JSON.parse(readSearchAsset(url, "utf8")) };
+  });
+  const mismatches = [];
+  for (const [query, expected] of canonicalWinners) {
+    const { hits } = await loader.search(query);
+    if (hits[0]?.href !== expected) mismatches.push({ query, expected, got: hits[0]?.href });
+  }
+  assert.deepEqual(mismatches, []);
+});

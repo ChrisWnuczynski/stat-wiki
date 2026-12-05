@@ -46,7 +46,7 @@ $$
 \Pr(\max_i X_i\le x)=F(x)^n, \qquad \Pr(\min_i X_i>x)=(1-F(x))^n.
 $$
 
-The density follows by differentiation. This is why the minimum of $n$ independent exponential variables with rate $\lambda$ is exponential with rate $n\lambda$.
+These identities hold for any common distribution function $F$. If $F$ is absolutely continuous (so the $X_i$ have a density), the maximum and minimum also have densities, obtained by differentiating their distribution functions almost everywhere. This is why the minimum of $n$ independent exponential variables with rate $\lambda$ is exponential with rate $n\lambda$.
 
 ::: {#exm-a-series-of-exponential-components .example}
 ## A series of exponential components
@@ -65,7 +65,7 @@ $T$ is exponential with rate $5/1000$, and its mean is 200 hours. Five component
 
 :::
 
-The sum of two independent continuous variables has density equal to the convolution{{cite:grinstead_snell1997}} (§7.2, p.291, Thm.7.1)
+If $X$ and $Y$ are independent and both have densities, their sum has density equal to the convolution{{cite:grinstead_snell1997}} (§7.2, p.291, Thm.7.1)
 
 $$
 f_{X+Y}(z)=\int_{-\infty}^{\infty} f_X(x)\,f_Y(z-x)\,\dd x.
@@ -148,9 +148,11 @@ $$
 
 The same conclusion holds for a jointly normal vector and any affine image, with the output variance $\mathbf{b}^\top\Sigma\mathbf{b}$.{{cite:pishro_nik2014}} (§6.1.5, normal random vectors){{cite:durrett2019}} (§3.10, pp. 201–203)
 
+Here the normal notation includes the degenerate Gaussian case: if the displayed variance is zero, the output equals its displayed mean almost surely. Its law is then a point mass, with no ordinary normal density. This can occur even with nonzero coefficients: for a jointly normal vector $(Z,Z)$, the projection $Z-Z$ is identically zero.
+
 :::
 
-A machine that produces diameters $X\sim\Normal(1,0.01)$ and then records $a+bX$ is still producing a normal measurement. The mean and variance are the only things the affine map can change.
+A machine that produces diameters $X\sim\Normal(1,0.01)$ and then records $a+bX$ produces a normal measurement with positive variance when $b\ne0$; when $b=0$, it records the constant $a$ every time. The mean and variance are the only things the affine map can change.
 
 ::: {#exm-ball-bearings-and-a-sieve .example}
 ## Ball bearings and a sieve

@@ -152,12 +152,16 @@ function gammaFraction(a, x) {
 export function gammaP(a, x) {
   if (!(a > 0) || Number.isNaN(x)) return NaN;
   if (x <= 0) return 0;
+  // The continued fraction's prefactor exp(-x + a log x) is NaN at
+  // x = Infinity; the limit itself is exact.
+  if (x === Infinity) return 1;
   return x < a + 1 ? gammaSeries(a, x) : 1 - gammaFraction(a, x);
 }
 
 export function gammaQ(a, x) {
   if (!(a > 0) || Number.isNaN(x)) return NaN;
   if (x <= 0) return 1;
+  if (x === Infinity) return 0;
   return x < a + 1 ? 1 - gammaSeries(a, x) : gammaFraction(a, x);
 }
 

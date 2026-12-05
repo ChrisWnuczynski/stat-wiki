@@ -19,7 +19,7 @@ if __name__ == "__main__":
         r"0.6915-0.1587=0.5328",
         r"\operatorname{diag}(1/\sigma^2,2/\sigma^2)",
         r"\tfrac12\log(2\pi e\sigma^2)",
-        r"P(X<496)=\Phi(-1)\approx0.1587",
+        r"\mathbb{P}(X<496)=\Phi(-1)\approx0.1587",
         r"1-\Phi(\sqrt2)\approx0.07865",
         r"1-\Phi(2)\approx0.02275",
     )

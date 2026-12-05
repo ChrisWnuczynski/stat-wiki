@@ -20,6 +20,7 @@ import chapter_guides
 import figure_alts
 import tex_math
 import theorem_depth
+from tools import connection_links
 import re
 import struct
 import unicodedata
@@ -355,6 +356,7 @@ def expand_macros(text: str, only: frozenset[str] | None = None) -> str:
 # silently drift.
 KATEX_NATIVE = frozenset({"R", "Pr", "argmax", "argmin"})
 KATEX_MACRO_HEADER = "_katex-macros.html"
+KATEX_MACROS_JSON = "katex_macros.json"
 
 
 def katex_macro_definitions() -> dict[str, str]:
@@ -420,6 +422,8 @@ def write_katex_macro_header() -> None:
         if json.dumps(key) not in text or json.dumps(body) not in text:
             raise SystemExit(f"The KaTeX header dropped {key}")
     (WIKI / KATEX_MACRO_HEADER).write_text(text, encoding="utf-8")
+    # The pre-render and the Ask reader load this file. It is the same table.
+    (WIKI / KATEX_MACROS_JSON).write_text(katex_macros_json_text(), encoding="utf-8")
 
 
 def _unprotected_regions(text: str) -> list[tuple[int, int]]:
@@ -1661,11 +1665,14 @@ RANDOM_AND_FILTER_JS = """<script>
   var allSearchDocs = [];
   var arrowMoved = false;
   var rankModPromise = import(new URL(offset + "search-rank.js", location.href).href).catch(function () { return null; });
+  var searchDataPromise = import(new URL(offset + "search-data.js", location.href).href).catch(function () { return null; });
   function loadAliases() {
     if (aliasPromise) return aliasPromise;
-    aliasPromise = fetch(new URL(offset + "search-aliases.json", location.href))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { aliasMeta = data; return data; })
+    aliasPromise = searchDataPromise.then(function (module) {
+      if (module) return module.searchLoader(new URL(offset || "./", location.href)).metadata();
+      return fetch(new URL(offset + "search-aliases.json", location.href))
+        .then(function (r) { return r.ok ? r.json() : null; });
+    }).then(function (data) { aliasMeta = data; return data; })
       .catch(function () { return null; });
     return aliasPromise;
   }
@@ -1688,14 +1695,26 @@ RANDOM_AND_FILTER_JS = """<script>
     NativeFuse.prototype.search = function (query, opts) {
       var self = this;
       var rawHits = OrigSearch.call(self, query, opts);
-      return Promise.all([loadAliases(), rankModPromise]).then(function (loaded) {
+      return Promise.all([loadAliases(), rankModPromise, searchDataPromise]).then(async function (loaded) {
         var metaData = loaded[0] || aliasMeta;
         var rankMod = loaded[1];
         var augment = (rankMod && rankMod.augmentQuartoSearchItems) || window.wikiAugmentQuartoSearchItems;
         if (!augment) return rawHits;
         var fuseDocs = rawHits.map(function (r) { return r.item; });
         var cap = (opts && typeof opts.limit === "number") ? opts.limit : 25;
-        var merged = augment(fuseDocs, query, metaData, allSearchDocs, cap);
+        var docs = allSearchDocs;
+        if (loaded[2]) {
+          try {
+            var search = await loaded[2].searchLoader(new URL(offset || "./", location.href)).search(
+              query, allSearchDocs.length ? { docs: allSearchDocs, meta: metaData } : null
+            );
+            docs = search.docs;
+            metaData = search.meta || metaData;
+          } catch (_) {
+            // Keep Quarto's own primary matches if an optional asset failed.
+          }
+        }
+        var merged = augment(fuseDocs, query, metaData, docs, cap);
         return merged.map(function (item, idx) {
           return { item: item, refIndex: idx, score: 0 };
         });
@@ -1881,12 +1900,13 @@ RANDOM_AND_FILTER_JS = """<script>
     if (document.body) searchObserver.observe(document.body, { childList: true });
   }
   watchSearch();
-  // Highlight the top-bar section for this page's folder.
+  // Highlight the top-bar section for this page's folder. sidebar_share.py
+  // writes the same marks into the page for readers without JavaScript.
   var here = window.location.pathname.replace(/\\\\/g, "/");
   var section = /\\/labs\\//.test(here) ? "labs/index.html"
-    : /\\/notes\\//.test(here) ? "notes/index.html"
+    : /\\/notes\\/|\\/articles\\//.test(here) ? "notes/index.html"
     : /\\/questions\\//.test(here) ? "questions/index.html"
-    : /\\/reference\\/glossary|\\/articles\\//.test(here) ? "reference/glossary.html"
+    : /\\/reference\\/glossary/.test(here) ? "reference/glossary.html"
     : /\\/reference\\//.test(here) ? "reference/index.html"
     : "index.html";
   document.querySelectorAll("#navbarCollapse .nav-link").forEach(function (link) {
@@ -1897,11 +1917,22 @@ RANDOM_AND_FILTER_JS = """<script>
   });
   var menuName = /\\/questions\\//.test(here) ? "Question bank"
     : /\\/labs\\//.test(here) ? "Laboratories"
+    : /\\/articles\\//.test(here) ? "Study"
     : /\\/reference\\//.test(here) && !/\\/reference\\/glossary/.test(here) ? "Reference"
     : "";
   if (menuName) {
     document.querySelectorAll("#navbarCollapse .nav-link").forEach(function (link) {
       if ((link.textContent || "").trim().indexOf(menuName) === 0) link.classList.add("active");
+    });
+  }
+  // An article belongs to Topics, in the Study menu. Topics is the current
+  // section, not the current page, so it is aria-current="true".
+  if (/\\/articles\\//.test(here)) {
+    document.querySelectorAll("#navbarCollapse .dropdown-item").forEach(function (link) {
+      var target = (link.getAttribute("href") || "").replace(/^(\\.\\.\\/|\\.\\/)+/, "");
+      if (target !== "notes/index.html") return;
+      link.classList.add("active");
+      link.setAttribute("aria-current", "true");
     });
   }
   window.wikiFilter = function (text) {
@@ -3368,9 +3399,19 @@ PREVIEW_JS = r"""<div id="wiki-preview" role="tooltip" hidden></div>
 
   function renderMath(root) {
     root.querySelectorAll("span.math").forEach(function (el) {
+      // Build-time rendering already left MathML in the span. Rendering again
+      // would parse the MathML text and wipe the accessible copy.
+      if (el.querySelector(".katex, math")) return;
       var tex = el.textContent.trim().replace(/^\\[\(\[]/, "").replace(/\\[\)\]]$/, "");
       try {
-        window.katex.render(tex, el, { displayMode: el.classList.contains("display"), throwOnError: false });
+        window.katex.render(tex, el, {
+          displayMode: el.classList.contains("display"),
+          throwOnError: false,
+          output: "htmlAndMathml",
+          strict: "ignore",
+          // A new object on every formula. KaTeX writes \gdef into the table it is given.
+          macros: /*__KATEX_MACROS__*/{}
+        });
       } catch (e) {}
     });
   }
@@ -3478,6 +3519,10 @@ PREVIEW_JS = r"""<div id="wiki-preview" role="tooltip" hidden></div>
     var left = Math.min(Math.max(8, r.left), window.innerWidth - w - 12);
     var top = r.bottom + 8;
     if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+    // Neither side may have room for the whole card (a short viewport, or
+    // a link mid-page): clamp it inside the viewport instead of letting
+    // the tail run off the bottom. The body scrolls for the rest.
+    top = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - h - 8));
     box.style.left = left + "px";
     box.style.top = top + "px";
   }
@@ -3615,6 +3660,7 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
     """Write every page: chapters as articles, questions with their answers folded in."""
     PROVED_RESULT_SLUGS.clear()
     CHECK_GAPS.clear()
+    DROPPED_CONNECTIONS.clear()
     _CHAPTER_ORDER.clear()
     for question in questions:
         question["body"] = keep_display_math_in_list(question["body"])
@@ -3922,6 +3968,11 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
             page["blocks"] = balance_check_yourself(article, page["blocks"], qmap)
 
     write_check_gaps(CHECK_GAPS)
+    if DROPPED_CONNECTIONS:
+        print(
+            "Connections dropped (no internal links, logged for Editor review): "
+            + ", ".join(sorted(set(DROPPED_CONNECTIONS)))
+        )
 
     import citations
 
@@ -4390,6 +4441,11 @@ def topic_blocks(article: dict) -> list[tuple[bool, str, str]]:
     hat = f"{noun} of {where[0]}, part of {p_link}" if where else f"{noun}, part of {p_link}"
     if len(where) > 1:
         hat += " · Also in " + ", ".join(where[1:])
+    card = article.get("card")
+    if card:
+        # A topic page that is also a distribution card gets the same
+        # distribution-sheet clause article_blocks gives the other cards.
+        hat += f" · Also on the [distribution sheet]({href(path, DIST_SHEET)}#{card['anchor']})"
     clash = disambiguation_note(article)
     if clash:
         hat += " · " + clash
@@ -4601,6 +4657,58 @@ def _primary_chapter(article: dict | None) -> Path | None:
     return None
 
 
+DETEMPLATE_CHAPTERS = frozenset({"bayes-08-hierarchy", "bayes-09-linear-regression"})
+DROPPED_CONNECTIONS: list[str] = []
+
+
+def is_detemplated_article(article: dict | None) -> bool:
+    chapter = _primary_chapter(article)
+    return chapter is not None and chapter.stem in DETEMPLATE_CHAPTERS
+
+
+def _connection_leads() -> dict[str, str]:
+    leads: dict[str, str] = {}
+    for slug_, info in ARTICLE_LEADS.items():
+        desc = str(info.get("description") or "").strip().rstrip(".")
+        if not desc:
+            continue
+        clause = desc[:1].upper() + desc[1:] + "."
+        leads[f"{slug_}.qmd"] = clause
+        leads[f"../articles/{slug_}.qmd"] = clause
+    return leads
+
+
+def _book_example_home_article(exm: str) -> dict | None:
+    pattern = re.compile(rf"\{{#{re.escape(exm)}\b")
+    for candidate in ARTICLES.values():
+        box = candidate.get("box") or {}
+        if box.get("anchor") == exm:
+            return candidate
+        for piece in box.get("excerpts") or []:
+            if pattern.search(piece.get("text") or ""):
+                return candidate
+    return None
+
+
+def _article_lead_with_citations(article: dict) -> str:
+    box = article.get("box") or {}
+    chunks = ["\n".join(box.get("lines") or [])]
+    if not chunks[0].strip():
+        chunks.extend(piece.get("text") or "" for piece in (box.get("excerpts") or []))
+    seen_keys: set[str] = set()
+    markers: list[str] = []
+    cite_re = re.compile(
+        r"\{\{cite:([a-z0-9_]+)\}\}\s*\((?:Ch\.|§|Thm\.|Prop\.|Def\.|p\.|pp\.|Glossary|Ex\.|Summary)[^)\n]*\)"
+    )
+    for chunk in chunks:
+        for match in cite_re.finditer(chunk):
+            key = match.group(1)
+            if key not in seen_keys:
+                seen_keys.add(key)
+                markers.append(match.group(0))
+    return article_lead(article) + "".join(markers)
+
+
 def _teaching_chapters(article: dict) -> list[Path]:
     found: list[Path] = []
     primary = _primary_chapter(article)
@@ -4654,9 +4762,18 @@ def _articles_in_chapter(chapter: Path) -> list[str]:
 
 def study_sequence(slug_: str) -> list[str]:
     """Reading order already recorded for this page: the fundamentals path,
-    otherwise the other articles in its chapter, otherwise its distribution group."""
+    otherwise its distribution group for a distribution page, otherwise the
+    other articles in its chapter, otherwise its distribution group."""
     if slug_ in topic_hubs.FUNDAMENTALS_ORDER:
         return [slug for slug in topic_hubs.FUNDAMENTALS_ORDER if slug in ARTICLES]
+    if topic_hubs.is_distribution_page(slug_, DISTRIBUTIONS):
+        # A distribution page's primary listing is the Probability
+        # distributions topic (see topic_hubs), so its reading order is its
+        # distribution group — the same order the sidebar and the bottom
+        # page navigation use — not the chapter that derives it.
+        for _title, members in topic_hubs.distribution_groups(list(DISTRIBUTIONS.items())):
+            if slug_ in members:
+                return [slug for slug in members if slug in ARTICLES]
     article = ARTICLES.get(slug_)
     chapter = _primary_chapter(article)
     if chapter is not None:
@@ -4695,7 +4812,21 @@ def article_study_guide(article: dict) -> str:
         sentence = "Read " + join_and(unique) + "."
     else:
         sentence = "Nothing else on this path comes first."
-    if primary is not None:
+    if topic_hubs.is_distribution_page(slug_, DISTRIBUTIONS):
+        # The primary listing of a distribution page is the Probability
+        # distributions topic; the chapter that derives it is named as
+        # teaching context instead of as the page's home.
+        topic_page = WIKI / "notes" / "probability-distributions.qmd"
+        sentence += f" This page sits in [Probability distributions]({href(path, topic_page)})."
+        taught: list[str] = []
+        for chapter in chapters:
+            title = PAGE_TITLES.get(chapter) or chapter.stem.replace("-", " ")
+            link = f"[{title}]({href(path, chapter)})"
+            if link not in taught:
+                taught.append(link)
+        if taught:
+            sentence += f" It is taught in {join_and(taught)}."
+    elif primary is not None:
         title = PAGE_TITLES.get(primary) or primary.stem.replace("-", " ")
         sentence += f" This page sits in [{title}]({href(path, primary)})."
     elif article.get("standalone"):
@@ -5116,6 +5247,15 @@ def concept_article_template(article: dict, blocks: list[tuple[bool, str, str]])
         researched, display_titles = read_research_content(research_file, allowed)
         out[2] = (True, "lead", article_lead(article) + source_lead_citations(blocks)
                   + " " + researched.get("Lead context", "") + "\n\n")
+        connections_body = researched.get("Connections", "")
+        if connections_body.strip() and is_detemplated_article(article):
+            converted = connection_links.to_link_list(connections_body, _connection_leads())
+            if converted is not None:
+                if not converted:
+                    DROPPED_CONNECTIONS.append(article["slug"])
+                    connections_body = ""
+                else:
+                    connections_body = "\n".join(converted)
         ordered = (
             ("Motivating example", "motivating-example", researched.get("Motivating example", "")),
             ("Intuition", "intuition", researched.get("Intuition", "")),
@@ -5127,7 +5267,7 @@ def concept_article_template(article: dict, blocks: list[tuple[bool, str, str]])
             ("Examples", "examples", examples),
             ("Common misconceptions", "common-misconceptions", researched.get("Common misconceptions", "")),
             ("Assumptions and limits", "assumptions-and-limits", researched.get("Assumptions and limits", "")),
-            ("Connections", "connections", researched.get("Connections", "")),
+            ("Connections", "connections", connections_body),
             ("Check yourself", "check-yourself", researched.get("Check yourself", "")),
             ("History", "history", "\n\n".join(filter(None, [ARTICLE_HISTORIES.get(article["slug"], ""), researched.get("History", "")]))),
             ("See also", "see-also", see_also),
@@ -5200,7 +5340,7 @@ def render_topic_navbox(article: dict) -> str:
             f'<span class="navbox-part">Part: <a href="{html_escape(_html_href(path, topic_target, frag))}">'
             f"{html_escape(topic_name)}</a></span>"
         )
-    elif box:
+    elif box and not article.get("card"):
         hub_title = PAGE_TITLES.get(home, box.get("chapter_title") or home.stem)
         part_name = box.get("part") or PAGE_PART.get(home, "")
         siblings = sorted(
@@ -5216,6 +5356,8 @@ def render_topic_navbox(article: dict) -> str:
             else ""
         )
     else:
+        # No box, or a distribution card: the navbox is the distribution
+        # topic's, whatever chapter derives the page.
         hub_title = "Probability distributions"
         part_name = "Probability distributions"
         siblings = sorted(
@@ -5782,7 +5924,7 @@ def self_check_section(article: dict, qmap: dict) -> str:
         answer = demote_headings(copy_for_article(q["prepared_answer"], q["path"], path))
         parts.append(
             f"\n### {q['title']} {{#self-check-{qid}}}\n\n"
-            f"[Question-bank page]({href(path, q['path'])})\n\n"
+            f"[Question-bank page: {q['title']}]({href(path, q['path'])})\n\n"
             f"{body}\n\n"
             f":::::::::: {{.statwiki-generated-check-answer}}\n\n"
             f":::::::: {{.callout-tip collapse=\"true\" title=\"Answer\"}}\n\n"
@@ -5794,6 +5936,7 @@ def self_check_section(article: dict, qmap: dict) -> str:
 def article_sections(article: dict, qmap: dict) -> list[tuple[bool, str, str]]:
     """Notes, Properties, Examples and Figures, below an article's lead."""
     path, slug_ = article["path"], article["slug"]
+    detemplate = is_detemplated_article(article)
     blocks: list[tuple[bool, str, str]] = []
 
     if article.get("notes"):
@@ -5805,15 +5948,26 @@ def article_sections(article: dict, qmap: dict) -> list[tuple[bool, str, str]]:
         for r in results:
             other = ARTICLES[r]
             box = other["box"]
-            blocks.append(
-                (
-                    False,
-                    "property-head",
-                    f"### {other['term']} {{#property-{r}}}\n\n"
-                    f"::: {{.mainarticle}}\nMain article: [{other['term']}]({href(path, other['path'])})\n:::\n\n",
+            if detemplate:
+                blocks.append((False, "property-head", f"### {other['term']} {{#property-{r}}}\n\n"))
+                blocks.append(
+                    (
+                        True,
+                        "property",
+                        f"{_article_lead_with_citations(other)}\n\n"
+                        f"::: {{.mainarticle}}\nMain article: [{other['term']}]({href(path, other['path'])})\n:::\n\n",
+                    )
                 )
-            )
-            blocks.append((True, "property", copy_for_article("\n".join(box["lines"]), box["chapter"], path) + "\n\n"))
+            else:
+                blocks.append(
+                    (
+                        False,
+                        "property-head",
+                        f"### {other['term']} {{#property-{r}}}\n\n"
+                        f"::: {{.mainarticle}}\nMain article: [{other['term']}]({href(path, other['path'])})\n:::\n\n",
+                    )
+                )
+                blocks.append((True, "property", copy_for_article("\n".join(box["lines"]), box["chapter"], path) + "\n\n"))
 
     worked = [e for e, slugs in BOOK_EXAMPLES.items() if slug_ in slugs] + TOPIC_EXAMPLES.get(slug_, [])
     asked = EXAMPLES.get(slug_, [])
@@ -5821,15 +5975,27 @@ def article_sections(article: dict, qmap: dict) -> list[tuple[bool, str, str]]:
         blocks.append((False, "examples-head", "\n\n## Examples {#examples}\n\n"))
     for exm in worked:
         box = BOOK_EXAMPLE_BOXES[exm]
-        blocks.append(
-            (
-                False,
-                "example-head",
-                f"### {box['title']} {{#example-{exm}}}\n\n"
-                f"::: {{.mainarticle}}\nWorked example from [{box['chapter_title']}]({href(path, box['chapter'])}#{exm})\n:::\n\n",
+        home_article = _book_example_home_article(exm) if detemplate else None
+        if home_article is not None and home_article["slug"] != slug_:
+            blocks.append((False, "example-head", f"### {box['title']} {{#example-{exm}}}\n\n"))
+            blocks.append(
+                (
+                    True,
+                    "example",
+                    f"{_article_lead_with_citations(home_article)}\n\n"
+                    f"::: {{.mainarticle}}\nMain article: [{home_article['term']}]({href(path, home_article['path'])})\n:::\n\n",
+                )
             )
-        )
-        blocks.append((True, "example", demote_headings(copy_for_article("\n".join(box["lines"]), box["chapter"], path)) + "\n\n"))
+        else:
+            blocks.append(
+                (
+                    False,
+                    "example-head",
+                    f"### {box['title']} {{#example-{exm}}}\n\n"
+                    f"::: {{.mainarticle}}\nWorked example from [{box['chapter_title']}]({href(path, box['chapter'])}#{exm})\n:::\n\n",
+                )
+            )
+            blocks.append((True, "example", demote_headings(copy_for_article("\n".join(box["lines"]), box["chapter"], path)) + "\n\n"))
     for qid in asked:
         q = qmap[qid]
         blocks.append(
@@ -5841,9 +6007,12 @@ def article_sections(article: dict, qmap: dict) -> list[tuple[bool, str, str]]:
             )
         )
         blocks.append((True, "example", demote_headings(copy_for_article(q["prepared_body"], q["path"], path)) + "\n\n"))
-        blocks.append((False, "example-answer-open", ":::::::: {.callout-tip collapse=\"true\" title=\"Worked answer\"}\n\n"))
-        blocks.append((True, "example", demote_headings(copy_for_article(q["prepared_answer"], q["path"], path)) + "\n"))
-        blocks.append((False, "example-answer-close", "\n::::::::\n\n"))
+        if detemplate:
+            blocks.append((False, "example", f"[Worked answer]({href(path, q['path'])}#worked-answer)\n\n"))
+        else:
+            blocks.append((False, "example-answer-open", ":::::::: {.callout-tip collapse=\"true\" title=\"Worked answer\"}\n\n"))
+            blocks.append((True, "example", demote_headings(copy_for_article(q["prepared_answer"], q["path"], path)) + "\n"))
+            blocks.append((False, "example-answer-close", "\n::::::::\n\n"))
 
     # Distribution infoboxes show generated plots, so keep every source figure
     # in the article body. Other infoboxes still show their first source figure.
@@ -6142,7 +6311,7 @@ def _render_bank_check(article: dict, question: dict) -> str:
     answer = demote_headings(copy_for_article(question["prepared_answer"], question["path"], path))
     return (
         f"\n### {question['title']} {{#self-check-{question['id']}}}\n\n"
-        f"[Question-bank page]({href(path, question['path'])})\n\n"
+        f"[Question-bank page: {question['title']}]({href(path, question['path'])})\n\n"
         f"{body}\n\n"
         f":::::::::: {{.statwiki-generated-check-answer}}\n\n"
         f":::::::: {{.callout-tip collapse=\"true\" title=\"Answer\"}}\n\n"
@@ -6207,7 +6376,7 @@ def balance_check_yourself(article: dict, blocks: list[tuple[bool, str, str]], q
             keys = [_callout_key(item[2]) for item in callouts]
             repeated = any(len(key) >= 80 and key in seen for key in keys)
             if ids & example_ids or repeated:
-                if ids & example_ids and not repeated:
+                if ids & example_ids and not repeated and not is_detemplated_article(article):
                     for item in callouts:
                         parked.append((ids, item[1]))
                 continue
@@ -6303,6 +6472,67 @@ def write_check_gaps(slugs: list[str]) -> None:
     path.write_bytes(text.replace("\n", newline).encode("utf-8"))
 
 
+_SNIPPET_CITE_ATOM = r"(?:<sup\b[^>]*>.*?</sup>|\{\{cite:[^}]+\}\})"
+_SNIPPET_CITE_LOCATOR = r"\((?:[^()\n]|\([^()\n]*\))*\)"
+_SNIPPET_CITE_UNCLOSED = r"\([^\n)]*\Z"
+_SNIPPET_CITE_ITEM = (
+    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*(?:[ \t]*{_SNIPPET_CITE_UNCLOSED})?"
+)
+_SNIPPET_CITE_CLUSTER_RE = re.compile(
+    rf"[ \t]*{_SNIPPET_CITE_ITEM}(?:[ \t]*[;,]?[ \t]*{_SNIPPET_CITE_ITEM})*[ \t]*",
+    re.S | re.I,
+)
+_SNIPPET_CITE_UNCLOSED_RE = re.compile(
+    rf"{_SNIPPET_CITE_ATOM}(?:[ \t]*{_SNIPPET_CITE_LOCATOR})*[ \t]*{_SNIPPET_CITE_UNCLOSED}",
+    re.S | re.I,
+)
+
+
+def _strip_snippet_citations(text: str) -> str:
+    if "<sup" not in text.lower() and "{{cite:" not in text:
+        return text
+    had_unclosed = bool(_SNIPPET_CITE_UNCLOSED_RE.search(text))
+    cleaned = text
+    while True:
+        match = _SNIPPET_CITE_CLUSTER_RE.search(cleaned)
+        if not match:
+            break
+        before = cleaned[: match.start()]
+        after = cleaned[match.end() :]
+        if before.endswith("..") and not before.endswith("..."):
+            before = before[:-1]
+        if before and before[-1] in ".,;:!?" and after and after[0] in ".,;:!?":
+            if before[-1] in ",;:" and after[0] in ".?!":
+                before = before[:-1]
+            else:
+                after = after[1:].lstrip(" \t")
+        odd_quotes = before.count('"') % 2 == 1
+        opening_before = not before or before.endswith(("\n", "(", "[", "{", "“", "‘")) or (odd_quotes and before.endswith('"'))
+        closing_after = not after or after[0] in "\n.,;:!?)]}”’" or (odd_quotes and after.startswith('"'))
+        cleaned = before + ("" if opening_before or closing_after else " ") + after
+    cleaned = re.sub(r"([.?!])\s+…\Z", r"\1", cleaned)
+    cleaned = re.sub(r"[,;:]\s+(?=…\Z)", " ", cleaned)
+    if had_unclosed:
+        stripped = cleaned.rstrip()
+        if stripped and not stripped.endswith((".", "?", "…")):
+            cleaned = stripped.rstrip(",;:") + " …"
+    return cleaned
+
+
+def clean_snippet(text: str) -> str:
+    text = _strip_snippet_citations(text)
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)(\{[^}]*\})?", r"\1", text)
+    text = re.sub(r"\[\^[^\]]+\]", "", text)
+
+    def eq_number(ident: str | None) -> str:
+        n = EQ_NUMBERS.get(ident or "")
+        return f"equation ({n})" if n else "a displayed equation"
+
+    text = re.sub(r"\\eqref\{([^{}]+)\}", lambda m: eq_number(EQ_LABELS.get(m.group(1), (None,))[0]), text)
+    text = re.sub(r"@(eq-[\w-]+)", lambda m: eq_number(m.group(1)), text)
+    return cell(" ".join(text.split()))
+
+
 def write_glossary(questions: list[dict]) -> None:
     page = WIKI / "reference" / "glossary.qmd"
     # Named objects are articles: one row each, pointing at the article.
@@ -6368,22 +6598,12 @@ def write_glossary(questions: list[dict]) -> None:
             }
         )
 
-    def clean_snippet(text: str) -> str:
-        text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)(\{[^}]*\})?", r"\1", text)
-        text = re.sub(r"\[\^[^\]]+\]", "", text)
-        def eq_number(ident: str | None) -> str:
-            n = EQ_NUMBERS.get(ident or "")
-            return f"equation ({n})" if n else "a displayed equation"
-
-        text = re.sub(r"\\eqref\{([^{}]+)\}", lambda m: eq_number(EQ_LABELS.get(m.group(1), (None,))[0]), text)
-        text = re.sub(r"@(eq-[\w-]+)", lambda m: eq_number(m.group(1)), text)
-        return cell(" ".join(text.split()))
-
     def sort_key(entry: dict) -> str:
         term = re.sub(r"^(the|a|an)\s+", "", entry["term"].lower())
         return re.sub(r"[^a-z0-9 ]", "", term)
 
     seen, rows_by_letter = set(), {}
+    search_heads: dict[str, list[str]] = {}
     for entry in sorted(entries, key=sort_key):
         key = (entry["term"].lower(), entry["page"], entry["anchor"])
         if key in seen:
@@ -6392,11 +6612,20 @@ def write_glossary(questions: list[dict]) -> None:
         first = (sort_key(entry) or "#")[0]
         letter = first.upper() if first.isalpha() else "#"
         target = href(page, entry["page"]) + (f"#{entry['anchor']}" if entry["anchor"] else "")
+        search_target = href(WIKI / "index.qmd", entry["page"])
+        if search_target.endswith(".qmd"):
+            search_target = search_target.removesuffix(".qmd") + ".html"
+        if entry["anchor"]:
+            search_target += f"#{entry['anchor']}"
+        search_heads.setdefault(search_target, []).append(entry["term"])
         term = f"[{cell(entry['term'])}]({target})"
         kind = f"[{entry['kind']}]{{.gtype}}"
         meaning = cell(" ".join(entry["snippet"].split())) if entry.get("keep_links") else clean_snippet(entry["snippet"])
         rows_by_letter.setdefault(letter, []).append(f"| {term} {kind} | {meaning} | {cell(entry['where'])} |")
 
+    (WIKI / "search-glossary-heads.json").write_text(
+        json.dumps(search_heads, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
     letters = sorted(rows_by_letter, key=lambda l: (l == "#", l))
     jump = " · ".join(f"[{'Other' if l == '#' else l}](#letter-{l.lower() if l != '#' else 'other'})" for l in letters)
     n_articles = len(ARTICLES)
@@ -6852,43 +7081,34 @@ Press Enter in the search box at the top to open this page. Each page appears on
   <button type="submit">Search</button>
 </form>
 <div id="site-search-exact" class="search-exact" hidden></div>
-<p id="site-search-note"></p>
+<p id="site-search-note" role="status" aria-live="polite" aria-atomic="true"></p>
 <ol id="site-search-results"></ol>
 <script type="module">
 import {
-  rankDocuments,
   resolveExactMatch,
   resolveDisambiguation,
   resolveComparison,
-  documentsFromIndex,
   expandedTerms,
   tierOf,
 } from "./search-rank.js";
+
+import { searchLoader } from "./search-data.js";
 
 const form = document.getElementById("site-search");
 const input = document.getElementById("site-search-q");
 const exactBox = document.getElementById("site-search-exact");
 const note = document.getElementById("site-search-note");
+note.setAttribute("role", "status");
+note.setAttribute("aria-live", "polite");
+note.setAttribute("aria-atomic", "true");
 const list = document.getElementById("site-search-results");
 const params = new URLSearchParams(location.search);
 const hashParams = new URLSearchParams(location.hash.startsWith("#") ? location.hash.slice(1) : "");
 input.value = params.get("query") || params.get("q") || hashParams.get("q") || "";
 
-let cachedDocs = null;
-let cachedMeta = null;
+const loader = searchLoader(new URL("./", location.href));
 let lastRenderedQuery = "";
-
-async function loadData() {
-  if (cachedDocs) return { docs: cachedDocs, meta: cachedMeta };
-  const [indexRes, aliasRes] = await Promise.all([
-    fetch(new URL("search.json", location.href)),
-    fetch(new URL("search-aliases.json", location.href)).catch(() => null),
-  ]);
-  if (!indexRes.ok) throw new Error("index unavailable");
-  cachedDocs = documentsFromIndex(await indexRes.json());
-  cachedMeta = aliasRes && aliasRes.ok ? await aliasRes.json() : null;
-  return { docs: cachedDocs, meta: cachedMeta };
-}
+let searchRevision = 0;
 
 function kindOf(href) {
   const path = String(href || "").split("#")[0].replace(/^\\//, "");
@@ -6922,17 +7142,19 @@ async function run(query, allowRedirect = false) {
   exactBox.textContent = "";
   const q = query.trim();
   lastRenderedQuery = q;
+  const revision = ++searchRevision;
   if (!q) {
     note.textContent = "Type a word, phrase, question, or abbreviation (such as sd, t test, Bayes theorem, ANOVA, or what is a p value).";
     return;
   }
-  let docs, meta;
+  let docs, meta, found;
   try {
-    ({ docs, meta } = await loadData());
+    ({ docs, meta, hits: found } = await loader.search(q));
   } catch (_err) {
-    note.textContent = "The search index is not available.";
+    if (revision === searchRevision) note.textContent = "The search index is not available.";
     return;
   }
+  if (revision !== searchRevision) return;
   const disambig = resolveDisambiguation(q, meta);
   const comparison = !disambig ? resolveComparison(q, meta, docs) : null;
   const exact = !disambig && !comparison ? resolveExactMatch(q, meta, docs) : null;
@@ -6995,7 +7217,6 @@ async function run(query, allowRedirect = false) {
     exactBox.hidden = false;
   }
 
-  const found = rankDocuments(docs, q, meta);
   const terms = expandedTerms(q);
   const pageWord = found.length === 1 ? "page" : "pages";
   note.textContent = terms.length > 1
@@ -7362,21 +7583,21 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "The on-ramp: what a measurement is, how it is collected, and the first claims made from it.",
             len(fundamental_links),
             fundamental_links[:4],
-            f"[See all]({href(home, fundamentals_page)}){{.library-more}}",
+            f"[See all fundamentals]({href(home, fundamentals_page)}){{.library-more}}",
         ),
         library_card(
             "History",
             "A chronological narrative of probability and statistics, with a timeline of the dated steps.",
             1,
             [("History of statistics", WIKI / "history.qmd")],
-            f"[See all]({href(home, WIKI / 'history.qmd')}){{.library-more}}",
+            f"[See the whole history]({href(home, WIKI / 'history.qmd')}){{.library-more}}",
         ),
         library_card(
             "Probability distributions",
             "Every named distribution, grouped into discrete, continuous, multivariate, and family relationships.",
             len(distribution_links),
             distribution_links[:4],
-            f"[See all]({href(home, distributions_page)}){{.library-more}}",
+            f"[See all distributions]({href(home, distributions_page)}){{.library-more}}",
         ),
     ]
     applications_page = WIKI / "notes" / "applications.qmd"
@@ -7393,12 +7614,12 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "Fields of statistics, and the methods that are used in those fields.",
             len(application_links),
             application_links[:4],
-            f"[See all]({href(home, applications_page)}){{.library-more}}",
+            f"[See all applications]({href(home, applications_page)}){{.library-more}}",
         )
     )
     for part, members in parts.items():
         total = part_totals[part]
-        more = f"[See all]({href(home, WIKI / 'notes' / 'index.qmd')}#{slug(part)}){{.library-more}}"
+        more = f"[See all topics in {part}]({href(home, WIKI / 'notes' / 'index.qmd')}#{slug(part)}){{.library-more}}"
         if total:
             noun = "question" if total == 1 else "questions"
             more += f" · [{total} {noun} →]({href(home, by_topic_path)}#{slug(part)}){{.library-more}}"
@@ -7422,7 +7643,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "The closing guide and the two examination halves.",
             len(final_notes),
             final_links,
-            f"[See all]({href(home, WIKI / 'notes' / 'index.qmd')}#final-preparation){{.library-more}}",
+            f"[See all final-preparation notes]({href(home, WIKI / 'notes' / 'index.qmd')}#final-preparation){{.library-more}}",
         )
     )
     cards.append(
@@ -7435,7 +7656,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
                 ("By topic", by_topic_path),
                 ("Random question", random_path),
             ],
-            f"[See all]({href(home, q_index)}){{.library-more}}",
+            f"[See all questions]({href(home, q_index)}){{.library-more}}",
         )
     )
     reference_links = [
@@ -7451,7 +7672,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "Lookup pages: a glossary, distributions, notation, and formulas.",
             len(reference_links) - 1,
             reference_links[1:],
-            f"[See all]({href(home, reference_links[0][1])}){{.library-more}}",
+            f"[See all reference pages]({href(home, reference_links[0][1])}){{.library-more}}",
         )
     )
     lab_links = [
@@ -7467,7 +7688,7 @@ def write_indexes(notes, chapters, final_notes, questions, by_source, by_topic) 
             "Interactive pages where the population is known, so the error is visible.",
             len(lab_links),
             lab_links,
-            f"[See all]({href(home, WIKI / 'labs' / 'index.qmd')}){{.library-more}}",
+            f"[See all laboratories]({href(home, WIKI / 'labs' / 'index.qmd')}){{.library-more}}",
         )
     )
     library = ":::: {.library}\n" + "\n".join(cards) + "::::\n"
@@ -7493,7 +7714,7 @@ toc: false
   <label class="home-search-label" for="home-search-q">Search</label>
   <input id="home-search-q" class="home-search-input" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Concepts, chapters, questions" role="combobox" aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false">
 </form>
-<p id="home-search-note" class="home-search-note"></p>
+<p id="home-search-note" class="home-search-note" role="status" aria-live="polite" aria-atomic="true"></p>
 <ul id="home-search-results" class="home-search-results" role="listbox" hidden></ul>
 <script type="module" src="home-search.js"></script>
 ```
@@ -8318,15 +8539,28 @@ SIDEBAR_JS = """
 """
 
 
+def katex_macros_json_text() -> str:
+    """The shared shorthand table, sorted, for katex_macros.json."""
+    return json.dumps(katex_macro_definitions(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def katex_macros_literal() -> str:
+    """The same table as a JavaScript object literal for the hover preview."""
+    return json.dumps(katex_macro_definitions(), ensure_ascii=False, sort_keys=True)
+
+
 def write_config(chapters, final_notes, questions) -> None:
     share = WIKI / SHARE_IMAGE
     width, height = png_size(share)
     if (width, height) != (SHARE_WIDTH, SHARE_HEIGHT):
         raise SystemExit(f"{SHARE_IMAGE} must be {SHARE_WIDTH} by {SHARE_HEIGHT}, not {width} by {height}")
 
+    preview_js = PREVIEW_JS.replace("/*__KATEX_MACROS__*/{}", katex_macros_literal(), 1)
+    if "/*__KATEX_MACROS__*/{}" in preview_js:
+        raise SystemExit("The hover preview did not receive the KaTeX macros")
     (WIKI / "_random.html").write_text(
         RANDOM_AND_FILTER_JS
-        + PREVIEW_JS
+        + preview_js
         + FILE_LINK_JS
         + SIDEBAR_JS
         + ASK_JS
@@ -8347,6 +8581,7 @@ project:
   post-render:
     - canonical_redirects.py
     - search_meta.py
+    - tools/search_assets.py
     - share_preview.py
     - sidebar_share.py
   # Render the generated pages only, not the course files copied into sources/.
@@ -8365,6 +8600,7 @@ project:
 {chr(10).join(f"    - webr/{name}" for name in WEBR_FILES)}
     - robots.txt
     - search-rank.js
+    - search-data.js
     - home-search.js
     - search-aliases.json
     # Redirects from heading pages that are no longer made to their chapters.

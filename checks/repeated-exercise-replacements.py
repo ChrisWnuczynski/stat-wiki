@@ -68,8 +68,8 @@ if __name__ == "__main__":
     assert "3/12=0.25" in mle
 
     assert (14 - 10) / sqrt(4) == 2
-    need("normal-distribution", "(14-10)/2=2", "P(X\\le 14)=\\Phi(2)")
-    assert "$P(X<496)=\\Phi(-1)\\approx0.1587$" in prose("normal-distribution")
+    need("normal-distribution", "(14-10)/2=2", "\\mathbb{P}(X\\le 14)=\\Phi(2)")
+    assert "$\\mathbb{P}(X<496)=\\Phi(-1)\\approx0.1587$" in prose("normal-distribution")
 
     assert 3 / sqrt(9) == 1
     assert (5 - 4) / 1 == 1

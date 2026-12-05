@@ -72,7 +72,7 @@ r(\mathbf{p})
 &\quad -p_2 p_3 p_4 p_5+2 p_1 p_2 p_3 p_4 p_5.
 \end{align*}
 
-For a large system the exact polynomial can be out of reach. If $E_j$ is the event that every component in the minimal cut $K_j$ has failed, then $r(\mathbf{p})=1-\Pr(\bigcup_j E_j)$. Inclusion–exclusion expands the union. Truncating after the first term, $\sum_j \Pr(E_j)$, is the rare-event approximation, and it is accurate when every $p_i$ is close to $1$ and the cuts are unlikely.
+For a large system the exact polynomial can be out of reach. If $E_j$ is the event that every component in the minimal cut $K_j$ has failed, then $r(\mathbf{p})=1-\Pr(\bigcup_j E_j)$. Inclusion–exclusion expands the union. The rare-event approximation uses the first-term sum $S_1=\sum_j\Pr(E_j)$, which is always an upper bound on failure probability, so $1-S_1$ is a lower bound on reliability. Its accuracy depends on aggregate overlap, not just on each cut being unlikely. Writing $S_2=\sum_{j<\ell}\Pr(E_j\cap E_\ell)$, the first two Bonferroni bounds give $0\le S_1-\Pr(\bigcup_j E_j)\le S_2$: the omitted pairwise sum bounds the absolute error in both the failure and reliability approximations. A small $S_2$ therefore guarantees small absolute error. Rare individual cuts alone do not: 100 independent components in series, each with reliability $0.99$, have $S_1=1$ but failure probability $1-0.99^{100}\approx0.634$.
 
 ::: {#exm-a-bridge-of-reliable-links .example}
 ## A bridge of reliable links
@@ -150,11 +150,15 @@ If $T$ has density $f$ and survival function $R$, the hazard rate is $h(t)=f(t)/
 
 :::
 
-For small $\varepsilon>0$, $\Pr(T\in[t,t+\varepsilon]\given T>t)\approx \varepsilon\, h(t)$. The hazard is the instantaneous failure rate among components still alive at $t$. An increasing hazard is an ageing component. A decreasing hazard is one that becomes less prone to failure as time passes, which can happen when weak individuals fail early. The hazard determines the survival function:
+At a time $t$ with $R(t)>0$ where $h$ is finite and right-continuous, $\Pr(t<T\le t+\varepsilon\given T>t)=\varepsilon\,h(t)+o(\varepsilon)$ as $\varepsilon\downarrow0$. The hazard is the instantaneous failure rate among components still alive at $t$. An increasing hazard is an ageing component. A decreasing hazard is one that becomes less prone to failure as time passes, which can happen when weak individuals fail early.
+
+For a non-negative lifetime with a density, $R(0)=1$ and $h=-\frac{\dd}{\dd t}\log R$ almost everywhere while $R>0$. Integrating gives, for $t$ with $R(t)>0$,
 
 $$
 R(t)=\exp\Bigl(-\int_0^t h(u)\,\dd u\Bigr).
 $$
+
+If survival first reaches zero at a finite endpoint $\tau$, take the limit as $t\uparrow\tau$: $\int_0^t h(u)\,\dd u=-\log R(t)\to\infty$, so the exponential tends to zero. Then $R(t)=0$ for $t\ge\tau$; $f/R$ is not defined there. For example, a uniform lifetime on $[0,1]$ has $R(t)=1-t$ and $h(t)=1/(1-t)$ for $0\le t<1$, with cumulative hazard $-\log(1-t)\to\infty$ as $t\uparrow1$ and zero survival from $1$ onward.
 
 The exponential distribution with rate $\lambda$ has constant hazard $\lambda$. Assuming an exponential lifetime is assuming that the component does not age. That is the same fact as the [memoryless property](prob-02-random-variables.qmd#thm-memoryless).
 
@@ -172,7 +176,9 @@ The shape $\beta=1$ is the exponential distribution with rate $\lambda$.{{cite:w
 
 :::
 
-The Weibull hazard is $h(t)=\lambda\beta(\lambda t)^{\beta-1}$. It increases when $\beta>1$ and decreases when $\beta<1$. Shape is the ageing parameter. Rate sets the time scale.
+The Weibull hazard is $h(t)=\lambda\beta(\lambda t)^{\beta-1}$ for $t>0$. It increases when $\beta>1$ and decreases when $\beta<1$. Shape is the ageing parameter. Rate sets the time scale.
+
+For shape $\beta=1/2$ and rate $\lambda=1$, $h(t)=1/(2\sqrt t)$ diverges as $t\downarrow0$. Here $\Pr(0<T\le\varepsilon\given T>0)=1-e^{-\sqrt\varepsilon}\sim\sqrt\varepsilon$, so there is no finite linear approximation at $t=0$. The survival identity still holds: the improper integral $\int_0^t(2\sqrt u)^{-1}\,\dd u=\sqrt t$ is finite for every finite $t$.
 
 ![Weibull hazard rates with rate $\lambda=1$. Shape $\beta<1$ gives a falling hazard, as when weak units fail early; $\beta=1$ is the constant exponential hazard; $\beta>1$ gives wear-out. Real equipment often shows all three phases in turn, the bathtub curve.](../figures/prob-weibull-hazards.pdf){#fig-prob-weibull-hazards}
 
@@ -242,7 +248,7 @@ Let $T\ge 0$ have survival function $R$. Show that $\E T=\int_0^{\infty} R(t)\,\
 ::: {#ex-prob-hazard-survival .exercise}
 ## Survival from the hazard
 
-Let $T$ have density $f$, survival function $R$ and hazard $h=f/R$. Show that $R(t)=\exp\bigl(-\int_0^t h(u)\,\dd u\bigr)$ for $t\ge 0$.
+Let $T\ge0$ have density $f$, survival function $R$ and hazard $h=f/R$ where $R>0$. Show that $R(t)=\exp\bigl(-\int_0^t h(u)\,\dd u\bigr)$ for $t\ge0$ with $R(t)>0$, interpreting an integral from a singular lower endpoint as an improper integral. If $R$ first reaches zero at a finite endpoint $\tau$, extend the result by taking $t\uparrow\tau$, and explain why survival stays zero for $t\ge\tau$ without evaluating $f/R$ there.
 
 [Solution](#sol-prob-hazard-survival)
 

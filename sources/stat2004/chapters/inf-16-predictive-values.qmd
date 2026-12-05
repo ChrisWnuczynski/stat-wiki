@@ -54,7 +54,7 @@ $$
 \Pr(\text{reported positive}\mid D^c)=\alpha+u(1-\alpha),
 $$
 
-and the PPV of a reported positive replaces $1-\beta$ and $\alpha$ in the Bayes formula by those two mixtures. The bias $u$ is not sampling noise. Sampling noise is already in $\alpha$ and $\beta$. The bias is a systematic misreporting of the sign. Any $u>0$ moves false results into the reported-positive pile and lowers the PPV.
+and the PPV of a reported positive replaces $1-\beta$ and $\alpha$ in the Bayes formula by those two mixtures. The bias $u$ is not sampling noise. Sampling noise is already in $\alpha$ and $\beta$. The bias is a systematic misreporting of the sign. For $0<p_1<1$ and an originally defined PPV, any $0<u\le 1$ moves the PPV toward the prevalence $p_1$: it decreases when $1-\beta>\alpha$, increases when $1-\beta<\alpha$, and is unchanged when $1-\beta=\alpha$. At $u=1$, everyone reports positive, so the PPV equals $p_1$.
 
 Repeating an independent test changes the odds in the other direction. If $n$ independent tests must all be positive, and each has the same sensitivity and specificity, the likelihood ratio of that joint event is $\{(1-\beta)/\alpha\}^n$. The posterior odds are $R$ times that ratio. Whenever $1-\beta>\alpha$, the ratio exceeds one and the posterior odds tend to infinity with $n$, so the PPV of the joint positive result tends to $1$. One significant result is a single factor $(1-\beta)/\alpha$. A procedure that rarely fails to repeat is a power of that factor. The PPV of an unreplicated result can stay low because $R$ is low. The PPV of a result that survives several independent repetitions does not.
 

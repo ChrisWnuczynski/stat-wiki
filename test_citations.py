@@ -84,6 +84,114 @@ class CitationTests(unittest.TestCase):
         self.assertIn('href="#cite_note-1"', row)
         self.assertIn('id="cite_note-1"', linker.render_references_section())
 
+    def test_adjacent_citation_semicolons_collapse_cleanly(self) -> None:
+        # Basic, tight, and spaced semicolons between adjacent markers collapse.
+        for sep in ("; ", ";", " ; ", ";\n"):
+            with self.subTest(sep=sep):
+                linker = citations.PageCitationLinker(("fisher1922", "student1908"), self.works)
+                out = linker.process_text(f"Claim.{{{{cite:fisher1922}}}}{sep}{{{{cite:student1908}}}}")
+                self.assertNotIn(";", out)
+                self.assertRegex(out, r"Claim\.<sup\b[^>]*>.*?\[1\]</a></sup><sup\b[^>]*>.*?\[2\]</a></sup>$")
+
+        # Locators and order are preserved across two or more adjacent citations, and round-trip.
+        located = citations.PageCitationLinker(("dodge2008", "openintro2019", "gauss1809"), self.works)
+        text = (
+            "The denominator is the untied count.{{cite:dodge2008}} (p. 486); "
+            "{{cite:openintro2019}} (§4.3, “Binomial distribution”) "
+            "Three sources agree{{cite:dodge2008}} (p. 1); {{cite:openintro2019}} (p. 2); {{cite:gauss1809}} (p. 3)."
+        )
+        rendered = located.process_text(text)
+        visible = re.sub(r"<sup\b[^>]*>.*?</sup>", lambda m: re.search(r"\[\d+\]", m.group(0)).group(0), rendered)
+        self.assertEqual(
+            visible,
+            "The denominator is the untied count.[1][2] Three sources agree.[1][2][3]",
+        )
+        self.assertIn('data-locator="p. 486"', rendered)
+        self.assertIn('data-locator="§4.3, “Binomial distribution”"', rendered)
+        self.assertIn('data-locator="p. 3"', rendered)
+        refs = located.render_references_section()
+        self.assertIn("(p. 486)", refs)
+        self.assertIn("(§4.3, “Binomial distribution”)", refs)
+        self.assertIn("(p. 3)", refs)
+        again = citations.PageCitationLinker(("dodge2008", "openintro2019", "gauss1809"), self.works)
+        self.assertEqual(again.process_text(rendered), rendered)
+        self.assertEqual(again.render_references_section(), refs)
+
+        # Legitimate prose semicolons after single or non-adjacent citations stay intact.
+        prose = (
+            "First clause{{cite:welch1947}} (pp. 28–35); "
+            "second clause{{cite:satterthwaite1946}} (pp. 110–114)."
+        )
+        prose_linker = citations.PageCitationLinker(("welch1947", "satterthwaite1946"), self.works)
+        prose_out = prose_linker.process_text(prose)
+        prose_visible = re.sub(
+            r"<sup\b[^>]*>.*?</sup>",
+            lambda m: re.search(r"\[\d+\]", m.group(0)).group(0),
+            prose_out,
+        )
+        self.assertEqual(prose_visible, "First clause;[1] second clause.[2]")
+
+    def test_clean_snippet_strips_citation_superscripts_and_markers(self) -> None:
+        cases = [
+            (
+                '`USAccDeaths` is a monthly count, ending in December 1978.'
+                '<sup id="cite_ref-1" class="cite-ref" data-cite-key="brockwell_davis1991">'
+                '<a href="#cite_note-1" title="Brockwell &amp; Davis (1991)">[1]</a></sup>'
+                '<sup id="cite_ref-2" class="cite-ref" data-cite-key="hyndman_athanasopoulos2021">'
+                '<a href="#cite_note-2" title="Hyndman &amp; Athanasopoulos (2021)">[2]</a></sup> …',
+                "`USAccDeaths` is a monthly count, ending in December 1978.",
+            ),
+            (
+                'Claim<sup class="cite-ref">[1](#cite_note-1)</sup>'
+                '<sup class="cite-ref">[2](#cite_note-2)</sup> with a [term link](variance.qmd){.term}.',
+                "Claim with a term link.",
+            ),
+            (
+                "Training data with $y_i\\in\\{-1,+1\\}$"
+                "{{cite:freund_schapire1997}}{{cite:freund_schapire1995}}{{cite:hastie_esl2009}}.",
+                "Training data with $y_i\\in\\{-1,+1\\}$.",
+            ),
+            (
+                "A result {{cite:gauss1809}} (p. 12); {{cite:fisher1922}} ([§2](https://example.com), pp. 309–316).",
+                "A result.",
+            ),
+            (
+                "Built to estimate the bias {{cite:dodge2008}} (pp. 271–272) and the standard error {{cite:efron1979}} (§5, pp.",
+                "Built to estimate the bias and the standard error …",
+            ),
+            (
+                "The $1$-nearest-neighbour rule predicts the label of the closest training point."
+                "{{cite:cover_hart1967}} (pp. 21–22, nearest-neighbour rule).",
+                "The $1$-nearest-neighbour rule predicts the label of the closest training point.",
+            ),
+            (
+                "The negative predictive value is the probability the condition is absent given a negative test,"
+                "{{cite:lindholm2022_ml}} (§4.5, p. 87, Tbl. 4.1){{cite:openintro2019}} (§3.2.7, Bayes' theorem) …",
+                "The negative predictive value is the probability the condition is absent given a negative test …",
+            ),
+            (
+                "Suppose $f$ is zero outside $[a,b]$[^note] and $|x|$ is bounded.",
+                "Suppose $f$ is zero outside $[a,b]$ and $\\|x\\|$ is bounded.",
+            ),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(build_wiki.clean_snippet(raw), expected)
+
+    def test_built_glossary_snippets_contain_no_citation_superscripts(self) -> None:
+        glossary = ROOT / "reference" / "glossary.qmd"
+        if not glossary.is_file():
+            self.skipTest("Generated glossary is not built yet")
+        text = glossary.read_text(encoding="utf-8")
+        self.assertNotIn('class="cite-ref"', text)
+        self.assertNotIn("{{cite:", text)
+        for line in text.splitlines():
+            if not line.startswith("| ["):
+                continue
+            meaning = re.split(r"(?<!\\)\|", line)[2].strip()
+            self.assertIsNone(re.search(r"\[\d+\]", meaning), line)
+            self.assertIsNone(re.search(r"\((?:§|Ch\.|Thm\.|pp?\.|Glossary)\b", meaning), line)
+
     def test_bibliography_schema_and_provenance(self) -> None:
         errors = verify_citations.validate_schema(self.bib)
         self.assertEqual(errors, [])

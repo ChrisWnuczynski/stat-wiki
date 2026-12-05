@@ -293,7 +293,7 @@ All tests above assume a family of distributions up to a few parameters. A nonpa
 ::: {#def-sign-test .definition}
 ## Sign test
 
-For independent pairs $(X_i,Y_i)$, $i=1,\ldots,n$, let $N$ be the number of pairs with $Y_i>X_i$, ties discarded. If $H_0:\Pr(Y_i>X_i)=1/2$ holds, $N\sim\Bin(n,1/2)$, and $H_0$ is tested with the binomial test.{{cite:arbuthnot1710}}{{cite:dixon_mood1946}}{{cite:lehmann_romano2005}}
+For independent pairs $(X_i,Y_i)$, $i=1,\ldots,n$, let $M$ be the number of untied pairs and $N$ the number with $Y_i>X_i$. Under $H_0$, each pair that can be untied has equal chances of a positive and a negative sign conditional on being untied: $\Pr(Y_i>X_i\mid Y_i\ne X_i)=1/2$ for every $i$ with $\Pr(Y_i\ne X_i)>0$. Conditional on $M=m$, the null distribution is $N\mid(M=m)\sim\Bin(m,1/2)$, so apply the binomial test to the $m$ untied pairs.{{cite:arbuthnot1710}}{{cite:dixon_mood1946}}{{cite:lehmann_romano2005}} If $m=0$, the signs carry no evidence.
 
 :::
 
@@ -304,7 +304,7 @@ Two examiners each mark the same 12 exams.
 | Examiner 1 | 3.5 | 5 | 8 | 6 | 7 | 6 | 5 | 7 | 5.5 | 6.5 | 7 | 8 |
 | Examiner 2 | 4 | 4.5 | 9 | 6.5 | 6.5 | 5.5 | 5.5 | 8 | 6.5 | 6 | 8 | 9 |
 
-Examiner 2 gives the higher mark on $N=8$ of the 12 exams, with no ties. Against the two-sided alternative that one examiner is stricter, the $p$-value is $2\Pr(N\ge8)=2\times0.194=0.39$, so there is no evidence of a difference. The test needs no normal model for the marks, only independent exams. The price is power: it uses only the signs of the differences, not their sizes.
+Examiner 2 gives the higher mark on $N=8$ of the 12 exams, with no ties. Against the two-sided alternative that one examiner is stricter, the $p$-value is $2\Pr(N\ge8)=2\times0.194=0.39$, so there is no evidence of a difference. The test needs no normal model for the marks; it assumes independent exams and, under the null, equally likely positive and negative differences for each exam conditional on no tie. The price is power: it uses only the signs of the differences, not their sizes.
 
 ## Tests and intervals
 
