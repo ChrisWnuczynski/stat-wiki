@@ -2578,6 +2578,101 @@ def _alpha_label(idx: int) -> str:
     return out
 
 
+_SUP_MAP = str.maketrans("0123456789+-=()in", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿ")
+_SUB_MAP = str.maketrans("0123456789+-=()aeijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ")
+_ATTR_COMMANDS = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ",
+    "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η",
+    "theta": "θ", "vartheta": "θ", "iota": "ι", "kappa": "κ",
+    "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ",
+    "pi": "π", "varpi": "π", "rho": "ρ", "varrho": "ρ",
+    "sigma": "σ", "varsigma": "σ", "tau": "τ", "upsilon": "υ",
+    "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Sigma": "Σ", "Phi": "Φ", "Gamma": "Γ", "Delta": "Δ",
+    "Theta": "Θ", "Lambda": "Λ", "Pi": "Π", "Psi": "Ψ", "Omega": "Ω",
+    "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠",
+    "approx": "≈", "sim": "~", "equiv": "≡", "in": "∈", "notin": "∉",
+    "subset": "⊂", "subseteq": "⊆", "times": "×", "cdot": "·",
+    "pm": "±", "mp": "∓", "infty": "∞", "to": "→", "rightarrow": "→",
+    "leftarrow": "←", "mapsto": "↦", "ell": "ℓ", "partial": "∂",
+    "nabla": "∇", "top": "ᵀ", "mid": "|", "Pr": "Pr", "E": "E",
+    "Var": "Var", "Cov": "Cov", "log": "log", "exp": "exp",
+    "min": "min", "max": "max", "sup": "sup", "inf": "inf",
+    "qquad": " ", "quad": " ",
+}
+
+
+def _tex_expr_to_plain(expr: str) -> str:
+    s = expr.strip()
+    s = s.replace(r"\{", "{").replace(r"\}", "}")
+    s = re.sub(
+        r"\\(?:mathbb|mathrm|mathbf|boldsymbol|mathcal|mathsf|text|operatorname)\s*\{([^{}]*)\}",
+        r"\1",
+        s,
+    )
+    s = re.sub(
+        r"\\(?:mathbb|mathrm|mathbf|boldsymbol|mathcal|mathsf|operatorname)\s+([A-Za-z])",
+        r"\1",
+        s,
+    )
+    s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", r"√(\1)", s)
+    s = re.sub(r"\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"\1/\2", s)
+    s = re.sub(r"\\[,;:!]", "", s)
+    # Replace accent names temporarily so \alpha -> α happens before accent attachment.
+    s = re.sub(r"\\(bar|widehat|hat|tilde)(?![A-Za-z])", lambda m: "\ue001" + m.group(1) + "\ue001", s)
+    s = re.sub(r"\\([A-Za-z]+)", lambda m: _ATTR_COMMANDS.get(m.group(1), m.group(1)), s)
+    s = re.sub(
+        r"\ue001(bar|widehat|hat|tilde)\ue001\s*\{?([A-Za-zα-ωΑ-Ω])\}?",
+        lambda m: m.group(2) + ("\u0302" if "hat" in m.group(1) else ("\u0303" if m.group(1) == "tilde" else "\u0304")),
+        s,
+    )
+    s = re.sub(
+        r"\^\s*\{([^{}]+)\}",
+        lambda m: (
+            m.group(1).translate(_SUP_MAP)
+            if set(m.group(1)) <= set("0123456789+-=()in")
+            else ("ᵀ" if m.group(1).strip() in ("T", "ᵀ") else f"^({m.group(1)})")
+        ),
+        s,
+    )
+    s = re.sub(
+        r"\^\s*([A-Za-z0-9ᵀ])",
+        lambda m: (
+            m.group(1).translate(_SUP_MAP)
+            if m.group(1) in "0123456789in"
+            else ("ᵀ" if m.group(1) == "ᵀ" else f"^{m.group(1)}")
+        ),
+        s,
+    )
+    s = re.sub(
+        r"_\s*\{([^{}]+)\}",
+        lambda m: (
+            m.group(1).translate(_SUB_MAP)
+            if set(m.group(1)) <= set("0123456789+-=()aeijklmnoprstuvx")
+            else f"_{m.group(1)}"
+        ),
+        s,
+    )
+    s = re.sub(
+        r"_\s*([A-Za-z0-9])",
+        lambda m: m.group(1).translate(_SUB_MAP) if m.group(1) in "0123456789aeijklmnoprstuvx" else f"_{m.group(1)}",
+        s,
+    )
+    s = s.replace("{", "").replace("}", "")
+    return " ".join(s.split())
+
+
+def plain_attr_text(text: str) -> str:
+    """Turn ``$...$`` maths into readable plain text for HTML/Markdown attributes."""
+    text = re.sub(
+        r"\$\$([^$]+)\$\$|\$([^$]+)\$",
+        lambda m: _tex_expr_to_plain(m.group(1) or m.group(2)),
+        text,
+    )
+    text = text.replace(r"\'", "'").replace("--", "–")
+    return " ".join(text.split())
+
+
 class PageCitationLinker:
     """Stateful per-page linker that numbers inline citations [1], [2], ... in order of first appearance."""
 
@@ -2605,7 +2700,7 @@ class PageCitationLinker:
         if key not in self.page_keys:
             self.page_keys.append(key)
         tip = html.escape(work_tooltip(self.works[key]), quote=True)
-        loc_attr = f' data-locator="{html.escape(locator, quote=True)}"' if locator else ""
+        loc_attr = f' data-locator="{html.escape(plain_attr_text(locator), quote=True)}"' if locator else ""
         return (
             f'<sup id="{ref_id}" class="cite-ref" data-cite-key="{key}"{loc_attr}>'
             f'<a href="#cite_note-{num}" title="{tip}">[{num}]</a></sup>'

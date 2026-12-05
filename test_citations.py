@@ -27,13 +27,14 @@ ROOT = Path(__file__).resolve().parent
 
 
 def _note_contains_locator(refs: str, locator: str) -> bool:
-    """The note shows the locator, with ``$...$`` replaced by its maths."""
-    plain = re.sub(
-        r"\$\$([^$]+)\$\$|\$([^$]+)\$",
-        lambda match: (match.group(1) or match.group(2)).strip(),
-        locator,
+    """The note shows the locator, comparing plain-rendered maths against data-locator."""
+    plain = citations.plain_attr_text(locator)
+    rendered = re.sub(
+        r'<span class="math (?:inline|display)">(.*?)</span>',
+        lambda m: citations.plain_attr_text("$" + html.unescape(m.group(1)) + "$"),
+        refs,
     )
-    visible = html.unescape(re.sub(r"<[^>]+>", "", refs))
+    visible = citations.plain_attr_text(html.unescape(re.sub(r"<[^>]+>", "", rendered)))
     return plain in visible
 
 BANNED_VISIBLE = re.compile(
@@ -880,15 +881,31 @@ class InlineCitationTests(unittest.TestCase):
 
     def test_locator_maths_are_typeset_and_a_bare_note_has_one_space(self) -> None:
         located = citations.PageCitationLinker(("lehmann_casella1998",), self.works)
-        located.process_text("The bias is of order {{cite:lehmann_casella1998}} ($n$).")
+        out = located.process_text("The bias is of order {{cite:lehmann_casella1998}} (pooled estimate of $\\sigma^2$).")
+        self.assertIn('data-locator="pooled estimate of σ²"', out)
+        self.assertNotIn("$", out)
         section = located.render_references_section()
-        self.assertIn('<span class="math inline">n</span>', section)
-        self.assertNotIn("$n$", section)
+        self.assertIn('<span class="math inline">\\sigma^2</span>', section)
+        self.assertNotIn("$\\sigma^2$", section)
         bare = citations.PageCitationLinker(("lehmann_casella1998",), self.works)
         bare.process_text("The claim.{{cite:lehmann_casella1998}}")
         note = bare.render_references_section()
         self.assertNotIn("</span>  ", note)
         self.assertRegex(note, r'</span> Lehmann')
+        articles = ROOT / "articles"
+        if articles.is_dir():
+            for folder in ("articles", "notes", "questions"):
+                for path in sorted((ROOT / folder).glob("*.qmd")):
+                    text = path.read_text(encoding="utf-8")
+                    for m in re.finditer(r'data-locator="([^"]*)"', text):
+                        val = html.unescape(m.group(1))
+                        self.assertNotIn("$", val, f"{path}: {val}")
+                        self.assertNotIn("\\", val, f"{path}: {val}")
+            for path in sorted((ROOT / "questions").glob("*.qmd")):
+                text = path.read_text(encoding="utf-8")
+                for m in re.finditer(r'\[[^\]]+\]\([^)\s]+\s+"([^"]*)"\)\{\.qnav\}', text):
+                    self.assertNotIn("$", m.group(1), f"{path}: {m.group(1)}")
+                    self.assertNotIn("\\", m.group(1), f"{path}: {m.group(1)}")
 
     def test_explicit_marker_follows_punctuation_and_unknown_key_fails(self) -> None:
         linker = citations.PageCitationLinker(("student1908",), self.works)

@@ -4017,6 +4017,8 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
         add_page(note["path"], note["title"], "Final preparation", "final", blocks)
 
     # Questions. Previous and next walk the other questions on the same topic.
+    from citations import plain_attr_text
+
     for q in questions:
         group = q["group"]
         notes_href = href(q["path"], q["notes_path"]) if q.get("notes_path") else None
@@ -4029,7 +4031,7 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
         total = len(seq)
 
         def pos_link(other: dict, label: str) -> str:
-            title = cell(other["title"]).replace('"', "'")
+            title = cell(plain_attr_text(other["title"])).replace('"', "'")
             return f'[{label}]({href(q["path"], other["path"])} "{title}"){{.qnav}}'
 
         nav = [f'<span class="qpos">{index + 1} of {total}</span>']
