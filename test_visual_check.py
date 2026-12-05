@@ -453,17 +453,61 @@ class BaselineComparisonTests(unittest.TestCase):
             finding_key("captions", "articles/y.html", "( )"),
         )
 
-    def test_finding_key_normalises_layout_measurements_but_not_step_labels(self):
-        from tools.visual_check import finding_key
-        base = "sidebar history at 1363, BFCache=False: Forward to second Sampling bias: body history "
+    def test_finding_key_buckets_layout_measurements_and_preserves_identities(self):
+        from tools.visual_check import finding_key, load_baseline, BASELINE_PATH
+
+        # 1. Small vs large overflow/escape/width regressions produce different keys.
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 200px"),
+        )
         self.assertEqual(
-            finding_key("layout", "", base + "0 -> 105"),
-            finding_key("layout", "", base + "0 -> 97"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.5px"),
         )
         self.assertNotEqual(
-            finding_key("layout", "", base + "0 -> 105"),
-            finding_key("layout", "", "sidebar history at 1363, BFCache=False: "
-                                     "Forward to first Explorer: body history 320 -> 324"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 2px"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 200px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: body column is 490px"),
+            finding_key("layout", "", "beta-distribution at 1024: body column is 200px"),
+        )
+
+        # 2. Different viewport widths produce different keys.
+        self.assertNotEqual(
+            finding_key("layout", "", "beta-distribution at 1024: table escapes the infobox by 2.1px"),
+            finding_key("layout", "", "beta-distribution at 390: table escapes the infobox by 2.1px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "index.html (1024px light): horizontal overflow of 20px"),
+            finding_key("layout", "", "index.html (390px light): horizontal overflow of 20px"),
+        )
+        self.assertNotEqual(
+            finding_key("layout", "", "sidebar history at 1363, BFCache=False: Forward to first Explorer: body history 320 -> 324"),
+            finding_key("layout", "", "sidebar history at 1024, BFCache=False: Forward to first Explorer: body history 320 -> 324"),
+        )
+
+        # 3. Seeded STA-1595 scroll-race baseline entries match re-runs of the same race,
+        # while distinct steps, opposite directions, or much larger jumps do not match.
+        seeded = load_baseline(BASELINE_PATH)
+        seeded_layout_keys = {
+            finding_key(entry["check"], entry["page"], entry["detail"])
+            for entry in seeded
+            if entry["check"] == "layout"
+        }
+        self.assertEqual(len(seeded_layout_keys), 2)
+
+        explorer_prefix = "sidebar history at 1363, BFCache=False: Forward to first Explorer: body history "
+        sampling_prefix = "sidebar history at 1363, BFCache=False: Forward to second Sampling bias: body history "
+        self.assertIn(finding_key("layout", "", explorer_prefix + "318 -> 323"), seeded_layout_keys)
+        self.assertIn(finding_key("layout", "", sampling_prefix + "0 -> 97"), seeded_layout_keys)
+        self.assertIn(finding_key("layout", "", sampling_prefix + "0 -> 64"), seeded_layout_keys)
+        self.assertNotIn(finding_key("layout", "", explorer_prefix + "320 -> 520"), seeded_layout_keys)
+        self.assertNotIn(finding_key("layout", "", sampling_prefix + "105 -> 0"), seeded_layout_keys)
+        self.assertNotEqual(
+            finding_key("layout", "", sampling_prefix + "0 -> 105"),
+            finding_key("layout", "", explorer_prefix + "320 -> 324"),
         )
 
     def test_classify_splits_new_known_and_stale(self):

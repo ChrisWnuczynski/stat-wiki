@@ -938,17 +938,61 @@ def collect_findings(
     return findings
 
 
+_SCROLL_PAIR_RE = re.compile(r"(?<![\w.-])(-?\d+(?:\.\d+)?)\s*->\s*(-?\d+(?:\.\d+)?)(?![\w.-])")
+_MEASURED_PX_RE = re.compile(r"(?<!\()(?<![\w.-])(-?\d+(?:\.\d+)?)px(?!\s+(?:light|dark)\))")
+
+
+def _bucket_signed_px(value: float, *, include_plus: bool = False) -> str:
+    """Bucket a pixel measurement by sign and magnitude, anchored at the 2px tolerance."""
+    if value < 0:
+        sign = "-"
+    elif include_plus and value > 0:
+        sign = "+"
+    else:
+        sign = ""
+    mag = abs(value)
+    if mag <= 2:
+        band = "<=2px"
+    elif mag <= 10:
+        band = "2..10px"
+    elif mag <= 40:
+        band = "10..40px"
+    elif mag <= 160:
+        band = "40..160px"
+    elif mag <= 400:
+        band = "160..400px"
+    elif mag <= 1000:
+        band = "400..1000px"
+    else:
+        band = ">1000px"
+    return f"{sign}{band}"
+
+
+def _normalise_layout_detail(signature: str) -> str:
+    """Bucket measured pixel offsets and scroll deltas while keeping identity numbers."""
+    signature = _SCROLL_PAIR_RE.sub(
+        lambda m: f"delta({_bucket_signed_px(float(m.group(2)) - float(m.group(1)), include_plus=True)})",
+        signature,
+    )
+    signature = _MEASURED_PX_RE.sub(
+        lambda m: _bucket_signed_px(float(m.group(1))),
+        signature,
+    )
+    return signature
+
+
 def finding_key(check: str, page: str, detail: str) -> tuple[str, str, str]:
     """Stable identity of a finding for baseline comparison.
 
-    Whitespace is collapsed. Layout details embed measured pixel offsets,
-    which jitter between runs inside the checker's own tolerance, so digits
-    are normalised there; the check name, page and step label carry the
-    identity. Other checks compare their detail verbatim.
+    Whitespace is collapsed. For layout details, identity numbers (such as
+    viewport widths in `at N` or `(Npx light|dark)`) are kept verbatim, while
+    measured pixel offsets and `A -> B` scroll deltas are bucketed by sign and
+    order of magnitude anchored at the checker's 2px tolerance. Other checks
+    compare their detail verbatim.
     """
     signature = " ".join(str(detail).split())
     if check == "layout":
-        signature = re.sub(r"\d+(?:\.\d+)?", "#", signature)
+        signature = _normalise_layout_detail(signature)
     return (check, page, signature)
 
 
