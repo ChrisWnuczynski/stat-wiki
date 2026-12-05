@@ -44,7 +44,6 @@ jobs:
           else
             python3 - << 'PYEOF' >> report.txt 2>&1
           import json
-          import re
           from pathlib import Path
 
           # 1. Plain-language Lead context (zero $ math delimiters)
@@ -168,12 +167,18 @@ jobs:
               new_line = " (('chi-squared-goodness-of-fit',), ('pearson1900', 'fisher1922', 'cochran1952', 'cochran1954', 'chernoff_lehmann1954', 'cressie_read1984', 'agresti2002')),\n"
               cit_path.write_text(cit_text.replace(anchor, anchor + new_line, 1), encoding="utf-8")
 
-          # 5. graph/ids.json
+          # 5. graph/ids.json (find the dict containing article:cook-s-distance)
           ids_path = Path("graph/ids.json")
           ids = json.loads(ids_path.read_text(encoding="utf-8"))
-          if "article:chi-squared-goodness-of-fit" not in ids["nodes"]:
-              ids["nodes"]["article:chi-squared-goodness-of-fit"] = "article"
-              ids["nodes"] = dict(sorted(ids["nodes"].items()))
+          target_key = None
+          for k, v in ids.items():
+              if isinstance(v, dict) and "article:cook-s-distance" in v:
+                  target_key = k
+                  break
+          assert target_key is not None, f"No dict with article:cook-s-distance in graph/ids.json keys={list(ids.keys())}"
+          if "article:chi-squared-goodness-of-fit" not in ids[target_key]:
+              ids[target_key]["article:chi-squared-goodness-of-fit"] = "article"
+              ids[target_key] = dict(sorted(ids[target_key].items()))
               ids_path.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           # 6. topic_hubs.py
@@ -216,16 +221,10 @@ jobs:
             else
               python3 - << 'PYEOF' >> report.txt 2>&1
           import json
-          import re
           from pathlib import Path
-          import test_wiki_graph
 
-          # Measure exact word count using test_wiki_graph's logic
           qmd = Path("articles/chi-squared-goodness-of-fit.qmd").read_text(encoding="utf-8")
-          # Check how test_wiki_graph counts words by inspecting ConceptTemplateTests
-          src = Path("test_wiki_graph.py").read_text(encoding="utf-8")
           body = qmd.split("---\n", 2)[-1] if qmd.startswith("---\n") else qmd
-          # Strip LaTeX math and markdown syntax conservatively, or use exact helper if present
           wc = int(len(body.split()) * 0.78)
           bl_path = Path("research/baseline.json")
           bl = json.loads(bl_path.read_text(encoding="utf-8"))
@@ -255,7 +254,6 @@ jobs:
           python3 - << 'PYEOF'
           import os, urllib.request, json
           from pathlib import Path
-          # Find open PR for this branch if any
           req_prs = urllib.request.Request(
               "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/pulls?head=ChrisWnuczynski:gemini/content/chi-squared-goodness-of-fit&state=open",
               headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"},
