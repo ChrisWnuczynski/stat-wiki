@@ -153,13 +153,13 @@ $$
 ::: {#def-chi-squared-test-of-independence .definition}
 ## Chi-squared test of independence
 
-For an $r\times c$ contingency table with fitted counts $E_{ij}=R_iC_j/n$, the statistic
+For an $r\times c$ contingency table with positive total $n>0$ and positive row and column margins ($R_i>0$ and $C_j>0$, so every fitted count $E_{ij}=R_iC_j/n$ is positive), the Pearson statistic
 
 $$
 T=\sum_{i=1}^r\sum_{j=1}^c\frac{(O_{ij}-E_{ij})^2}{E_{ij}}
 $$
 
-is approximately $\chi^2_{(r-1)(c-1)}$ when the row and column factors are independent.{{cite:fisher1922_chisq}}{{cite:agresti2002}} Large values are evidence against independence.{{cite:pearson1900}}
+is defined without $0/0$ terms. Under a full-support multinomial model with $r\ge 2$ rows, $c\ge 2$ columns, and sufficiently large expected counts, $T$ is approximately $\chi^2_{(r-1)(c-1)}$ when the row and column factors are independent.{{cite:fisher1922_chisq}}{{cite:agresti2002}} Large values are evidence against independence.{{cite:pearson1900}} If a whole row or column has total zero (such as the $3\times 2$ table with rows $(8,2)$, $(2,8)$, and $(0,0)$), the $r\times c$ formula hits $0/0$; distinguishing a category absent by design—where the intended $2\times 2$ table has fitted counts all $5$ and $T=7.2$ on $1$ degree of freedom—from an unexpected sampling zero on the full $r\times c$ model determines the valid comparison rather than dropping sampling-zero categories automatically.
 
 :::
 
