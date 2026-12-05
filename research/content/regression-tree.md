@@ -25,7 +25,7 @@ For the chosen tree, a predictor value 2.2 receives prediction 1.5 and a value 1
 **Your turn.** At the middle cut, compute the gain directly from the child sizes and means.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-There are two cases in each child, so the gain is (2×2/4)(8.5−1.5)²=49.
+There are two cases in each child, so the gain is $(2\times 2/4)(8.5-1.5)^2=49$.
 :::
 
 ## Statistical use — Control complexity and assess the full fitting rule
