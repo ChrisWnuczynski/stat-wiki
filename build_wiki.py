@@ -3979,9 +3979,13 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
     citations.attach_page_references(pages, article_by_path)
     attach_navboxes_and_cite_footers(pages, article_by_path)
 
+    import section_depth
+
     for page in pages:
         meta_lines = "".join(f"{k}: {v}\n" for k, v in page["meta"].items())
         body = "".join(text for _, _, text in page["blocks"]).strip()
+        if page["kind"] == "article":
+            body = section_depth.apply_section_depth_tags(body, page["path"].stem)
         page["path"].parent.mkdir(parents=True, exist_ok=True)
         page["path"].write_text(f"---\ntitle: {yaml_quote(page['title'])}\n{meta_lines}---\n\n{body}\n", encoding="utf-8")
         if page["kind"] in {"chapter", "final"}:
