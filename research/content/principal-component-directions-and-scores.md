@@ -2,6 +2,28 @@
 Principal-component directions are the orthogonal axes of greatest sample variance, and the scores are the coordinates of the centred observations on those axes.{{cite:hastie_esl2009}} (Ch. 14, §14.5.1, p. 535, Eqs. 14.51–14.52)
 
 ## Motivating example
+When two correlated measurements vary more strongly along a diagonal axis than along either raw coordinate, rotating onto that axis captures most of the scatter with a single coordinate. Projection onto orthogonal directions summarises each centred observation by its scores along those axes.
+
+## Intuition — A line that keeps the most spread
+After the sample mean is subtracted, the cloud has a sample covariance $S$. A unit vector $a$ produces the projected values $a^\top(x_i-\bar x)$. The direction that makes those projected values as variable as possible is the first principal-component direction, and the projected values are the scores. The next direction is chosen orthogonal to the first, so it records spread that the first axis did not already capture. Flipping the sign of $a$ flips every score and leaves the line unchanged.{{cite:hastie_esl2009}} (Ch. 14, §14.5.1, p. 535, Eqs. 14.51–14.52)
+
+## Definition — Eigenvectors and projected coordinates
+Let the centred data matrix have singular-value decomposition $X=UDV^\top$, with the columns of $V$ orthonormal. The first $q$ principal-component directions are the first $q$ columns of $V$, and the scores of a centred point $x_i-\bar x$ are
+
+$$
+\hat\lambda_i=V_q^\top(x_i-\bar x).
+$$
+
+{{cite:hastie_esl2009}} (Ch. 14, §14.5.1, p. 535, Eqs. 14.51–14.52) For $n\ge 2$ observations, the same directions are the unit eigenvectors of the sample covariance $S=X^\top X/(n-1)$, because that matrix is a positive multiple of $X^\top X$ and $X^\top X=VD^2V^\top$. The $j$th eigenvalue is the sample variance of the $j$th score.
+
+## Properties — The score is the nearest coordinate
+::: {.callout-note collapse="true" title="Proof"}
+::: {.proof}
+Fix a unit vector $a$. For a centred point $x$, the squared distance from $x$ to $c\,a$ is $\|x\|^2-2c\,a^\top x+c^2$. The quadratic in $c$ is minimised at $c=a^\top x$, and the minimal squared distance is $\|x\|^2-(a^\top x)^2$. The number $a^\top x$ is the score of $x$ on the line through $a$. Summing over the sample, $\sum_i(a^\top x_i)^2=(n-1)\,a^\top S a$ when $S$ uses the divisor $n-1$. Maximising the sum of squared scores among unit vectors is the same problem as maximising $a^\top S a$.
+:::
+:::
+
+## Worked example — A $2\times 2$ covariance
 The covariance
 
 $$
@@ -14,33 +36,12 @@ $$
 a_1^\top(2,0)=\sqrt{2},\qquad a_2^\top(2,0)=\sqrt{2}.
 $$
 
-The first component carries $3/(3+1)=3/4$ of the total sample variance. Its rank-one reconstruction is $\sqrt{2}\,a_1=(1,1)$, and the residual $(2,0)-(1,1)=(1,-1)$ has squared length $2$.
+The first component carries $3/(3+1)=3/4$ of the total sample variance, leaving $1/4$ on the second. Its rank-one reconstruction is $\sqrt{2}\,a_1=(1,1)$, and the residual $(2,0)-(1,1)=(1,-1)$ has squared length $2$.
 
-## Intuition — A line that keeps the most spread
-After the sample mean is subtracted, the cloud has a sample covariance $S$. A unit vector $a$ produces the projected values $a^\top(x_i-\bar x)$. The direction that makes those projected values as variable as possible is the first principal-component direction, and the projected values are the scores. The next direction is chosen orthogonal to the first, so it records spread that the first axis did not already capture. Flipping the sign of $a$ flips every score and leaves the line unchanged.{{cite:hastie_esl2009}} (Ch. 14, §14.5.1, p. 535, Eqs. 14.51–14.52)
-
-## Definition — Eigenvectors and projected coordinates
-Let the centred data matrix have singular-value decomposition $X=UDV^\top$, with the columns of $V$ orthonormal. The first $q$ principal-component directions are the first $q$ columns of $V$, and the scores of a centred point $x_i-\bar x$ are
-
-$$
-\hat\lambda_i=V_q^\top(x_i-\bar x).
-$$
-
-{{cite:hastie_esl2009}} (Ch. 14, §14.5.1, p. 535, Eqs. 14.51–14.52) The same directions are the unit eigenvectors of the sample covariance, because that matrix is a positive multiple of $X^\top X$ and $X^\top X=VD^2V^\top$. The $j$th eigenvalue is the sample variance of the $j$th score.
-
-## Properties — The score is the nearest coordinate
-::: {.callout-note collapse="true" title="Proof"}
-::: {.proof}
-Fix a unit vector $a$. For a centred point $x$, the squared distance from $x$ to $c\,a$ is $\|x\|^2-2c\,a^\top x+c^2$. The quadratic in $c$ is minimised at $c=a^\top x$, and the minimal squared distance is $\|x\|^2-(a^\top x)^2$. The number $a^\top x$ is the score of $x$ on the line through $a$. Summing over the sample, $\sum_i(a^\top x_i)^2=(n-1)\,a^\top S a$ when $S$ uses the divisor $n-1$. Maximising the sum of squared scores among unit vectors is the same problem as maximising $a^\top S a$.
-:::
-:::
-
-## Worked example — A $2\times 2$ covariance
-
-**Your turn.** Using the same directions, give the two scores of the centred point $(0,2)$.
+**Your turn.** Using the same directions, give the two scores of the centred point $(1,4)$.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-$a_1^\top(0,2)=\sqrt{2}$ and $a_2^\top(0,2)=-\sqrt{2}$. The second score changed sign because $a_2$ points opposite the second coordinate. The squared scores are both $2$, as they were for $(2,0)$.
+$a_1^\top(1,4)=5/\sqrt{2}$ and $a_2^\top(1,4)=-3/\sqrt{2}$. Their squared values are $25/2$ and $9/2$, summing to $17=1^2+4^2$, the squared length of $(1,4)$.
 :::
 
 ## Connections — Singular vectors and a regression line

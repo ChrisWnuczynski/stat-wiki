@@ -80,7 +80,7 @@ A type I error rejects $H_0$ when $H_0$ is true.{{cite:siegrist2022_testing}} (Â
 
 | | $H_0$ true | $H_1$ true |
 |---|---|---|
-| Accept $H_0$ | correct | type II error |
+| Do not reject $H_0$ | correct | type II error |
 | Reject $H_0$ | type I error | correct |
 
 The two errors compete. Enlarging the critical region raises the power and also raises the type I error. Shrinking it does the reverse. The two hypotheses are not treated alike: a false rejection of $H_0$ is regarded as the more serious error.

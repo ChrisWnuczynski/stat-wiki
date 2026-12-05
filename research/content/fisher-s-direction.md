@@ -4,7 +4,7 @@ Two populations differ in several measurements, some noisy and some precise. Pro
 
 ## Statement
 
-Let $S$ be positive definite and $d=\mu_1-\mu_2$. For nonzero $a$, define
+Let $S$ be the positive-definite pooled within-group covariance matrix and $d=\mu_1-\mu_2$. For nonzero $a$, define
 $$J(a)=\frac{(a^Td)^2}{2a^TSa}.$$
 If $d\ne0$, its maximum is $d^TS^{-1}d/2$, attained exactly by nonzero multiples of $S^{-1}d$. The factor $1/2$ corresponds to adding the squared deviations of the two projected means from their midpoint. Changing that convention multiplies all criterion values by a constant without changing the maximizing direction.{{cite:witten_tibshirani2011_fisher}} (§2.1)
 
@@ -14,7 +14,7 @@ Set $u=S^{1/2}a$ and $v=S^{-1/2}d$. The Cauchy–Schwarz inequality gives $(a^Td
 
 ## Intuition — Whitening before measuring the gap
 
-The transformation $S^{-1/2}$ makes within-group covariance the identity. In those coordinates the best projection points along the transformed mean difference. Returning to the measurement coordinates gives the inverse-covariance weighting. This explains why correlated measurements should not simply count the same shared information twice.{{cite:deisenroth_faisal_ong2020}} (§3.2, pp.73–74; §3.3, p.75)
+The transformation $S^{-1/2}$ makes the pooled within-group covariance $S$ itself equal to the identity matrix $I$ (individual group covariances need not become $I$ separately: for equally weighted groups with covariances $\operatorname{diag}(1,3)$ and $\operatorname{diag}(3,1)$, the pooled covariance is $S=2I$ and the transformed group covariances are $\operatorname{diag}(1/2,3/2)$ and $\operatorname{diag}(3/2,1/2)$, whose average is $I$). In those coordinates the best projection points along the transformed mean difference. Returning to the measurement coordinates gives the inverse-covariance weighting. This explains why correlated measurements should not simply count the same shared information twice.{{cite:deisenroth_faisal_ong2020}} (§3.2, pp.73–74; §3.3, p.75)
 
 ## Worked example
 

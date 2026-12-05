@@ -352,7 +352,7 @@
   {
     "id": "depth-chol-interpretation",
     "title": "Odds and causation in the cholesterol example",
-    "body": "The fitted cholesterol slope is 1.5842. Explain what exp(1.5842) compares and why it does not prove that an intervention lowering cholesterol would change disease risk.",
+    "body": "In a logistic regression for heart-disease odds adjusted for sex, the fitted log-odds slope on cholesterol is $1.5842$. Explain what $\\exp(1.5842)$ compares and why it does not prove that an intervention lowering cholesterol would change disease risk.",
     "answer": "At the same sex, a one-unit higher cholesterol value has fitted disease odds exp(1.5842), about 4.88 times as large. The data description does not establish random assignment, control all confounders or document a causal intervention; the coefficient is an adjusted association in the fitted model.",
     "topic_code": "G1"
   },
@@ -661,7 +661,7 @@
     "id": "depth-bids-for-a-bankrupt-firm-q2",
     "topic_code": "G3",
     "title": "The other side of the bend",
-    "body": "The quadratic $-0.0076\\,s^2+0.1793\\,s$ at $s=0$ is $0$. At the turning point the added log-mean is about $1.0575$. Is the fitted size curve higher at $s=11.80$ than at $s=0$?\n",
+    "body": "In a log-linear count regression on firm size $s$, holding other covariates at zero adds $-0.0076\\,s^2+0.1793\\,s$ to the log-mean, which equals $0$ at $s=0$ and reaches a stationary point near $s=11.80$ with added log-mean $1.0575$. Is the fitted size curve higher at $s=11.80$ than at $s=0$, and why is this point a maximum rather than a minimum?\n",
     "answer": "Yes. The factor $2.879$ is greater than $1$, and the square term is negative, so this is a maximum rather than a minimum. Past the turning point the quadratic pulls the log-mean back down.\n"
   },
   {
@@ -724,7 +724,7 @@
     "id": "depth-chi-squared-test-of-independence-q2",
     "topic_code": "I5",
     "title": "A cell below the warning line",
-    "body": "One fitted count is $3.2$ and the others exceed $5$. What does the small-cell condition say about the chi-squared approximation?\n",
+    "body": "In a Pearson chi-squared test of independence on an $r\\times c$ contingency table of observed counts, one fitted expected cell count under independence is $3.2$ while all other expected counts exceed $5$. What does the small-cell condition say about the chi-squared approximation?\n",
     "answer": "The approximation is unreliable when an estimated frequency is small, and the stated threshold is less than $5$. A fitted count of $3.2$ falls under that warning. Combining categories is the remedy only when the combined categories still make sense.\n"
   },
   {
@@ -921,7 +921,7 @@
     "topic_code": "SP7",
     "title": "Row sums",
     "body": "A continuous-time Markov chain alternates between idle and busy, leaving idle at rate $2$ per hour and busy at rate $4$ per hour. Write its generator, in that state order, and find both row sums.\n",
-    "answer": "Each row sums to $0$: $-2+2=0$ and $4-4=0$.\n"
+    "answer": "In the state order `(idle, busy)`, the generator matrix is\n$$\nQ=\\begin{pmatrix}-2 & 2\\\\ 4 & -4\\end{pmatrix}.\n$$\nEach row sums to $0$: $-2+2=0$ and $4-4=0$.\n"
   },
   {
     "id": "depth-generator-q2",
@@ -1039,7 +1039,7 @@
     "id": "depth-hotelling-s-t2-test-q2",
     "topic_code": "L2",
     "title": "A statistic against an F quantile",
-    "body": "Does $2.4$ exceed the $0.95$ quantile of $F_{2,4}$?\n",
+    "body": "Suppose a multivariate sample of size $n=6$ in $p=2$ dimensions has sample mean $\\bar{\\mathbf{x}}=(1,1)^\\top$ and sample covariance matrix $S=2I_2$. Testing $H_0:\\boldsymbol\\mu=\\mathbf{0}$ at $\\alpha=0.05$ gives Hotelling's $T^2=6$ and transformed $F$-statistic $F=\\frac{n-p}{p(n-1)}T^2=2.4$. Does $2.4$ exceed the $0.95$ quantile of $F_{2,4}$?\n",
     "answer": "No. That quantile is $6.944$. The upper tail probability of $2.4$ is $0.2066$.\n"
   },
   {
@@ -1676,7 +1676,7 @@
     "id": "depth-simple-linear-regression-q1",
     "topic_code": "I6",
     "title": "The five seedling inputs are all set equal to $6$ hours.",
-    "body": "The five seedling inputs are all set equal to $6$ hours. What happens to the slope formula?\n",
+    "body": "In a simple linear regression fitted to five $(x_i,y_i)$ pairs, all five predictor values are equal ($x_i=6$ hours for every observation). What happens to the ordinary least-squares slope formula?\n",
     "answer": "Every centred input is $0$, so $S_{xx}=0$ and the ratio that defines $\\hat\\beta_1$ is undefined. Many lines pass equally close in the vertical direction when the inputs do not vary.\n"
   },
   {
@@ -1816,7 +1816,7 @@
     "id": "depth-tukey-intervals-q1",
     "topic_code": "I7",
     "title": "A zero difference",
-    "body": "The estimated difference is $0$ and the half-width is approximately $4.936$. Does the interval exclude zero?\n",
+    "body": "Consider a balanced one-way layout with $k=3$ groups, $r=4$ observations per group ($\\nu=k(r-1)=9$ error degrees of freedom), pooled mean squared error $\\mathrm{MSE}=6.25$, and simultaneous $95\\%$ Tukey studentised-range quantile $Q_{0.95;3,9}\\approx 3.948492$, so the Tukey half-width is approximately $4.936$. For a pair of groups whose sample mean difference is $0$, does the $95\\%$ simultaneous Tukey confidence interval exclude zero?\n",
     "answer": "The interval is approximately $(-4.936,\\ 4.936)$. It contains zero, so the test does not separate the groups.\n"
   },
   {
