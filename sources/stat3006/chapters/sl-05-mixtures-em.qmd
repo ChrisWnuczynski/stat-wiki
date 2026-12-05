@@ -250,23 +250,32 @@ An exact EM step cannot decrease the observed log-likelihood{{cite:ng_cs229_em20
 
 :::
 
-Write the observed log-density by splitting off the conditional probability of the latent labels,
+To avoid $\infty-\infty$ cancellations when a candidate $\Psi$ assigns zero probability to a latent state $z$ carrying positive current responsibility $p^{(k)}(z)=\Pr(Z=z\given X_{\mathrm{all}};\Psi^{(k)})>0$ (where both $Q$ and $G$ below would equal $-\infty$), write the log-likelihood change directly using Jensen's inequality summed over $\mathcal{Z}_+^{(k)}=\{z:p^{(k)}(z)>0\}$:
+
+$$
+\ell(\Psi)-\ell(\Psi^{(k)})
+\ge \ln\sum_{z\in\mathcal{Z}_+^{(k)}} p^{(k)}(z)\frac{f_C(\Psi;X_{\mathrm{all}},z)}{f_C(\Psi^{(k)};X_{\mathrm{all}},z)}
+\ge \sum_{z\in\mathcal{Z}_+^{(k)}} p^{(k)}(z)\ln\frac{f_C(\Psi;X_{\mathrm{all}},z)}{f_C(\Psi^{(k)};X_{\mathrm{all}},z)}
+=Q(\Psi;\Psi^{(k)})-Q(\Psi^{(k)};\Psi^{(k)}),
+$$
+
+which is tight at $\Psi=\Psi^{(k)}$ and immediately yields $-\infty$ rather than an undefined difference if $\Psi$ puts zero mass on any state in $\mathcal{Z}_+^{(k)}$. For candidates with $\Pr(Z=z\given X_{\mathrm{all}};\Psi)>0$ on all $z\in\mathcal{Z}_+^{(k)}$, both terms below are finite and separate cleanly by splitting off the conditional probability of the latent labels,
 
 $$
 \ln f(X_{\mathrm{all}};\Psi)
 =\ell_C(\Psi;X_{\mathrm{all}},Z)-\ln\Pr(Z\given X_{\mathrm{all}};\Psi).
 $$
 
-Take the expectation over $Z$ drawn from the conditional distribution at the current parameter $\Psi^{(k)}$. The first term becomes $Q$, and the second becomes a function $G$:
+Take the expectation over $Z$ drawn from $\Pr(Z\given X_{\mathrm{all}};\Psi^{(k)})$ (supported on $\mathcal{Z}_+^{(k)}$). The first term becomes $Q$, and the second becomes a function $G$:
 
 $$
 \ell(\Psi)=Q(\Psi;\Psi^{(k)})-G(\Psi;\Psi^{(k)}),
 \qquad
 G(\Psi;\Psi^{(k)})
-=\E_{\Psi^{(k)}}\bigl[\ln\Pr(Z\given X_{\mathrm{all}};\Psi)\bigm|X_{\mathrm{all}}\bigr].
+=\E_{\Psi^{(k)}}\bigl[\ln\Pr(Z\given X_{\mathrm{all}};\Psi)\bigm|X_{\mathrm{all}}\bigr],
 $$
 
-Gibbs' inequality is nonnegativity of Kullback–Leibler divergence, so $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$ for every $\Psi${{cite:goodfellow_bengio_courville2016}} (§3.13, pp. 72–73). Split the change in the observed log-likelihood:
+on all candidates with positive probability on $\mathcal{Z}_+^{(k)}$. Gibbs' inequality is nonnegativity of Kullback–Leibler divergence, so $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$ for every such $\Psi${{cite:goodfellow_bengio_courville2016}} (§3.13, pp. 72–73). Split the change in the observed log-likelihood:
 
 \begin{align*}
 \ell(\Psi^{(k+1)})-\ell(\Psi^{(k)})
@@ -276,9 +285,9 @@ Gibbs' inequality is nonnegativity of Kullback–Leibler divergence, so $G(\Psi;
 \underbrace{G(\Psi^{(k)};\Psi^{(k)})-G(\Psi^{(k+1)};\Psi^{(k)})}_{\ge 0\text{ (Gibbs)}}.
 \end{align*}
 
-Both terms are nonnegative. Increasing $Q$ is enough; finding its exact maximum is sufficient and stronger than necessary. An algorithm that only increases $Q$ is generalised EM. At a differentiable interior fixed point, with differentiation under the expectation justified, the score of $G$ vanishes and the score of $\ell$ equals the score of $Q$. Such a fixed point is stationary. The interior and smoothness qualifications matter near zero weights or singular covariances.
+Both terms are nonnegative (and by the positive-support Jensen bound above, any $\Psi^{(k+1)}$ increasing $Q$ above $Q(\Psi^{(k)};\Psi^{(k)})>-\infty$ must keep positive probability on $\mathcal{Z}_+^{(k)}$). Increasing $Q$ is enough; finding its exact maximum is sufficient and stronger than necessary. An algorithm that only increases $Q$ is generalised EM. At a differentiable interior fixed point, with differentiation under the expectation justified, the score of $G$ vanishes and the score of $\ell$ equals the score of $Q$. Such a fixed point is stationary. The interior and smoothness qualifications matter near zero weights or singular covariances.
 
-The lower-bound form is the same identity rearranged. Because $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$,
+The lower-bound form is the same Jensen inequality directly: since $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$ when finite, and equality holds at $\Psi=\Psi^{(k)}$,
 
 $$
 \ell(\Psi)\ge Q(\Psi;\Psi^{(k)})-G(\Psi^{(k)};\Psi^{(k)}),

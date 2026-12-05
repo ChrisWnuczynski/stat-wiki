@@ -80,7 +80,7 @@ $$
 
 Replace $\E(XY)$ by $\frac1n\sum x_iy_i$, the means by sample means, and each variance by its divide-by-$n$ moment estimator. The numerator becomes $\frac1n\sum x_iy_i-\overline x\,\overline y=\frac1n\sum(x_i-\overline x)(y_i-\overline y)$, and the factors of $1/n$ cancel to give $r$. The same statistic returns in [Linear regression](inf-06-regression.qmd), where $r^2$ is the proportion of variation explained by a fitted line.
 
-Moment estimators are easy to write down and are consistent whenever the moments are continuous functions of $\theta$. They are not, in general, the estimators with the smallest variance, and they can fall outside the parameter space.
+Moment estimators are easy to write down and, provided the sample moments converge to finite population moments that identify $\theta$, are consistent whenever the inverse map from the population moments back to $\theta$ is continuous at the true moments (continuity of the forward moment map alone is not enough). They are not, in general, the estimators with the smallest variance, and they can fall outside the parameter space.
 
 ## Maximum likelihood
 
@@ -288,7 +288,7 @@ A sequence of estimators $T_n$, one for each sample size $n$, is consistent for 
 
 :::
 
-For a large sample the leading question is whether the estimator settles on $\theta$. If the mean squared error tends to zero, the estimator is consistent, by Chebyshev's inequality: $\Pr(|T_n-\theta|>\varepsilon)\le\operatorname{MSE}(T_n)/\varepsilon^2$. The [law of large numbers](prob-05-transforms-and-limits.qmd#thm-law-of-large-numbers) says that the sample mean is consistent for $\mu$, and the same limit passes to continuous functions of a consistent estimator, which is why moment estimators are usually consistent. Both estimators in each example above are consistent. Maximum likelihood estimators are consistent in the regular models used here. The rate, and the comparison of two consistent estimators by asymptotic variance, are on [Large-sample estimation](inf-10-large-sample-estimation.qmd).
+For a large sample the leading question is whether the estimator settles on $\theta$. If the mean squared error tends to zero, the estimator is consistent, by Chebyshev's inequality: $\Pr(|T_n-\theta|>\varepsilon)\le\operatorname{MSE}(T_n)/\varepsilon^2$. The [law of large numbers](prob-05-transforms-and-limits.qmd#thm-law-of-large-numbers) says that each finite sample moment is consistent for its population counterpart, and the continuous mapping theorem passes that limit through continuous functions of the sample moments. A moment estimator is therefore consistent when the moment equations identify $\theta$ and the **inverse** map from the moment vector to $\theta$ is continuous at the true moments; continuity of the forward moment map alone does not guarantee consistency. Both estimators in each example above are consistent. Maximum likelihood estimators are consistent in the regular models used here. The rate, and the comparison of two consistent estimators by asymptotic variance, are on [Large-sample estimation](inf-10-large-sample-estimation.qmd).
 
 ## Loss and risk {#s-loss-and-risk}
 

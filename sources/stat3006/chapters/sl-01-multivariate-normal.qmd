@@ -61,12 +61,14 @@ $$
 G(x_1,\ldots,x_q)=\Pr(X_1\le x_1,\ldots,X_q\le x_q)=F(x_1,\ldots,x_q,\infty,\ldots,\infty).
 $$
 
-For conditioning, the ratio $\Pr(A\given B)=\Pr(A\cap B)/\Pr(B)$ needs care, because an exact value of a continuous coordinate has probability zero. The conditional density is a ratio of densities, defined where the marginal density in the denominator is positive. Split the coordinates into blocks $A$ and $B$. Then
+For conditioning, the ratio $\Pr(A\given B)=\Pr(A\cap B)/\Pr(B)$ needs care, because an exact value of a continuous coordinate has probability zero. The conditional density is defined pointwise as a ratio of densities only where the marginal density in the denominator is both positive and finite ($0<f_B(\mathbf{x}_B)<\infty$). Split the coordinates into blocks $A$ and $B$. Then
 
 $$
 f_{A\given B}(\mathbf{x}_A)=\frac{f_{AB}(\mathbf{x}_A,\mathbf{x}_B)}{f_B(\mathbf{x}_B)},
-\qquad f_B(\mathbf{x}_B)>0,
+\qquad 0<f_B(\mathbf{x}_B)<\infty,
 $$
+
+(if $f_B(\mathbf{x}_B)=0$ or $\infty$ at a point—for example $f(a,b)=1/[2(1+a)]$ on $a\ge 0$, $|b|\le 1/(1+a)$ has total mass $1$ but $f_B(0)=\infty$—the pointwise ratio is undefined at that value, even though the joint density and an almost-everywhere conditional version still exist),
 
 and the denominator is the marginal density of the conditioning block,
 
@@ -81,7 +83,7 @@ f(x_1,\ldots,x_q\given x_{q+1},\ldots,x_p)
 =\frac{f(x_1,\ldots,x_p)}{g(x_{q+1},\ldots,x_p)}.
 $$
 
-Here $g(x_{q+1},\ldots,x_p)$ is the marginal density of the last $p-q$ variables, evaluated at the conditioning values. Whenever both marginal densities are positive,
+Here $g(x_{q+1},\ldots,x_p)$ is the marginal density of the last $p-q$ variables, evaluated at the conditioning values. Whenever both marginal densities are positive and finite,
 
 $$
 f_{AB}=f_{A\given B}\,f_B=f_{B\given A}\,f_A,
