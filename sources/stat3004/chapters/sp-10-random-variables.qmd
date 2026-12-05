@@ -95,7 +95,7 @@ while $\mathrm{P}(-1\le X\le 2)=1$. The first interval excludes the atom at $-1$
 
 :::
 
-If $X$ has a density $f$, then $F_X(x)=\int_{-\infty}^x f(u)\,du$, and $F_X'(x)=f(x)$ at points where the derivative exists. A density is allowed to exceed $1$. Its integral over the line equals $1$. A law can also mix atoms with a density. The distribution function then has jumps and continuously increasing pieces. The Lebesgue decomposition splits a general law into a discrete part, an absolutely continuous part, and a singular continuous part.{{cite:lebesgue1902}}{{cite:billingsley1995}}{{cite:durrett2019}}
+If $X$ has a density $f$, then $F_X(x)=\int_{-\infty}^x f(u)\,du$, so $F_X'(x)=f(x)$ almost everywhere, and in particular at every point where $f$ is continuous (changing a density at a single point leaves its integrals unchanged, whereas $F_X'$ at that point is fixed by $F_X$). A density is allowed to exceed $1$. Its integral over the line equals $1$. A law can also mix atoms with a density. The distribution function then has jumps and continuously increasing pieces. The Lebesgue decomposition splits a general law into a discrete part, an absolutely continuous part, and a singular continuous part.{{cite:lebesgue1902}}{{cite:billingsley1995}}{{cite:durrett2019}}
 
 ## Transformations and joints
 
@@ -105,7 +105,7 @@ $$
 \mathrm{P}(Y\in B)=\mathrm{P}\bigl(X\in g^{-1}(B)\bigr).
 $$
 
-The one-dimensional change-of-variable formula, with the absolute derivative of the inverse, is the [transformation rule](prob-05-transforms-and-limits.qmd#thm-transformation-rule). It has to be applied on each branch of $g$.
+When $X$ has a density, the one-dimensional change-of-variable formula, with the absolute derivative of the inverse, is the [transformation rule](prob-05-transforms-and-limits.qmd#thm-transformation-rule); it applies on regular invertible branches of $g$ (continuously differentiable with non-zero derivative). A flat piece where $g$ takes a constant value on a set of positive probability contributes a point mass instead of a density.
 
 ::: {#exm-sp-square-of-uniform .example}
 ## The square of a uniform variable on $(-1,1)$
