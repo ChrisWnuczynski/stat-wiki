@@ -553,10 +553,12 @@ def main() -> None:
 
 
 def apply_template_accessibility(site: Path) -> None:
-    """Row headers, captions, and KaTeX HTML plus MathML for one rendered site."""
+    """Row headers, captions, named blocks, and KaTeX HTML plus MathML for one rendered site."""
+    import block_a11y
     import table_a11y
 
     table_a11y.main(site)
+    block_a11y.main(site)
     subprocess.run(
         ["node", str(ROOT / "tools" / "prerender_math.mjs"), "--site", str(site)],
         cwd=ROOT,
