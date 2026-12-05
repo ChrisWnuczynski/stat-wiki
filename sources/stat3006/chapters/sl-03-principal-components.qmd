@@ -97,11 +97,13 @@ Finally $\sum_j\lambda_j=\operatorname{tr}(\Lambda)=\operatorname{tr}(\Gamma^\to
 
 The calculation has diagonalised the sample covariance. It guarantees zero sample covariance between different score columns. It does not give independence, and it does not give zero covariance for arbitrary future observations. In the theorem, $\Var$ and $\Cov$ are the empirical score variances and covariances computed with divisor $n-1$. For a population analysis, repeat the argument with $\Sigma$ in place of $S$. Under an additional Gaussian population model, the population principal components are independent, because they are uncorrelated linear images of a normal vector. Without normality, uncorrelated is the conclusion the argument has earned.
 
-The proportion of variance explained by the first $k$ components is
+When total sample variance $\operatorname{tr}(S)=\sum_{j\le p}\lambda_j>0$, the proportion of variance explained by the first $k$ components is
 
 $$
-\frac{\sum_{j\le k}\lambda_j}{\sum_{j\le p}\lambda_j}.
+\frac{\sum_{j\le k}\lambda_j}{\sum_{j\le p}\lambda_j},
 $$
+
+(if all observations are identical then $S=0$, reconstruction error is zero in every direction, and every variance fraction is $0/0$ with no preferred direction).
 
 ### Reconstruction
 
@@ -115,7 +117,7 @@ That value is the smallest residual attainable by any rank-$k$ linear approximat
 
 ## Choosing components
 
-The proportion of variance explained by component $j$ is $\lambda_j/\sum_k\lambda_k$, and the proportion explained by the first $k$ components is the corresponding partial sum{{cite:hotelling1933_pca}}{{cite:anderson2003_mva}}. A common rule keeps the smallest $k$ that reaches a stated fraction of the total, for example $90\%$, $95\%$, or $99\%$. The fraction is a choice about residual squared error. The rule is computed from the explanatory covariance alone.
+Provided total sample variance $\operatorname{tr}(S)=\sum_k\lambda_k>0$, the proportion of variance explained by component $j$ is $\lambda_j/\sum_k\lambda_k$, and the proportion explained by the first $k$ components is the corresponding partial sum{{cite:hotelling1933_pca}}{{cite:anderson2003_mva}}. A common rule then keeps the smallest $k$ that reaches a stated fraction of the total, for example $90\%$, $95\%$, or $99\%$ (again undefined when $S=0$, where $\operatorname{tr}(S)=0$ and reconstruction loss is already zero). The fraction is a choice about residual squared error. The rule is computed from the explanatory covariance alone.
 
 A component can explain little predictor variance and still be highly predictive of the response. The exercise on a low-variance predictor constructs exactly that situation. Variance explained is a reconstruction criterion, not a general measure of predictive usefulness. If prediction is the goal, choose the number of components using validation inside the modelling pipeline{{cite:hastie_esl2009}}. Estimate all preprocessing on the training folds, and leave the final test set for assessment.
 

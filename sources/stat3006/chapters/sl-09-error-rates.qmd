@@ -31,7 +31,7 @@ $$
 \mathrm{Err}=\E_F\bigl[Q\bigl(Y,\eta(X)\bigr)\bigr],
 $$
 
-the expectation over a new draw from the distribution $F$ of $(X,Y)$. The class-specific rates are the same conditional error probabilities, written so that an estimator can be built from indicators. With $\pi_g=\Pr(Y=g)$ and $I(Y,g)=1$ when $Y=g$,
+the expectation over a new draw from the distribution $F$ of $(X,Y)$. For each class $g$ with positive prevalence $\pi_g=\Pr(Y=g)>0$, the class-specific rate is the conditional error probability given $Y=g$, written with indicator $I(Y,g)=1$ when $Y=g$ as
 
 \begin{align*}
 \mathrm{Err}_g
@@ -41,7 +41,7 @@ the expectation over a new draw from the distribution $F$ of $(X,Y)$. The class-
 =\frac{\E_F\bigl[Q\bigl(Y,\eta(X)\bigr)\,I(Y,g)\bigr]}{\pi_g}.
 \end{align*}
 
-They recombine by $\mathrm{Err}=\sum_g\pi_g\,\mathrm{Err}_g${{cite:hastie_esl2009}}{{cite:efron1983}}{{cite:stone1974}}.
+They recombine by summing over positive-prevalence classes as $\mathrm{Err}=\sum_{g:\pi_g>0}\pi_g\,\mathrm{Err}_g${{cite:hastie_esl2009}}{{cite:efron1983}}{{cite:stone1974}}.
 
 :::
 
@@ -54,7 +54,7 @@ Any estimator $\widehat{\mathrm{Err}}$ is biased for $\mathrm{Err}$ by $\E(\wide
 ::: {#def-sl-09-confusion .definition}
 ## Confusion matrix
 
-A confusion matrix has, in position $(i,j)$, the number of observations of true class $i$ that the classifier predicted as class $j${{cite:fawcett2006_roc}} (§2, p. 862, confusion matrix and error counts). Dividing the matrix by the number of observations in the test set, the sum of the off-diagonal elements is $\widehat{\mathrm{Err}}${{cite:fawcett2006_roc}} (§2, p. 862, confusion matrix and error counts). Dividing row $g$ by its own total, the sum of that row excluding the diagonal element is $\widehat{\mathrm{Err}}_g$. The row proportions are sensitivity and specificity{{cite:yerushalmy1947}} (pp. 1433–1435). The probability of the true class given the predicted class also needs the prevalence; that reversal is the [positive predictive value](inf-16-predictive-values.qmd#s-positive-predictive-value).
+A confusion matrix has, in position $(i,j)$, the number of observations of true class $i$ that the classifier predicted as class $j${{cite:fawcett2006_roc}} (§2, p. 862, confusion matrix and error counts). Dividing the matrix by the number of observations in the test set ($n_{\mathrm{test}}>0$), the sum of the off-diagonal elements is $\widehat{\mathrm{Err}}${{cite:fawcett2006_roc}} (§2, p. 862, confusion matrix and error counts). For any row $g$ with positive row total, dividing row $g$ by its own total gives conditional prediction proportions given true class $g$, and the sum excluding the diagonal element is $\widehat{\mathrm{Err}}_g$ (in the binary two-class case, the two diagonal row proportions are sensitivity and specificity{{cite:yerushalmy1947}} (pp. 1433–1435)). The probability of the true class given the predicted class also needs the prevalence; that reversal is the [positive predictive value](inf-16-predictive-values.qmd#s-positive-predictive-value).
 
 :::
 
@@ -141,14 +141,16 @@ $$
 Q\bigl(y_i,\eta_{(X_{\mathrm{train}},y_{\mathrm{train}})}(x_i)\bigr),
 $$
 
-and the class-specific rates divide the errors inside class $g$ by the number of test cases from that class,
+and for any class $g$ with at least one observed test case ($\sum_{l=1}^{n_{\mathrm{test}}} I(y_l,g)>0$), the class-specific rate divides the errors inside class $g$ by the number of test cases from that class,
 
 $$
 \widehat{\mathrm{Err}}_{\mathrm{test},g}
 =\frac{\sum_{i=1}^{n_{\mathrm{test}}}
 Q\bigl(y_i,\eta_{(X_{\mathrm{train}},y_{\mathrm{train}})}(x_i)\bigr)\,I(y_i,g)}
-{\sum_{l=1}^{n_{\mathrm{test}}} I(y_l,g)}.
+{\sum_{l=1}^{n_{\mathrm{test}}} I(y_l,g)},
 $$
+
+(if a class has zero test cases, its empirical rate is $0/0$ and unassessed by that sample—for instance, diagonal test counts $\operatorname{diag}(1,2,0)$ yield overall test error $0$ while class $3$ was never observed).
 
 ::: {#exm-sl-09-test-width .example}
 ## How many test observations?
@@ -192,7 +194,7 @@ $$
 Q\bigl(y_i,\eta_{(X_{-i},y_{-i})}(x_i)\bigr),
 $$
 
-where $-i$ means that observation $i$ is left out of the fit that is then scored on $x_i$. For a class $g$ with at least one observed case, the class-specific estimator restricts the average to that class,{{cite:stone1974}} (pp. 111–115) {{cite:hastie_esl2009}} (Ch. 7, §7.10.1, pp. 241–244)
+where $-i$ means that observation $i$ is left out of the fit that is then scored on $x_i$. For a class $g$ with at least one observed case ($\sum_{l=1}^n I(y_l,g)>0$), the class-specific estimator restricts the average to that class,{{cite:stone1974}} (pp. 111–115) {{cite:hastie_esl2009}} (Ch. 7, §7.10.1, pp. 241–244)
 
 $$
 \widehat{\mathrm{Err}}_{\mathrm{LOOCV},g}
@@ -201,7 +203,7 @@ Q\bigl(y_i,\eta_{(X_{-i},y_{-i})}(x_i)\bigr)\,I(y_i,g)}
 {\sum_{l=1}^n I(y_l,g)}.
 $$
 
-This denominator is the number of observed cases in class $g$, so the result is a class-conditional error estimate rather than an overall error estimate.{{cite:hastie_esl2009}} (Ch. 7, §7.10.1, pp. 241–244)
+This positive denominator is the number of observed cases in class $g$, so the result is a class-conditional error estimate rather than an overall error estimate (a class with zero observed cases has ratio $0/0$ and is unassessed).{{cite:hastie_esl2009}} (Ch. 7, §7.10.1, pp. 241–244)
 :::
 
 Leave-one-out trains on almost as many observations as the final fit. That reduces the difference in training size. It does not make the error indicators independent. Two training sets share $n-2$ observations, and both depend on the same sample. A binomial standard error applied to the $n$ leave-one-out errors would ignore this dependence.{{cite:hastie_esl2009}} (Ch. 7, §§7.10.1, 7.12, pp. 242–244, 255–257)

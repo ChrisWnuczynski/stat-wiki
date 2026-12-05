@@ -1,6 +1,6 @@
 # Model selection for stochastic models
 
-A mixture can be fitted for each proposed component count. Training likelihood alone rewards flexibility, so the largest count that was tried wins that comparison whenever the candidates are nested and a maximum is attained. First choose the target. Predicting new observations and identifying a population's component count are different tasks. This page develops two ways of comparing models, marginal likelihood and held-out prediction, and explains why their answers can differ.
+A mixture can be fitted for each proposed component count. Because larger nested component counts enlarge the candidate family, the training log-likelihood supremum is nondecreasing in $H$: when a finite maximum is attained, the largest count tried is among the maximisers and is uniquely selected only if it strictly beats all smaller counts (if all observations equal $0$ under $\Normal(\mu_h,1)$ mixtures, every $H\ge 1$ achieves maximum $\phi(0)$ at $\mu_h=0$ and all counts tie). First choose the target. Predicting new observations and identifying a population's component count are different tasks. This page develops two ways of comparing models, marginal likelihood and held-out prediction, and explains why their answers can differ.
 
 The [Bayes factor](bayes-06-testing.qmd#def-marginal-likelihood-and-bayes-factor) is the ratio of marginal likelihoods. BIC comes from approximating the integral that defines that marginal likelihood. The penalty is derived first for a regular model. Whether the derivation applies to mixtures is a separate question, asked after the algebra: an attractive formula does not carry its assumptions with it automatically. Cross-validation and AIC then provide comparisons aimed at prediction. The mixtures being compared are those on [Mixtures and the EM algorithm](sl-05-mixtures-em.qmd).
 
@@ -344,7 +344,7 @@ Show that $D(f\Vert\widehat f)\ge 0$, with equality only when $\widehat f=f$, us
 ::: {#ex-sl-06-5 .exercise}
 ## Maximising the training likelihood favours the largest mixture
 
-A student selects the number of mixture components by maximising the log-likelihood on the training data, for $H=1,\ldots,10$. Why will this almost always select $H=10$, or the largest value tried, and which two changes described in the chapter *Model selection for stochastic models* fix it?
+A student compares mixture component counts $H=1,\ldots,10$ by maximising the log-likelihood on the training data. Explain why the nested-family supremum is nondecreasing in $H$, what ties or nonattainment mean for whether $H=10$ wins uniquely, and which two model-selection approaches in the chapter *Model selection for stochastic models* address training-likelihood overfitting.
 
 [Solution](#sol-sl-06-5)
 
