@@ -206,6 +206,30 @@ class CaptionProseTests(unittest.TestCase):
         self.assertEqual(caption, prose[:179].rstrip() + "…")
         self.assertNotRegex(caption, r"[\\{}_^]")
 
+    def test_parenthesised_and_bracketed_formulas_leave_no_empty_shells(self) -> None:
+        from tools.visual_check import maths_findings
+
+        page = (
+            r'<main><h2>Threshold choice and prevalence dependence</h2>'
+            r'<table><thead><tr>'
+            r'<th>Cutoff <span class="math inline">\(c\)</span> (<span class="math inline">\(\text{ng/L}\)</span>)</th>'
+            r'<th>Accuracy (<span class="math inline">\(\pi = 0.50\)</span>)</th>'
+            r'<th>Accuracy (<span class="math inline">\(\pi = 0.05\)</span>)</th>'
+            r'<th><span class="math inline">\(\mathrm{PPV}\)</span> (<span class="math inline">\(\pi = 0.05\)</span>)</th>'
+            r'<th>Interval [<span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>]</th>'
+            r'<th>Accuracy (balanced, <span class="math inline">\(\pi = 0.50\)</span>, <span class="math inline">\(c = 30\)</span>)</th>'
+            r'<th>Rate (ng/L)</th>'
+            r'</tr></thead><tbody><tr><td>50</td><td>0.74</td><td>0.96</td><td>0.57</td>'
+            r'<td>0.1</td><td>0.74</td><td>1.2</td></tr></tbody></table></main>'
+        )
+        fixed = table_a11y.accessible_tables(page)
+        caption = re.search(r'<caption class="a11y-caption">(.*?)</caption>', fixed).group(1)
+        self.assertEqual(
+            caption,
+            "Threshold choice and prevalence dependence: Cutoff, Accuracy, Interval, Accuracy (balanced), Rate (ng/L)",
+        )
+        self.assertEqual(maths_findings(fixed), ([], []))
+
 
 # Opt in where Chromium is installed; ordinary static unit tests need no browser.
 # STATWIKI_VISUAL_BROWSER_TESTS=1 python -m unittest test_table_a11y -v

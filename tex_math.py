@@ -19,11 +19,15 @@ _FENCE = re.compile(r"(?ms)^(```+|~~~+)[^\n]*\n.*?\n\1[ \t]*$")
 
 def convert_tex_delimiters(text: str) -> str:
     """Replace TeX-style maths delimiters with $ and $$."""
+    if "\\(" not in text and "\\[" not in text:
+        return text
     return _convert_fenced(text)
 
 
 def tex_delimiter_offenders(text: str) -> list[str]:
     """Snippets of \\( or \\[ outside code and outside dollar maths."""
+    if "\\(" not in text and "\\[" not in text:
+        return []
     hits: list[str] = []
     for segment in _plain_segments(text):
         hits.extend(_odd_backslash_hits(segment))

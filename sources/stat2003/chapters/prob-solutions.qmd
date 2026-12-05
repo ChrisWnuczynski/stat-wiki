@@ -258,7 +258,7 @@ The moment generating function of the rate-1 exponential law is $M(s)=1/(1-s)$ f
 
 []{#sol-prob-generate-exp} **[Draws from an exponential law](#ex-prob-generate-exp).**
 
-Draw $U\sim\operatorname{U}[0,1]$ and return $X=-\log(U)/10$. This is the inverse-transform method: the distribution function $1-e^{-10x}$ inverts to $-\log(1-u)/10$, and $1-U$ has the same distribution as $U$.
+Draw $U\sim\operatorname{U}(0,1)$ (or draw from $[0,1)$ and reject and redraw $U=0$) and return $X=-\log(U)/10$, avoiding $\log 0$; at $U=1/2$, for example, $X=\log(2)/10$. This is the inverse-transform method: the distribution function $1-e^{-10x}$ inverts to $-\log(1-u)/10$, and $1-U$ has the same distribution as $U$.
 
 []{#sol-prob-generate-uniform} **[Draws from a uniform interval](#ex-prob-generate-uniform).**
 
@@ -561,7 +561,7 @@ $$
 
 (a) If $X$ has this density, then $Y=X-1$ has density $4e^{-4y}$ for $y\ge0$, which is $\Exp(4)$. So $\E X=1+1/4=1.25$.
 
-(b) The distribution function is $F(x)=1-e^{-4(x-1)}$ for $x\ge1$. Solving $F(x)=u$ gives $x=1-\tfrac14\log(1-u)$. Draw $U\sim\operatorname{U}[0,1]$ and return $1-\tfrac14\log U$, using that $1-U$ is again uniform.
+(b) The distribution function is $F(x)=1-e^{-4(x-1)}$ for $x\ge1$. Solving $F(x)=u$ for $0\le u<1$ gives $x=1-\tfrac14\log(1-u)$. Draw $U\sim\operatorname{U}(0,1)$ (or draw from $[0,1)$ and reject and redraw $U=0$) and return $1-\tfrac14\log U$ (at $U=1/2$, for example, $1+\tfrac14\log 2$), using that $1-U$ is again uniform on $(0,1)$.
 
 []{#sol-prob-triangle-conditional} **[A point in a triangle](#ex-prob-triangle-conditional).**
 

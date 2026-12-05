@@ -60,3 +60,69 @@ class SharedAutolinkTests(unittest.TestCase):
         # A fresh set on the second block would point that mention at the article.
         repeated = build_wiki.autolink(remainder, self.page, "Generalised linear models")
         self.assertIn("articles/linear-predictor.qmd", repeated)
+
+
+class FastAutolinkTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.saved = list(build_wiki._COMPILED)
+
+    def tearDown(self) -> None:
+        build_wiki._COMPILED[:] = self.saved
+
+    def test_extract_alt_prefixes_handles_groups_optionals_and_fallbacks(self) -> None:
+        self.assertEqual(build_wiki._extract_alt_prefixes(r"Gaussian"), ["gaussian"])
+        self.assertEqual(build_wiki._extract_alt_prefixes(r"neighbou?rs?"), ["neighbo"])
+        self.assertEqual(
+            build_wiki._extract_alt_prefixes(r"(?:weak(?:ly)?|strict(?:ly)?|second-order) stationar(?:y|ity)"),
+            ["weak", "strict", "second"],
+        )
+        self.assertIsNone(build_wiki._extract_alt_prefixes(r"(?:stationary )?independent increments"))
+        self.assertIsNone(build_wiki._extract_alt_prefixes(r"p-values?"))
+        self.assertIsNone(build_wiki._extract_alt_prefixes(r"\.632 estimator"))
+
+    def test_indexed_autolink_matches_bruteforce_and_tracks_compiled_changes(self) -> None:
+        def make_entry(pattern: str, slug_: str, scope=None):
+            words = build_wiki.split_alternatives(pattern)
+            acro = "|".join(w for w in words if build_wiki.ACRONYMS.match(w))
+            rest = "|".join(w for w in words if not build_wiki.ACRONYMS.match(w))
+            loose = re.compile(rf"(?<![\w–-])(?:{rest})(?![\w–-])", re.I) if rest else None
+            strict = re.compile(rf"(?<![\w–-])(?:{acro})(?![\w–-])") if acro else None
+            return (loose, strict, Path(f"articles/{slug_}.qmd"), "", scope, Path("notes/home.qmd"), set())
+
+        build_wiki._COMPILED[:] = [
+            make_entry(r"Beta–Binomial distributions?", "beta-binomial"),
+            make_entry(r"binomial distributions?", "binomial"),
+            make_entry(r"MAP|maximum a posteriori", "map"),
+            make_entry(r"p-values?", "p-value"),
+            make_entry(r"Cramér(?:'s)? V", "cramers-v"),
+            make_entry(r"(?:weak(?:ly)?|strict(?:ly)?) stationar(?:y|ity)", "stationarity"),
+        ]
+        prose = (
+            "A map is not MAP, and a Beta–Binomial distribution differs from a binomial distribution.\n\n"
+            "Check the p-value, Cramér's V, and strict stationarity, but leave `$MAP$` and `p-value` alone.\n"
+        )
+        page = Path("notes/other.qmd")
+        got = build_wiki.autolink(prose, page, None)
+        self.assertIn("A map is not [MAP](../articles/map.qmd){.term}", got)
+        self.assertIn("[Beta–Binomial distribution](../articles/beta-binomial.qmd){.term}", got)
+        self.assertIn("[binomial distribution](../articles/binomial.qmd){.term}", got)
+        self.assertIn("[p-value](../articles/p-value.qmd){.term}", got)
+        self.assertIn("[Cramér's V](../articles/cramers-v.qmd){.term}", got)
+        self.assertIn("[strict stationarity](../articles/stationarity.qmd){.term}", got)
+        self.assertIn("`$MAP$`", got)
+        self.assertIn("`p-value`", got)
+
+        # Mutating _COMPILED directly must invalidate the cached prefix index.
+        build_wiki._COMPILED[:] = [make_entry(r"variance", "variance")]
+        got2 = build_wiki.autolink("Variance is finite.", page, None)
+        self.assertIn("[Variance](../articles/variance.qmd){.term}", got2)
+
+    def test_article_home_and_str_cache_match(self) -> None:
+        chap_a = Path("notes/a.qmd")
+        chap_b = Path("notes/b.qmd")
+        art = {"slug": "test-cache-slug", "box": {"chapter": chap_a}}
+        self.assertEqual(build_wiki.article_home(art), chap_a)
+        self.assertEqual(build_wiki.article_home_str(art), str(chap_a))
+        art["box"] = {"chapter": chap_b}
+        self.assertEqual(build_wiki.article_home(art), chap_b)
+        self.assertEqual(build_wiki.article_home_str(art), str(chap_b))

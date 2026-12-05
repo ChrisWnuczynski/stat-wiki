@@ -48,6 +48,14 @@ def _attr(attrs, name: str) -> str | None:
     return None
 
 
+_MATH_GAP = "\x00"
+_EMPTY_MATH_WRAPPER_RE = re.compile(
+    r"\([\s\x00,;:/–—-]*\x00[\s\x00,;:/–—-]*\)"
+    r"|\[[\s\x00,;:/–—-]*\x00[\s\x00,;:/–—-]*\]"
+    r"|\{[\s\x00,;:/–—-]*\x00[\s\x00,;:/–—-]*\}"
+)
+
+
 class _CaptionText(HTMLParser):
     """Prose for a table name, without copying a formula's TeX or render tree.
 
@@ -69,7 +77,7 @@ class _CaptionText(HTMLParser):
             or _attr(attrs, "aria-hidden") == "true"
         )
         if not self.skip and hidden:
-            self.parts.append(" ")
+            self.parts.append(_MATH_GAP)
         if not self.skip and not hidden:
             if tag == "img":
                 self.parts.append(_attr(attrs, "alt") or "")
@@ -91,14 +99,25 @@ class _CaptionText(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if not self.skip:
-            self.parts.append(data)
+            self.parts.append(data.replace(_MATH_GAP, ""))
 
 
 def _plain(fragment: str) -> str:
     parser = _CaptionText()
     parser.feed(fragment)
     parser.close()
-    return re.sub(r"\s+", " ", "".join(parser.parts)).strip()
+    raw = "".join(parser.parts)
+    while True:
+        cleaned = _EMPTY_MATH_WRAPPER_RE.sub(" ", raw)
+        if cleaned == raw:
+            break
+        raw = cleaned
+    if _MATH_GAP in raw:
+        raw = re.sub(r"([\(\[\{])[\s\x00,;:/–—-]*\x00[\s\x00,;:/–—-]*", r"\1", raw)
+        raw = re.sub(r"[\s\x00,;:/–—-]*\x00[\s\x00,;:/–—-]*([\)\]\}])", r"\1", raw)
+        raw = raw.replace(_MATH_GAP, " ")
+        raw = re.sub(r"\s+([,.;:!?])", r"\1", raw)
+    return re.sub(r"\s+", " ", raw).strip()
 
 
 class _Tables(HTMLParser):
@@ -293,7 +312,7 @@ class _Cells(HTMLParser):
 
 def _caption_text(hint: str, headers: list[str], infobox: bool) -> str:
     hint = re.sub(r"\s+", " ", hint).strip()
-    headers = [header for header in headers if header]
+    headers = list(dict.fromkeys(header for header in headers if header))
     if infobox and hint:
         text = hint
     elif hint and headers:

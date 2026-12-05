@@ -13,7 +13,7 @@ For a finite-state continuous-time Markov chain, let $q_{ij}\ge 0$ for $j\neq i$
 
 :::
 
-In state $i$ the holding time is exponential with rate $\nu_i$.{{cite:norris1997}}{{cite:ross2019}} If $\nu_i>0$, the next state is $j$ with probability $k_{ij}=q_{ij}/\nu_i$.{{cite:grimmett_stirzaker2020}} The matrix $K=(k_{ij})$ is the embedded jump chain, a discrete-time transition matrix.{{cite:norris1997}} An absorbing state has $\nu_i=0$: the chain never leaves.
+When $\nu_i>0$, the holding time in state $i$ is exponential with rate $\nu_i$,{{cite:norris1997}}{{cite:ross2019}} and the next state is $j$ with probability $k_{ij}=q_{ij}/\nu_i$.{{cite:grimmett_stirzaker2020}} Setting $k_{ii}=1$ and $k_{ij}=0$ ($j\neq i$) when $\nu_i=0$ completes $K=(k_{ij})$ as the embedded jump chain, a discrete-time transition matrix.{{cite:norris1997}} An absorbing state has $\nu_i=0$: there is no finite exponential hold and the chain never leaves.
 
 The short-time rules that define the rates are
 
@@ -28,7 +28,7 @@ On a finite state space the rates are bounded, so the chain is non-explosive: in
 
 A rate diagram labels arrows with $q_{ij}$, not with probabilities. A rate has units of inverse time and is allowed to exceed $1$. The probability $k_{ij}$ is what is at most $1$.
 
-The same drawing is a race of clocks. From state $i$, start an independent exponential clock of rate $q_{ij}$ for each $j\neq i$. The minimum of independent exponential clocks is exponential with rate equal to the sum of the rates, which is $\nu_i$, and the probability that clock $j$ rings first is $q_{ij}/\nu_i$. That is the holding time and the jump chain together.
+When $\nu_i>0$, the same drawing is a race of clocks. From state $i$, start an independent exponential clock of rate $q_{ij}$ for each $j\neq i$ with $q_{ij}>0$. The minimum of independent exponential clocks is exponential with rate equal to the sum of the positive rates, which is $\nu_i>0$, and the probability that clock $j$ rings first is $q_{ij}/\nu_i$. At an absorbing state ($\nu_i=0$), no clock rings and the chain remains in $i$. That is the holding time and the jump chain together.
 
 ## Evolution equations
 
@@ -86,7 +86,7 @@ The Poisson process is the continuous-time chain on $\{0,1,2,\ldots\}$ with $q_{
 
 ## Building a sample path
 
-The rate diagram is a simulation algorithm. At the current state $i$, draw $H\sim\mathrm{Exp}(\nu_i)$ and, independently, draw the next state from the probabilities $k_{ij}=q_{ij}/\nu_i$. Advance the clock by $H$, move, and repeat. Memorylessness says that the residual hold, given the current state, has the same exponential law no matter how long the chain has already stayed.
+The rate diagram is a simulation algorithm over a horizon $T>0$. If the current state $i$ is absorbing ($\nu_i=0$), skip both draws and hold $i$ through $T$. Otherwise ($\nu_i>0$), draw $H\sim\mathrm{Exp}(\nu_i)$; if advancing the clock by $H$ stays within $T$, draw the next state from $k_{ij}=q_{ij}/\nu_i$, update the clock and state, and repeat, and otherwise hold $i$ to $T$. Memorylessness says that the residual hold, given a non-absorbing current state, has the same exponential law no matter how long the chain has already stayed.
 
 Let $\mu_j(t)=\Pr\{X(t)=j\}$ for a fixed initial distribution. The forward equation state by state is
 
@@ -100,7 +100,7 @@ At stationarity the derivative is zero and the flow equations reduce to $\pi Q=0
 
 ## Uniformisation
 
-Choose $\gamma\ge\max_i\nu_i$ and set $R=I+Q/\gamma$. Then $R$ is a transition matrix.{{cite:norris1997}} Its off-diagonal entries $q_{ij}/\gamma$ are non-negative, its diagonal entries are $1-\nu_i/\gamma\ge 0$, and its rows sum to $1$ because the rows of $Q$ sum to $0$. Since $Q=\gamma(R-I)$,
+Choose $\gamma>0$ with $\gamma\ge\max_i\nu_i$ (when $Q=0$, any $\gamma>0$ gives $R=I$ and $P(t)=I$) and set $R=I+Q/\gamma$. Then $R$ is a transition matrix.{{cite:norris1997}} Its off-diagonal entries $q_{ij}/\gamma$ are non-negative, its diagonal entries are $1-\nu_i/\gamma\ge 0$, and its rows sum to $1$ because the rows of $Q$ sum to $0$. Since $Q=\gamma(R-I)$,
 
 $$
 e^{tQ}=e^{-\gamma t}\sum_{n=0}^{\infty}\frac{(\gamma t)^n}{n!} R^n.
@@ -110,7 +110,7 @@ A finite continuous-time transition law is a Poisson mixture of the discrete-tim
 
 ::: {.callout-note}
 ## Key idea
-The generator $Q$ stores jump rates, with $q_{ii}=-\nu_i$ so that each row sums to $0$. The chain waits an $\mathrm{Exp}(\nu_i)$ time and then jumps with probabilities $q_{ij}/\nu_i$. On a finite irreducible state space, $P(t)=e^{tQ}$ converges to the unique solution of $\pi Q=0$.
+The generator $Q$ stores jump rates, with $q_{ii}=-\nu_i$ so that each row sums to $0$. When $\nu_i>0$, the chain waits an $\mathrm{Exp}(\nu_i)$ time and then jumps with probabilities $q_{ij}/\nu_i$; when $\nu_i=0$, state $i$ is absorbing and the chain remains there. On a finite irreducible state space, $P(t)=e^{tQ}$ converges to the unique solution of $\pi Q=0$.
 :::
 
 ## Exercises

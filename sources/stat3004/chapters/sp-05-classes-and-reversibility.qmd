@@ -77,13 +77,13 @@ For a finite irreducible chain, Kolmogorov's cycle criterion is an equivalent te
 
 ## Two families with an explicit stationary law
 
-On an undirected graph, the simple random walk steps from $i$ to a uniformly chosen neighbour, so $p_{ij}=1/\deg(i)$ when $\{i,j\}$ is an edge. The weights $\pi_i=\deg(i)/(2|E|)$ satisfy detailed balance: on every edge,
+On a finite undirected graph with at least one edge and positive degrees ($\deg(i)>0$ for every vertex $i$, or after restricting to the subgraph of positive-degree vertices), the simple random walk steps from $i$ to a uniformly chosen neighbour, so $p_{ij}=1/\deg(i)$ when $\{i,j\}$ is an edge. The weights $\pi_i=\deg(i)/(2|E|)$ define a stationary distribution and satisfy detailed balance: on every edge,
 
 $$
 \pi_i p_{ij}=\frac{\deg(i)}{2|E|}\cdot\frac{1}{\deg(i)}=\frac{1}{2|E|}=\pi_j p_{ji}.
 $$
 
-Long-run occupancy follows degree. It is uniform only when the graph is regular.
+On the full graph, this stationary distribution weights vertices by degree; from a fixed starting vertex, the walk stays inside that vertex's connected component, so its long-run time-average occupancy follows degree within that component (matching $\pi$ on the whole graph when the graph is connected) and is uniform on a connected graph only when the graph is regular.
 
 On a nearest-neighbour birth–death chain, let $p_i$ be the probability of a step from $i$ to $i+1$ and $q_i$ the probability of a step from $i$ to $i-1$. Local balance $\pi_i p_i=\pi_{i+1} q_{i+1}$ iterates to
 
@@ -95,7 +95,7 @@ provided the positive weights have a finite sum, so that they can be normalised 
 
 ## When a stationary law fails to be unique
 
-Suppose states $0$ and $1$ are both absorbing, with no transition between them. Both point masses $\delta_0$ and $\delta_1$ are stationary, and so is every mixture $a\delta_0+(1-a)\delta_1$. From a given start, a trajectory's time-average occupancy converges to the stationary law of the closed class it enters, even if that class is periodic; the marginal distribution at an individual time need not converge, though if every reachable closed class is aperiodic it converges to the mixture weighted by the probabilities of entering those classes. A finite chain has a unique stationary distribution only when its closed-class structure supports one.
+Suppose states $0$ and $1$ are both absorbing, with no transition between them. Both point masses $\delta_0$ and $\delta_1$ are stationary, and so is every mixture $a\delta_0+(1-a)\delta_1$. From a given start, a trajectory's time-average occupancy converges to the stationary law of the closed class it enters, even if that class is periodic; the marginal distribution at an individual time need not converge, though if every reachable closed class is aperiodic it converges to the mixture weighted by the probabilities of entering those classes. On a finite state space, the stationary distribution is unique if and only if there is exactly one closed communicating class.
 
 Each finite closed irreducible class has its own unique stationary law, by the theorem above. Any stationary law on the whole chain is a mixture of those class laws, with zero mass on the transient states. That decomposition solves the stationary equations before any linear algebra, and it explains why eigenvalue $1$ of $P$ can have more than one independent left eigenvector.
 
