@@ -26,7 +26,6 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { WebR } from "webr";
 import { rBlocks } from "./blocks.js";
 import { webREngine } from "./engine.js";
 import { BASE_PACKAGES, packagesForBlocks } from "./packages.js";
@@ -174,6 +173,11 @@ async function checkPage(file, mirror) {
 
 const { filters, out } = parseArgs(process.argv.slice(2));
 const files = chapters().filter((file) => filters.length === 0 || filters.some((f) => file.includes(f)));
+if (files.length === 0) {
+  console.error(`No chapters match the supplied filter(s): ${filters.map((f) => JSON.stringify(f)).join(", ")}`);
+  process.exit(1);
+}
+const { WebR } = await import("webr");
 const probe = new WebR();
 await probe.init();
 const rVersion = await probe.evalRString("paste(R.version$major, sub('[.].*', '', R.version$minor), sep = '.')");

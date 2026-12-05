@@ -41,9 +41,12 @@ export function betaSummary(a, b, level = 0.95) {
   let modeNote = "";
   if (a > 1 && b > 1) mode = (a - 1) / (sum - 2);
   else if (a === 1 && b === 1) modeNote = "every point: the density is flat";
-  else if (a <= 1 && b >= 1) mode = 0;
-  else if (a >= 1 && b <= 1) mode = 1;
-  else modeNote = "none: the density is unbounded at both ends";
+  // The density is expressed on (0, 1), so neither endpoint is a mode.
+  else if (a < 1 && b < 1) modeNote = "none: the density is unbounded at both ends";
+  else if (a < 1) modeNote = "none: the density is unbounded near 0";
+  else if (b < 1) modeNote = "none: the density is unbounded near 1";
+  else if (a === 1) modeNote = "none: finite supremum approached at 0, not attained";
+  else modeNote = "none: finite supremum approached at 1, not attained";
   const tail = (1 - level) / 2;
   return {
     a,

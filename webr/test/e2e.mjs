@@ -41,7 +41,11 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: "127.0.0.1,localhost" } } : {});
+const browser = await chromium.launch({
+  ...(proxy ? { proxy: { server: proxy, bypass: "127.0.0.1,localhost" } } : {}),
+  ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
+});
 const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
 const problems = [];
 page.on("pageerror", (error) => problems.push(String(error)));
@@ -82,20 +86,29 @@ try {
   assert.ok(inked.dark > 500, `the plot has ${inked.dark} dark pixels`);
   assert.ok(inked.width >= 640, `the plot is ${inked.width} px wide`);
 
-  step("an edited block runs with Control+Enter, and later blocks see the change");
+  step("Run on block 2 replays the edited block 1 without an explicit Run on block 1");
   await bar(1).getByRole("button", { name: "Edit" }).click();
   const editor = page.locator(".r-run-editor").first();
   await editor.fill("x <- c(1, 2)");
   assert.equal(await bar(1).getByRole("button", { name: "Reset" }).isVisible(), true);
-  await editor.press("Control+Enter");
-  await page.waitForFunction(() => /Ran in/.test(document.querySelectorAll(".r-run-status")[0].textContent));
   await bar(2).getByRole("button", { name: "Run" }).click();
-  await page.waitForFunction(() => /\[1\] 1\.5/.test(document.querySelector('[aria-label="Output of R block 2"]').textContent));
+  await page.waitForFunction(() => /\[1\] 1\.5/.test(document.querySelector('[aria-label="Output of R block 2"]')?.textContent ?? ""), null, { timeout: 240_000 });
+  assert.match(await output(1).textContent(), /Ran first/);
+  assert.equal(await output(3).count(), 0);
+
+  step("Control+Enter still runs the edited block");
+  await editor.fill("x <- c(3, 4)");
+  await editor.press("Control+Enter");
+  await page.waitForFunction(() => /Ran in/.test(document.querySelectorAll(".r-run-status")[0].textContent), null, { timeout: 240_000 });
+  await bar(2).getByRole("button", { name: "Run" }).click();
+  await page.waitForFunction(() => /\[1\] 3\.5/.test(document.querySelector('[aria-label="Output of R block 2"]')?.textContent ?? ""));
 
   step("Reset puts the page's code back");
   await bar(1).getByRole("button", { name: "Reset" }).click();
   assert.equal(await page.locator(".r-run-editor").count(), 0);
   assert.equal(await page.locator("#cb1").isVisible(), true);
+  await bar(2).getByRole("button", { name: "Run" }).click();
+  await page.waitForFunction(() => /\[1\] 5/.test(document.querySelector('[aria-label="Output of R block 2"]')?.textContent ?? ""), null, { timeout: 240_000 });
 
   step("an R error shows under its block and does not stop R");
   await bar(4).getByRole("button", { name: "Run" }).click();

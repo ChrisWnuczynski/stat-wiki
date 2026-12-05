@@ -2,7 +2,10 @@
 //
 // A row is a distribution over the next state. Communicating classes come from
 // reachability. The period of a class is the gcd of level[u] + 1 - level[v]
-// over the edges inside the class; 0 means the class has no edge to itself.
+// over the edges inside the class; 0 is the internal empty-set convention when
+// no positive-length return is possible. A missing self-loop alone does not
+// imply period 0 (two-cycle: 2), nor does transience (a transient state with a
+// self-loop: 1).
 // There is one stationary distribution for each closed class, found by
 // Gaussian elimination on that class. It is the unique stationary distribution
 // when there is exactly one closed class.
@@ -128,7 +131,16 @@ export function normaliseRows(matrix) {
       sum += value;
     }
     if (!(sum > 0)) return { error: `Row ${i + 1} sums to 0, so it cannot be rescaled.` };
-    out.push(matrix[i].map((value) => value / sum));
+    if (Number.isFinite(sum)) {
+      out.push(matrix[i].map((value) => value / sum));
+    } else {
+      // Finite weights can overflow their sum. Scale before adding so the
+      // denominator is at most the number of states, not Infinity.
+      const largest = Math.max(...matrix[i]);
+      const scaled = matrix[i].map((value) => value / largest);
+      const total = scaled.reduce((acc, value) => acc + value, 0);
+      out.push(scaled.map((value) => value / total));
+    }
   }
   return { matrix: out };
 }
@@ -230,7 +242,19 @@ function asProbability(vector) {
 function stationaryOn(matrix, states) {
   const n = states.length;
   const rows = states.map((j) => {
-    const row = states.map((i) => matrix[i][j] - (i === j ? 1 : 0));
+    // The balance equation for state j, built from the off-diagonal
+    // flows: sum_{i != j} pi_i * P[i][j] = pi_j * (flow out of j). The
+    // diagonal coefficient is the row's off-diagonal sum, not
+    // P[j][j] - 1: for a sticky chain P[j][j] is within rounding of 1,
+    // so the subtraction cancels the very rate the equation needs.
+    // Each row is scaled to a unit maximum, so the solver's pivot test
+    // measures singularity rather than the chain's time scale (a chain
+    // with rates near 1e-15 is tiny, not singular).
+    let outflow = 0;
+    for (const k of states) if (k !== j) outflow += matrix[j][k];
+    const row = states.map((i) => (i === j ? -outflow : matrix[i][j]));
+    const scale = Math.max(...row.map((value) => Math.abs(value)));
+    if (scale > 0) for (let c = 0; c < n; c++) row[c] /= scale;
     row.push(0);
     return row;
   });
@@ -242,6 +266,10 @@ function stationaryOn(matrix, states) {
 export function analyse(matrix) {
   const problem = validateMatrix(matrix);
   if (problem) return { error: problem };
+  // Tolerance accepts rounded probabilities, not a gain or loss of mass.
+  // Each calculation normalises once, after validation and before any solve
+  // or transition, using the same row scaling as the explicit button.
+  matrix = normaliseRows(matrix).matrix;
   const classes = communicatingClasses(matrix);
   const distributions = [];
   for (const item of classes) {
@@ -265,6 +293,8 @@ export function analyse(matrix) {
 
 export function limitingFrom(matrix, start, chain) {
   if (chain.error) return null;
+  if (validateMatrix(matrix)) return null;
+  matrix = normaliseRows(matrix).matrix;
   const home = chain.distributions.find((item) => item.states.includes(start));
   if (home) return home.pi.slice();
   const closedStates = new Set(chain.distributions.flatMap((item) => item.states));
@@ -350,12 +380,13 @@ function checkPath(matrix, start, steps) {
   if (!Number.isInteger(steps) || steps < 0 || steps > MAX_STEPS) {
     return { error: `The number of steps must be a whole number from 0 to ${MAX_STEPS}.` };
   }
-  return null;
+  return normaliseRows(matrix);
 }
 
 export function distributionPath(start, matrix, steps) {
-  const problem = checkPath(matrix, start, steps);
-  if (problem) return problem;
+  const checked = checkPath(matrix, start, steps);
+  if (checked.error) return checked;
+  matrix = checked.matrix;
   const n = matrix.length;
   let dist = Array(n).fill(0);
   dist[start] = 1;
@@ -374,8 +405,9 @@ export function distributionPath(start, matrix, steps) {
 }
 
 export function simulate(seed, start, matrix, steps) {
-  const problem = checkPath(matrix, start, steps);
-  if (problem) return problem;
+  const checked = checkPath(matrix, start, steps);
+  if (checked.error) return checked;
+  matrix = checked.matrix;
   if (!Number.isFinite(seed)) return { error: "The seed must be a finite number." };
   const next = mulberry32(seed >>> 0);
   const path = [start];

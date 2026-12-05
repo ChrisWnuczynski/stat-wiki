@@ -124,14 +124,14 @@ R=\begin{pmatrix} 0&0&1&0\\ 0&0&0&1\end{pmatrix},
 R\beta=\begin{pmatrix}\beta_2\\ \beta_3\end{pmatrix}.
 $$
 
-Nothing in the derivation used the fact that the second and third columns are powers of the first. They could be an indicator for a group, a product of two indicators, or any other numbers fixed before the responses were seen. What they cannot be is a function of $Y$. A column built from the response makes $X$ random in a way the normal equations $X^\top X\beta=X^\top Y$ did not allow, and the $F$ distribution does not apply.
+Nothing in the derivation requires the predictor columns to be powers of one covariate. They could be an indicator for a group, a product of two indicators, or any other numbers fixed before the responses were seen. The normal equations $X^\top X\beta=X^\top Y$ are algebraic least-squares conditions for any realised $X$ and $Y$, even if $X$ was built using $Y$. Classical $F$ calibration requires a fixed or suitably exogenous design: conditional on $X$, the errors must be independent $\Normal(0,\sigma^2)$ with $\sigma^2>0$, and the model's rank and degrees-of-freedom conditions must hold. Choosing predictor columns from $Y$ can violate that conditional error model, so the usual $F$ distribution is not generally justified after such selection.
 
 ```r
 # A cubic in one covariate is lm() with three computed columns.
-# The sequential table tests beta3 = 0, then beta2 = beta3 = 0, and so on,
-# in the order the columns are added. The extra-sum-of-squares F for a
-# chosen restriction is the comparison of the two fitted models, not
-# necessarily one line of that sequential table.
+# anova(cubic) adds h, h^2, then h^3 one at a time. Each term row gives
+# the extra sum of squares for that addition, with F using the cubic's
+# residual mean square. The last term row compares quadratic vs cubic
+# (beta3 = 0). The two-restriction joint test is anova(line, cubic) below.
 h <- c(1.5, 1.6, 1.7, 1.8, 1.9, 2.0)
 jump <- c(4.1, 4.4, 4.2, 5.0, 5.6, 5.5)
 cubic <- lm(jump ~ h + I(h^2) + I(h^3))

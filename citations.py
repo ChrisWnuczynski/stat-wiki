@@ -2014,6 +2014,11 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('cox-proportional-hazards-model',), ('cox1972', 'james_islr2021', 'rocke2021', 'schoenfeld1982', 'austin2020', 'survival_coxzph')),
  (('log-rank-test',), ('bland_altman2004', 'james_islr2021', 'peto_peto1972', 'cox1972')),
  (('competing-risks',), ('austin_lee_fine2016', 'zhang2017', 'coemans2022', 'fine_gray1999', 'aalen_johansen1977', 'cox1972', 'kaplan_meier1958')),
+ (('number-needed-to-treat',), ('cook_sackett1995', 'altman1998_nnt', 'altman_andersen1999', 'altman_deeks2002', 'vancak_goldberg_levine2022', 'hernan_robins2020', 'dodge2008')),
+ (('rao-score-test',), ('rao1948', 'engle1984', 'lehmann_romano2005', 'white1982', 'agresti_coull1998', 'agresti_ryu2010', 'dodge2008')),
+ (('fieller-confidence-sets',), ('von_luxburg_franz2009', 'hwang1995_fieller', 'cox2006_inference', 'piegorsch_bailer2005', 'christensen2011_plane', 'briggs_obrien_blackhouse2002')),
+ (('roc-curves-and-auc',), ('fawcett2006_roc', 'hanley_mcneil1982', 'cleves2002_roc', 'pepe_longton_janes2009', 'davis_goadrich2006', 'goncalves2014_roc', 'alonzo2014_verification', 'stata_roccomp2025', 'gneiting_raftery2007_scoring', 'james_islr2013', 'dodge2008')),
+ (('kendall-s-tau',), ('nelsen2006', 'vandervaart1998', 'agresti2002', 'berry_johnston_zahran_mielke2009', 'fang_fang_kotz2002', 'helsel_hirsch2002', 'sepulveda2025_kendallknight', 'dodge2008')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {
@@ -2089,6 +2094,7 @@ _CITE_SUP_KEY_RE = re.compile(
 )
 _EXPLICIT_CITE_RE = re.compile(r"\{\{cite:([a-z0-9_,\s]+)\}\}")
 _AFTER_CITE_PUNCT_RE = re.compile(r"^[.,;:!?]+")
+_ADJACENT_CITE_SEP_RE = re.compile(r"^[ \t]*;+[ \t]*(?:\r?\n[ \t]*)?$")
 _LOCATOR_MATH_RE = re.compile(r"\$\$([^$]+?)\$\$|\$([^$]+?)\$", re.S)
 
 
@@ -2731,23 +2737,54 @@ class PageCitationLinker:
         if not events:
             return seg
 
+        def _consume_locator(end_pos: int) -> tuple[str, int]:
+            embedded = _EMBEDDED_LOCATOR_RE.match(seg[end_pos:])
+            if embedded:
+                return (
+                    base64.urlsafe_b64decode(embedded.group(1).encode()).decode(),
+                    end_pos + embedded.end(),
+                )
+            return _following_locator(seg, end_pos)
+
         events.sort(key=lambda item: item[0])
         out: list[str] = []
         pos = 0
-        for start, end, mode, keys in events:
+        idx = 0
+        n_events = len(events)
+        while idx < n_events:
+            start, end, mode, keys = events[idx]
+            idx += 1
             if start < pos:
                 continue
             out.append(seg[pos:start])
             if mode == "drop":
                 pos = end
                 continue
-            embedded = _EMBEDDED_LOCATOR_RE.match(seg[end:])
-            if embedded:
-                locator = base64.urlsafe_b64decode(embedded.group(1).encode()).decode()
-                end += embedded.end()
-            else:
-                locator, end = _following_locator(seg, end)
-            sups = self.cite_sups(keys, locator)
+            locator, end = _consume_locator(end)
+            sups_parts = [self.cite_sups(keys, locator)]
+            while idx < n_events:
+                next_start, next_end, next_mode, next_keys = events[idx]
+                if next_start < end:
+                    idx += 1
+                    continue
+                if not _ADJACENT_CITE_SEP_RE.match(seg[end:next_start]):
+                    break
+                if next_mode == "drop":
+                    if (
+                        idx + 1 < n_events
+                        and events[idx + 1][0] == next_end
+                        and events[idx + 1][2] != "drop"
+                    ):
+                        idx += 1
+                        _, next_end, next_mode, next_keys = events[idx]
+                        idx += 1
+                    else:
+                        break
+                else:
+                    idx += 1
+                next_locator, end = _consume_locator(next_end)
+                sups_parts.append(self.cite_sups(next_keys, next_locator))
+            sups = "".join(sups_parts)
             # The author-year words are not printed beside the number. Punctuation stays
             # before the superscript: "the claim.{{cite:key}}" and "(Author, 1998)." both
             # render as "the claim.[n]". A following "(p. 12)" is kept on the note.

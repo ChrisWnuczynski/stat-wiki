@@ -23,10 +23,15 @@ assert (2 + 4) / (2 + 8 + 10) == .3
 assert round((2 + 40) / (2 + 8 + 100), 4) == .3818
 assert 2 / 10 == .2 and 4 / 10 == .4 and 40 / 100 == .4
 assert math.isclose(1 / 3 - (.5)**2, 1 / 12)
-for printed in ('74.81', '78.33', '3.53', '0.9615', '12.5', '0.3818', '14', '19'):
+for printed in ('74.81', '78.33', '3.53', '0.9615', '12.5'):
     assert printed in body, printed
+assert '0.3818' in (root / 'questions/q-23.qmd').read_text()
+assert '14' in (root / 'articles/rat-tumour-data.qmd').read_text()
+assert '19' in (root / 'articles/tg5-cattle-studies.qmd').read_text()
+for link in ('../questions/q-23.qmd#worked-answer', 'rat-tumour-data.qmd', 'tg5-cattle-studies.qmd'):
+    assert link in body, link
 assert body.count('![') == 2
 assert body.count('title="Proof"') == 1
-assert '## Motivating example' in body and '## Worked example' in body
+assert '## Worked example' in body
 assert '**Your turn.**' in body and 'title="Answer"' in body
 print('hierarchical model numbers, figures and structure passed')

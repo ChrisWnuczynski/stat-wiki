@@ -13,7 +13,7 @@ A variable $Z$ is an instrument for the effect of treatment $A$ on outcome $Y$ w
 For a binary instrument $Z$ and binary treatment $A$, let $A(z)$ be the treatment received under instrument level $z$, and let $Y(a)$ be the outcome under treatment $a$. Assume both instrument levels have positive probability, consistency ($A=A(Z)$ and $Y=Y(A)$), exclusion (the outcome under a given treatment does not depend on $Z$), and instrument exogeneity: $Z$ is independent of the joint collection of treatment and outcome potential variables $A(0),A(1),Y(0),Y(1)$. With finite outcome means and a nonzero first stage, the usual instrumental-variable estimand is the Wald ratio
 
 $$
-\frac{\mathrm{E}[Y\mid Z=1]-\mathrm{E}[Y\mid Z=0]}{\mathrm{E}[A\mid Z=1]-\mathrm{E}[A\mid Z=0]}.
+\frac{\E[Y\mid Z=1]-\E[Y\mid Z=0]}{\E[A\mid Z=1]-\E[A\mid Z=0]}.
 $$
 
 
@@ -21,7 +21,7 @@ If, in addition, monotonicity holds, $A(1)\geq A(0)$ for every individual, there
 
 ## Properties
 
-In a randomised experiment the numerator and the denominator can each be estimated without adjustment, because $Z$ was assigned by a random mechanism. The ratio of the two estimates is the Wald estimator. The same number is obtained by two-stage least squares. Fit $\mathrm{E}[A\mid Z]=\alpha_0+\alpha_1 Z$, replace $A$ by its prediction, and fit the outcome on that prediction. The slope equals the ratio of the two differences. {{cite:hernan_robins2020}} (Ch. 16, §16.2, p. 213) {{cite:openintro2019}} (Ch. 1, §1.4)
+In a randomised experiment the numerator and the denominator can each be estimated without adjustment, because $Z$ was assigned by a random mechanism. The ratio of the two estimates is the Wald estimator. The same number is obtained by two-stage least squares. Fit $\E[A\mid Z]=\alpha_0+\alpha_1 Z$, replace $A$ by its prediction, and fit the outcome on that prediction. The slope equals the ratio of the two differences. {{cite:hernan_robins2020}} (Ch. 16, §16.2, p. 213) {{cite:openintro2019}} (Ch. 1, §1.4)
 
 A weak instrument, one for which the denominator is close to zero, produces an unstable ratio. A rule of thumb treats the instrument as weak when the first-stage $F$ statistic is under 10. In one smoking-cessation example the numerator was $2.686-2.536=0.1503$, the denominator was $0.2578-0.1951=0.0627$, and the ratio was $0.1503/0.0627=2.4$ kilograms, with a confidence interval from $-36.5$ to $41.3$ and a first-stage $F$ of $0.8$. {{cite:hernan_robins2020}} (Ch. 16, §16.2, pp. 213–214)
 

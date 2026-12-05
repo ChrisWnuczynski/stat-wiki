@@ -1,6 +1,6 @@
 # Chi-squared examples
 
-The Pearson statistic, its chi-squared approximation, the loss of a degree of freedom for each estimated parameter, and the test of independence in a contingency table are in [Chi-squared tests](inf-05-chi-square.qmd), where the frizzled chickens, the village houses and the ESP survey are worked by hand. This page checks the chi-squared approximation by simulation and runs the same tests in R.
+The Pearson statistic, its chi-squared approximation and the test of independence in a contingency table are in [Chi-squared tests](inf-05-chi-square.qmd), where the frizzled chickens, the village houses and the ESP survey are worked by hand. For goodness of fit with estimated probabilities, a regular maximum likelihood fit from the grouped counts used in the statistic gives the usual $\chi^2_{k-1-r}$ calibration, with $r$ identifiable fitted directions, positive residual degrees of freedom $k-1-r>0$ and adequate expected counts. This page checks the chi-squared approximation by simulation and runs the same tests in R.
 
 ## Seeing the approximation
 
@@ -45,7 +45,7 @@ chisq.test(c(23, 50, 20), p = c(1/4, 1/2, 1/4))
 # X-squared = 0.72043, df = 2, p-value = 0.6975
 ```
 
-These are the frizzled chickens: the counts agree with the $1:2:1$ ratio. When parameters have been estimated from the data, as for the Poisson fit to the village houses, `chisq.test` does not know it and reports $k-1$ degrees of freedom. Compute the statistic with it, then take the $p$-value from $k-1-r$ degrees of freedom yourself, with `pchisq(T, df = k - 1 - r, lower.tail = FALSE)`.
+These are the frizzled chickens: the counts agree with the $1:2:1$ ratio. With fitted probabilities, `chisq.test` still reports $k-1$ degrees of freedom. For a regular maximum likelihood fit from those grouped counts, with $r$ identifiable fitted directions, $k-1-r>0$ and adequate expected counts, compute the statistic with it and use `pchisq(T, df = k - 1 - r, lower.tail = FALSE)`. The village-house example instead estimates the Poisson mean as $911/1200$ from the individual plot counts before pooling the tail; it does not refit the grouped likelihood for the five final classes. The shortcut therefore does not by itself justify that example's reported calibration: either refit using the final grouped counts or calibrate the statistic for the actual estimation procedure, for example by a parametric bootstrap that repeats both fitting and grouping.
 
 ## Independence in R
 
@@ -71,7 +71,7 @@ The uncorrected statistic is the square of the [two-proportion z statistic](inf-
 
 ::: {.callout-note}
 ## Key idea
-The chi-squared approximation is good when every expected count is about 5 or more, which a simulation makes visible. `chisq.test` computes the statistic; remember to subtract a degree of freedom for each estimated parameter, and that a $2\times2$ table gets a continuity correction unless it is turned off.
+The chi-squared approximation is good when every expected count is about 5 or more, which a simulation makes visible. `chisq.test` computes the statistic; for fitted goodness-of-fit probabilities, the $k-1-r$ shortcut applies to a regular fit by maximum likelihood from the grouped counts used in the statistic, with $r$ identifiable fitted directions and $k-1-r>0$. Estimation from individual observations needs its own calibration. A $2\times2$ table gets a continuity correction unless it is turned off.
 :::
 
 ## Exercises

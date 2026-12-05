@@ -144,13 +144,13 @@ A file of comma-separated values can be read with `read.csv("heart.csv")`. `getw
 
 ## Formulas and the design matrix {#s-formulas-and-the-design-matrix}
 
-An R formula is the model's design matrix, written in a shorthand. `y ~ x1 + x2` has a column for `x1`, a column for `x2`, and an intercept, and no product. `y ~ x1 * x2` expands to `x1 + x2 + x1:x2`. The interaction coefficient is the change in the effect of one predictor across values of the other. It is not, by itself, a causal interaction. Whether the product answers the scientific question is decided before the formula is typed. The two-factor layout is in [Analysis of variance](inf-07-anova.qmd) and [Two-factor analysis of variance](inf-15-two-factor-anova.qmd).
+An R formula specifies model terms; the data and contrast coding determine the design-matrix columns. `y ~ x1 + x2` includes an intercept and main effects for `x1` and `x2`, with no interaction; numeric predictors each contribute one column, while factors can contribute several. `y ~ x1 * x2` expands to `x1 + x2 + x1:x2`. The interaction coefficient is the change in the effect of one predictor across values of the other. It is not, by itself, a causal interaction. Whether the product answers the scientific question is decided before the formula is typed. The two-factor layout is in [Analysis of variance](inf-07-anova.qmd) and [Two-factor analysis of variance](inf-15-two-factor-anova.qmd).
 
 ```r
 model.matrix(~ Wind * Temp, data = head(datasets::airquality, 3))
 ```
 
-The printed matrix has one row per day and one column per term. For a factor, the columns are contrasts, not the raw labels. `lm` and `glm` treat the first level as the baseline. The intercept is then the mean of that level, and each further coefficient is a difference from it. That is the design-matrix form in [Linear model examples](da-08-linear-model-examples.qmd). `model.matrix(fit)` after a fit shows the columns that were actually used, including rows that were dropped for missingness.
+This printed matrix has one row per day, with columns for the intercept, `Wind`, `Temp`, and their product. For a factor, the columns depend on the contrast coding, as described in the R [`model.matrix` manual](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html). In the one-factor `lm` fit with an intercept and default treatment coding shown below, the first factor level is the baseline: the intercept is its sample mean, and each further coefficient is a difference in group means from it. That is the design-matrix form in [Linear model examples](da-08-linear-model-examples.qmd). `model.matrix(fit)` shows the design columns for the retained rows; rows omitted for missingness are absent. Inspect `model.frame(fit)` or its row names to audit which rows entered the fit, as described in the R [`model.frame` manual](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.frame.html).
 
 ## Plots and model fits {#s-plots-and-model-fits}
 
@@ -165,7 +165,7 @@ fit <- lm(change ~ drink, data = alice)
 summary(fit)
 ```
 
-`lm` treats the first level of a factor as the baseline. The intercept is the mean of that level. Each further coefficient is a difference from it.
+For this one-factor `lm` fit with an intercept and default treatment coding, the first factor level is the baseline. The intercept is the sample mean of that level. Each further coefficient is a difference in group means from it; changing the contrast coding changes this interpretation.
 
 The object `fit` is more than the printed summary. `coef(fit)` is the coefficient vector, `vcov(fit)` is its estimated covariance, `fitted(fit)` and `residuals(fit)` are the in-sample mean and the response residuals, and `nobs(fit)` is the number of rows used. [Fitted models as objects](ur-06-model-objects.qmd) takes those pieces apart, including the difference between an interval for the mean and an interval for a new observation.
 
