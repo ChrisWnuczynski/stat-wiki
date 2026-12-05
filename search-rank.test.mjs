@@ -841,9 +841,9 @@ function pressKey(target, fields) {
 }
 
 test("homepage Enter navigates to the search results page", async () => {
-  assert.equal(resultsPageHref("ba"), "search.html?q=ba");
-  assert.equal(resultsPageHref(" Bayes theorem "), "search.html?q=Bayes%20theorem");
-  assert.equal(resultsPageHref("p&q"), "search.html?q=p%26q");
+  assert.equal(resultsPageHref("ba"), "search.html?query=ba");
+  assert.equal(resultsPageHref(" Bayes theorem "), "search.html?query=Bayes%20theorem");
+  assert.equal(resultsPageHref("p&q"), "search.html?query=p%26q");
 
   const previous = {
     window: globalThis.window,
@@ -906,12 +906,12 @@ test("homepage Enter navigates to the search results page", async () => {
     assert.equal(location.href, home, "composition keyCode 229 leaves the page alone");
 
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=Bayes%20%26%20odds");
+    assert.equal(location.href, "search.html?query=Bayes%20%26%20odds");
 
     location.href = home;
     input.value = "variance";
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=variance");
+    assert.equal(location.href, "search.html?query=variance");
 
     location.href = home;
     input.value = "bayes";
@@ -928,14 +928,14 @@ test("homepage Enter navigates to the search results page", async () => {
 
     input.value = "median";
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=median");
+    assert.equal(location.href, "search.html?query=median");
 
     location.href = home;
     input.value = "likelihood";
     pressKey(input, { key: "Escape" });
     assert.equal(location.href, home);
     assert.equal(pressKey(input, { key: "Enter" }), true);
-    assert.equal(location.href, "search.html?q=likelihood");
+    assert.equal(location.href, "search.html?query=likelihood");
 
     location.href = home;
     input.value = "posterior";
@@ -947,7 +947,7 @@ test("homepage Enter navigates to the search results page", async () => {
       },
     });
     assert.equal(submitted, true);
-    assert.equal(location.href, "search.html?q=posterior");
+    assert.equal(location.href, "search.html?query=posterior");
   } finally {
     globalThis.window = previous.window;
     globalThis.document = previous.document;

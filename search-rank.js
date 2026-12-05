@@ -1284,7 +1284,7 @@ export function augmentQuartoSearchItems(fuseItems, query, meta = null, allDocs 
 }
 
 export function resultsPageHref(query) {
-  return "search.html?q=" + encodeURIComponent(String(query ?? "").trim());
+  return "search.html?query=" + encodeURIComponent(String(query ?? "").trim());
 }
 
 export function documentsFromIndex(payload) {
