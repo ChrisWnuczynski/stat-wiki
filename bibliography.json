@@ -15554,6 +15554,197 @@
         "source": "crossref",
         "id": "10.1214/aoms/1177731783"
       }
+    },
+    "agresti2007": {
+      "authors": [
+        "Agresti, A."
+      ],
+      "year": 2007,
+      "title": "An Introduction to Categorical Data Analysis",
+      "kind": "book",
+      "publisher": "Wiley-Interscience, Hoboken, NJ",
+      "edition": "2nd ed.",
+      "url": "https://openlibrary.org/isbn/9780471226185",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://openlibrary.org/isbn/9780471226185"
+      }
+    },
+    "breslow_day1980": {
+      "authors": [
+        "Breslow, N. E.",
+        "Day, N. E."
+      ],
+      "year": 1980,
+      "title": "Statistical Methods in Cancer Research. Volume I: The Analysis of Case-Control Studies",
+      "kind": "book",
+      "publisher": "International Agency for Research on Cancer, Lyon",
+      "url": "https://publications.iarc.who.int/_publications/media/download/3469/SP32_vol1-0.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://publications.iarc.who.int/_publications/media/download/3469/SP32_vol1-0.pdf"
+      }
+    },
+    "casrai_cochrans_q": {
+      "authors": [
+        "CASRAI"
+      ],
+      "year": 2026,
+      "title": "Cochran's Q Test",
+      "kind": "book",
+      "publisher": "CASRAI",
+      "url": "https://casrai.org/guides/cochrans-q-test/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://casrai.org/guides/cochrans-q-test/"
+      }
+    },
+    "dohm_biostatistics": {
+      "authors": [
+        "Dohm, M."
+      ],
+      "year": 2024,
+      "title": "Mikes' Biostatistics Book, §9.6: McNemar's test",
+      "kind": "book",
+      "publisher": "LibreTexts",
+      "url": "https://www.mikesbiostatisticsbook.com/biometry-chapter-9-6/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.mikesbiostatisticsbook.com/biometry-chapter-9-6/"
+      }
+    },
+    "edwards1948": {
+      "authors": [
+        "Edwards, A. L."
+      ],
+      "year": 1948,
+      "title": "Note on the 'correction for continuity' in testing the significance of the difference between correlated proportions",
+      "kind": "article",
+      "venue": "Psychometrika",
+      "volume": "13",
+      "issue": "3",
+      "pages": "185–187",
+      "doi": "10.1007/BF02289261",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/BF02289261"
+      }
+    },
+    "fagerland2013": {
+      "authors": [
+        "Fagerland, M. W.",
+        "Lydersen, S.",
+        "Laake, P."
+      ],
+      "year": 2013,
+      "title": "The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional",
+      "kind": "article",
+      "venue": "BMC Medical Research Methodology",
+      "volume": "13",
+      "pages": "91",
+      "doi": "10.1186/1471-2288-13-91",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1186/1471-2288-13-91"
+      }
+    },
+    "fagerland2014": {
+      "authors": [
+        "Fagerland, M. W.",
+        "Lydersen, S.",
+        "Laake, P."
+      ],
+      "year": 2014,
+      "title": "Recommended tests and confidence intervals for paired binomial proportions",
+      "kind": "article",
+      "venue": "Statistics in Medicine",
+      "volume": "33",
+      "issue": "16",
+      "pages": "2850–2875",
+      "doi": "10.1002/sim.6148",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/sim.6148"
+      }
+    },
+    "mcnemar1947": {
+      "authors": [
+        "McNemar, Q."
+      ],
+      "year": 1947,
+      "title": "Note on the sampling error of the difference between correlated proportions or percentages",
+      "kind": "article",
+      "venue": "Psychometrika",
+      "volume": "12",
+      "issue": "2",
+      "pages": "153–157",
+      "doi": "10.1007/BF02295996",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/BF02295996"
+      }
+    },
+    "mcnemar1955_psychstat": {
+      "authors": [
+        "McNemar, Q."
+      ],
+      "year": 1955,
+      "title": "Psychological Statistics",
+      "kind": "book",
+      "publisher": "Wiley, New York",
+      "edition": "2nd ed.",
+      "url": "https://archive.org/details/in.ernet.dli.2015.223737",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://archive.org/details/in.ernet.dli.2015.223737"
+      }
+    },
+    "medcalc_mcnemar": {
+      "authors": [
+        "MedCalc Software"
+      ],
+      "year": 2026,
+      "title": "McNemar Test",
+      "kind": "book",
+      "publisher": "MedCalc Software",
+      "url": "https://www.medcalc.org/manual/mcnemar-test.php",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.medcalc.org/manual/mcnemar-test.php"
+      }
+    },
+    "pembury_smith_ruxton2020": {
+      "authors": [
+        "Pembury Smith, M. Q. R.",
+        "Ruxton, G. D."
+      ],
+      "year": 2020,
+      "title": "Effective use of the McNemar test",
+      "kind": "article",
+      "venue": "Behavioral Ecology and Sociobiology",
+      "volume": "74",
+      "pages": "133",
+      "doi": "10.1007/s00265-020-02916-y",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/s00265-020-02916-y"
+      }
+    },
+    "swinscow_campbell2002": {
+      "authors": [
+        "Swinscow, T. D. V.",
+        "Campbell, M. J."
+      ],
+      "year": 2002,
+      "title": "Statistics at Square One",
+      "kind": "book",
+      "publisher": "BMJ Books, London",
+      "edition": "10th ed.",
+      "url": "https://openlibrary.org/works/OL13628677W",
+      "verification": {
+        "source": "openlibrary",
+        "id": "/works/OL13628677W"
+      }
     }
   }
 }
