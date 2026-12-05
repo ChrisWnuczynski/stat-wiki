@@ -59,7 +59,7 @@ Both numbers use the true $f$. A sample on its own does not provide them, so the
 
 The log-likelihood of the sample that built $\widehat f_h$ is a worse guide: it goes to infinity as $h\to 0$, because each observation sits under its own spike. The slider does not choose $h$ that way.
 
-If every draw is equal, `bw.nrd0` has no spread to scale and falls back to a width of order $n^{-1/5}$. The estimate is then one bump. It does not recover a mixture. A sample of size 0 is not an estimate. A sample of size 1 has an estimate and an ISE, and it does not have a `bw.nrd0` bandwidth. If a computed error is not finite, the figure says so and does not replace it.
+If every draw is equal, both $s$ and $\mathrm{IQR}$ are zero, so `bw.nrd0` has no spread to scale and substitutes the first positive value among $|x_1|$ and $1$ (giving a width of order $n^{-1/5}$): a sample of $0, 0$ falls through to scale $1$ ($h = 0.9 \cdot 1 \cdot 2^{-1/5} \approx 0.78350$), whereas a sample of $5, 5$ uses $|x_1| = 5$ ($h = 0.9 \cdot 5 \cdot 2^{-1/5} \approx 3.91748$). The estimate is then one bump. It does not recover a mixture. A sample of size 0 is not an estimate. A sample of size 1 has an estimate and an ISE, and it does not have a `bw.nrd0` bandwidth. If a computed error is not finite, the figure says so and does not replace it.
 
 ## On the theory page
 

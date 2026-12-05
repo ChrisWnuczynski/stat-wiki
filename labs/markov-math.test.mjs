@@ -112,6 +112,16 @@ test("the two-cycle oscillates while its occupation settles, and the sticky chai
   assert.ok(early[0] > 0.5, `sticky still remembers the start: ${early[0]}`);
 });
 
+test("a sticky chain at p = 1e-15 still solves (STA-873)", () => {
+  const p = 1e-15;
+  const chain = markov.analyse([[1 - p, p], [2 * p, 1 - 2 * p]]);
+  assert.equal(chain.error, undefined);
+  // Flow balance: pi_0 * p = pi_1 * 2p, so pi = (2/3, 1/3).
+  closeVector(chain.distributions[0].pi, [2 / 3, 1 / 3], "sticky p=1e-15 pi");
+  assert.ok(chain.distributions[0].pi.every((value) => value >= 0));
+  assert.equal(chain.unique, true);
+});
+
 test("a reducible chain has one stationary vector per closed class, and absorption mixes them", () => {
   const reducible = markov.PRESETS.find((item) => item.id === "reducible");
   const chain = markov.analyse(reducible.matrix);
