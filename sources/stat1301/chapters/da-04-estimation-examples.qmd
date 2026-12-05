@@ -72,7 +72,7 @@ The margin of error shrinks like $1/\sqrt n$, so planning a sample size is a mat
 
 A burette reads 25.36 mL, then 22.84 mL after 50 drops, then 20.36 mL after another 50.
 
-**Question.** Give a 95% interval for the volume of one drop.
+**Question.** Give a 95% interval for the expected (mean) volume per drop.
 
 **Solution.** The two batches of 50 drops have volumes $x_1=2.52$ and $x_2=2.48$ mL. Model them as a $\Normal(\mu,\sigma^2)$ sample of size $n=2$, where $\mu$ is the expected volume of 50 drops. Then $\overline x=2.50$, $s=0.02\sqrt2$, and the standard error is $s/\sqrt2=0.02$. With one degree of freedom $t_{1;0.975}=12.71$, so the interval for $\mu$ is
 
@@ -80,7 +80,7 @@ $$
 2.50\pm12.71\times0.02=(2.25,\ 2.75).
 $$
 
-Dividing by 50, a monotone change of scale, gives a 95% interval for one drop of $(0.045,\ 0.055)$ mL. The huge quantile 12.71 is the price of estimating a standard deviation from two numbers.
+Dividing by 50, a monotone change of scale under a common per-drop mean, gives a 95% interval for the mean volume per drop of $(0.045,\ 0.055)$ mL—this estimates the expected volume per drop rather than predicting a single future drop, which would also depend on drop-to-drop variability. The huge quantile 12.71 is the price of estimating a standard deviation from two numbers.
 
 :::
 
