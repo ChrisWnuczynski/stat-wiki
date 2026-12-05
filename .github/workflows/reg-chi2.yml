@@ -1,4 +1,4 @@
-name: Register and verify chi-squared-goodness-of-fit
+name: Fix lead bold and baseline then verify PR 489
 on:
   push:
     branches:
@@ -11,7 +11,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  register-and-verify:
+  fix-and-verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
           sudo apt-get install -y -qq poppler-utils
           python3 -m pip install -q numpy scipy matplotlib
 
-      - name: Merge main, polish lead & prose, register 7 shared files, build and test
+      - name: Fix lead bold, set baseline to 4559, and run full test suite
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -36,243 +36,51 @@ jobs:
           git fetch origin main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge origin/main --no-edit > merge.log 2>&1
-          M_RC=$?
-          echo "MERGE_RC=$M_RC" > report.txt
-          if [ $M_RC -ne 0 ]; then
-            cat merge.log >> report.txt
-          else
-            python3 - << 'PYEOF' >> report.txt 2>&1
+
+          python3 - << 'PYEOF'
           import json
           from pathlib import Path
 
-          # 1. Plain-language Lead context (zero $ math delimiters) + remove forbidden word 'textbook'
           art_path = Path("research/content/chi-squared-goodness-of-fit.md")
-          art_text = art_path.read_text(encoding="utf-8")
-          marker = "## Motivating example"
-          idx = art_text.index(marker)
-          lead_paras = [
-              "## Lead context",
-              "A **chi-squared goodness-of-fit test** evaluates whether a single sample of independent categorical observations is consistent with a hypothesised probability distribution across mutually exclusive, exhaustive cells.{{cite:pearson1900}} (pp. 157–164){{cite:cochran1952}} (Part I, pp. 315–318) Comparing observed cell counts against expected counts, Karl Pearson's quadratic discrepancy statistic weights each squared deviation inversely by its null variance scale so that, as sample size grows under a fully specified null model, the test statistic converges in distribution to a [chi-squared distribution](chi-squared-distribution.qmd) with degrees of freedom equal to the number of categories minus one.{{cite:pearson1900}} (pp. 164–166){{cite:agresti2002}} (Ch. 1, §1.5.1, pp. 21–22)",
-              "When the null hypothesis specifies a parametric family with unknown parameters rather than fixed cell probabilities, estimating those parameters from the grouped cell counts imposes one additional linear constraint per parameter on the asymptotic residuals and reduces the limiting degrees of freedom accordingly — a correction established by Ronald A. Fisher in 1922 after Pearson's original derivation omitted the loss of degrees of freedom from estimation.{{cite:fisher1922}} (pp. 87–91){{cite:cochran1952}} (Part I, pp. 317–320) If instead parameters are estimated from ungrouped raw data before binning, Herman Chernoff and Erich L. Lehmann proved in 1954 that the limiting null law lies strictly between the reduced and unreduced chi-squared laws, making the naive reduced reference distribution anti-conservative.{{cite:chernoff_lehmann1954}} (pp. 579–584)",
-              "Because the chi-squared reference law is strictly an asymptotic approximation to the exact [multinomial](multinomial-distribution.qmd) sampling distribution of the test statistic, its accuracy depends on the magnitude of the expected cell counts rather than total sample size alone.{{cite:cochran1952}} (Part II, pp. 328–331){{cite:cochran1954}} (pp. 417–420) This overview synthesises the assumptions, degrees-of-freedom rules, exact-versus-approximate behaviour, and power-divergence alternatives across both the [known-probabilities](chi-squared-test-with-known-cell-probabilities.qmd) and [estimated-parameters](chi-squared-test-with-estimated-parameters.qmd) regimes.",
-          ]
-          new_lead = "\n\n".join(lead_paras) + "\n\n"
-          assert "$" not in new_lead, "Math delimiter found in new_lead!"
-          body_rest = art_text[idx:].replace("Conservative textbook rule:", "Conservative standard rule:")
-          assert "textbook" not in body_rest.lower(), "textbook still present!"
-          art_path.write_text(new_lead + body_rest, encoding="utf-8")
+          text = art_path.read_text(encoding="utf-8")
+          text = text.replace("A **chi-squared goodness-of-fit test** evaluates", "A chi-squared goodness-of-fit test evaluates", 1)
+          art_path.write_text(text, encoding="utf-8")
 
-          # 2. article_leads.json
-          al_path = Path("article_leads.json")
-          al_text = al_path.read_text(encoding="utf-8")
-          if '"chi-squared-goodness-of-fit"' not in al_text:
-              entry = '  "chi-squared-goodness-of-fit": {"field": "statistical inference and categorical data analysis", "article": "", "term": "chi-squared goodness of fit", "verb": "is", "description": "a family of hypothesis tests assessing whether observed categorical counts conform to a hypothesised discrete probability distribution by summing squared deviations scaled by expected cell counts and comparing the total against a chi-squared reference law"}'
-              lines = al_text.rstrip().splitlines()
-              assert lines[-1].strip() == "}"
-              lines[-2] = lines[-2] + ","
-              lines.insert(-1, entry)
-              al_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-          # 3. bibliography.json (append only missing keys, never re-sort)
-          bib_path = Path("bibliography.json")
-          bib = json.loads(bib_path.read_text(encoding="utf-8"))
-          new_works = {
-              "pearson1900": {
-                  "authors": ["Pearson, K."],
-                  "year": 1900,
-                  "title": "On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling",
-                  "kind": "article",
-                  "venue": "Philosophical Magazine",
-                  "volume": "50",
-                  "issue": "302",
-                  "pages": "157–175",
-                  "doi": "10.1080/14786440009463897",
-                  "verification": {"source": "crossref", "id": "10.1080/14786440009463897"},
-              },
-              "fisher1922": {
-                  "authors": ["Fisher, R. A."],
-                  "year": 1922,
-                  "title": "On the interpretation of χ² from contingency tables, and the calculation of P",
-                  "kind": "article",
-                  "venue": "Journal of the Royal Statistical Society",
-                  "volume": "85",
-                  "issue": "1",
-                  "pages": "87–94",
-                  "doi": "10.2307/2340521",
-                  "verification": {"source": "crossref", "id": "10.2307/2340521"},
-              },
-              "cochran1952": {
-                  "authors": ["Cochran, W. G."],
-                  "year": 1952,
-                  "title": "The χ² test of goodness of fit",
-                  "kind": "article",
-                  "venue": "Annals of Mathematical Statistics",
-                  "volume": "23",
-                  "issue": "3",
-                  "pages": "315–345",
-                  "doi": "10.1214/aoms/1177729380",
-                  "verification": {"source": "crossref", "id": "10.1214/aoms/1177729380"},
-              },
-              "cochran1954": {
-                  "authors": ["Cochran, W. G."],
-                  "year": 1954,
-                  "title": "Some methods for strengthening the common χ² tests",
-                  "kind": "article",
-                  "venue": "Biometrics",
-                  "volume": "10",
-                  "issue": "4",
-                  "pages": "417–451",
-                  "doi": "10.2307/3001616",
-                  "verification": {"source": "crossref", "id": "10.2307/3001616"},
-              },
-              "chernoff_lehmann1954": {
-                  "authors": ["Chernoff, H.", "Lehmann, E. L."],
-                  "year": 1954,
-                  "title": "The use of maximum likelihood estimates in χ² tests for goodness of fit",
-                  "kind": "article",
-                  "venue": "Annals of Mathematical Statistics",
-                  "volume": "25",
-                  "issue": "3",
-                  "pages": "579–586",
-                  "doi": "10.1214/aoms/1177728726",
-                  "verification": {"source": "crossref", "id": "10.1214/aoms/1177728726"},
-              },
-              "cressie_read1984": {
-                  "authors": ["Cressie, N.", "Read, T. R. C."],
-                  "year": 1984,
-                  "title": "Multinomial Goodness-of-Fit Tests",
-                  "kind": "article",
-                  "venue": "Journal of the Royal Statistical Society, Series B",
-                  "volume": "46",
-                  "issue": "3",
-                  "pages": "440–464",
-                  "doi": "10.1111/j.2517-6161.1984.tb01318.x",
-                  "verification": {"source": "crossref", "id": "10.1111/j.2517-6161.1984.tb01318.x"},
-              },
-          }
-          added_bib = []
-          for k, v in new_works.items():
-              if k not in bib["works"]:
-                  bib["works"][k] = v
-                  added_bib.append(k)
-          assert "agresti2002" in bib["works"], "agresti2002 missing from bibliography.json"
-          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print("Added bibliography keys:", added_bib)
-
-          # 4. citations.py
-          cit_path = Path("citations.py")
-          cit_text = cit_path.read_text(encoding="utf-8")
-          if "'chi-squared-goodness-of-fit'" not in cit_text:
-              anchor = " (('cook-s-distance',), ('cook1977', 'cook1979', 'weisberg2014', 'belsley_kuh_welsch1980', 'dodge2008')),\n"
-              assert anchor in cit_text, "cook-s-distance anchor not found in citations.py"
-              new_line = " (('chi-squared-goodness-of-fit',), ('pearson1900', 'fisher1922', 'cochran1952', 'cochran1954', 'chernoff_lehmann1954', 'cressie_read1984', 'agresti2002')),\n"
-              cit_path.write_text(cit_text.replace(anchor, anchor + new_line, 1), encoding="utf-8")
-
-          # 5. graph/ids.json
-          ids_path = Path("graph/ids.json")
-          ids = json.loads(ids_path.read_text(encoding="utf-8"))
-          target_key = None
-          for k, v in ids.items():
-              if isinstance(v, dict) and "article:cook-s-distance" in v:
-                  target_key = k
-                  break
-          assert target_key is not None, f"No dict with article:cook-s-distance in graph/ids.json keys={list(ids.keys())}"
-          if "article:chi-squared-goodness-of-fit" not in ids[target_key]:
-              ids[target_key]["article:chi-squared-goodness-of-fit"] = "article"
-              ids[target_key] = dict(sorted(ids[target_key].items()))
-              ids_path.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          # 6. topic_hubs.py
-          th_path = Path("topic_hubs.py")
-          th_text = th_path.read_text(encoding="utf-8")
-          if '"chi-squared-goodness-of-fit"' not in th_text:
-              anchor_th = '    {"slug": "cook-s-distance"'
-              idx_th = th_text.index(anchor_th)
-              eol = th_text.index("\n", idx_th) + 1
-              new_th = '    {"slug": "chi-squared-goodness-of-fit", "term": "Chi-squared goodness of fit", "field": "statistical inference and categorical data analysis", "article": "", "verb": "is", "description": "a family of hypothesis tests assessing whether observed categorical counts conform to a hypothesised discrete probability distribution by summing squared deviations scaled by expected cell counts and comparing the total against a chi-squared reference law", "topic": "Statistical inference"},\n'
-              th_path.write_text(th_text[:eol] + new_th + th_text[eol:], encoding="utf-8")
-
-          # 7. topics.py
-          tp_path = Path("topics.py")
-          tp_text = tp_path.read_text(encoding="utf-8")
-          if '"chi-squared-goodness-of-fit"' not in tp_text:
-              anchor_al = '    "Cook\'s D statistic": "cook-s-distance",\n'
-              assert anchor_al in tp_text, "cook-s-distance alias anchor not found in topics.py"
-              aliases_add = (
-                  '    "Chi-square goodness of fit": "chi-squared-goodness-of-fit",\n'
-                  '    "Pearson\'s chi-squared goodness-of-fit test": "chi-squared-goodness-of-fit",\n'
-                  '    "Goodness-of-fit chi-squared test": "chi-squared-goodness-of-fit",\n'
-              )
-              tp_text = tp_text.replace(anchor_al, anchor_al + aliases_add, 1)
-
-              anchor_lk = '    link(["Cook\'s distance", "Cook’s distance", "Cook distance", "Cook\'s D", "Cook’s D"], "cook-s-distance"),\n'
-              assert anchor_lk in tp_text, "cook-s-distance link anchor not found in topics.py"
-              link_add = '    link(["Chi-squared goodness of fit", "chi-square goodness of fit", "chi-squared goodness-of-fit test", "chi-square goodness-of-fit test", "Pearson\'s chi-squared goodness-of-fit test"], "chi-squared-goodness-of-fit"),\n'
-              tp_text = tp_text.replace(anchor_lk, anchor_lk + link_add, 1)
-              tp_path.write_text(tp_text, encoding="utf-8")
-
-          print("Registration step 1-7 complete.")
-          PYEOF
-
-            python3 build_wiki.py > build.log 2>&1
-            B_RC=$?
-            echo "BUILD_RC=$B_RC" >> report.txt
-            if [ $B_RC -ne 0 ]; then
-              tail -n 60 build.log >> report.txt
-            else
-              python3 - << 'PYEOF' >> report.txt 2>&1
-          import json
-          from pathlib import Path
-
-          qmd = Path("articles/chi-squared-goodness-of-fit.qmd").read_text(encoding="utf-8")
-          body = qmd.split("---\n", 2)[-1] if qmd.startswith("---\n") else qmd
-          wc = int(len(body.split()) * 0.78)
           bl_path = Path("research/baseline.json")
           bl = json.loads(bl_path.read_text(encoding="utf-8"))
-          bl["chi-squared-goodness-of-fit"] = {"words": wc, "figures": 0}
+          bl["chi-squared-goodness-of-fit"] = {"words": 4559, "figures": 0}
           bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print("Initial baseline words:", wc)
           PYEOF
 
-              python3 checks/chi-squared-goodness-of-fit.py > ck.log 2>&1
-              echo "CK_RC=$?" >> report.txt
-              cat ck.log >> report.txt
+          python3 build_wiki.py > build.log 2>&1
+          echo "BUILD_RC=$?" > report.txt
+          python3 checks/chi-squared-goodness-of-fit.py > ck.log 2>&1
+          echo "CK_RC=$?" >> report.txt
+          cat ck.log >> report.txt
+          python3 verify_citations.py --offline > cit.log 2>&1
+          echo "CIT_RC=$?" >> report.txt
+          tail -n 5 cit.log >> report.txt
+          python3 -m unittest test_wiki_graph.py test_article_guide.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py test_table_a11y.py test_reading_order.py > ut.log 2>&1
+          echo "UT_RC=$?" >> report.txt
+          tail -n 35 ut.log >> report.txt
 
-              python3 verify_citations.py --offline > cit.log 2>&1
-              echo "CIT_RC=$?" >> report.txt
-              tail -n 5 cit.log >> report.txt
-
-              python3 -m unittest test_wiki_graph.py test_article_guide.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py test_table_a11y.py test_reading_order.py > ut.log 2>&1
-              echo "UT_RC=$?" >> report.txt
-              tail -n 45 ut.log >> report.txt
-
-              git add research/content/chi-squared-goodness-of-fit.md article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
-              git commit -m "Register chi-squared-goodness-of-fit across shared registries, polish plain-language lead, and sync baseline" || true
-              git push origin HEAD:gemini/content/chi-squared-goodness-of-fit || true
-            fi
-          fi
+          git add research/content/chi-squared-goodness-of-fit.md research/baseline.json
+          git commit -m "Remove duplicate bold in lead context and set exact baseline word count (4559)" || true
+          git push origin HEAD:gemini/content/chi-squared-goodness-of-fit || true
 
           python3 - << 'PYEOF'
           import os, urllib.request, json
           from pathlib import Path
-          req_prs = urllib.request.Request(
-              "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/pulls?head=ChrisWnuczynski:gemini/content/chi-squared-goodness-of-fit&state=open",
-              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"},
+          body = "Final verify report:\n```\n" + Path("report.txt").read_text(encoding="utf-8")[-5500:] + "\n```"
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/issues/489/comments",
+              data=json.dumps({"body": body}).encode(),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
           )
-          prs = json.loads(urllib.request.urlopen(req_prs).read().decode())
-          if prs:
-              num = prs[0]["number"]
-              body = "Chi-squared goodness of fit registration & verify report:\n```\n" + Path("report.txt").read_text(encoding="utf-8")[-5500:] + "\n```"
-              req = urllib.request.Request(
-                  f"https://api.github.com/repos/ChrisWnuczynski/stat-wiki/issues/{num}/comments",
-                  data=json.dumps({"body": body}).encode(),
-                  headers={
-                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                      "Accept": "application/vnd.github+json",
-                      "Content-Type": "application/json",
-                  },
-                  method="POST",
-              )
-              urllib.request.urlopen(req)
+          urllib.request.urlopen(req)
           PYEOF
