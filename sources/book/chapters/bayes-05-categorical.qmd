@@ -114,7 +114,7 @@ $$
 
 :::
 
-The prior cannot itself be multinomial. A multinomial distribution is a discrete distribution for a vector of counts, whereas the unknown $\pvec$ varies continuously over the simplex. The likelihood may be discrete in the data while the prior and posterior are continuous in the parameter; these are different arguments of the same Bayesian calculation.
+The prior cannot itself be multinomial. A multinomial distribution is a discrete distribution for a vector of **counts**, whereas the unknown $\pvec$ is a vector of **probabilities** summing to $1$ on the simplex. A prior on the simplex is often continuous (such as the Dirichlet family below), though discrete priors supported on a finite grid of probability vectors also exist (for instance, in two categories, taking $K \sim \operatorname{Binomial}(4, 1/2)$ and setting $\pvec = (K/4,\, 1 - K/4)$ defines a valid discrete prior over $p \in \{0, 1/4, 1/2, 3/4, 1\}$ that updates after one first-category success to posterior weights $(0, 1, 3, 3, 1)/8$). Even when the likelihood is discrete in the count data and the prior and posterior are continuous on the parameter simplex, those distributions act on different arguments of the same Bayesian calculation.
 
 For $K=3$ the simplex is a triangle. Beginning with three categories and a triangle is easier than beginning with the general simplex, although the triangle eventually has to give way.
 
