@@ -80,7 +80,7 @@ At $\rho=1$ the weights are constant and $\pi_n=1/(K+1)$.{{cite:durrett2019}} (Â
 
 ## A repair model
 
-Two identical machines each fail, while operating, at rate $\lambda$. One repairer works at rate $\mu$. Let $n$ be the number of failed machines, so the states are $0,1,2$. Only operating machines can fail, and only one repair can run at a time, so the birth rates are $\lambda_0=2\lambda$ and $\lambda_1=\lambda$, and the death rates are $\mu_1=\mu_2=\mu$. Local balance gives the unnormalised weights
+Two identical machines carry independent rate-$\lambda$ exponential failure clocks while operating, and one repairer works on the active repair with an independent rate-$\mu$ exponential clock ($\lambda,\mu>0$). Let $n$ be the number of failed machines, so the states are $0,1,2$. Because independent exponential clocks avoid simultaneous jumps and only one repair runs at a time, the birth rates are $\lambda_0=2\lambda$ and $\lambda_1=\lambda$, and the death rates are $\mu_1=\mu_2=\mu$ (whereas a shared rate-$\lambda$ shock would jump $0\to 2$ directly). Local balance gives the unnormalised weights
 
 $$
 1,\qquad \frac{2\lambda}{\mu},\qquad 2\Bigl(\frac{\lambda}{\mu}\Bigr)^2.
