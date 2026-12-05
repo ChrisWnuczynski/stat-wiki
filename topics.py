@@ -1414,6 +1414,12 @@ ALIASES.update({
     "Hat values": "leverage",
     "Leverage value": "leverage",
     "Leverage values": "leverage",
+    "McNemar test": "mcnemar-s-test",
+    "McNemar chi-squared test": "mcnemar-s-test",
+    "McNemar's chi-squared test": "mcnemar-s-test",
+    "McNemar exact test": "mcnemar-s-test",
+    "McNemar mid-p test": "mcnemar-s-test",
+    "test for correlated proportions": "mcnemar-s-test",
 })
 
 
@@ -1733,6 +1739,7 @@ LINKS += [
     link(["ROC curves and AUC", "ROC curve", "ROC curves", "receiver operating characteristic curve", "receiver operating characteristic", "area under the ROC curve", "AUROC", "Youden's index", "Youden's J"], "roc-curves-and-auc"),
     link(["Kendall's tau", "Kendall’s tau", "Kendall rank correlation coefficient", "Kendall's rank correlation coefficient", "Stuart's tau-c"], "kendall-s-tau"),
     link(["Leverage", "leverage point", "leverage points", "high leverage point", "high leverage points", "hat matrix", "hat value", "hat values"], "leverage"),
+    link(["McNemar's test", "McNemar’s test", "McNemar test", "McNemar exact test"], "mcnemar-s-test"),
 ]
 
 RELATED += [

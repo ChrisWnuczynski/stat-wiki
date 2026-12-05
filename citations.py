@@ -2020,6 +2020,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('roc-curves-and-auc',), ('fawcett2006_roc', 'hanley_mcneil1982', 'cleves2002_roc', 'pepe_longton_janes2009', 'davis_goadrich2006', 'goncalves2014_roc', 'alonzo2014_verification', 'stata_roccomp2025', 'gneiting_raftery2007_scoring', 'james_islr2013', 'dodge2008')),
  (('kendall-s-tau',), ('nelsen2006', 'vandervaart1998', 'agresti2002', 'berry_johnston_zahran_mielke2009', 'fang_fang_kotz2002', 'helsel_hirsch2002', 'sepulveda2025_kendallknight', 'dodge2008')),
  (('leverage',), ('weisberg2005', 'hoaglin_welsch1978', 'cook1977', 'cook_weisberg1982', 'stevens1984', 'huber_ronchetti2009', 'leemis2023', 'hoaglin_welsch1977')),
+ (('mcnemar-s-test',), ('mcnemar1947', 'mcnemar1955_psychstat', 'edwards1948', 'agresti2007', 'agresti2002', 'swinscow_campbell2002', 'dohm_biostatistics', 'medcalc_mcnemar', 'pembury_smith_ruxton2020', 'fagerland2013', 'fagerland2014', 'breslow_day1980', 'casrai_cochrans_q')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

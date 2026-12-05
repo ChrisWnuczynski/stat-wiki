@@ -15095,464 +15095,195 @@
         "id": "10.1126/science.103.2684.677"
       }
     },
-    "oconnor_robertson1998_cardan": {
+    "agresti2007": {
       "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
+        "Agresti, A."
       ],
-      "year": 1998,
-      "title": "Girolamo Cardano",
+      "year": 2007,
+      "title": "An Introduction to Categorical Data Analysis",
       "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/",
+      "publisher": "Wiley-Interscience, Hoboken, NJ",
+      "edition": "2nd ed.",
+      "url": "https://openlibrary.org/isbn/9780471226185",
       "verification": {
         "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/"
+        "id": "https://openlibrary.org/isbn/9780471226185"
       }
     },
-    "oconnor_robertson1996_pascal": {
+    "breslow_day1980": {
       "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
+        "Breslow, N. E.",
+        "Day, N. E."
       ],
-      "year": 1996,
-      "title": "Blaise Pascal",
+      "year": 1980,
+      "title": "Statistical Methods in Cancer Research. Volume I: The Analysis of Case-Control Studies",
       "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/",
+      "publisher": "International Agency for Research on Cancer, Lyon",
+      "url": "https://publications.iarc.who.int/_publications/media/download/3469/SP32_vol1-0.pdf",
       "verification": {
         "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/"
+        "id": "https://publications.iarc.who.int/_publications/media/download/3469/SP32_vol1-0.pdf"
       }
     },
-    "oconnor_robertson2002_fermat": {
+    "casrai_cochrans_q": {
       "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
+        "CASRAI"
       ],
-      "year": 2002,
-      "title": "Pierre de Fermat",
+      "year": 2026,
+      "title": "Cochran's Q Test",
       "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/",
+      "publisher": "CASRAI",
+      "url": "https://casrai.org/guides/cochrans-q-test/",
       "verification": {
         "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/"
+        "id": "https://casrai.org/guides/cochrans-q-test/"
       }
     },
-    "oconnor_robertson1997_huygens": {
+    "dohm_biostatistics": {
       "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 1997,
-      "title": "Christiaan Huygens",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/"
-      }
-    },
-    "oconnor_robertson1998_bernoulli_jacob": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 1998,
-      "title": "Jacob (Jacques) Bernoulli",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/"
-      }
-    },
-    "oconnor_robertson2004_de_moivre": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2004,
-      "title": "Abraham de Moivre",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/"
-      }
-    },
-    "oconnor_robertson2004_bayes": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2004,
-      "title": "Thomas Bayes",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/"
-      }
-    },
-    "oconnor_robertson1999_laplace": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 1999,
-      "title": "Pierre-Simon Laplace",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/"
-      }
-    },
-    "oconnor_robertson1999_legendre": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 1999,
-      "title": "Adrien-Marie Legendre",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/"
-      }
-    },
-    "oconnor_robertson1996_gauss": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 1996,
-      "title": "Johann Carl Friedrich Gauss",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/"
-      }
-    },
-    "oconnor_robertson2000_adrain": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2000,
-      "title": "Robert Adrain",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Adrain/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Adrain/"
-      }
-    },
-    "oconnor_robertson2006_boscovich": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2006,
-      "title": "Ruggero Giuseppe Boscovich",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/"
-      }
-    },
-    "oconnor_robertson2006_quetelet": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2006,
-      "title": "Lambert Adolphe Jacques Quetelet",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Quetelet/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Quetelet/"
-      }
-    },
-    "oconnor_robertson2003_galton": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2003,
-      "title": "Francis Galton",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Galton/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Galton/"
-      }
-    },
-    "oconnor_robertson2003_pearson": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2003,
-      "title": "Karl Pearson",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/"
-      }
-    },
-    "oconnor_robertson2003_gosset": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2003,
-      "title": "William Sealy Gosset",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gosset/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Gosset/"
-      }
-    },
-    "oconnor_robertson2003_fisher": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2003,
-      "title": "Ronald Aylmer Fisher",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fisher/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Fisher/"
-      }
-    },
-    "oconnor_robertson2003_neyman": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2003,
-      "title": "Jerzy Neyman",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Neyman/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Neyman/"
-      }
-    },
-    "oconnor_robertson1999_kolmogorov": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 1999,
-      "title": "Andrey Nikolaevich Kolmogorov",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Kolmogorov/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Kolmogorov/"
-      }
-    },
-    "oconnor_robertson2001_wald": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2001,
-      "title": "Abraham Wald",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Wald/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Wald/"
-      }
-    },
-    "oconnor_robertson2004_tukey": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2004,
-      "title": "John Wilder Tukey",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Tukey/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Tukey/"
-      }
-    },
-    "oconnor_robertson2003_von_neumann": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
-      ],
-      "year": 2003,
-      "title": "John von Neumann",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Von_Neumann/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Von_Neumann/"
-      }
-    },
-    "oconnor_robertson2024_ulam": {
-      "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
+        "Dohm, M."
       ],
       "year": 2024,
-      "title": "Stanisław Marcin Ulam",
+      "title": "Mikes' Biostatistics Book, §9.6: McNemar's test",
       "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ulam/",
+      "publisher": "LibreTexts",
+      "url": "https://www.mikesbiostatisticsbook.com/biometry-chapter-9-6/",
       "verification": {
         "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Ulam/"
+        "id": "https://www.mikesbiostatisticsbook.com/biometry-chapter-9-6/"
       }
     },
-    "oconnor_robertson2006_markov": {
+    "edwards1948": {
       "authors": [
-        "O'Connor, J. J.",
-        "Robertson, E. F."
+        "Edwards, A. L."
       ],
-      "year": 2006,
-      "title": "Andrei Andreyevich Markov",
-      "kind": "book",
-      "publisher": "MacTutor History of Mathematics, University of St Andrews",
-      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Markov/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Markov/"
-      }
-    },
-    "wright2000_tukey_guardian": {
-      "authors": [
-        "Wright, P."
-      ],
-      "year": 2000,
-      "title": "John Tukey (Guardian obituary)",
+      "year": 1948,
+      "title": "Note on the 'correction for continuity' in testing the significance of the difference between correlated proportions",
       "kind": "article",
-      "venue": "The Guardian (archived at MacTutor History of Mathematics)",
-      "url": "https://mathshistory.st-andrews.ac.uk/Obituaries/Tukey_Guardian/",
-      "verification": {
-        "source": "archival_url",
-        "id": "https://mathshistory.st-andrews.ac.uk/Obituaries/Tukey_Guardian/"
-      }
-    },
-    "yates_mather1963": {
-      "authors": [
-        "Yates, F.",
-        "Mather, K."
-      ],
-      "year": 1963,
-      "title": "Ronald Aylmer Fisher, 1890-1962",
-      "kind": "article",
-      "venue": "Biographical Memoirs of Fellows of the Royal Society",
-      "volume": "9",
-      "pages": "91–129",
-      "doi": "10.1098/rsbm.1963.0006",
-      "verification": {
-        "source": "crossref",
-        "id": "10.1098/rsbm.1963.0006"
-      }
-    },
-    "fisher_mackenzie1923": {
-      "authors": [
-        "Fisher, R. A.",
-        "Mackenzie, W. A."
-      ],
-      "year": 1923,
-      "title": "Studies in crop variation. II. The manurial response of different potato varieties",
-      "kind": "article",
-      "venue": "The Journal of Agricultural Science",
+      "venue": "Psychometrika",
       "volume": "13",
       "issue": "3",
-      "pages": "311–320",
-      "doi": "10.1017/s0021859600003592",
+      "pages": "185–187",
+      "doi": "10.1007/BF02289261",
       "verification": {
         "source": "crossref",
-        "id": "10.1017/s0021859600003592"
+        "id": "10.1007/BF02289261"
       }
     },
-    "pearson1920_correlation": {
+    "fagerland2013": {
       "authors": [
-        "Pearson, K."
+        "Fagerland, M. W.",
+        "Lydersen, S.",
+        "Laake, P."
       ],
-      "year": 1920,
-      "title": "Notes on the History of Correlation",
+      "year": 2013,
+      "title": "The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional",
       "kind": "article",
-      "venue": "Biometrika",
+      "venue": "BMC Medical Research Methodology",
       "volume": "13",
-      "issue": "1",
-      "pages": "25–45",
-      "doi": "10.1093/biomet/13.1.25",
+      "pages": "91",
+      "doi": "10.1186/1471-2288-13-91",
       "verification": {
         "source": "crossref",
-        "id": "10.1093/biomet/13.1.25"
+        "id": "10.1186/1471-2288-13-91"
       }
     },
-    "stigler1986_laplace1774": {
+    "fagerland2014": {
       "authors": [
-        "Stigler, S. M."
+        "Fagerland, M. W.",
+        "Lydersen, S.",
+        "Laake, P."
       ],
-      "year": 1986,
-      "title": "Laplace's 1774 Memoir on Inverse Probability",
+      "year": 2014,
+      "title": "Recommended tests and confidence intervals for paired binomial proportions",
       "kind": "article",
-      "venue": "Statistical Science",
-      "volume": "1",
-      "issue": "3",
-      "pages": "359–363",
-      "doi": "10.1214/ss/1177013620",
+      "venue": "Statistics in Medicine",
+      "volume": "33",
+      "issue": "16",
+      "pages": "2850–2875",
+      "doi": "10.1002/sim.6148",
       "verification": {
         "source": "crossref",
-        "id": "10.1214/ss/1177013620"
+        "id": "10.1002/sim.6148"
       }
     },
-    "wald1941": {
+    "mcnemar1947": {
       "authors": [
-        "Wald, A."
+        "McNemar, Q."
       ],
-      "year": 1941,
-      "title": "Asymptotically Most Powerful Tests of Statistical Hypotheses",
+      "year": 1947,
+      "title": "Note on the sampling error of the difference between correlated proportions or percentages",
       "kind": "article",
-      "venue": "The Annals of Mathematical Statistics",
+      "venue": "Psychometrika",
       "volume": "12",
-      "issue": "1",
-      "pages": "1–19",
-      "doi": "10.1214/aoms/1177731783",
+      "issue": "2",
+      "pages": "153–157",
+      "doi": "10.1007/BF02295996",
       "verification": {
         "source": "crossref",
-        "id": "10.1214/aoms/1177731783"
+        "id": "10.1007/BF02295996"
+      }
+    },
+    "medcalc_mcnemar": {
+      "authors": [
+        "MedCalc Software"
+      ],
+      "year": 2026,
+      "title": "McNemar Test",
+      "kind": "book",
+      "publisher": "MedCalc Software",
+      "url": "https://www.medcalc.org/manual/mcnemar-test.php",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.medcalc.org/manual/mcnemar-test.php"
+      }
+    },
+    "pembury_smith_ruxton2020": {
+      "authors": [
+        "Pembury Smith, M. Q. R.",
+        "Ruxton, G. D."
+      ],
+      "year": 2020,
+      "title": "Effective use of the McNemar test",
+      "kind": "article",
+      "venue": "Behavioral Ecology and Sociobiology",
+      "volume": "74",
+      "pages": "133",
+      "doi": "10.1007/s00265-020-02916-y",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/s00265-020-02916-y"
+      }
+    },
+    "swinscow_campbell2002": {
+      "authors": [
+        "Swinscow, T. D. V.",
+        "Campbell, M. J."
+      ],
+      "year": 2002,
+      "title": "Statistics at Square One",
+      "kind": "book",
+      "publisher": "BMJ Books, London",
+      "edition": "10th ed.",
+      "url": "https://openlibrary.org/works/OL13628677W",
+      "verification": {
+        "source": "openlibrary",
+        "id": "/works/OL13628677W"
+      }
+    },
+    "mcnemar1955_psychstat": {
+      "authors": [
+        "McNemar, Q."
+      ],
+      "year": 1955,
+      "title": "Psychological Statistics",
+      "kind": "book",
+      "publisher": "Wiley, New York",
+      "edition": "2nd ed.",
+      "url": "https://archive.org/details/in.ernet.dli.2015.223737",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://archive.org/details/in.ernet.dli.2015.223737"
       }
     }
   }
