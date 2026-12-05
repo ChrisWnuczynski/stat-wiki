@@ -5,7 +5,7 @@ Some questions are about a population small enough, or important enough, that ev
 A school wants the number of pupils enrolled this morning. Asking every class and counting every name is a census of the enrolled pupils. Asking three classes and multiplying is a sample, even if the arithmetic is careful. {{cite:dodge2008}} (p. 64) {{cite:abs_glossary2023}} (Glossary, “Census (complete enumeration)”)
 
 ## Intuition
-A census trades cost for coverage. Nothing is estimated about a unit that was skipped, because no unit is skipped. The price is that every unit must be reached. For a city or a country that price is large, which is why samples replaced censuses for many questions. {{cite:dodge2008}} (p. 64) {{cite:dodge2008}} (p. 468)
+A census aims to enumerate the entire target population, trading cost for completeness; however, observing every unit listed on a sampling frame does not by itself achieve exhaustive coverage of the target population if the frame omits units or suffers non-response. Because attempting to reach every unit in a city or a country carries a high cost, probability samples replaced censuses for many questions. {{cite:dodge2008}} (p. 64) {{cite:dodge2008}} (p. 468)
 
 ## Definition
 A census is an operation that observes all of the individuals in a population. The word covers a population count and any exhaustive inquiry that retrieves information by observing every unit. {{cite:dodge2008}} (p. 64) It is a study of every unit in the population, the method that assesses all the units in the frame. {{cite:abs_glossary2023}} (Glossary, “Census (complete enumeration)”) {{cite:nist_glossary2002}} (Glossary, “census”)

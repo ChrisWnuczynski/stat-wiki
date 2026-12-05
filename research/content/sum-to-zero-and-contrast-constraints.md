@@ -13,7 +13,7 @@ Full-rank recodings multiply the model matrix by an invertible change-of-coordin
 
 For a contrast estimated from independent equal-variance group means, $\hat C=\sum_jc_j\bar Y_j$ and
 $$\widehat{\operatorname{Var}}(\hat C)=\mathrm{MSE}\sum_jc_j^2/n_j.$$
-This formula follows by adding the independent sampling variances of the weighted means. A Student calibration additionally assumes normal errors and uses the residual degrees of freedom.{{cite:nist_contrasts2002}} (§7.4.3.6, variance and confidence interval for a contrast)
+This formula follows by adding the independent sampling variances of the weighted means. An exact Student calibration additionally requires normal errors with common positive variance $\sigma^2>0$, positive residual degrees of freedom $\nu>0$, and a strictly positive estimated standard error (one observation in each of two groups, say $2$ and $5$ with $c=(-1,1)$, leaves residual df $0$ and $\mathrm{MSE}=0/0$, yielding no $t$ pivot).{{cite:nist_contrasts2002}} (§7.4.3.6, variance and confidence interval for a contrast)
 
 ## Worked example — The same four means in two coordinate systems
 For the plant means $5,8,7,15$ in low/dry, low/wet, high/dry, high/wet order, reference coding gives intercept $5$, fertiliser coefficient $2$, water coefficient $3$ and interaction $5$. Sum-to-zero coding instead gives intercept $8.75$, fertiliser effects $-2.25,2.25$, and water effects $-2.75,2.75$. The interaction matrix is

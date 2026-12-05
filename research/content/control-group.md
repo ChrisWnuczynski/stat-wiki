@@ -1,11 +1,11 @@
 ## Lead context
-An effect is a comparison. The control group is the set of observations that do not receive the experimental treatment, and it is the reference against which the treated observations are judged.{{cite:nist_glossary2002}} (Glossary, "control group")
+An effect is a comparison. In a comparative study, the control group is the comparison arm defined by not being assigned the experimental treatment; in a randomised intention-to-treat analysis, a participant assigned to control stays in the control arm even if they later cross over to receive the active condition.{{cite:nist_glossary2002}} (Glossary, "control group")
 
 ## Motivating example
 In a trial of a stent meant to prevent stroke, 224 patients were assigned to the stent and medical management, and 227 to the same medical management without the stent. By the end of the first year, 45 of the 224 treated patients and 28 of the 227 untreated patients had had a stroke. The proportions are $45/224 = 0.20$ and $28/227 \approx 0.12$. The untreated patients are the control group: the same clinical setting, without the device under test.{{cite:openintro2019}} (Ch. 1, §1.1)
 
 ## Definition
-The control group is the set of observations in an experiment or a prospective study that do not receive the experimental treatment. Those observations serve as a comparison point for the size of the treatment contrast, as a check against what has been seen before, and as a source of information about the variation that is present without the treatment.{{cite:nist_glossary2002}} (Glossary, "control group")
+The control group is the set of units in an experiment or a prospective study assigned or selected not to receive the experimental treatment. Those units serve as a comparison point for the size of the treatment contrast, as a check against what has been seen before, and as a source of information about the variation that is present without the treatment. In a randomised intention-to-treat comparison, arms are defined by random assignment rather than treatment actually received, so a control-assigned unit that crosses over remains in the control arm for the primary analysis.{{cite:nist_glossary2002}} (Glossary, "control group")
 
 In a human experiment the treatment group receives the drug and the control group does not. When the assignment is random, the two groups are the arms of a randomised experiment. If everyone is treated, a later improvement has nothing to be compared with. The control group holds the comparison fixed: same kind of person, same follow-up, no experimental treatment.{{cite:openintro2019}} (Ch. 1, §1.4.2) {{cite:nist_glossary2002}} (Glossary, "control group")
 

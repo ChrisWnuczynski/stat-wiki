@@ -16,7 +16,7 @@ Simple random sampling chooses $n$ units out of $N$ so that every subset of size
 
 ## Properties
 
-If the probability that a given unit is selected is known, the error that comes from observing only a sample can be calculated. Random methods, including simple random sampling, stratified sampling, systematic sampling, and batch sampling, are the methods for which that probability is part of the plan. Quota sampling is a nonrandom method that tries to build a sample resembling the population by empirical rules.{{cite:dodge2008}} (p. 152)
+When a random design specifies both first-order and pairwise selection probabilities, sampling variance can be evaluated; first-order inclusion probabilities alone do not determine the design variance, because how selections depend on one another across units also enters the variance. Random methods, including simple random sampling, stratified sampling, systematic sampling, and batch sampling, are the methods whose joint selection probabilities follow from the plan. Quota sampling is a nonrandom method that tries to build a sample resembling the population by empirical rules.{{cite:dodge2008}} (p. 152)
 
 A convenience sample selects units because they are easy to reach. Stopping people in one borough does not represent a city. Non-response is a second failure: if only 30 percent of a randomly drawn survey sample answers, it is unclear whether the answers represent the population that was drawn.{{cite:openintro2019}} (Ch. 1, §1.3.5){{cite:nist_glossary2002}} (Glossary, "convenience sample")
 

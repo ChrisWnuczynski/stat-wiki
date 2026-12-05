@@ -87,9 +87,11 @@ $A$, and the observed outcome, $Y$.
 The science table is a conceptual device, not a data set; no study
 observes it. Its role is to make the target explicit before estimation
 arises: every causal estimand is a function of the science table, such
-as a difference of two column means, whereas every statistic is a
-function of the observed columns $A$ and $Y$ alone. A causal analysis
-is justified exactly when the statistic can be shown to recover, in
+as a difference of two column means, whereas in this simplified
+two-column table a statistic is a function of the observed columns
+$A$ and $Y$ alone (when baseline covariates $X$ are recorded, adjusted
+statistics also use $X$). A causal analysis is justified exactly when
+the statistic can be shown to recover, in
 expectation or in the limit, the chosen function of the table. Without
 that link, an analysis may describe the data accurately but does not
 answer the causal question, however it is labelled.

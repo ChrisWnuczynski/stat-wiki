@@ -1,5 +1,6 @@
 """Checks for the systematic-sampling page. Reads the article and bibliography.json."""
 import json
+import math
 import re
 from pathlib import Path
 
@@ -51,6 +52,6 @@ assert "{cite:" not in answer.group(1)
 assert 600 / 30 == 20
 assert 40 / 8 == 5
 assert 3 + (8 - 1) * 5 == 38
-assert 1 + (8 - 1) * 5 == 36
+assert math.comb(40, 8) == 76_904_685 and "76{,}904{,}685" in prose
 assert 17 + (30 - 1) * 20 == 597
 print(slug, "ok")

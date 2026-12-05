@@ -8,15 +8,15 @@ An online survey can collect many responses and still overrepresent people who a
 Estimator bias is an expectation over a specified sampling process, $\mathbb E(\widehat\theta)-\theta$. A realised difference between a sample mean and a population mean is an error; it need not equal that bias. Sampling bias arises when a selection mechanism makes the expected estimator differ systematically from its target. Unequal selection probabilities can cause it for an unweighted mean, but unequal probabilities do not force bias for every variable or every estimator.{{cite:dodge2008}} (p. 41, Bias){{cite:meng2018_big_data}} (§2, pp. 689–692)
 
 ## Properties — An exact selection identity
-For a finite population of $N$ values $Y_i$, let $R_i$ indicate inclusion and let $n=\sum_iR_i$, with $0<n<N$ and nonconstant $Y_i$. Use population averages with denominator $N$ to calculate variances, covariance and correlation. Then
+For a finite population of $N$ values $Y_i$, let $R_i$ indicate inclusion and let $n=\sum_iR_i\ge 1$. Use population averages with denominator $N$ to calculate variances, covariance and correlation. For every nonempty selection ($1\le n\le N$, including a census $n=N$ and constant $Y_i$), the covariance identity holds unconditionally, and when $0<n<N$ and $Y_i$ is nonconstant ($\sigma_Y^2>0$), dividing by standard deviations yields the correlation form:
 $$
 \overline Y_{\rm sample}-\overline Y_{\rm population}
 =\frac{\operatorname{Cov}_N(R,Y)}{n/N}
 =\rho_{R,Y}\,\sigma_Y\sqrt{\frac{N-n}{n}}.
 $$
-The first equality follows by expanding $N^{-1}\sum R_iY_i-(n/N)\overline Y$. The second uses $\operatorname{Var}_N(R)=(n/N)(1-n/N)$. This is an algebraic identity for the realised selection vector, with no random-sampling assumption.{{cite:meng2018_big_data}} (§2.2, eqs. 2.2–2.4, pp. 690–691)
+The first equality follows by expanding $N^{-1}\sum R_iY_i-(n/N)\overline Y$. The second uses $\operatorname{Var}_N(R)=(n/N)(1-n/N)$ when $0<n<N$ and $\sigma_Y>0$. This is an algebraic identity for the realised selection vector, with no random-sampling assumption.{{cite:meng2018_big_data}} (§2.2, eqs. 2.2–2.4, pp. 690–691)
 
-If all $Y_i$ are equal, the sample error and the inclusion–outcome covariance are both zero; the correlation is undefined and the covariance form supplies the identity.
+If all $Y_i$ are equal ($\sigma_Y^2=0$) or $n=N$ (every $R_i=1$, so $\operatorname{Var}_N(R)=0$), the sample error and the inclusion–outcome covariance are both zero; the correlation $\rho_{R,Y}$ is undefined in these boundary cases while the covariance form still holds identically.
 
 The identity separates the association of inclusion with the outcome, the sample fraction, and population variability. A large absolute $n$ cannot determine the error without the other factors. If inclusion is uncorrelated with a particular outcome, its sample mean can equal the population mean even when selection is highly unequal. That equality does not establish representativeness for other outcomes.{{cite:meng2018_big_data}} (§2.2–2.3, pp. 690–694)
 

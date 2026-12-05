@@ -562,9 +562,9 @@
   {
     "id": "depth-adjusted-rand-index-q1",
     "topic_code": "L4",
-    "title": "One pair",
-    "body": "How many pairs do $3$ items make, and how many do $6$ items make?\n",
-    "answer": "$\\binom32=3$ and $\\binom62=15$, since an unordered pair is counted twice among the ordered pairs of distinct items.\n"
+    "title": "Positive Rand index versus negative adjusted Rand index",
+    "body": "Six items are partitioned into $A_1=\\{1,2,3\\}, A_2=\\{4,5,6\\}$ by one clustering and into $B_1=\\{1,4\\}, B_2=\\{2,5\\}, B_3=\\{3,6\\}$ by a second. Count the co-clustered pairs $A$, $B$, and $I$, compare the unadjusted Rand index with the chance expectation $AB/\\binom{6}{2}$, and evaluate the adjusted Rand index.\n",
+    "answer": "There are $\\binom62=15$ pairs: $A=2\\binom32=6$ in partition $A$, $B=3\\binom22=3$ in partition $B$, and $I=0$ in both because every cross-cell has size $1$. Six pairs lie apart in both partitions ($15-6-3+0=6$), giving a positive unadjusted Rand index $6/15=0.40$, even though the expected co-clustered overlap under random relabelling is $AB/15=18/15=1.2$. Subtracting chance agreement yields $\\mathrm{ARI}=(0-1.2)/((6+3)/2-1.2)=-1.2/3.3=-4/11\\approx -0.3636$.\n"
   },
   {
     "id": "depth-adjusted-rand-index-q2",
@@ -653,9 +653,9 @@
   {
     "id": "depth-bids-for-a-bankrupt-firm-q1",
     "topic_code": "G3",
-    "title": "A zero coefficient",
-    "body": "A log-linear mean satisfies $\\log\\mu=\\beta_0+\\beta_1 z$, where $z$ is an indicator. If $\\beta_1=0$, what is the ratio of the means at $z=1$ and $z=0$?\n",
-    "answer": "$e^{0}=1$. The indicator does not change the fitted mean.\n"
+    "title": "Peak expected bids in a quadratic log-linear curve",
+    "body": "A Poisson log-linear model fits expected bids as $\\log\\mu(s)=\\beta_0+0.24\\,s-0.015\\,s^2$ in firm size $s$ (millions). At what size $s^*$ does the fitted bid mean peak, and by what factor does $\\mu(s^*)$ exceed the baseline mean $\\mu(0)$?\n",
+    "answer": "Setting the derivative $0.24-0.030\\,s=0$ places the stationary maximum at $s^*=8.0$ million (negative curvature $-0.030<0$). Evaluating the quadratic linear predictor gives $\\log\\{\\mu(8)/\\mu(0)\\}=0.24(8)-0.015(64)=0.96$, so fitted bids peak at $e^{0.96}\\approx 2.6117$ times the baseline at $s=0$ before turning downward.\n"
   },
   {
     "id": "depth-bids-for-a-bankrupt-firm-q2",
@@ -779,9 +779,9 @@
   {
     "id": "depth-convolution-q1",
     "topic_code": "P5",
-    "title": "A total of twelve",
-    "body": "Two independent fair dice. Find $\\Pr(X+Y=12)$.\n",
-    "answer": "Only $(6,6)$ works, so the probability is $1/36$. The convolution has a single term.\n"
+    "title": "Discrete convolution at the modal sum versus an endpoint",
+    "body": "For two independent fair dice $X$ and $Y$, write $\\Pr(X+Y=7)$ as a discrete convolution sum $\\sum_x \\Pr(X=x)\\Pr(Y=7-x)$ over valid support values and contrast it with $\\Pr(X+Y=12)$. Why does convolution place six times as much mass at $7$ as at $12$?\n",
+    "answer": "Because both $x\\in\\{1,\\dots,6\\}$ and $z-x\\in\\{1,\\dots,6\\}$ must hold, the convolution sum for $z=7$ includes six positive terms $x=1,\\dots,6$ with equal probability $(1/6)(1/6)=1/36$, giving $6/36=1/6$. At $z=12$, the constraint $12-x\\le 6$ admits only $x=6$, leaving one term $1/36$; convolution measures the size of the support slice $y=z-x$.\n"
   },
   {
     "id": "depth-convolution-q2",
@@ -800,9 +800,9 @@
   {
     "id": "depth-countable-additivity-q2",
     "topic_code": "SP9",
-    "title": "Two events, then nothing",
-    "body": "Let $A$ and $B$ be disjoint with $P(A)=P(B)=1/4$, and set every later set empty. What is $P(A\\cup B)$?\n",
-    "answer": "Countable additivity gives $1/4+1/4+0+0+\\cdots=1/2$. Finite additivity is this axiom with the tail sets empty.\n"
+    "title": "Continuity from above as a consequence of countable additivity",
+    "body": "Let $B_1\\supseteq B_2\\supseteq\\cdots$ be decreasing events in $(\\Omega,\\mathcal{F},P)$ with $\\bigcap_{n=1}^\\infty B_n=\\emptyset$. Partition $B_1$ using the disjoint differences $D_n=B_n\\setminus B_{n+1}$ ($n\\ge 1$), and explain how countable additivity implies $\\lim_{n\\to\\infty} P(B_n)=0$.\n",
+    "answer": "Because the decreasing intersection is empty, every $\\omega\\in B_1$ drops out at a unique index $n$, so $B_1=\\bigsqcup_{n=1}^\\infty (B_n\\setminus B_{n+1})$ is a countable disjoint union. Countable additivity gives $P(B_1)=\\sum_{n=1}^\\infty P(B_n\\setminus B_{n+1})=\\lim_{N\\to\\infty}\\sum_{n=1}^N\\{P(B_n)-P(B_{n+1})\\}=P(B_1)-\\lim_{N\\to\\infty}P(B_{N+1})$, forcing $\\lim_{N\\to\\infty}P(B_N)=0$; finite additivity alone cannot pass to the countable limit.\n"
   },
   {
     "id": "depth-cramer-rao-lower-bound-q1",
@@ -863,9 +863,9 @@
   {
     "id": "depth-epoch-q1",
     "topic_code": "L16",
-    "title": "Batch versus online",
-    "body": "A training set has $5000$ cases. How many online updates equal one epoch, and how many batch updates equal one epoch?\n",
-    "answer": "Online learning updates after every case, so one epoch is $5000$ updates. Batch learning updates once from the full sum, so one epoch is $1$ update.\n"
+    "title": "Epochs completed under two mini-batch sizes",
+    "body": "A training set has $5000$ cases, and two runs each stop after $60$ gradient updates: one uses mini-batch size $250$ and the other uses mini-batch size $1000$. How many epochs does each run complete, and why does holding update count fixed not hold data exposure fixed?\n",
+    "answer": "Each epoch takes $5000/250=20$ updates at mini-batch size $250$, so $60$ updates equals $60/20=3$ epochs, whereas mini-batch size $1000$ takes $5000/1000=5$ updates per epoch, so $60$ updates equals $60/5=12$ epochs. Because larger mini-batches traverse more observations per gradient step, the same $60$ updates expose the model to four times as many full passes over the $5000$ examples.\n"
   },
   {
     "id": "depth-epoch-q2",
@@ -947,9 +947,9 @@
   {
     "id": "depth-gini-index-q2",
     "topic_code": "L12",
-    "title": "The even two-class node",
-    "body": "For two classes with $p=1/2$, what is $2p(1-p)$?\n",
-    "answer": "$2\\cdot\\tfrac12\\cdot\\tfrac12=\\tfrac12$. This is the largest two-class value: the quadratic $2p(1-p)$ opens downwards and its vertex is at $p=1/2$.\n"
+    "title": "Gini impurity versus misclassification error on a split",
+    "body": "A parent node of $100$ cases has class proportions $(0.8,0.2)$. A candidate split creates two child nodes of $50$ cases each with proportions $(0.6,0.4)$ and $(1.0,0.0)$. Compare the weighted Gini index before and after the split with the weighted misclassification error, and decide whether a Gini-based tree accepts the split.\n",
+    "answer": "Before the split the Gini index is $2(0.8)(0.2)=0.32$ and the misclassification error is $0.20$. After the split the child Gini values are $2(0.6)(0.4)=0.48$ and $0$, giving weighted Gini $\\tfrac12(0.48)+\\tfrac12(0)=0.24<0.32$, whereas the weighted misclassification error stays $\\tfrac12(0.40)+\\tfrac12(0)=0.20$. A Gini-based tree accepts the split because strict concavity of $2p(1-p)$ rewards isolating the pure node.\n"
   },
   {
     "id": "depth-gram-matrix-q1",
@@ -1080,9 +1080,9 @@
   {
     "id": "depth-kullback-leibler-divergence-q1",
     "topic_code": "L6",
-    "title": "A zero that should be zero",
-    "body": "Compute $D(p\\,\\Vert\\,p)$ for $p=(0.8,0.2)$.\n",
-    "answer": "Each ratio is $1$, and $\\log 1=0$, so the divergence is $0$.\n"
+    "title": "Zero-probability support mismatch and KL asymmetry",
+    "body": "For discrete distributions $p=(0.8,0.2)$ and $q=(1,0)$, compare the forward divergence $D(p\\,\\Vert\\,q)$ and reverse divergence $D(q\\,\\Vert\\,p)$. What happens in each direction, and what rule does this give for choosing an approximating distribution $q$?\n",
+    "answer": "In $D(p\\,\\Vert\\,q)=\\sum_i p_i\\log(p_i/q_i)$, category $2$ has $p_2=0.2>0$ and $q_2=0$, so $\\log(0.2/0)$ makes $D(p\\,\\Vert\\,q)=+\\infty$. Using the convention $0\\log 0=0$, the reverse divergence is $D(q\\,\\Vert\\,p)=1\\log(1/0.8)+0=\\log(1.25)\\approx 0.2231\\text{ nats}$. Forward KL therefore forces an approximating model $q$ to cover every outcome where $p$ has positive mass.\n"
   },
   {
     "id": "depth-kullback-leibler-divergence-q2",
@@ -1290,9 +1290,9 @@
   {
     "id": "depth-minimal-sufficiency-q2",
     "topic_code": "B7",
-    "title": "A ratio that moves",
-    "body": "Evaluate $0.1\\lambda^3$ at $\\lambda=1$ and at $\\lambda=2$.\n",
-    "answer": "The values are $0.1$ and $0.8$. The ratio of $(2,0,5)$ against $(4,0,0)$ depends on $\\lambda$, and the sums $7$ and $4$ differ.\n"
+    "title": "Testing minimal sufficiency with likelihood ratios",
+    "body": "For three independent $\\mathrm{Poisson}(\\lambda)$ observations, examine the likelihood ratio between samples $(2,0,5)$ and $(4,0,0)$. How does it vary with $\\lambda$ (for example at $\\lambda=1$ and $\\lambda=2$), and what does this imply about whether $T(x)=x_1+x_2$ is sufficient?\n",
+    "answer": "Since $\\sum x_i=7$ for $(2,0,5)$ and $\\sum y_i=4$ for $(4,0,0)$, the likelihood ratio is $\\frac{4!}{2!\\,5!}\\,\\lambda^{7-4}=0.1\\lambda^3$, taking values $0.1$ at $\\lambda=1$ and $0.8$ at $\\lambda=2$. Because the ratio depends on $\\lambda$, $(2,0,5)$ and $(4,0,0)$ cannot lie in the same level set of any sufficient statistic; in particular $T(x)=x_1+x_2$ fails sufficiency because only total counts $\\sum x_i$ fix the $\\lambda$-dependence.\n"
   },
   {
     "id": "depth-minimal-sufficiency-q3",
@@ -1304,9 +1304,9 @@
   {
     "id": "depth-missing-data-q1",
     "topic_code": "L5",
-    "title": "Three observed responses are $4$, $4$ and $10$, and one planned response is missing.",
-    "body": "Three observed responses are $4$, $4$ and $10$, and one planned response is missing. What is the observed mean?\n",
-    "answer": "The observed mean is $(4+4+10)/3=6$.\n"
+    "title": "Observed-case bias under MCAR versus MNAR",
+    "body": "Four planned units yield three observed responses $4$, $4$, and $10$ (observed mean $6$), while the fourth response is missing. Compare whether $6$ is unbiased for the four-unit population mean under missing completely at random (MCAR) versus missing not at random (MNAR) when high outcomes tend to go unrecorded.\n",
+    "answer": "Under MCAR every unit has the same chance of being observed, so the observed-case mean $(4+4+10)/3=6$ is unbiased for the population mean. Under MNAR where large responses drop out, the unobserved unit is systematically larger than typical observed units, so restricting to complete cases biases the observed mean downward (for example, a missing value of $14$ puts the four-unit mean at $8$).\n"
   },
   {
     "id": "depth-missing-data-q2",
@@ -1458,9 +1458,9 @@
   {
     "id": "depth-polynomial-kernel-q1",
     "topic_code": "L17",
-    "title": "A repeated input",
-    "body": "Compute $(1+\\mathbf{x}^\\top\\mathbf{x})^2$ for $\\mathbf{x}=(1,1)$.\n",
-    "answer": "The inner product is $2$, so the kernel is $(1+2)^2=9$. This is $K(\\mathbf{x},\\mathbf{x})=\\|h(\\mathbf{x})\\|^2$, not a comparison of two different points.\n"
+    "title": "Orthogonal inputs under homogeneous versus inhomogeneous kernels",
+    "body": "Take orthogonal vectors $\\mathbf{x}=(1,-2)$ and $\\mathbf{x}'=(2,1)$ in $\\mathbb{R}^2$. Evaluate both the homogeneous kernel $(\\mathbf{x}^\\top\\mathbf{x}')^2$ and the inhomogeneous kernel $(1+\\mathbf{x}^\\top\\mathbf{x}')^2$, and identify which feature-map coordinate prevents the inhomogeneous kernel from vanishing.\n",
+    "answer": "Since $\\mathbf{x}^\\top\\mathbf{x}'=1\\cdot 2+(-2)\\cdot 1=0$, the homogeneous quadratic kernel gives $0^2=0$, whereas the inhomogeneous kernel gives $(1+0)^2=1$. Expanding $(1+\\mathbf{x}^\\top\\mathbf{x}')^2=1+2\\mathbf{x}^\\top\\mathbf{x}'+(\\mathbf{x}^\\top\\mathbf{x}')^2$ shows that both the linear term and the pure quadratic term equal $0$ for orthogonal inputs, leaving $1$ from the constant feature-map coordinate.\n"
   },
   {
     "id": "depth-polynomial-kernel-q2",
@@ -1500,9 +1500,9 @@
   {
     "id": "depth-posterior-membership-q1",
     "topic_code": "L5",
-    "title": "Normalising mixture memberships",
-    "body": "A two-component mixture has weights $0.6,0.4$ and component densities $0.2,0.8$ at an observation. Let $\\tau_1,\\tau_2$ be the two posterior membership probabilities. What is $\\tau_1+\\tau_2$?\n",
-    "answer": "$1$. The memberships are $3/11$ and $8/11$.\n"
+    "title": "When component likelihoods overturn prior weights",
+    "body": "A two-component mixture has prior weights $\\pi_1=0.75$ and $\\pi_2=0.25$. At an observation $x$, the component densities are $f_1(x)=0.2$ and $f_2(x)=0.8$. Compute the posterior membership probabilities $(\\tau_1,\\tau_2)$ and explain why component $2$ receives the larger posterior weight despite having the smaller prior weight.\n",
+    "answer": "The unnormalised weights are $\\pi_1 f_1(x)=0.75\\times 0.2=0.15$ and $\\pi_2 f_2(x)=0.25\\times 0.8=0.20$, summing to $0.35$. Normalising gives $\\tau_1=0.15/0.35=3/7\\approx 0.4286$ and $\\tau_2=0.20/0.35=4/7\\approx 0.5714$. Because the likelihood ratio $f_2(x)/f_1(x)=4$ exceeds the prior odds $\\pi_1/\\pi_2=3$, the observation shifts posterior responsibility to component $2$.\n"
   },
   {
     "id": "depth-posterior-membership-q2",
@@ -1780,9 +1780,9 @@
   {
     "id": "depth-sums-of-smooth-functions-q2",
     "topic_code": "S2",
-    "title": "A log-link multiplier",
-    "body": "What is $e^{0.6}$ to four decimals?\n",
-    "answer": "$1.8221$. On a log link that is the multiplicative change in the mean when $\\eta$ increases by $0.6$.\n"
+    "title": "Additive steps on a log link",
+    "body": "For the log-link additive model $\\log\\mu(x,z)=1+g_1(x)+g_2(z)$ with $g_1(1)-g_1(0)=0.6$, compute the multiplicative change $\\mu(1,z)/\\mu(0,z)$ as $x$ changes from $0$ to $1$. Explain why that ratio is independent of $z$ while the mean difference $\\mu(1,z)-\\mu(0,z)$ is not.\n",
+    "answer": "The ratio is $\\mu(1,z)/\\mu(0,z)=e^{g_1(1)-g_1(0)}=e^{0.6}\\approx 1.8221$, because the shared terms $1+g_2(z)$ cancel in division (and repeating another $+0.6$ log-shift multiplies again to give $e^{1.2}\\approx 3.3201$). On the response scale $\\mu(1,z)-\\mu(0,z)=e^{1+g_2(z)}(e^{0.6}-1)$ still depends on $z$ whenever $g_2(z)$ varies.\n"
   },
   {
     "id": "depth-sums-of-smooth-functions-q3",
@@ -1829,9 +1829,9 @@
   {
     "id": "depth-undirected-graph-q1",
     "topic_code": "L19",
-    "title": "On the path $1-2-3$, what is the degree of vertex $2$?",
-    "body": "On the path $1-2-3$, what is the degree of vertex $2$?\n",
-    "answer": "$2$. It has neighbours $1$ and $3$. The endpoints each have degree $1$.\n"
+    "title": "Graph separation and conditional independence on a 3-path",
+    "body": "In an undirected Gaussian graphical model with graph $1-2-3$, edge $(1,3)$ is missing, meaning $K_{13}=0$ while $K_{12}\\neq 0$ and $K_{23}\\neq 0$. Which vertex set separates nodes $1$ and $3$, what conditional independence follows from the missing edge, and why can $X_1$ and $X_3$ still correlate marginally?\n",
+    "answer": "Vertex $\\{2\\}$ separates $1$ and $3$ because every path between them passes through $2$. The absent edge $K_{13}=0$ encodes pairwise conditional independence $X_1 \\perp X_3 \\mid X_2$, which matches the global Markov property across the separator $\\{2\\}$. Without conditioning on $X_2$, dependence still propagates along the edges $1-2$ and $2-3$, so the marginal covariance $\\Sigma_{13}=(K^{-1})_{13}$ need not be zero.\n"
   },
   {
     "id": "depth-undirected-graph-q2",
@@ -1899,9 +1899,9 @@
   {
     "id": "depth-wald-test-q2",
     "topic_code": "L10",
-    "title": "The boundary",
-    "body": "What is $2\\{1-\\Phi(1.960)\\}$, to four decimals?\n",
-    "answer": "It equals $0.0500$. The critical value $1.960$ is chosen so that the two-sided standard-normal test has level about $5\\%$. A finite-sample Wald statistic need not have that exact null probability.\n"
+    "title": "Wald statistic, two-sided p-value, and confidence interval",
+    "body": "An estimator gives $\\hat\\theta=0.50$ with standard error $\\operatorname{SE}(\\hat\\theta)=0.25$, and the two-sided $5\\%$ normal critical value is $1.960$. Compute the Wald statistic $Z$ against $H_0:\\theta=0$, find the two-sided $95\\%$ Wald confidence interval, and say whether the test rejects at level $0.0500$.\n",
+    "answer": "The Wald statistic is $Z=0.50/0.25=2.0$, which exceeds $1.960$ (two-sided $p$-value $2\\{1-\\Phi(2.0)\\}\\approx 0.0455<0.0500$), so $H_0:\\theta=0$ is rejected at level $0.0500$. The $95\\%$ Wald confidence interval is $0.50\\pm 1.960\\times 0.25=(0.010,0.990)$, whose exclusion of $0$ agrees with rejecting $H_0$.\n"
   },
   {
     "id": "depth-weight-initialisation-q1",
