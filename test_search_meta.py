@@ -150,6 +150,11 @@ class SearchIndexSkipLinkTests(unittest.TestCase):
             page = site / "articles" / "expected-value.html"
             page.parent.mkdir(parents=True)
             page.write_text(stub, encoding="utf-8")
+            # fix_sitemap() requires the home page it lists to exist (STA-867).
+            (site / "index.html").write_text(
+                "<html><head><title>StatWiki</title></head><body><main><p>Home</p></main></body></html>",
+                encoding="utf-8",
+            )
             (site / "search.json").write_text("[]", encoding="utf-8")
             (site / "sitemap.xml").write_text(
                 '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -304,7 +309,8 @@ class SearchIndexSkipLinkTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (site / "sitemap.xml").write_text(
-                f"<urlset><url><loc>{search_meta.SITE}</loc></url></urlset>",
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                f"<url><loc>{search_meta.SITE}</loc></url></urlset>",
                 encoding="utf-8",
             )
             (site / "search.json").write_text("[]", encoding="utf-8")
@@ -322,6 +328,54 @@ class SearchIndexSkipLinkTests(unittest.TestCase):
             for rel, expected in search_meta.DESCRIPTION_OVERRIDES.items():
                 html = (site / rel).read_text(encoding="utf-8")
                 self.assertEqual(search_meta.existing_description(html), expected)
+
+
+    def test_main_is_idempotent_byte_for_byte(self) -> None:
+        # STA-867/869 (PR #375): a warm render re-runs the post-render on
+        # output it already rewrote, so a second search_meta.main() pass
+        # must leave every file it touches byte-identical. No render needed.
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            pages = {
+                "index.html": "<html><head><title>StatWiki</title></head><body><main><p>Home page.</p></main></body></html>",
+                "articles/variance.html": (
+                    '<html><head><title>Variance</title><link rel="canonical" '
+                    'href="https://www.statwiki.io/articles/variance.html"></head><body><main>'
+                    '<a href="https://github.com/ChrisWnuczynski/stat-wiki/edit/main/articles/variance.qmd">'
+                    "Edit this page</a><p>Variance measures spread about the mean of a random variable.</p>"
+                    "</main></body></html>"
+                ),
+                "reference/glossary.html": "<html><head><title>Glossary</title></head><body><main><p>Terms.</p></main></body></html>",
+            }
+            for rel, text in pages.items():
+                path = site / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            (site / "search.json").write_text(json.dumps([
+                {"objectID": "articles/variance.html", "href": "articles/variance.html",
+                 "title": "Variance", "section": "", "text": "Skip to main content\nVariance measures spread."},
+            ]), encoding="utf-8")
+            (site / "sitemap.xml").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                f"<url><loc>{search_meta.SITE}index.html</loc></url>"
+                f"<url><loc>{search_meta.SITE}articles/variance.html</loc></url>"
+                f"<url><loc>{search_meta.SITE}reference/glossary.html</loc></url></urlset>\n",
+                encoding="utf-8",
+            )
+
+            def snapshot() -> dict[str, bytes]:
+                return {p.relative_to(site).as_posix(): p.read_bytes()
+                        for p in sorted(site.rglob("*")) if p.is_file()}
+
+            search_meta.main(site)
+            first = snapshot()
+            search_meta.main(site)
+            second = snapshot()
+            self.assertEqual(sorted(first), sorted(second))
+            for rel in first:
+                self.assertEqual(first[rel], second[rel], f"{rel} changed on the second pass")
+            self.assertNotIn("Skip to main content", first["search.json"].decode("utf-8"))
 
 
 if __name__ == "__main__":
