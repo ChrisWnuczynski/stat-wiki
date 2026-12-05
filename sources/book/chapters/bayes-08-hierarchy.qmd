@@ -258,12 +258,23 @@ Good applied statistics begins before the algebra. Downloading a data set withou
 ::: {#def-exchangeability .definition}
 ## Exchangeability
 
-The parameters $\theta_1,\ldots,\theta_J$ are exchangeable if their joint density is invariant to every permutation $\pi$:
+The parameters $\theta_1,\ldots,\theta_J$ are exchangeable if their joint distribution (joint law) is invariant under every permutation $\pi$ of $\{1,\ldots,J\}$:
 
 $$
- p(\theta_1,\ldots,\theta_J)
- =p(\theta_{\pi(1)},\ldots,\theta_{\pi(J)}).
+ (\theta_1,\ldots,\theta_J)
+ \stackrel{d}{=}(\theta_{\pi(1)},\ldots,\theta_{\pi(J)}),
 $$
+
+where $\stackrel{d}{=}$ denotes equality in distribution. If a joint Lebesgue density $p$ exists, this is equivalent to
+
+$$
+ p(x_1,\ldots,x_J)
+ =p(x_{\pi(1)},\ldots,x_{\pi(J)})
+$$
+
+for every permutation $\pi$ and Lebesgue-almost every $(x_1,\ldots,x_J)$.
+
+For example, if $U\sim\operatorname{Uniform}(0,1)$, the pair $(U,U)$ is exchangeable and has continuous uniform marginals. Its joint law is concentrated on the diagonal, which has two-dimensional Lebesgue measure zero, so it has no joint Lebesgue density. Its coordinates are not independent: they are equal with probability one.
 
 
  Conditional iid sampling from a common Beta distribution implies exchangeability.{{cite:gelman_bda2013}} (Ch. 5, §5.2, pp. 104–105, conditional iid construction)

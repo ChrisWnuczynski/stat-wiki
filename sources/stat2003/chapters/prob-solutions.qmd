@@ -740,14 +740,22 @@ With a density, the same follows from integration by parts: $\int_0^\infty tf(t)
 
 []{#sol-prob-hazard-survival} **[Survival from the hazard](#ex-prob-hazard-survival).**
 
-Since $R=1-F$, $R'(t)=-f(t)$, so
+Since $R=1-F$, $R'(t)=-f(t)$ almost everywhere, so, where $R(t)>0$,
 
 $$
 h(t)=\frac{f(t)}{R(t)}=-\frac{R'(t)}{R(t)}=-\frac{\dd}{\dd t}\log R(t).
 $$
 
-Integrating from $0$ to $t$ and using $R(0)=\Pr(T>0)=1$ for a lifetime with a density,
+Fix $t>0$ with $R(t)>0$ and a cutoff $0<a<t$. On $[a,t]$, $R(u)\ge R(t)>0$, so $\log R$ is absolutely continuous there. Integrating first from $a$ to $t$ gives
+
+$$
+\int_a^t h(u)\,\dd u=\log R(a)-\log R(t).
+$$
+
+Since $T\ge0$ has a density, $R(a)\to R(0)=\Pr(T>0)=1$ as $a\downarrow0$. Thus the improper integral from $0$ converges to $-\log R(t)$, even if the hazard is singular at $0$, and
 
 $$
 \log R(t)=-\int_0^th(u)\,\dd u,\qquad R(t)=\exp\Bigl(-\int_0^th(u)\,\dd u\Bigr).
 $$
+
+At $t=0$ both sides of the survival identity equal $1$. If $R$ first reaches zero at a finite endpoint $\tau$, continuity gives $R(t)\downarrow0$ as $t\uparrow\tau$. Hence $\int_0^t h(u)\,\dd u=-\log R(t)\to\infty$, and its negative exponential tends to zero. Because a survival function is non-negative and non-increasing, $R(t)=0$ for all $t\ge\tau$. This extends survival by a limit from below without evaluating $f/R$ at or beyond $\tau$, where the denominator is zero.

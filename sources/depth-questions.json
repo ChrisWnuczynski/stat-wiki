@@ -1635,7 +1635,7 @@
     "topic_code": "I6",
     "title": "Why can one unusual $Y$ value move $\\widehat\\beta_1$ by a large amount?",
     "body": "Why can one unusual $Y$ value move $\\widehat\\beta_1$ by a large amount?\n",
-    "answer": "The criterion squares vertical deviations, so a point far from the line in the $Y$ direction contributes a large squared term and pulls the slope. The fit has no separate protection against that point.\n"
+    "answer": "The criterion squares vertical deviations, so a large residual contributes a large squared term. But its size alone does not determine the change in slope: the response change and the point's predictor position matter jointly.\n\nFor simple least squares with an intercept, fixed predictor values and $S_{xx}=\\sum_j(x_j-\\overline x)^2>0$, changing only $Y_i$ by $\\Delta$ changes the slope by\n$$\n\\widehat\\beta_1^{\\,\\mathrm{new}}-\\widehat\\beta_1^{\\,\\mathrm{old}}=\\frac{\\Delta(x_i-\\overline x)}{S_{xx}}.\n$$\nThus a response change at $x_i=\\overline x$ leaves the slope unchanged, while the same change away from the predictor mean can move the slope substantially. For example, with $x=(0,1,2)$ and $Y=(0,1,2)$, the slope is $1$, $\\overline x=1$ and $S_{xx}=2$. Raising the middle response by $90$ leaves the slope at $1$; raising the last response by $90$ instead gives slope $1+90/2=46$. Least squares has no separate protection against such an influential response change.\n"
   },
   {
     "id": "depth-roughness-penalty-q1",

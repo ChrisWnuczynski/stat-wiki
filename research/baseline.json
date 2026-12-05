@@ -428,7 +428,7 @@
     "figures": 0
   },
   "conditional-coefficient-posterior": {
-    "words": 4995,
+    "words": 3982,
     "figures": 0
   },
   "conditional-distribution-of-a-multivariate-normal": {
@@ -616,7 +616,7 @@
     "figures": 1
   },
   "direct-posterior-simulation": {
-    "words": 4889,
+    "words": 3695,
     "figures": 0
   },
   "dirichlet-distribution": {
@@ -700,7 +700,7 @@
     "figures": 0
   },
   "empirical-bayes": {
-    "words": 1323,
+    "words": 1209,
     "figures": 0
   },
   "ensemble-method": {
@@ -928,7 +928,7 @@
     "figures": 0
   },
   "gaussian-linear-model": {
-    "words": 5046,
+    "words": 4694,
     "figures": 2
   },
   "gaussian-process": {
@@ -1044,7 +1044,7 @@
     "figures": 0
   },
   "hierarchical-bayesian-model": {
-    "words": 2923,
+    "words": 2812,
     "figures": 2
   },
   "hierarchical-clustering": {
@@ -1496,11 +1496,11 @@
     "figures": 2
   },
   "marginal-student-posterior": {
-    "words": 3674,
+    "words": 1965,
     "figures": 0
   },
   "marginal-variance-posterior": {
-    "words": 3152,
+    "words": 2131,
     "figures": 0
   },
   "markov-chain": {
@@ -1776,7 +1776,7 @@
     "figures": 0
   },
   "normal-inverse-gamma-prior": {
-    "words": 3872,
+    "words": 2049,
     "figures": 0
   },
   "normal-inverse-gamma-variance-update": {
@@ -2020,11 +2020,11 @@
     "figures": 0
   },
   "posterior-prediction-under-the-reference-prior": {
-    "words": 2814,
+    "words": 1828,
     "figures": 1
   },
   "posterior-predictive-target": {
-    "words": 2527,
+    "words": 2187,
     "figures": 1
   },
   "posterior-summaries-from-draws": {
@@ -3525,6 +3525,26 @@
   },
   "competing-risks": {
     "words": 5546,
+    "figures": 0
+  },
+  "number-needed-to-treat": {
+    "words": 7775,
+    "figures": 0
+  },
+  "rao-score-test": {
+    "words": 9619,
+    "figures": 0
+  },
+  "fieller-confidence-sets": {
+    "words": 10617,
+    "figures": 0
+  },
+  "roc-curves-and-auc": {
+    "words": 9858,
+    "figures": 0
+  },
+  "kendall-s-tau": {
+    "words": 8710,
     "figures": 0
   }
 }

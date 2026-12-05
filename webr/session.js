@@ -3,6 +3,8 @@
 // A chapter reads top to bottom, and a later block uses objects made by the
 // blocks above it. So Run on block k first runs every block above k that has
 // not run in this session, in order, with the code each block shows now.
+// An edit to previously run code at or above k starts a new engine and
+// replays from the top: rerunning in place can leave old R objects.
 // An earlier block that fails does not stop the ones after it: one block on a
 // page may read a file the browser does not have, and the rest still work.
 //
@@ -31,19 +33,24 @@ export class PageSession {
     this.busy = false;
   }
 
-  // The blocks Run on block k would execute, in order.
+  // Snapshot editor text before starting R or installing packages.
+  // Edits during an async run take effect on the next click.
+  replayPlan(k) {
+    const codes = Array.from({ length: k + 1 }, (_, i) => this.codeOf(i));
+    const restart = codes.some((code, i) => this.ran.has(i) && this.ran.get(i) !== code);
+    const order = codes.flatMap((_, i) => restart || i === k || !this.ran.has(i) ? [i] : []);
+    return { codes, restart, order };
+  }
+
   plan(k) {
-    const out = [];
-    for (let i = 0; i < k; i++) if (!this.ran.has(i)) out.push(i);
-    out.push(k);
-    return out;
+    return this.replayPlan(k).order;
   }
 
   // Packages the planned blocks name that this session has not tried yet.
-  packagesFor(indices) {
+  packagesFor(indices, codes) {
     const out = [];
     for (const i of indices) {
-      for (const name of packagesIn(this.codeOf(i))) {
+      for (const name of packagesIn(codes ? codes[i] : this.codeOf(i))) {
         if (!this.installed.has(name) && !this.missing.has(name) && !out.includes(name)) out.push(name);
       }
     }
@@ -56,11 +63,14 @@ export class PageSession {
   async run(k, hooks = {}) {
     if (!Number.isInteger(k) || k < 0 || k >= this.count) throw new Error(`no block ${k}`);
     if (this.busy) return "busy";
+    const { codes, restart, order } = this.replayPlan(k);
+    if (restart) this.reset();
     this.busy = true;
     const generation = this.generation;
     const live = () => generation === this.generation;
     const status = hooks.status ?? (() => {});
     try {
+      if (restart) status("replay", k);
       if (!this.engine) {
         status("start");
         const engine = await this.startEngine();
@@ -71,8 +81,7 @@ export class PageSession {
         this.engine = engine;
       }
       const engine = this.engine;
-      const order = this.plan(k);
-      const wanted = this.packagesFor(order);
+      const wanted = this.packagesFor(order, codes);
       if (wanted.length) {
         status("install", wanted);
         const result = await engine.install(wanted);
@@ -82,7 +91,7 @@ export class PageSession {
       }
       for (const i of order) {
         if (!live()) return "stopped";
-        const code = this.codeOf(i);
+        const code = codes[i];
         hooks.blockStart?.(i, i !== k);
         status("run", i);
         const started = Date.now();

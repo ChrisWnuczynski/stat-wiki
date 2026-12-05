@@ -1518,6 +1518,23 @@ class ContentRetentionTests(unittest.TestCase):
 
 
 class DistributionDepthBatchTests(unittest.TestCase):
+    def test_gamma_mode_proof_respects_open_support(self) -> None:
+        mode_clause = (
+            r"The derivative of $\log f(x)$ with respect to $x$ is $(\alpha-1)/x-\lambda$, "
+            r"giving interior mode $(\alpha-1)/\lambda$ for $\alpha>1$. "
+            r"For $\lambda>0$ and $0<\alpha\le1$, this derivative is negative throughout $x>0$, "
+            r"so the density decreases and no mode is attained. As $x\downarrow0$, "
+            r"the density approaches the finite supremum $\lambda$ when $\alpha=1$ "
+            r"and diverges when $0<\alpha<1$."
+        )
+        proof_source = build_wiki.DISTRIBUTIONS["gamma-distribution"]["key_result"]["proof"]
+        self.assertIn(mode_clause, proof_source)
+        self.assertNotIn("a boundary mode at zero", proof_source)
+        body = (build_wiki.WIKI / "articles" / "gamma-distribution.qmd").read_text(encoding="utf-8")
+        proof = body.split('::: {.callout-note collapse="true" title="Proof"}', 1)[1]
+        proof = proof.split("::: {.proof}\n", 1)[1].split("\n:::", 1)[0]
+        self.assertIn(mode_clause, proof)
+
     def test_depth_sections_are_specific_and_proved(self) -> None:
         data = build_wiki.DISTRIBUTIONS
         self.assertEqual(len(data), 25)
@@ -1573,6 +1590,40 @@ class DistributionDepthBatchTests(unittest.TestCase):
     def test_first_batch_preserves_previous_build(self) -> None:
         baseline = json.loads((build_wiki.WIKI / "depth_distribution_baseline.json").read_text(encoding="utf-8"))
         self.assertEqual(baseline["commit"], "5dc5301")
+        # STA-866/880/882/889/987 correct these six historical infobox values.
+        # Pin their replacements while retaining every other baseline row.
+        corrected_rows = {
+            ("beta-distribution", "Mode"): (
+                r"$(\alpha-1)/(\alpha+\beta-2)$ for $\alpha,\beta>1$; "
+                r"every $x\in(0,1)$ for $\alpha=\beta=1$. Otherwise no attained mode: "
+                r"finite supremum $\beta$ as $x\downarrow0$ for $\alpha=1,\beta>1$, "
+                r"or $\alpha$ as $x\uparrow1$ for $\beta=1,\alpha>1$; "
+                r"density diverges as $x\downarrow0$ if $\alpha<1$ "
+                r"and as $x\uparrow1$ if $\beta<1$"
+            ),
+            ("binomial-distribution", "Mode"): (
+                r"$0$ for $p=0$; $n$ for $p=1$. For $0<p<1$, $\lfloor(n+1)p\rfloor$; "
+                r"also one less if $(n+1)p\in\{1,\ldots,n\}$ is an integer"
+            ),
+            ("exponential-distribution", "Mode"): (
+                r"No attained mode on $x>0$: the density decreases strictly, "
+                r"approaching the supremum $\lambda$ as $x\downarrow0$"
+            ),
+            ("gamma-distribution", "Mode"): (
+                r"$(\alpha-1)/\lambda$ for $\alpha>1$. For $\alpha\le1$, no attained mode: "
+                r"the density decreases on $x>0$, approaching the finite supremum $\lambda$ "
+                r"as $x\downarrow0$ when $\alpha=1$, and diverging there when $0<\alpha<1$"
+            ),
+            ("geometric-distribution", "Median"): (
+                r"Lower median $k=\lceil\log(1/2)/\log(1-p)\rceil$ for $0<p<1$; "
+                r"if $F(k)=1/2$, every real $m\in[k,k+1]$ is a median, "
+                r"otherwise $k$ is unique. For $p=1$, unique median $1$"
+            ),
+            ("hypergeometric-distribution", "Variance"): (
+                r"$\operatorname{Var}(X)=np(1-p)(N-n)/(N-1)$ for $N>1$; "
+                r"$0$ for $N=1$, when $X=nr$ is deterministic"
+            ),
+        }
         for slug, old in baseline["articles"].items():
             body = (build_wiki.WIKI / "articles" / f"{slug}.qmd").read_text(encoding="utf-8")
             self.assertGreaterEqual(ContentRetentionTests.prose_words(body), old["words"], slug)
@@ -1700,6 +1751,7 @@ class DistributionDepthBatchTests(unittest.TestCase):
             self.assertTrue(set(old["example_headings"]) <= set(re.findall(r'^### [^\n]+\{#example-[^}]+\}', body, re.M)), slug)
             box = body.split(":::: {.infobox}", 1)[1].split("\n::::", 1)[0]
             for label, value in old["infobox_rows"].items():
+                value = corrected_rows.get((slug, label), value)
                 if label == "Questions using it":
                     match = re.search(r"\| Questions using it \| \[(\d+)\]\(#used-in\) \|", box)
                     self.assertIsNotNone(match, slug)
@@ -1970,9 +2022,13 @@ class HistoryAndHomeTests(unittest.TestCase):
 
     def test_homepage_search_script_is_keyboard_accessible(self) -> None:
         script = (build_wiki.WIKI / "home-search.js").read_text(encoding="utf-8")
-        self.assertIn("rankDocuments", script)
-        self.assertIn("search.json", script)
-        self.assertIn("search-aliases.json", script)
+        self.assertIn('from "./search-data.js"', script)
+        self.assertIn("loader.search(query", script)
+        loader = (build_wiki.WIKI / "search-data.js").read_text(encoding="utf-8")
+        self.assertIn("rankDocuments", loader)
+        self.assertIn('"search-primary.json"', loader)
+        self.assertIn('"search-aliases.json"', loader)
+        self.assertNotIn('"search.json"', loader)
         self.assertIn("ArrowDown", script)
         self.assertIn("ArrowUp", script)
         self.assertIn('event.key === "Enter"', script)

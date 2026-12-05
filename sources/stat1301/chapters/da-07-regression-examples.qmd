@@ -93,7 +93,7 @@ with the $\beta_j$ estimated by least squares.{{cite:legendre1805}}{{cite:gauss1
 ::: {#def-adjusted-r-squared .definition}
 ## Adjusted R-squared
 
-For a regression with $p$ explanatory variables on $n$ observations, the adjusted $R^2$ is the following.{{cite:wherry1931}}{{cite:davison2003}}
+For a least-squares regression with an intercept and $p$ explanatory variables on $n$ observations, assume the total sum of squares $\sum_i(y_i-\overline y)^2$ is positive, the design matrix has full column rank, and the residual degrees of freedom satisfy $n-p-1>0$. The adjusted $R^2$ is then the following.{{cite:wherry1931}}{{cite:davison2003}}
 
 $$
 R^2_{\mathrm{adj}}=1-(1-R^2)\frac{n-1}{n-p-1}.
@@ -101,7 +101,7 @@ $$
 
 :::
 
-Adding any variable can only raise $R^2$, even a column of random noise, because least squares can always use it to fit the sample a little better. The adjusted version charges for each parameter, and it falls when a new variable improves the fit by less than chance would.
+On the same observations, adding a predictor cannot decrease ordinary $R^2$, but it can leave it unchanged: least squares can always retain the old fit by setting the new coefficient to zero. Under the conditions above, adjusted $R^2$ increases exactly when the residual mean square (residual sum of squares divided by residual degrees of freedom) decreases; it falls when that mean square increases and is unchanged when the mean squares are equal.
 
 ::: {#exm-height-shoe-size-and-weight .example}
 ## Height, shoe size and weight

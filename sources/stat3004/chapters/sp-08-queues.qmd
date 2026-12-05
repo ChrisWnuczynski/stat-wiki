@@ -40,7 +40,7 @@ $$
 
 using $\sum_{n\ge 1} n r^{n-1}=1/(1-r)^2$ at $r=\rho$. The tail is geometric as well: $\Pr(N\ge k)=\rho^k$.{{cite:kelly1979}}
 
-Poisson arrivals see the time-average distribution when the arrival process is independent of the past of the queue.{{cite:wolff1982_pasta}} Little's law gives the mean time in system $W=L/\lambda$. Substituting $L$ produces
+Poisson arrivals see the time-average distribution when the state is observed immediately before arrival and nonanticipation holds: future Poisson increments are independent of the joint arrival and queue history available so far.{{cite:wolff1982_pasta}} Little's law gives the mean time in system $W=L/\lambda$. Substituting $L$ produces
 
 $$
 W=\frac{\rho}{\lambda(1-\rho)}=\frac{1}{\mu-\lambda}.
@@ -115,7 +115,7 @@ In a stable system, $L=\lambda_{\mathrm{eff}} W$, where $L$ is the mean number i
 
 The relation is an accounting identity between those three averages. It does not require exponential service. The arrival rate has to be the rate of the population being counted. For a blocking queue, use the accepted throughput, not the offered rate. For the queue excluding service, use the mean number waiting $L_q$ together with the mean waiting time $W_q$. Mixing $L_q$ with the total time in system pairs two different populations.
 
-A service operation can have a rate that changes with the hour, several customer classes, balking, priorities, service laws other than exponential, and servers who are not independent. Each of those changes the generator. The first check is whether the state and the constant rates are credible for the decision at hand. Near a stability boundary, $\rho$ close to $1$, the mean $L=\rho/(1-\rho)$ moves sharply when $\lambda$ or $\mu$ moves a little, so that boundary deserves a direct look.
+A service operation can have a rate that changes with the hour, several customer classes, balking, priorities, service laws other than exponential, and servers who are not independent. These changes may require a different model or an enlarged state. With nonexponential service, the number in the system need not be Markov; including elapsed service times can restore a Markov description under suitable independence assumptions. If transition rates depend on calendar time while the Markov property is retained, the model may instead use a time-dependent generator. The first check is whether the state and the constant rates are credible for the decision at hand. Near a stability boundary, $\rho$ close to $1$, the mean $L=\rho/(1-\rho)$ moves sharply when $\lambda$ or $\mu$ moves a little, so that boundary deserves a direct look.
 
 ::: {.callout-note}
 ## Key idea
