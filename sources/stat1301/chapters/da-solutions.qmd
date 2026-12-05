@@ -117,7 +117,7 @@ At age 15 the fitted mean is $3204.23-18.84\times 15=2921$ g. At age 35 it is $3
 []{#sol-da-orange-yield} **[Rain, food, and orange yield](#ex-da-orange-yield).**
 
 $$
-99.504+0.01763\times 1000+0.04020\times 500=137.3
+99.504+0.017676\times 1000+0.04020\times 500=137.28\approx 137.3
 $$
 
 kilograms. A prediction interval covers a new tree, which still has variance $\sigma^2$ even if the mean yield were known. A confidence interval covers only the mean, so it is shorter.
