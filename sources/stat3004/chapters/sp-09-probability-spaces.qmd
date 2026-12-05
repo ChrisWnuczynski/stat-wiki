@@ -53,7 +53,7 @@ $$
 
 is the same rearrangement as on the experiments page: add the two probabilities, and put back the overlap that was counted twice.
 
-The union bound replaces an overlapping union by a larger disjoint one. Define $B_1=A_1$ and $B_n=A_n\setminus(A_1\cup\cdots\cup A_{n-1})$. The $B_n$ are disjoint, their union equals $\bigcup A_n$, and $B_n\subset A_n$, so
+The union bound partitions an overlapping union into disjoint pieces whose union is unchanged, while the sum of the original probabilities can be larger because overlaps are counted more than once. Define $B_1=A_1$ and $B_n=A_n\setminus(A_1\cup\cdots\cup A_{n-1})$. The $B_n$ are disjoint, their union equals $\bigcup A_n$, and $B_n\subset A_n$, so
 
 $$
 \mathrm{P}\Bigl(\bigcup_{n=1}^{\infty} A_n\Bigr)=\sum_{n=1}^{\infty}\mathrm{P}(B_n)\le\sum_{n=1}^{\infty}\mathrm{P}(A_n).
@@ -61,7 +61,7 @@ $$
 
 If $A_n\uparrow A$, meaning $A_n\subset A_{n+1}$ and $\bigcup_n A_n=A$, continuity from below says $\mathrm{P}(A_n)\uparrow\mathrm{P}(A)$. The increments $A_1$, $A_2\setminus A_1$, $A_3\setminus A_2$, $\ldots$ are disjoint and sum to $A$, so $\mathrm{P}(A)=\mathrm{P}(A_1)+\sum_{n\ge 2}\mathrm{P}(A_n\setminus A_{n-1})$, and the partial sum of that series is $\mathrm{P}(A_n)$.
 
-If $A_n\downarrow A$, continuity from above says $\mathrm{P}(A_n)\downarrow\mathrm{P}(A)$. Apply continuity from below to the complements: $A_n^c\uparrow A^c$, so $\mathrm{P}(A_n^c)\uparrow\mathrm{P}(A^c)$, and subtract from $1$. For a probability the first set automatically has finite measure, which is the extra hypothesis the same argument needs for a general measure.
+If $A_n\downarrow A$, continuity from above says $\mathrm{P}(A_n)\downarrow\mathrm{P}(A)$. Apply continuity from below to the complements: $A_n^c\uparrow A^c$, so $\mathrm{P}(A_n^c)\uparrow\mathrm{P}(A^c)$, and subtract from $1$. For a general measure $\mu$ under the hypothesis $\mu(A_1)<\infty$, take complements relative to $A_1$ instead: $A_1\setminus A_n\uparrow A_1\setminus A$, so continuity from below gives $\mu(A_1\setminus A_n)\uparrow\mu(A_1\setminus A)$, and subtracting from $\mu(A_1)$ recovers $\mu(A_n)\downarrow\mu(A)$. Taking ambient complements fails whenever $\mu(\Omega)=\infty$: under Lebesgue measure on $\mathbb{R}$ with $A_n=[0,1/n]$, every ambient complement has infinite measure, whereas $\mu(A_1)=1$ and $A_1\setminus A_n=(1/n,1]$ has measure $1-1/n$.
 
 ## Borel–Cantelli
 
@@ -126,6 +126,8 @@ Let $U$ and $V$ be independent fair bits, and set $A=\{U=1\}$, $B=\{V=1\}$, and 
 The second Borel–Cantelli lemma assumes independence of the family used in the product, not only pairwise products. A pairwise condition would not justify writing the probability of the intersection as the product over the whole tail.
 
 :::
+
+Mutual independence is needed for that product proof, not for the conclusion of the second Borel–Cantelli lemma itself: pairwise independence already suffices by a second-moment bound. For fixed $m\le N$, let $S=\sum_{n=m}^{N} 1_{A_n}$ count occurrences from $m$ to $N$ and write $\mu=\E S=\sum_{n=m}^{N}\mathrm{P}(A_n)$. Pairwise independence eliminates every off-diagonal covariance, so $\Var(S)=\sum_{n=m}^{N}\mathrm{P}(A_n)\{1-\mathrm{P}(A_n)\}\le\mu$; whenever $\mu>0$, Chebyshev's inequality gives $\mathrm{P}(S=0)\le\mathrm{P}(|S-\mu|\ge\mu)\le\Var(S)/\mu^2\le 1/\mu$. When $\sum_{n=1}^{\infty}\mathrm{P}(A_n)=\infty$, sending $N\to\infty$ drives $\mu\to\infty$ for each fixed $m$, so $\mathrm{P}\bigl(\bigcap_{n\ge m} A_n^c\bigr)=0$ and intersecting over $m\ge 1$ yields $\mathrm{P}(A_n\text{ infinitely often})=1$.
 
 ## Countable operations on a sequence of events
 
