@@ -118,12 +118,12 @@
     "conjugate_prior_for": "$X\\mid p\\sim\\operatorname{Bin}(n,p)$, giving $p\\mid x\\sim\\operatorname{Beta}(\\alpha+x,\\beta+n-x)$",
     "lead_context": "{{cite:gelman_bda2013}} (§2.1, pp. 29–31)",
     "statistical_use": "Its adjustable shapes make it a standard model for uncertain proportions and a conjugate prior for a binomial success probability. In binomial inference, a beta prior updates by adding observed successes and failures to its two shape parameters. The posterior can be summarised by a mean or credible interval, but those summaries need not coincide when the posterior is skewed.{{cite:gelman_bda2013}} (§2.1, pp. 29–31)",
-    "worked_example": "### A probability below one half\n\nFor $X\\sim\\operatorname{Beta}(2,3)$, integration of the density gives $P(X<1/2)=11/16=0.6875$. This is a probability about the unknown proportion under the model; it is not the proportion of successes in any one sample.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)",
+    "worked_example": "### A probability below one half\n\nFor $X\\sim\\operatorname{Beta}(2,3)$, integration of the density gives $P(X<1/2)=11/16=0.6875$. This is a probability about the unknown proportion under the model; it is not the proportion of successes in any one sample.{{cite:siegrist2022_beta}} (§5.17, Distribution Functions)",
     "key_result": {
       "title": "Mean of a beta probability",
-      "statement": "For $X\\sim\\operatorname{Beta}(\\alpha,\\beta)$, $\\mathrm E(X)=\\alpha/(\\alpha+\\beta)$.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)",
+      "statement": "For $X\\sim\\operatorname{Beta}(\\alpha,\\beta)$, $\\mathrm E(X)=\\alpha/(\\alpha+\\beta)$.{{cite:siegrist2022_beta}} (§5.17, Moments)",
       "meaning": "Each shape contributes to the expected share of the total concentration.",
-      "proof": "The density normaliser is $B(\\alpha,\\beta)$. Multiplying its kernel by $x$ makes the integral $B(\\alpha+1,\\beta)/B(\\alpha,\\beta)$. The beta-function identity $B(\\alpha+1,\\beta)=\\alpha B(\\alpha,\\beta)/(\\alpha+\\beta)$ gives the stated mean.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)"
+      "proof": "The density normaliser is $B(\\alpha,\\beta)$. Multiplying its kernel by $x$ makes the integral $B(\\alpha+1,\\beta)/B(\\alpha,\\beta)$. The beta-function identity $B(\\alpha+1,\\beta)=\\alpha B(\\alpha,\\beta)/(\\alpha+\\beta)$ gives the stated mean.{{cite:siegrist2022_beta}} (§5.17, Moments)"
     }
   },
   "binomial-distribution": {

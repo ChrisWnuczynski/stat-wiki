@@ -40,7 +40,7 @@ It would be wrong to set $\mu=1.0512$. A second batch of 10 cartons would give a
 ::: {#def-random-sample .definition}
 ## Random sample
 
-$X_1,\ldots,X_n$ are a random sample from a distribution $F$ when they are independent and each has distribution $F$.{{cite:siegrist2022_random_samples}} (§6.1, “Random Samples”) The joint density or mass function is then the product of the marginals.{{cite:siegrist2022_random_samples}} (§6.1, “Random Samples”)
+$X_1,\ldots,X_n$ are a random sample from a distribution $F$ when they are independent and each has distribution $F$.{{cite:siegrist2022_random_samples}} (§6.1, “Introduction”) The joint density or mass function is then the product of the marginals.{{cite:siegrist2022_random_samples}} (§6.1, “Introduction”)
 
 :::
 
@@ -76,7 +76,7 @@ $$
 \E\overline X=\mu,\qquad \Var(\overline X)=\frac{\sigma^2}{n},\qquad \E s^2=\sigma^2.
 $$
 
-No normality is needed.{{cite:siegrist2022_sample_variance}} (§6.5, “The Standard Sample Variance”)
+No normality is needed.{{cite:siegrist2022_sample_variance}} (§6.5, “The Sample Variance”)
 
 :::
 

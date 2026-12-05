@@ -5,7 +5,7 @@ The sample variance and the sample standard deviation measure how far a list of 
 The observations $2,4,4,8$ have mean $4.5$. The squared deviations are $6.25$, $0.25$, $0.25$ and $12.25$, and they sum to $19$. Thus $s^2=19/3$ and $s=\sqrt{19/3}=2.5166$ to four decimals. Dividing the same sum of squares by $n=4$ instead gives $4.75$, which is smaller, because the divisor is larger.
 
 ## Intuition — Average the squared deviations, then restore the units
-Each observation contributes a deviation from the sample mean. Those deviations sum to zero, so they are not $n$ free pieces of information. Dividing the sum of squared deviations by $n-1$ rather than by $n$ is what makes the sample variance an unbiased estimator of a finite population variance.{{cite:siegrist2022_sample_variance}} (§6.5, The Standard Sample Variance) The standard deviation is the square root of that variance, so it is back in the units of the observations. The square root of an unbiased estimator is not itself unbiased.
+Each observation contributes a deviation from the sample mean. Those deviations sum to zero, so they are not $n$ free pieces of information. Dividing the sum of squared deviations by $n-1$ rather than by $n$ is what makes the sample variance an unbiased estimator of a finite population variance.{{cite:siegrist2022_sample_variance}} (§6.5, The Sample Variance) The standard deviation is the square root of that variance, so it is back in the units of the observations. The square root of an unbiased estimator is not itself unbiased.
 
 ## Definition — Divisor $n-1$
 For observations $x_1,\ldots,x_n$ with mean $\overline x$,
@@ -35,7 +35,7 @@ $$
 =(n-1)\sigma^2.
 $$
 
-Hence $\mathbb{E} S^2=\sigma^2$ when $S^2$ divides by $n-1$. The square-root function is concave, so Jensen’s inequality gives $\mathbb{E} S\le\sigma$, with strict inequality when $S$ is non-degenerate.{{cite:siegrist2022_sample_variance}} (§6.5, The Standard Sample Variance)
+Hence $\mathbb{E} S^2=\sigma^2$ when $S^2$ divides by $n-1$. The square-root function is concave, so Jensen’s inequality gives $\mathbb{E} S\le\sigma$, with strict inequality when $S$ is non-degenerate.{{cite:siegrist2022_sample_variance}} (§6.5, The Sample Variance)
 :::
 :::
 
