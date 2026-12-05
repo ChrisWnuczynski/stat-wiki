@@ -14950,6 +14950,23 @@
         "source": "archival_url",
         "id": "https://stat.ethz.ch/R-manual/R-devel/library/survival/html/cox.zph.html"
       }
+    },
+    "stevens1946": {
+      "authors": [
+        "Stevens, S. S."
+      ],
+      "year": 1946,
+      "title": "On the Theory of Scales of Measurement",
+      "kind": "article",
+      "venue": "Science",
+      "volume": "103",
+      "issue": "2684",
+      "pages": "677–680",
+      "doi": "10.1126/science.103.2684.677",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1126/science.103.2684.677"
+      }
     }
   }
 }
