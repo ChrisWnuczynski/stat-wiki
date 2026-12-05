@@ -17,7 +17,7 @@ $$
 ## Intuition — Pairwise products instead of features
 Once a map $\phi$ sends each input to a feature vector, every later formula that needs those features often needs them only through products $\phi(x_i)^\top\phi(x_j)$. Collecting those products in a matrix means the map itself can stay off the page. The $(i,j)$ entry is large when the two mapped points point the same way, and it is zero when they are orthogonal.{{cite:hastie_esl2009}} (Ch. 12, §12.3, p. 424, Eq. 12.21)
 
-The same matrix appears in a penalised expansion. If the columns of $H$ are the feature coordinates of the training inputs, then $HH^\top$ has entries $K(x_i,x_{i'})$. Predictions depend on that $N\times N$ matrix, not on a separate inner-product matrix in the big feature space.{{cite:hastie_esl2009}} (Ch. 12, §12.3.7, p. 437, Eq. 12.48)
+The same matrix appears in a penalised expansion. When the rows of $H$ are the $d$-dimensional feature vectors of the $N$ training inputs (making $H$ an $N\times d$ matrix), $HH^\top$ is the $N\times N$ Gram matrix with entries $K(x_i,x_{i'})$; if instead the training feature vectors are placed in the columns of a $d\times N$ matrix $H$, then $H^\top H$ has entries $K(x_i,x_{i'})$ while $HH^\top$ is the $d\times d$ feature-space cross-product matrix. Predictions depend on that $N\times N$ matrix, not on a separate inner-product matrix in the big feature space.{{cite:hastie_esl2009}} (Ch. 12, §12.3.7, p. 437, Eq. 12.48)
 
 ## Definition — The matrix of kernel values
 For inputs $x_1,\ldots,x_N$ and a kernel $K(x,x')=\langle\phi(x),\phi(x')\rangle$, the Gram matrix $K_S$ is the $N\times N$ matrix with
