@@ -40,7 +40,7 @@ It would be wrong to set $\mu=1.0512$. A second batch of 10 cartons would give a
 ::: {#def-random-sample .definition}
 ## Random sample
 
-$X_1,\ldots,X_n$ are a random sample from a distribution $F$ when they are independent and each has distribution $F$.{{cite:siegrist2022_random_samples}} (§6.1, “Random Samples”) Equivalently, their joint law is the product measure of the $n$ copies of $F$ ($\Pr(X_1\le x_1,\ldots,X_n\le x_n)=\prod_{i=1}^n F(x_i)$ for all $x_1,\ldots,x_n\in\mathbb{R}$), even when $F$ has neither a Lebesgue density nor a discrete mass function—for example, half point mass at $0$ plus half $\operatorname{Unif}(0,1)$. In the special cases where $F$ is absolutely continuous with density $f$ or discrete with probability mass function $p$, the joint density or mass function is $\prod_{i=1}^n f(x_i)$ or $\prod_{i=1}^n p(x_i)$, respectively.{{cite:siegrist2022_random_samples}} (§6.1, “Random Samples”)
+$X_1,\ldots,X_n$ are a random sample from a distribution $F$ when they are independent and each has distribution $F$.{{cite:siegrist2022_random_samples}} (§6.1, “Introduction”) Equivalently, their joint law is the product measure of the $n$ copies of $F$ ($\Pr(X_1\le x_1,\ldots,X_n\le x_n)=\prod_{i=1}^n F(x_i)$ for all $x_1,\ldots,x_n\in\mathbb{R}$), even when $F$ has neither a Lebesgue density nor a discrete mass function—for example, half point mass at $0$ plus half $\operatorname{Unif}(0,1)$. In the special cases where $F$ is absolutely continuous with density $f$ or discrete with probability mass function $p$, the joint density or mass function is $\prod_{i=1}^n f(x_i)$ or $\prod_{i=1}^n p(x_i)$, respectively.{{cite:siegrist2022_random_samples}} (§6.1, “Introduction”)
 
 :::
 
@@ -76,7 +76,7 @@ $$
 \E\overline X=\mu,\qquad \Var(\overline X)=\frac{\sigma^2}{n},\qquad \E s^2=\sigma^2.
 $$
 
-No normality is needed.{{cite:siegrist2022_sample_variance}} (§6.5, “The Standard Sample Variance”)
+No normality is needed.{{cite:siegrist2022_sample_variance}} (§6.5, “The Sample Variance”)
 
 :::
 
