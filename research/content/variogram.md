@@ -2,7 +2,7 @@
 Soil measurements close together may resemble one another more than measurements far apart. A variogram describes variability of differences at a given separation. Unlike a map of observed levels, it summarises a relation between pairs. The spatial separation, direction and measurement process all matter when deciding which pairs should be compared. Spatial analysis expressly accounts for dependence associated with location.{{cite:dodge2008}} (p. 501, Spatial Statistics)
 
 ## Definition — Make the factor of two explicit
-Assume a constant mean and that increment variance depends only on displacement $h$, rather than the base location $t$. Define the variogram as
+Assume that every increment $X(t+h)-X(t)$ has finite variance depending only on displacement $h$ rather than base location $t$; the variance-of-increments convention requires stationary increment variance, not a constant level mean $\E[X(t)]$. For instance, a drifted random walk $X_t=bt+\sum_{j\le t}\varepsilon_j$ with uncorrelated zero-mean innovations of variance $\sigma^2$ has $V(h)=h\sigma^2$ for integer $h>0$ even when $b\neq 0$, whereas $\E[(X_{t+h}-X_t)^2]=h\sigma^2+b^2h^2$ only equals $V(h)$ when increments have mean zero. Define the variogram as
 $$V(h)=\operatorname{Var}\{X(t+h)-X(t)\}.$$
 The semivariogram is $\gamma(h)=V(h)/2$. Some geostatistical usage calls $\gamma$ the variogram. Therefore compare formulas before comparing numerical values. Under zero-mean increments, variance of an increment also equals its expected squared value. With a nonzero mean increment, the expected squared increment includes an additional squared-mean term.{{cite:maelicke2022_variogram}} (§3.1, variogram terminology and estimator)
 

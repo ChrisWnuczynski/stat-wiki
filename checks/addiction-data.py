@@ -253,10 +253,14 @@ assert abs(np.exp(10*.04618)-1.586928)<5e-7
 assert np.allclose(np.exp(10*np.array([.02484,.06851])),[1.281973,1.983970],atol=5e-7)
 assert np.allclose(expit(-3.70568+.04618*np.array([60,70])),[.281936,.383888],atol=5e-7)
 assert np.allclose(np.exp([.437,.288,.0299,.299,1.622,1.067]),[1.55,1.33,1.03,1.35,5.06,2.91],atol=.005)
+eta50=np.array([0,-1.1607+0.0299*50,-2.0156+0.0421*50])
+assert np.allclose(eta50,[0,0.3343,0.0894],atol=1e-12)
+assert np.allclose(softmax(eta50),[0.286494,0.400221,0.313286],atol=5e-7)
 source=(ROOT/"research/content/addiction-data.md").read_text()
 article=(ROOT/"articles/addiction-data.qmd").read_text().split("## See also",1)[0]
-for needle in ["0.363147","0.629511","5.063207","0.574245"]:
+for needle in ["0.363147","0.629511","5.063207","0.574245","0.286494","0.400221","0.313286"]:
     assert needle in source and needle in article,needle
+assert "ex-sl-10-2" not in source and "ex-sl-10-2" not in article
 assert len(re.findall(r"\{\{cite:[^}]+\}\}",source))>=5
 assert "## Check yourself {#check-yourself}" in article
 print("addiction-data: public-data refit and probability checks passed")

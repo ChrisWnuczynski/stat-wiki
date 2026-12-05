@@ -24,9 +24,9 @@ assert np.array_equal(effects,[[-20,0,20,0]]*2)
 assert np.array_equal(Y.mean(axis=0),[85,105,125,105])
 assert Y.mean()==105 and np.all(effects.sum(axis=1)==0)
 assert np.array_equal(np.diff(Y,axis=0),[[10]*4])
-third=np.array([100,120,140,120]);assert third.mean()==120
-assert np.array_equal(third-Y[1],[10]*4)
-assert np.array_equal(third-third.mean(),[-20,0,20,0])
-assert "105" in article and "(-20,0,20,0)" in article
+third=np.array([100,125,145,114]);assert third.mean()==121
+assert np.array_equal(third-Y[1],[10,15,15,4])
+assert np.array_equal(third-third.mean(),[-21,4,24,-7])
+assert "105" in article and "(-20,0,20,0)" in article and "(-21,4,24,-7)" in article
 
 print("seasonality: numerical, algebra and generated-content checks passed")

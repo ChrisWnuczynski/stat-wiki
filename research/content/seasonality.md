@@ -20,10 +20,10 @@ Their year means are $100$ and $110$. Subtracting each year's mean gives the sam
 
 The lag-$4$ differences are $(10,10,10,10)$: each quarter has grown by the same amount. The within-year changes $20,20,-20$ still depend on seasonal position. A large change between adjacent quarters therefore need not indicate a change in the annual growth rate.
 
-**Your turn.** A third year is $(100,120,140,120)$. Find the seasonal differences and the sum of its mean-adjusted quarterly values.
+**Your turn.** A third year is $(100,125,145,114)$. Find the four lag-$4$ seasonal differences from the second year and the four mean-adjusted quarterly offsets for the third year.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-Subtracting the second year gives $(10,10,10,10)$. The third-year mean is $120$, giving offsets $(-20,0,20,0)$, whose sum is zero.
+Subtracting the second year $(90,110,130,110)$ gives differences $(10,15,15,4)$. The third-year mean is $121$, giving centred offsets $(-21,4,24,-7)$, whose sum is zero.
 :::
 
 ## Connections — Seasonal patterns and serial dependence

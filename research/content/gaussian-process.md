@@ -7,12 +7,12 @@ A process $f(x)$ is Gaussian if every finite vector $(f(x_1),\ldots,f(x_n))$ is 
 For every finite set of inputs, the matrix $K_{ij}=k(x_i,x_j)$ must be symmetric and positive semidefinite. This condition follows from $a^\top Ka=\operatorname{Var}(\sum_i a_if(x_i))\ge0$. A matrix of appealing pairwise similarities can fail this joint requirement.{{cite:rasmussen_williams2006}} (§4.1, pp. 79–80)
 
 ## Properties — Conditioning and observation noise
-With independent normal observation noise of variance $\sigma^2>0$, let $K$ be the training covariance matrix, $k_*$ the covariance vector between the prediction location and training inputs, and $k_{**}$ its prior variance. For a zero mean prior,
+Suppose the training observation errors are independent normal variables of variance $\sigma^2>0$ that are also independent of the latent Gaussian process, and let $K$ be the training covariance matrix, $k_*$ the covariance vector between the prediction location and training inputs, and $k_{**}$ its prior variance. For a zero mean prior,
 $$
 \mathbb E(f_*\mid y)=k_*^\top(K+\sigma^2I)^{-1}y,\qquad
 \operatorname{Var}(f_*\mid y)=k_{**}-k_*^\top(K+\sigma^2I)^{-1}k_*.
 $$
-A prediction of a new noisy reading adds $\sigma^2$ to this latent-function variance. The two predictive variances answer different questions.{{cite:rasmussen_williams2006}} (§2.2, eqs. 2.23–2.24, p. 16)
+If the new observation error has the same variance $\sigma^2$ and is independent of both the latent process and the training errors, a prediction of a new noisy reading adds $\sigma^2$ to this latent-function variance. The two predictive variances answer different questions.{{cite:rasmussen_williams2006}} (§2.2, eqs. 2.23–2.24, p. 16)
 
 ::: {.callout-note collapse="true" title="Proof"}
 ::: {.proof}

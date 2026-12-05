@@ -9,7 +9,7 @@ For a nonnegative event time $T$, let $h(t\mid\mathbf{x})$ denote the conditiona
 $$
 h(t\mid\mathbf{x})=h_0(t)\exp(\mathbf{x}^{\mathsf T}\boldsymbol\beta).
 $$
-For two covariate vectors, division cancels $h_0(t)$ and gives the time-independent hazard ratio $\exp\{(\mathbf{x}_1-\mathbf{x}_0)^{\mathsf T}\boldsymbol\beta\}$. A unit increase in a covariate has ratio $e^{\beta_j}$ when its effect enters additively without an interaction.{{cite:cox1972}} (§3, eq. 9, p. 189)
+At any time $t$ with $h_0(t)>0$, division cancels $h_0(t)$ and gives the time-independent hazard ratio $\exp\{(\mathbf{x}_1-\mathbf{x}_0)^{\mathsf T}\boldsymbol\beta\}$; where $h_0(t)=0$, the multiplicative model $h(t\mid\mathbf{x})=h_0(t)\exp(\mathbf{x}^{\mathsf T}\boldsymbol\beta)=0$ still holds while the pointwise ratio reduces to $0/0$. Where $h_0(t)>0$, a unit increase in a covariate has ratio $e^{\beta_j}$ when its effect enters additively without an interaction.{{cite:cox1972}} (§3, eq. 9, p. 189)
 
 The baseline may increase, decrease, or change direction. Proportionality restricts the ratio of hazards, rather than either hazard separately. With right censoring, inference also requires a suitable independence assumption for censoring conditional on the covariates; informative loss to follow-up can distort the comparison.{{cite:deo2021_cox}} (§§“What is CPH?” and “Assumptions for CPH”)
 
