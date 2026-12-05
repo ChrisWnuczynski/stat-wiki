@@ -2516,59 +2516,6 @@ def doi_href(doi: str) -> str:
     return f"https://doi.org/{encoded}"
 
 
-def format_work_md(work: dict) -> str:
-    authors = format_authors(work["authors"])
-    year = work["year"]
-    title = work["title"].rstrip(".")
-    kind = work["kind"]
-    edition = work.get("edition")
-    ed_str = f" ({edition})" if edition else ""
-
-    if kind == "book":
-        pub = work["publisher"].rstrip(".")
-        core = f"{authors} ({year}). *{title}*{ed_str}. {pub}."
-    elif kind == "incollection":
-        venue = work.get("venue")
-        pub = work.get("publisher")
-        vol = work.get("volume")
-        pages = work.get("pages")
-        parts = []
-        if venue:
-            v_str = f"In *{venue}*"
-            if vol:
-                v_str += f", Vol. {vol}"
-            if pages:
-                v_str += f" (pp. {pages})"
-            parts.append(v_str)
-        if pub and (not venue or pub not in venue):
-            parts.append(pub.rstrip("."))
-        tail = ". ".join(parts)
-        core = f"{authors} ({year}). {title}. {tail}."
-    else:
-        venue = work["venue"].rstrip(".")
-        vol = work.get("volume")
-        issue = work.get("issue")
-        pages = work.get("pages")
-        loc = f"*{venue}*"
-        if vol:
-            loc += f", {vol}"
-            if issue and issue != vol:
-                loc += f"({issue})"
-        if pages:
-            loc += f", {pages}"
-        core = f"{authors} ({year}). {title}. {loc}."
-
-    if work.get("doi"):
-        disp = f"https://doi.org/{work['doi']}".replace("<", "&lt;").replace(">", "&gt;")
-        link = f"[{disp}]({doi_href(work['doi'])})"
-    else:
-        url = work["url"]
-        disp = url.replace("<", "&lt;").replace(">", "&gt;")
-        safe_url = url.replace("(", "%28").replace(")", "%29")
-        link = f"[{disp}]({safe_url})"
-    return f"{core} {link}"
-
-
 def format_work_html(work: dict) -> str:
     authors = html.escape(format_authors(work["authors"]))
     year = work["year"]
@@ -2899,22 +2846,6 @@ class PageCitationLinker:
             "</div>\n"
             "```\n"
         )
-
-
-def strip_cite_markers(text: str) -> str:
-    """Remove raw ``{{cite:...}}`` markers and rendered ``<sup class="cite-ref">...</sup>`` tags cleanly."""
-    text = _EXPLICIT_CITE_RE.sub("", text)
-    return _EXISTING_CITE_SUP_RE.sub("", text)
-
-
-def render_references_md(keys: tuple[str, ...] | list[str], *, works: dict[str, dict] | None = None) -> str:
-    linker = PageCitationLinker(keys, works=works)
-    return linker.render_references_section()
-
-
-def render_references_html_fenced(keys: tuple[str, ...] | list[str], *, works: dict[str, dict] | None = None) -> str:
-    linker = PageCitationLinker(keys, works=works)
-    return linker.render_references_section()
 
 
 def attach_page_references(pages: list[dict], article_by_path: dict[Path, dict]) -> None:
