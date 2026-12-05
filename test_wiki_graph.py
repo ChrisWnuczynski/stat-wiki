@@ -2014,7 +2014,8 @@ class BayesianResultDepthBatchTests(unittest.TestCase):
         statement = mode.split("## Statement {#statement}", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn(r"\operatorname{mode}(P_k)", statement)
         self.assertIn(r"\widehat p_{k,\mathrm{joint\,MAP}}", statement)
-        self.assertIn("density may maximise on the boundary", statement)
+        self.assertIn("approaches a finite supremum on a boundary face without attaining it on the open simplex", statement)
+        self.assertIn("unbounded near the boundary", statement)
 
 
 class HistoryAndHomeTests(unittest.TestCase):

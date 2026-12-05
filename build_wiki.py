@@ -5496,8 +5496,6 @@ def theorem_article_template(article: dict, blocks: list[tuple[bool, str, str]])
     if article["slug"] == "interior-dirichlet-mode":
         statement = statement.replace("Consequently,", "The $k$th coordinate of its joint mode is", 1)
         statement = statement.replace(r"\operatorname{mode}(P_k)", r"\widehat p_{k,\mathrm{joint\,MAP}}", 1)
-        statement = statement.replace("Otherwise the mode may lie on a face or corner of the simplex.",
-                                      "If any concentration is at most one, the density may maximise on the boundary or be unbounded there.", 1)
     if depth.get("intuition"):
         intuition = depth["intuition"] + "\n\n" + intuition
     if researched.get("Intuition"):
