@@ -19,7 +19,7 @@ For a training mean vector $(4,10)$ and scales $(2,5)$, the observation $(6,5)$ 
 **Your turn.** A variance is $0.01$ in metres squared. What is it when the same length is expressed in centimetres?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-Centimetres multiply each length by 100, so variance is multiplied by 100². The transformed variance is 100.
+Centimetres multiply each length by 100, so variance is multiplied by $100^2$. The transformed variance is 100.
 :::
 
 ## Statistical use — Fit transformations on the training data

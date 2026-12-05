@@ -65,6 +65,25 @@ class TexDelimiterTests(unittest.TestCase):
             build_wiki.assert_no_tex_delimiters_in_text("see \\(x\\)", "sample.md")
         build_wiki.assert_no_tex_delimiters_in_text("see $x$", "sample.md")
 
+    def test_unicode_math_offenders_and_research_sources(self) -> None:
+        self.assertTrue(tex_math.unicode_math_offenders("The squared variance is 100²."))
+        self.assertTrue(tex_math.tex_delimiter_offenders("## Definition — p = Φ(xᵀβ)", include_unicode=True))
+        self.assertEqual(tex_math.unicode_math_offenders("The squared variance is $100^2$."), [])
+        self.assertEqual(tex_math.unicode_math_offenders("Model M/M/∞ queue"), [])
+        self.assertEqual(
+            tex_math.unicode_math_offenders(
+                'Calibration.{{cite:ackermann_strimmer2009_genesets}} (§ “Hotelling\'s T²-test”, Appendix)'
+            ),
+            [],
+        )
+        hits = []
+        for path in sorted((build_wiki.WIKI / "research" / "content").glob("*.md")):
+            for snippet in tex_math.tex_delimiter_offenders(
+                path.read_text(encoding="utf-8"), include_unicode=True
+            ):
+                hits.append(f"{path.name}: {snippet}")
+        self.assertEqual(hits, [])
+
 
 if __name__ == "__main__":
     unittest.main()
