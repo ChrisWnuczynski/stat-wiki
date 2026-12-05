@@ -2,7 +2,7 @@
 A study names a collection it wants to learn about. That collection is the population. The observations in hand are evidence about it only when the study says how they were taken from it. {{cite:dodge2008}} (p. 428) {{cite:abs_glossary2023}} (Glossary, “Population”)
 
 ## Motivating example
-A ministry wants the mean rent paid by households in a city. The population is those households, not the 400 who answered a web form, and not the rents as an abstract set of numbers. The 400 are a sample, or they are a biased slice, depending on how they were reached. {{cite:dodge2008}} (p. 428) {{cite:abs_glossary2023}} (Glossary, “Sample (partial enumeration)”) {{cite:dodge2008}} (p. 469)
+A ministry wants the mean rent paid by households in a city. The population is those households, not the 400 who answered a web form, and not the rents as an abstract set of numbers. Those 400 respondents form the observed sample either way; whether that sample represents the target households or is a biased slice depends on how they were reached. {{cite:dodge2008}} (p. 428) {{cite:abs_glossary2023}} (Glossary, “Sample (partial enumeration)”) {{cite:dodge2008}} (p. 469)
 
 ## Intuition
 The population is the reference universe of the question. Change the question and the population changes. "Households in the city this year" and "households that answered the form" are different universes. A perfect description of the second is not a description of the first. {{cite:dodge2008}} (p. 428) {{cite:abs_glossary2023}} (Glossary, “Scope”)

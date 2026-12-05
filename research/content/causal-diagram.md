@@ -76,9 +76,11 @@ basic null, or no-direct-effect, assumption encoded by the graph, and
 implies the absence of every effect that would have been transmitted
 through that arrow {{cite:greenland_pearl_robins1999}} (p. 39). Tennant
 and colleagues state the asymmetry as a reporting rule: omitting an arc
-implies precisely no causal effect, a much stronger assumption than
-including an arc, which allows an effect of any sign, magnitude or
-parametric form, including a very small one {{cite:tennant_etal2021}} (p. 629).
+implies precisely no direct causal effect relative to the variables on
+the graph (any causal path must travel through intermediate variables
+present in the diagram), a much stronger assumption than including an arc,
+which allows a direct effect of any sign, magnitude or parametric form,
+including a very small one {{cite:tennant_etal2021}} (p. 629).
 A sparse diagram is therefore not a modest diagram: it makes
 one strong null claim for every ordered pair of nodes it declines to
 connect, whereas a dense diagram makes few claims at all.

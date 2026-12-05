@@ -15,7 +15,7 @@ The comparison is often with a group that did not receive the exposure. In a pro
 Repeated observations on the same subjects are the natural record of a cohort followed through time. Longitudinal data are collected on subjects over time, with multiple observations on the same units.{{cite:dodge2008}} (p. 322)
 
 ## Properties
-Because membership is defined before the outcome is used to select the sample, the proportion who develop the outcome estimates a risk in that cohort, subject to losses. The risk in the exposed minus the risk in the unexposed is the absolute effect. The ratio of the risks is the relative effect.{{cite:dodge2008}} (p. 62) {{cite:openintro2019}} (Ch. 1, §1.3.4)
+Because membership is defined before the outcome is used to select the sample, the proportion who develop the outcome estimates a risk in that cohort, subject to losses. The risk in the exposed minus the risk in the unexposed is the crude risk difference, and the quotient of those two risks is the crude risk ratio; neither observational contrast is automatically a causal effect.{{cite:dodge2008}} (p. 62) {{cite:openintro2019}} (Ch. 1, §1.3.4)
 
 People leave. If those who drop out differ in both exposure and prognosis, the risks among those who remain are not the risks in the cohort that was enrolled. Restricting the analysis to workers still at work, or to patients still attending, is one way that selection changes the contrast.{{cite:hernan_robins2020}} (Ch. 8, p. 111)
 
