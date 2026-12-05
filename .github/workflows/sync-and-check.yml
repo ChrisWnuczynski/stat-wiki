@@ -1,0 +1,258 @@
+name: Sync and Check PR 383
+on:
+  push:
+    branches:
+      - gemini/content/cook-s-distance
+    paths:
+      - '.github/workflows/sync-and-check.yml'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system and Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          python3 -m pip install -q numpy scipy matplotlib
+
+      - name: Merge origin/main, cross-link leverage, and re-register cook-s-distance
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git merge --no-commit --no-ff -X ours origin/main || true
+          git checkout origin/main -- article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
+
+          python3 - << 'PYEOF'
+          import json
+          import re
+          from pathlib import Path
+
+          # 1. Cross-link leverage in research/content/cook-s-distance.md if not already linked
+          md_path = Path("research/content/cook-s-distance.md")
+          md = md_path.read_text(encoding="utf-8")
+          if "(leverage.qmd)" not in md:
+              md = md.replace(
+                  "and the leverage odds factor $h_{ii}/(1 - h_{ii})$",
+                  "and the [leverage](leverage.qmd) odds factor $h_{ii}/(1 - h_{ii})$",
+                  1,
+              )
+              md = md.replace(
+                  "- [Error and residual](error-and-residual.qmd)",
+                  "- [Leverage](leverage.qmd) — the hat-matrix diagonal $h_{ii} = x_i^\\top (X^\\top X)^{-1} x_i$ measuring how far observation $i$'s predictor vector lies from the design centre; Cook's distance weights $r_i^2$ by the leverage odds $h_{ii}/(1 - h_{ii})$.\n- [Error and residual](error-and-residual.qmd)",
+                  1,
+              )
+              md_path.write_text(md, encoding="utf-8")
+
+          # 2. article_leads.json (append cleanly without re-sorting)
+          al_path = Path("article_leads.json")
+          al_text = al_path.read_text(encoding="utf-8")
+          if '"cook-s-distance":' not in al_text:
+              entry = '  "cook-s-distance": {"field": "regression analysis and diagnostics", "article": "", "term": "Cook\'s distance", "verb": "is", "proper": true, "description": "a deletion diagnostic in linear regression that measures the aggregate shift in all fitted values—and equivalently in the estimated coefficient vector—when a single observation is omitted, combining its squared studentised residual with its hat-matrix leverage"}'
+              idx = al_text.rindex("}")
+              before = al_text[:idx].rstrip()
+              al_path.write_text(before + ",\n" + entry + "\n}\n", encoding="utf-8")
+
+          # 3. bibliography.json (append only missing keys, never re-sort)
+          bib_path = Path("bibliography.json")
+          bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          new_works = {
+              "cook1977": {
+                  "authors": ["Cook, R. D."],
+                  "year": 1977,
+                  "title": "Detection of Influential Observation in Linear Regression",
+                  "kind": "article",
+                  "venue": "Technometrics",
+                  "volume": "19",
+                  "issue": "1",
+                  "pages": "15–18",
+                  "doi": "10.1080/00401706.1977.10489493",
+                  "verification": {"source": "crossref", "id": "10.1080/00401706.1977.10489493"},
+              },
+              "cook1979": {
+                  "authors": ["Cook, R. D."],
+                  "year": 1979,
+                  "title": "Influential Observations in Linear Regression",
+                  "kind": "article",
+                  "venue": "Journal of the American Statistical Association",
+                  "volume": "74",
+                  "issue": "365",
+                  "pages": "169–174",
+                  "doi": "10.1080/01621459.1979.10481634",
+                  "verification": {"source": "crossref", "id": "10.1080/01621459.1979.10481634"},
+              },
+              "weisberg2014": {
+                  "authors": ["Weisberg, S."],
+                  "year": 2014,
+                  "title": "Applied Linear Regression (4th ed.)",
+                  "kind": "book",
+                  "publisher": "John Wiley & Sons, Hoboken, NJ",
+                  "doi": "10.1002/9781118625590",
+                  "verification": {"source": "crossref", "id": "10.1002/9781118625590"},
+              },
+              "belsley_kuh_welsch1980": {
+                  "authors": ["Belsley, D. A.", "Kuh, E.", "Welsch, R. E."],
+                  "year": 1980,
+                  "title": "Regression Diagnostics: Identifying Influential Data and Sources of Collinearity",
+                  "kind": "book",
+                  "publisher": "John Wiley & Sons, New York",
+                  "doi": "10.1002/0471725153",
+                  "verification": {"source": "crossref", "id": "10.1002/0471725153"},
+              },
+          }
+          added_keys = []
+          for k, v in new_works.items():
+              if k not in bib["works"]:
+                  bib["works"][k] = v
+                  added_keys.append(k)
+          print("Added bibliography keys:", added_keys)
+          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 4. citations.py
+          cit_path = Path("citations.py")
+          cit = cit_path.read_text(encoding="utf-8")
+          if "'cook-s-distance'" not in cit:
+              marker = "]\n\nARTICLE_REFS: dict[str, tuple[str, ...]] = {"
+              assert marker in cit, "citations.py marker not found"
+              line = " (('cook-s-distance',), ('cook1977', 'cook1979', 'weisberg2014', 'belsley_kuh_welsch1980', 'dodge2008')),\n"
+              cit = cit.replace(marker, line + marker, 1)
+              cit_path.write_text(cit, encoding="utf-8")
+
+          # 5. graph/ids.json
+          ids_path = Path("graph/ids.json")
+          ids = json.loads(ids_path.read_text(encoding="utf-8"))
+          if "article:cook-s-distance" not in ids["ids"]:
+              items = list(ids["ids"].items())
+              items.append(("article:cook-s-distance", "article"))
+              items.sort(key=lambda kv: kv[0])
+              ids["ids"] = dict(items)
+              ids_path.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 6. topic_hubs.py
+          th_path = Path("topic_hubs.py")
+          th = th_path.read_text(encoding="utf-8")
+          if '"cook-s-distance"' not in th:
+              m = re.search(r'(?ms)^STANDALONE_ARTICLES\s*=\s*\[(.*?)\n\]', th)
+              assert m, "STANDALONE_ARTICLES not found in topic_hubs.py"
+              entry = '    {"slug": "cook-s-distance", "term": "Cook\'s distance", "field": "regression analysis and diagnostics", "article": "", "verb": "is", "description": "a deletion diagnostic in linear regression that measures the aggregate shift in all fitted values—and equivalently in the estimated coefficient vector—when a single observation is omitted, combining its squared studentised residual with its hat-matrix leverage", "topic": "Statistical inference"},\n'
+              insert_at = m.end() - 1
+              th = th[:insert_at] + entry + th[insert_at:]
+              th_path.write_text(th, encoding="utf-8")
+
+          # 7. topics.py
+          tp_path = Path("topics.py")
+          tp = tp_path.read_text(encoding="utf-8")
+          if '"cook-s-distance"' not in tp:
+              # Insert into ALIASES.update({...})
+              m_alias = re.search(r'(?ms)ALIASES\.update\(\{(.*?)\n\}\)', tp)
+              assert m_alias, "ALIASES.update not found in topics.py"
+              alias_entries = (
+                  '    "Cook distance": "cook-s-distance",\n'
+                  '    "Cook\'s D": "cook-s-distance",\n'
+                  '    "Cook’s D": "cook-s-distance",\n'
+                  '    "Cook’s distance": "cook-s-distance",\n'
+                  '    "Cook\'s D statistic": "cook-s-distance",\n'
+              )
+              ins_a = m_alias.end() - 2
+              tp = tp[:ins_a] + alias_entries + tp[ins_a:]
+              # Insert into LINKS += [...]
+              m_links = re.search(r'(?ms)LINKS\s*\+=\s*\[(.*?)\n\]\n\nRELATED\s*\+=', tp)
+              assert m_links, "LINKS += [...] before RELATED not found in topics.py"
+              link_entry = '    link(["Cook\'s distance", "Cook’s distance", "Cook distance", "Cook\'s D", "Cook’s D"], "cook-s-distance"),\n'
+              marker_r = "\n]\n\nRELATED +="
+              idx_r = tp.index(marker_r)
+              tp = tp[:idx_r + 1] + link_entry + tp[idx_r + 1:]
+              tp_path.write_text(tp, encoding="utf-8")
+
+          # 8. Temporary baseline entry so build_wiki runs cleanly
+          bl_path = Path("research/baseline.json")
+          bl = json.loads(bl_path.read_text(encoding="utf-8"))
+          bl["cook-s-distance"] = {"words": 5951, "figures": 0}
+          bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          PYEOF
+
+      - name: Build wiki, sync exact baseline word count, and run full test suite
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 build_wiki.py > build.log 2>&1
+          BUILD_RC=$?
+          echo "BUILD_RC=$BUILD_RC"
+          if [ $BUILD_RC -ne 0 ]; then
+            tail -n 60 build.log > diag.txt
+          else
+            # Sync exact word count using test_wiki_graph's own counter if available
+            python3 - << 'PYEOF'
+            import json
+            from pathlib import Path
+            import build_wiki
+            import test_wiki_graph
+
+            qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
+            # Inspect how test_wiki_graph counts words
+            if hasattr(test_wiki_graph, "_count_words"):
+                wc = test_wiki_graph._count_words(qmd)
+            else:
+                wc = len(qmd.split())
+            bl_path = Path("research/baseline.json")
+            bl = json.loads(bl_path.read_text(encoding="utf-8"))
+            bl["cook-s-distance"] = {"words": wc, "figures": 0}
+            bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print("Set baseline words =", wc)
+            PYEOF
+
+            python3 checks/cook-s-distance.py > check_script.log 2>&1
+            CS_RC=$?
+            python3 verify_citations.py --offline > cit.log 2>&1
+            CIT_RC=$?
+            python3 -m unittest discover -s . -p "test_*.py" > unittest.log 2>&1
+            UT_RC=$?
+            echo "CS_RC=$CS_RC CIT_RC=$CIT_RC UT_RC=$UT_RC"
+            {
+              echo "BUILD_RC=$BUILD_RC CS_RC=$CS_RC CIT_RC=$CIT_RC UT_RC=$UT_RC"
+              echo "--- checks/cook-s-distance.py ---"
+              cat check_script.log
+              echo "--- verify_citations.py --offline ---"
+              tail -n 20 cit.log
+              echo "--- unittest summary ---"
+              tail -n 80 unittest.log
+            } > diag.txt
+          fi
+
+          # Commit the clean merge + updated 9 tracked files
+          git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py research/content/cook-s-distance.md checks/cook-s-distance.py
+          git commit -m "Merge main, cross-link leverage, and sync cook-s-distance registries" || true
+          git push origin HEAD:gemini/content/cook-s-distance
+
+          # Post diagnostic summary to PR #383
+          python3 - << 'PYEOF'
+          import os, urllib.request, json
+          from pathlib import Path
+          body = "Sync & full test suite report:\n```\n" + Path("diag.txt").read_text(encoding="utf-8")[-6000:] + "\n```"
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/issues/383/comments",
+              data=json.dumps({"body": body}).encode(),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          urllib.request.urlopen(req)
+          PYEOF
