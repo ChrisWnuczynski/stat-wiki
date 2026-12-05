@@ -64,18 +64,26 @@ assert tuple(round(v, 3) for v in interval400) == (0.356, 0.452)
 assert round(prior_mean, 4) == 0.6967
 
 for printed in ("3}{28", "0.107143", "3/35", "0.085714", "32/35",
-                "0.06", "4.5", "2/9", "2/15", "0.133333", "0.1=",
-                "0.828", "0.4320", "0.291", "0.579", "0.4035",
-                "0.356", "0.452", "0.6967", "0.294", "0.578",
-                "0.355", "0.453"):
+                "0.06", "4.5", "2/9", "2/15", "0.133333", "0.1="):
     assert printed in body, f"missing printed number: {printed}"
+answers = {
+    "q-05": ("0.828",),
+    "q-10": (),
+    "ex-applied-logitnormal-mh": ("0.4320", "0.291", "0.579", "0.4035",
+                                "0.356", "0.452", "0.6967", "0.294", "0.578",
+                                "0.355", "0.453"),
+}
+for qid, numbers in answers.items():
+    example = body.split(f"{{#example-{qid}}}", 1)[1].split("\n### ", 1)[0]
+    assert f"[Worked answer](../questions/{qid}.qmd#worked-answer)" in example
+    solution = (root / f"questions/{qid}.qmd").read_text().split("{#worked-answer", 1)[1]
+    for printed in numbers:
+        assert printed in solution, f"{qid}: missing printed number {printed}"
 assert body.count('title="Proof"') == 1
 assert "## Motivating example" in body and "## Worked example" in body
 assert "**Your turn.**" in body and 'title="Answer"' in body
 assert "{#assumptions-and-limits}" in body
 assert "part1-fig-04-proposal-scale.png" in page
-for qid in ("q-05", "q-10", "ex-applied-logitnormal-mh"):
-    assert f"#example-{qid}" in body
 for qid in ("c-14", "q-19", "ex-gibbs-mh"):
     assert "Worked answer" in (root / f"questions/{qid}.qmd").read_text()
 print("Metropolis–Hastings numbers and structure passed")

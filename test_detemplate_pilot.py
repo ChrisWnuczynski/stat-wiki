@@ -81,6 +81,28 @@ class DetemplatePilotTests(unittest.TestCase):
         question = (ROOT / "questions" / f"{qid}.qmd").read_text(encoding="utf-8")
         self.assertIn("{#worked-answer", question)
 
+    def test_mcmc_rollout_links_worked_answers_without_copying_them(self) -> None:
+        slugs = (
+            "markov-chain",
+            "metropolis-hastings-invariance",
+            "metropolis-hastings-update",
+            "stationarity-and-detailed-balance",
+            "systematic-scan-gibbs-sampler",
+            "warm-up-is-not-a-convergence-proof",
+        )
+        for slug in slugs:
+            with self.subTest(slug=slug):
+                page = (self.articles_dir / f"{slug}.qmd").read_text(encoding="utf-8")
+                self.assertIn("(../notes/bayes-04-mcmc.qmd)", page)
+                self.assertNotIn('title="Worked answer"', page)
+                questions = build_wiki.EXAMPLES[slug]
+                self.assertTrue(questions)
+                for qid in questions:
+                    example = page.split(f"{{#example-{qid}}}", 1)[1].split("\n### ", 1)[0]
+                    self.assertIn(f"[Worked answer](../questions/{qid}.qmd#worked-answer)", example)
+                    question = (ROOT / "questions" / f"{qid}.qmd").read_text(encoding="utf-8")
+                    self.assertIn("{#worked-answer", question)
+
     def test_pilot_pages_drop_embedded_worked_answers_and_keep_anchors(self) -> None:
         removed_answers = 0
         for slug in PILOT_SLUGS:
