@@ -2018,6 +2018,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('rao-score-test',), ('rao1948', 'engle1984', 'lehmann_romano2005', 'white1982', 'agresti_coull1998', 'agresti_ryu2010', 'dodge2008')),
  (('fieller-confidence-sets',), ('von_luxburg_franz2009', 'hwang1995_fieller', 'cox2006_inference', 'piegorsch_bailer2005', 'christensen2011_plane', 'briggs_obrien_blackhouse2002')),
  (('roc-curves-and-auc',), ('fawcett2006_roc', 'hanley_mcneil1982', 'cleves2002_roc', 'pepe_longton_janes2009', 'davis_goadrich2006', 'goncalves2014_roc', 'alonzo2014_verification', 'stata_roccomp2025', 'gneiting_raftery2007_scoring', 'james_islr2013', 'dodge2008')),
+ (('kendall-s-tau',), ('nelsen2006', 'vandervaart1998', 'agresti2002', 'berry_johnston_zahran_mielke2009', 'fang_fang_kotz2002', 'helsel_hirsch2002', 'sepulveda2025_kendallknight', 'dodge2008')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

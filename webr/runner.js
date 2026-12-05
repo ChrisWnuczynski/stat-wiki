@@ -202,7 +202,7 @@ export function install({ startEngine } = {}) {
   const intro = document.createElement("p");
   intro.className = "r-run-intro";
   intro.textContent =
-    "The R blocks on this page run in your browser. Run executes a block after any block above it that has not run yet, in one R session for the page. The first Run downloads R and the packages the page uses, which takes a while once.";
+    "The R blocks on this page run in your browser. Run executes a block after any block above it that has not run yet, in one R session for the page. If you change code that already ran, the next Run at or below the edit starts a fresh session and reruns the blocks above. The first Run downloads R and the packages the page uses, which takes a while once.";
   blocks[0].holder.before(intro);
 
   function setStatus(block, text, kind = "") {
@@ -328,6 +328,14 @@ export function install({ startEngine } = {}) {
     setBusy(true, block);
     const outcome = await session.run(block.index, {
       status: (kind, detail) => {
+        if (kind === "replay") {
+          for (const previous of blocks) {
+            if (!previous.output) continue;
+            previous.output.remove();
+            previous.output = null;
+            setStatus(previous, previous.index > detail ? "Run again to refresh this output." : "");
+          }
+        }
         if (kind === "start") setStatus(block, "Starting R in your browser…");
         if (kind === "install") {
           installing = detail;
