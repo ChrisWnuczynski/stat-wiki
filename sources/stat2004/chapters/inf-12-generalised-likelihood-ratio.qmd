@@ -148,7 +148,7 @@ The counts $315,108,101,32$ are $n=556$ individuals in four classes, with null p
 
 ::: {.callout-note}
 ## Key idea
-Replace each simple likelihood in the Neyman–Pearson ratio by the best likelihood inside the hypothesis. For large samples, twice the log of that ratio is chi-squared on as many degrees of freedom as the null imposes. The two-sample $t$, the analysis-of-variance $F$, and Pearson's chi-squared statistic are this ratio, exactly or as its first-order approximation.
+Replace each simple likelihood in the Neyman–Pearson ratio by the best likelihood inside the hypothesis, forming the restricted-to-unrestricted ratio $\Lambda\le 1$. Under the regular interior null conditions of Wilks's theorem, $-2\log\Lambda$ is asymptotically chi-squared on as many degrees of freedom as the null imposes. The two-sided $t$ and analysis-of-variance $F$ tests yield equivalent rejection rules through monotone functions of $|t|$ and $F$ respectively, while Pearson's chi-squared statistic is asymptotically equivalent to the multinomial likelihood-ratio statistic $G^2=-2\log\Lambda$ under the regular null.
 :::
 
 ## Exercises
