@@ -96,7 +96,7 @@ $$
 
 The bound proves convergence in probability. It does not prove almost-sure convergence: $\sum_n n^{-1}$ diverges, so the first Borel–Cantelli lemma cannot be applied to these bounds.
 
-The [central limit theorem](prob-05-transforms-and-limits.qmd#thm-central-limit-theorem) is a refinement of the same average. It describes the distribution of $\sqrt{n}\,(\overline Y_n-\mu)$, not the expectation of a function of that average, unless a further integrability condition is added.
+The [central limit theorem](prob-05-transforms-and-limits.qmd#thm-central-limit-theorem) is a refinement of the same average. It describes the distribution of $W_n=\sqrt{n}\,(\overline Y_n-\mu)$: weak convergence to $W\sim\Normal(0,\sigma^2)$ already implies convergence of $\E g(W_n)$ to $\E g(W)$ for every bounded continuous function $g$ with no extra integrability condition, whereas an unbounded continuous function needs a further condition such as uniform integrability of the transformed variables $g(W_n)$—as the spike example above shows, $X_n$ converges in distribution to $0$ while $\E X_n=1$ stays constant.
 
 ## Characteristic functions
 
