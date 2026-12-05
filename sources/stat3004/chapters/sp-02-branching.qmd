@@ -116,7 +116,7 @@ The model assumes independent, identically distributed reproduction and no limit
 
 ## Other offspring laws
 
-If $\xi\sim\mathrm{Poisson}(\lambda)$, the [Poisson distribution](../reference/distributions.qmd) has generating function $f(s)=e^{\lambda(s-1)}$. The mean is $\lambda$. The extinction probability is the smallest solution of $q=e^{\lambda(q-1)}$. There is no elementary closed form in general. The iteration $q_{n+1}=f(q_n)$ with $q_0=0$ is still the probability of extinction by generation $n$. For $\lambda\le 1$ the limit is $1$. For $\lambda>1$ the limit is strictly less than $1$.
+If $\xi\sim\mathrm{Poisson}(\lambda)$, the [Poisson distribution](../reference/distributions.qmd) has generating function $f(s)=e^{\lambda(s-1)}$. The mean is $\lambda$. The extinction probability is the smallest solution of $q=e^{\lambda(q-1)}$. There is no elementary closed form in general. Starting from $q_0=0$, the iterate $q_n=\Pr(Z_n=0)$ gives the probability of extinction by generation $n$, and $q_{n+1}=f(q_n)$ advances that probability to generation $n+1$ (at $\lambda=2$, for instance, $q_0=0$, $q_1=e^{-2}\approx 0.135335$, and $q_2=e^{2(q_1-1)}\approx 0.177403$). For $\lambda\le 1$ the limit is $1$. For $\lambda>1$ the limit is strictly less than $1$.
 
 For a geometric offspring law supported on $\{0,1,2,\ldots\}$,
 
