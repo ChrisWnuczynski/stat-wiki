@@ -15094,6 +15094,466 @@
         "source": "crossref",
         "id": "10.1126/science.103.2684.677"
       }
+    },
+    "oconnor_robertson1998_cardan": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1998,
+      "title": "Girolamo Cardano",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/"
+      }
+    },
+    "oconnor_robertson1996_pascal": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1996,
+      "title": "Blaise Pascal",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/"
+      }
+    },
+    "oconnor_robertson2002_fermat": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2002,
+      "title": "Pierre de Fermat",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/"
+      }
+    },
+    "oconnor_robertson1997_huygens": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1997,
+      "title": "Christiaan Huygens",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Huygens/"
+      }
+    },
+    "oconnor_robertson1998_bernoulli_jacob": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1998,
+      "title": "Jacob (Jacques) Bernoulli",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/"
+      }
+    },
+    "oconnor_robertson2004_de_moivre": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2004,
+      "title": "Abraham de Moivre",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/"
+      }
+    },
+    "oconnor_robertson2004_bayes": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2004,
+      "title": "Thomas Bayes",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/"
+      }
+    },
+    "oconnor_robertson1999_laplace": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1999,
+      "title": "Pierre-Simon Laplace",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Laplace/"
+      }
+    },
+    "oconnor_robertson1999_legendre": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1999,
+      "title": "Adrien-Marie Legendre",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/"
+      }
+    },
+    "oconnor_robertson1996_gauss": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1996,
+      "title": "Johann Carl Friedrich Gauss",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/"
+      }
+    },
+    "oconnor_robertson2000_adrain": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2000,
+      "title": "Robert Adrain",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Adrain/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Adrain/"
+      }
+    },
+    "oconnor_robertson2006_boscovich": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2006,
+      "title": "Ruggero Giuseppe Boscovich",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/"
+      }
+    },
+    "oconnor_robertson2006_quetelet": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2006,
+      "title": "Lambert Adolphe Jacques Quetelet",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Quetelet/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Quetelet/"
+      }
+    },
+    "oconnor_robertson2003_galton": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Francis Galton",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Galton/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Galton/"
+      }
+    },
+    "oconnor_robertson2003_pearson": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Karl Pearson",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/"
+      }
+    },
+    "oconnor_robertson2003_gosset": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "William Sealy Gosset",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gosset/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Gosset/"
+      }
+    },
+    "oconnor_robertson2003_fisher": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Ronald Aylmer Fisher",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fisher/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Fisher/"
+      }
+    },
+    "oconnor_robertson2003_neyman": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "Jerzy Neyman",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Neyman/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Neyman/"
+      }
+    },
+    "oconnor_robertson1999_kolmogorov": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 1999,
+      "title": "Andrey Nikolaevich Kolmogorov",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Kolmogorov/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Kolmogorov/"
+      }
+    },
+    "oconnor_robertson2001_wald": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2001,
+      "title": "Abraham Wald",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Wald/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Wald/"
+      }
+    },
+    "oconnor_robertson2004_tukey": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2004,
+      "title": "John Wilder Tukey",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Tukey/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Tukey/"
+      }
+    },
+    "oconnor_robertson2003_von_neumann": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2003,
+      "title": "John von Neumann",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Von_Neumann/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Von_Neumann/"
+      }
+    },
+    "oconnor_robertson2024_ulam": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2024,
+      "title": "Stanisław Marcin Ulam",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ulam/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Ulam/"
+      }
+    },
+    "oconnor_robertson2006_markov": {
+      "authors": [
+        "O'Connor, J. J.",
+        "Robertson, E. F."
+      ],
+      "year": 2006,
+      "title": "Andrei Andreyevich Markov",
+      "kind": "book",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Markov/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Biographies/Markov/"
+      }
+    },
+    "wright2000_tukey_guardian": {
+      "authors": [
+        "Wright, P."
+      ],
+      "year": 2000,
+      "title": "John Tukey (Guardian obituary)",
+      "kind": "article",
+      "venue": "The Guardian (archived at MacTutor History of Mathematics)",
+      "url": "https://mathshistory.st-andrews.ac.uk/Obituaries/Tukey_Guardian/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mathshistory.st-andrews.ac.uk/Obituaries/Tukey_Guardian/"
+      }
+    },
+    "yates_mather1963": {
+      "authors": [
+        "Yates, F.",
+        "Mather, K."
+      ],
+      "year": 1963,
+      "title": "Ronald Aylmer Fisher, 1890-1962",
+      "kind": "article",
+      "venue": "Biographical Memoirs of Fellows of the Royal Society",
+      "volume": "9",
+      "pages": "91–129",
+      "doi": "10.1098/rsbm.1963.0006",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1098/rsbm.1963.0006"
+      }
+    },
+    "fisher_mackenzie1923": {
+      "authors": [
+        "Fisher, R. A.",
+        "Mackenzie, W. A."
+      ],
+      "year": 1923,
+      "title": "Studies in crop variation. II. The manurial response of different potato varieties",
+      "kind": "article",
+      "venue": "The Journal of Agricultural Science",
+      "volume": "13",
+      "issue": "3",
+      "pages": "311–320",
+      "doi": "10.1017/s0021859600003592",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1017/s0021859600003592"
+      }
+    },
+    "pearson1920_correlation": {
+      "authors": [
+        "Pearson, K."
+      ],
+      "year": 1920,
+      "title": "Notes on the History of Correlation",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "13",
+      "issue": "1",
+      "pages": "25–45",
+      "doi": "10.1093/biomet/13.1.25",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/13.1.25"
+      }
+    },
+    "stigler1986_laplace1774": {
+      "authors": [
+        "Stigler, S. M."
+      ],
+      "year": 1986,
+      "title": "Laplace's 1774 Memoir on Inverse Probability",
+      "kind": "article",
+      "venue": "Statistical Science",
+      "volume": "1",
+      "issue": "3",
+      "pages": "359–363",
+      "doi": "10.1214/ss/1177013620",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/ss/1177013620"
+      }
+    },
+    "wald1941": {
+      "authors": [
+        "Wald, A."
+      ],
+      "year": 1941,
+      "title": "Asymptotically Most Powerful Tests of Statistical Hypotheses",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "12",
+      "issue": "1",
+      "pages": "1–19",
+      "doi": "10.1214/aoms/1177731783",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731783"
+      }
     }
   }
 }
