@@ -242,7 +242,19 @@ function asProbability(vector) {
 function stationaryOn(matrix, states) {
   const n = states.length;
   const rows = states.map((j) => {
-    const row = states.map((i) => matrix[i][j] - (i === j ? 1 : 0));
+    // The balance equation for state j, built from the off-diagonal
+    // flows: sum_{i != j} pi_i * P[i][j] = pi_j * (flow out of j). The
+    // diagonal coefficient is the row's off-diagonal sum, not
+    // P[j][j] - 1: for a sticky chain P[j][j] is within rounding of 1,
+    // so the subtraction cancels the very rate the equation needs.
+    // Each row is scaled to a unit maximum, so the solver's pivot test
+    // measures singularity rather than the chain's time scale (a chain
+    // with rates near 1e-15 is tiny, not singular).
+    let outflow = 0;
+    for (const k of states) if (k !== j) outflow += matrix[j][k];
+    const row = states.map((i) => (i === j ? -outflow : matrix[i][j]));
+    const scale = Math.max(...row.map((value) => Math.abs(value)));
+    if (scale > 0) for (let c = 0; c < n; c++) row[c] /= scale;
     row.push(0);
     return row;
   });
