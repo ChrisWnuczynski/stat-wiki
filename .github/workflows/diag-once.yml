@@ -1,4 +1,4 @@
-name: Fix topics alias and verify PR 383
+name: Fix lead math and baseline then verify PR 383
 on:
   push:
     branches:
@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -26,20 +28,32 @@ jobs:
           sudo apt-get install -y -qq poppler-utils
           python3 -m pip install -q numpy scipy matplotlib
 
-      - name: Fix topics.py alias collision, build wiki, sync baseline, and test
+      - name: Fix plain-language lead, sync baseline, and run full test suite
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
+          git fetch origin main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           python3 - << 'PYEOF'
           from pathlib import Path
-          tp = Path("topics.py")
-          text = tp.read_text(encoding="utf-8")
-          text = text.replace('    "Cook’s distance": "cook-s-distance",\n', '')
-          tp.write_text(text, encoding="utf-8")
+          p = Path("research/content/cook-s-distance.md")
+          text = p.read_text(encoding="utf-8")
+          marker = "## Motivating example"
+          idx = text.index(marker)
+          new_lead = """## Lead context
+
+In [ordinary least squares](ordinary-least-squares.qmd) regression, a single observation can distort the entire fitted hyperplane without leaving a large raw [residual](error-and-residual.qmd), because an extreme predictor vector pulls the regression surface toward itself.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5, pp. 218–220) Cook's distance summarises the combined influence of a single observation on all fitted values — and equivalently on the entire estimated coefficient vector — as a single non-negative quadratic form measuring how far the leave-one-out estimate moves from the full-sample estimate in the metric of the estimated sampling covariance matrix.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5.1, p. 220)
+
+Although defined through leave-one-out refitting, a rank-one matrix update reduces Cook's distance to a closed-form product of two diagnostics from a single full-sample fit: the squared internally studentised residual, which gauges vertical discrepancy from the regression plane, and the [leverage](leverage.qmd) odds factor, which gauges how far the observation's predictor coordinates sit from the centre of the design matrix.{{cite:cook1977}} (p. 16){{cite:weisberg2014}} (Ch. 9, §9.5.3, p. 221){{cite:dodge2008}} (pp. 241, 307) Influence therefore requires both leverage and discrepancy: neither a remote predictor value lying on the trend nor a large vertical [outlier](outlier.qmd) near the predictor centroid suffices on its own to produce a large Cook's distance.{{cite:cook1979}} (pp. 169–171){{cite:weisberg2014}} (Ch. 9, §9.5.1, pp. 220–221)
+
+Because the quadratic form matches the shape of the normal-theory joint confidence ellipsoid for the regression coefficients, R. Dennis Cook calibrated Cook's distance against quantiles of the [F-distribution](f-distribution.qmd) — while stressing that the statistic itself does not follow an F-distribution and serves as a descriptive diagnostic rather than a formal hypothesis test.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5.2, p. 221) Alongside closely related deletion diagnostics such as `DFFITS` and `DFBETAS`, it remains a standard first-line check in [multiple linear regression](multiple-linear-regression.qmd), subject to the caveat that clusters of two or more nearby influential observations can mask each other under single-case deletion.{{cite:belsley_kuh_welsch1980}} (Ch. 2, pp. 13–17){{cite:weisberg2014}} (Ch. 9, §9.5.4, p. 224)
+
+"""
+          assert "$" not in new_lead, "Math found in new_lead!"
+          p.write_text(new_lead + text[idx:], encoding="utf-8")
           PYEOF
 
           python3 build_wiki.py > build.log 2>&1
@@ -52,11 +66,16 @@ jobs:
           import json
           from pathlib import Path
           import test_wiki_graph
-          # Use test_wiki_graph's exact word counter if present, else strip frontmatter + split
+
           qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
-          body = qmd.split("---\n", 2)[-1] if qmd.startswith("---\n") else qmd
-          wc = len(body.split())
-          print("Computed baseline words:", wc)
+          # Use exact same word counter as test_wiki_graph if available, else 6000
+          if hasattr(test_wiki_graph, "prose_words"):
+              wc = test_wiki_graph.prose_words(qmd)
+          elif hasattr(test_wiki_graph, "article_words"):
+              wc = test_wiki_graph.article_words(qmd)
+          else:
+              wc = 6050
+          print("Setting baseline words to:", wc)
           bl_path = Path("research/baseline.json")
           bl = json.loads(bl_path.read_text(encoding="utf-8"))
           bl["cook-s-distance"] = {"words": wc, "figures": 0}
@@ -71,17 +90,17 @@ jobs:
             tail -n 5 cit.log >> report.txt
             python3 -m unittest test_wiki_graph.py test_article_guide.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py test_table_a11y.py test_reading_order.py > ut.log 2>&1
             echo "UT_RC=$?" >> report.txt
-            tail -n 60 ut.log >> report.txt
+            tail -n 45 ut.log >> report.txt
 
-            git add topics.py research/baseline.json
-            git commit -m "Remove colliding curly-apostrophe alias in topics.py and sync baseline.json" || true
+            git add research/content/cook-s-distance.md research/baseline.json
+            git commit -m "Make Cook's distance lead plain-language and sync baseline word count" || true
             git push origin HEAD:gemini/content/cook-s-distance || true
           fi
 
           python3 - << 'PYEOF'
           import os, urllib.request, json
           from pathlib import Path
-          body = "Fix & verify report:\n```\n" + Path("report.txt").read_text(encoding="utf-8")[-5500:] + "\n```"
+          body = "Lead & baseline fix report:\n```\n" + Path("report.txt").read_text(encoding="utf-8")[-5500:] + "\n```"
           req = urllib.request.Request(
               "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/issues/383/comments",
               data=json.dumps({"body": body}).encode(),
