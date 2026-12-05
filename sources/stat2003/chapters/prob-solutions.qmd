@@ -565,15 +565,15 @@ $$
 
 []{#sol-prob-triangle-conditional} **[A point in a triangle](#ex-prob-triangle-conditional).**
 
-(a) Given $X=x$, $Y$ is uniform on $[0,x]$, so $f_{Y\given X}(y\given x)=1/x$ for $0\le y\le x$ and $0$ otherwise.{{cite:billingsley1995}} (§33, Ex. 33.5)
+(a) For $0<x\le1$, given $X=x$, $Y$ is uniform on $[0,x]$, so $f_{Y\given X}(y\given x)=1/x$ for $0\le y\le x$ (for instance at $x=1/2$, $f_{Y\given X}(y\given 1/2)=2$ over $[0,1/2]$) and $0$ otherwise; the vertex $x=0$ is a null event where $1/x$ is not defined.{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 (b) By the product rule for densities,{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 $$
-f_{X,Y}(x,y)=f_X(x)\,f_{Y\given X}(y\given x)=\frac1x,\qquad 0\le y\le x\le1,
+f_{X,Y}(x,y)=f_X(x)\,f_{Y\given X}(y\given x)=\frac1x,\qquad 0<x\le1,\quad 0\le y\le x,
 $$
 
-and zero elsewhere. The point is not uniform on the triangle, whose uniform density would be the constant $2$: it is crowded towards the vertex at the origin, where the thin vertical slices are.{{cite:billingsley1995}} (§33, Ex. 33.5)
+and zero elsewhere (assigning density $0$ at the null vertex $x=0$ rather than evaluating $1/0$; integrating $1/x$ over $0<x\le1$, $0\le y\le x$ equals $1$). The point is not uniform on the triangle, whose uniform density would be the constant $2$: it is crowded towards the vertex at the origin, where the thin vertical slices are.{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 (c) Integrating out $x$,{{cite:billingsley1995}} (§33, Ex. 33.5)
 
