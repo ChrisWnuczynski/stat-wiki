@@ -486,10 +486,32 @@ def fix_sitemap(site_dir: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+DESCRIPTION_OVERRIDES = {
+    "articles/expected-duration-of-a-random-walk.html": (
+        "For a random walk absorbed at either end of a finite interval, "
+        "the mean number of steps to absorption follows from a first-step equation."
+    ),
+    "articles/wishart-distribution.html": (
+        "The Wishart distribution is the law of a scatter matrix built from "
+        "independent zero-mean normal vectors: a matrix analogue of a chi-squared variable."
+    ),
+    "questions/ex-prob-hazard-survival.html": (
+        "Given a lifetime's density, survival function and hazard, "
+        "this question shows how the survival function is recovered from the hazard rate alone."
+    ),
+    "notes/sl-01-multivariate-normal.html": (
+        "Covariance algebra for a random vector is developed, together with "
+        "the multivariate normal, whose law is fixed by a mean vector and a covariance matrix."
+    ),
+}
+
+
 def describe(rel: str, text: str) -> str:
     """The description a page should carry."""
     if rel == "search.html":
         return f"Search {SITE_NAME}: every chapter, topic page and practice question, ranked by how well each matches."
+    if rel in DESCRIPTION_OVERRIDES:
+        return DESCRIPTION_OVERRIDES[rel]
     parser = Opening()
     parser.feed(text)
     found = opening_description(parser.paragraphs)
@@ -514,6 +536,9 @@ def main(site_dir: Path = SITE_DIR) -> None:
     for path, text in texts.items():
         rel = path.relative_to(site_dir).as_posix()
         if rel == "index.html":
+            continue
+        if rel in DESCRIPTION_OVERRIDES:
+            chosen[path] = DESCRIPTION_OVERRIDES[rel]
             continue
         mine = existing_description(text)
         # Keep a written description when it is specific to this page.
