@@ -159,8 +159,12 @@ class CitationTests(unittest.TestCase):
                 "A result.",
             ),
             (
+                # A snippet cut mid-citation has no complete sentence to
+                # keep: since STA-969 it cleans to "" rather than being
+                # marked with an ellipsis, and the glossary generator's
+                # own check fails the build on an empty cell.
                 "Built to estimate the bias {{cite:dodge2008}} (pp. 271–272) and the standard error {{cite:efron1979}} (§5, pp.",
-                "Built to estimate the bias and the standard error …",
+                "",
             ),
             (
                 "The $1$-nearest-neighbour rule predicts the label of the closest training point."
