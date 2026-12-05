@@ -543,6 +543,10 @@ ALIASES.update({
     "Inverse-transform sampling": "inverse-transform-method",
     "Probability mass function": "discrete-distribution",
     "Probability density function": "continuous-distribution",
+    "Cook distance": "cook-s-distance",
+    "Cook's D": "cook-s-distance",
+    "Cook’s D": "cook-s-distance",
+    "Cook's D statistic": "cook-s-distance",
 })
 
 
@@ -1733,6 +1737,7 @@ LINKS += [
     link(["ROC curves and AUC", "ROC curve", "ROC curves", "receiver operating characteristic curve", "receiver operating characteristic", "area under the ROC curve", "AUROC", "Youden's index", "Youden's J"], "roc-curves-and-auc"),
     link(["Kendall's tau", "Kendall’s tau", "Kendall rank correlation coefficient", "Kendall's rank correlation coefficient", "Stuart's tau-c"], "kendall-s-tau"),
     link(["Leverage", "leverage point", "leverage points", "high leverage point", "high leverage points", "hat matrix", "hat value", "hat values"], "leverage"),
+    link(["Cook's distance", "Cook’s distance", "Cook distance", "Cook's D", "Cook’s D"], "cook-s-distance"),
 ]
 
 RELATED += [

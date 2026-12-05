@@ -3550,5 +3550,9 @@
   "leverage": {
     "words": 5006,
     "figures": 0
+  },
+  "cook-s-distance": {
+    "words": 6050,
+    "figures": 0
   }
 }
