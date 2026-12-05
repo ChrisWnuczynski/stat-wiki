@@ -1085,15 +1085,6 @@ def solution_link(body: str) -> str | None:
     return match.group(1) if match else None
 
 
-def exercise_list(items: list[tuple[str, str]], link_for) -> str:
-    blocks = ["## Exercises", "", "Each question is on its own page. Worked answers, where the source has them, are separate.", ""]
-    for lead, target in items:
-        if lead:
-            blocks.extend([lead, ""])
-        blocks.append(f"- [{target[0]}]({link_for(target[1])})")
-    return "\n".join(blocks)
-
-
 def convert_figures() -> None:
     dest = WIKI / "figures"
     dest.mkdir(parents=True, exist_ok=True)
@@ -1570,11 +1561,6 @@ def plain_question_title(title: str) -> str:
     if not cleaned:
         raise SystemExit(f"Question title is only a number label: {title!r}")
     return cleaned
-
-
-def short_label(q: dict) -> str:
-    """The question's title, for lists that used to show Q22 or C37."""
-    return q["title"]
 
 
 def cell(text: str) -> str:
@@ -6066,8 +6052,6 @@ OPERATOR_SLUGS = {
     "Gamma": "gamma-distribution",
     "Poisson": "poisson-distribution",
 }
-# Shape-rate letters: the kernel table writes Beta(a,b); the distribution sheet writes Beta(alpha,beta).
-GREEK_PARAMS = {"beta-distribution", "gamma-distribution", "inverse-gamma-distribution"}
 
 
 def first_operator(cell_text: str) -> str | None:
@@ -6103,11 +6087,6 @@ def read_formula_tables(notes: dict) -> None:
             CONJ_ROWS.append({"likelihood": likelihood, "prior": prior, "posterior": posterior, "lik": lik, "pri": pri})
     if not KERNEL_ROWS or not CONJ_ROWS:
         raise SystemExit("Could not read the kernel table or the conjugate map from the formula lookup")
-
-
-def to_greek(tex: str) -> str:
-    tex = re.sub(r"(?<![\\A-Za-z])a(?![A-Za-z])", r"\\alpha", tex)
-    return re.sub(r"(?<![\\A-Za-z])b(?![A-Za-z])", r"\\beta", tex)
 
 
 def short_caption(caption: str) -> str:
