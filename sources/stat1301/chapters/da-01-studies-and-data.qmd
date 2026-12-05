@@ -21,14 +21,14 @@ Data often arrive as a spreadsheet: one row per unit, one column per variable. U
 ::: {#def-observational-study .definition}
 ## Observational study
 
-In an observational study the investigator does not assign the conditions being compared.{{cite:cochran1977}}{{cite:wasserman2004}} A survey is the usual case.{{cite:neyman1934}} Repeating the study would produce new values in every column, because a new set of units is encountered and nothing was fixed by design.
+In an observational study the investigator records values as they occur rather than assigning the conditions being compared.{{cite:cochran1977}}{{cite:wasserman2004}} A survey is the usual case.{{cite:neyman1934}} Selecting a fresh sample of units from the population produces new recorded values in every column because units vary naturally and no treatment level was assigned by the investigator.
 
 :::
 
 ::: {#def-designed-experiment .definition}
 ## Designed experiment
 
-In a designed experiment some columns are controlled.{{cite:hernan_robins2020}} (Ch. 2, randomized experiments) Treatments are assigned to units, often at random, and those assignments stay the same if the measurements are repeated.{{cite:hernan_robins2020}} (Ch. 2, randomized experiments) The response column changes; the treatment column does not.
+In a designed experiment some columns are controlled because the investigator assigns the treatments or conditions being compared, often at random.{{cite:hernan_robins2020}} (Ch. 2, randomized experiments) If measurements are repeated on the same units under that fixed assignment, the response column varies while the assigned treatment column stays fixed; repeating the experiment itself generates a fresh assignment from the design.{{cite:hernan_robins2020}} (Ch. 2, randomized experiments)
 
 :::
 
@@ -144,7 +144,7 @@ For a cluster sample, make each eastern village a cluster of 50, and split each 
 
 Many data are collected in ways far from random. A convenience sample takes whoever is available, and generalises only if the available units resemble the population. A self-selected sample takes whoever chooses to take part, as in a television phone-in poll; it rarely represents even the show's viewers, and a keen caller may vote twice. In both, inclusion may depend on the outcome, which can bias an unweighted estimate. Unequal inclusion probabilities alone do not force bias for every variable, and probability-sampling designs need not select units independently. Increasing the number of observations does not by itself correct a selection mechanism that associates inclusion with the outcome.{{cite:meng2018_big_data}} (§2.2–2.3, pp. 690–694)
 
-![Left: in an observational study, diet and income can affect both whether a mother smokes and her son's height, so an association between the two need not be causal. Right: in a designed experiment the drug is assigned at random, so the assignment cannot depend on age, diet or fitness, and those cannot explain a difference in blood pressure.](../figures/da-01-studies-and-data-assignment.pdf){#fig-da-assignment}
+![Left: in an observational study, diet and income can affect both whether a mother smokes and her son's height, so an association between the two need not be causal. Right: in a designed experiment the drug is assigned at random, so assignment cannot depend on age, diet or fitness—preventing systematic selection by those traits, although chance imbalance between the realised treatment groups can still contribute to an observed difference in blood pressure.](../figures/da-01-studies-and-data-assignment.pdf){#fig-da-assignment}
 
 ::: {.callout-note}
 ## Key idea
