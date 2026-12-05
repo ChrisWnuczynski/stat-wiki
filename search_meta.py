@@ -14,6 +14,24 @@
   and the alternatives to use if that name is taken.
 - sitemap.xml lists the home page at the site root, its canonical URL,
   rather than at index.html.
+- Every page title ends in "- StatWiki.io", so the site is told apart from
+  the older StatWiki (SPSS/SEM) in search results. A question page's title
+  also says it is a practice question, so it never reads the same as the
+  article of the same name.
+- Pages carry Schema.org structured data: a DefinedTerm for each concept
+  article, gathered in one DefinedTermSet on the glossary page; Education
+  Q&A on answered question pages; a LearningResource on chapters and labs;
+  a BreadcrumbList on every inner page; and a SearchAction in the home
+  page's WebSite block.
+- The "Edit this page" action Quarto generates points at the generated
+  .qmd, which is not in the repository, so it 404s. Each page's edit link
+  is rewritten to the tracked file the page was generated from; a page
+  with no single tracked source gets a pre-filled suggestion form instead.
+  The "Report an issue" action is left alone.
+- sitemap.xml entries use each page's own canonical URL, and each entry
+  gains a <lastmod> from the last commit that touched the page's tracked
+  source — never the build date. A page whose source has no history in
+  this checkout keeps no <lastmod> rather than a made-up one.
 - search.json drops the leading "Skip to main content" text that Quarto
   indexes from _theme-body.html, while rendered pages keep the skip link.
 
@@ -27,16 +45,24 @@ from __future__ import annotations
 import html
 import json
 import re
+import subprocess
 import sys
+import urllib.parse
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
 SITE = "https://www.statwiki.io/"
 SITE_NAME = "StatWiki"
+TITLE_SUFFIX = f" – {SITE_NAME}.io"
 # Google tries these in order if it does not use SITE_NAME. The lowercase
 # domain is its documented last resort.
 ALTERNATE_NAMES = ["StatWiki.io", "statwiki.io"]
 HOME_TITLE = "StatWiki.io: Statistics notes, practice questions and labs"
+REPO_URL = "https://github.com/ChrisWnuczynski/stat-wiki"
+EDIT_BASE = f"{REPO_URL}/edit/main/"
+ISSUE_BASE = f"{REPO_URL}/issues/new"
+TERM_SET_ID = f"{SITE}reference/glossary.html#defined-term-set"
 DESCRIPTION = (
     "A statistics study wiki: chapters from probability to statistical learning, "
     "practice questions with worked answers, interactive labs and R in your browser."
@@ -335,7 +361,7 @@ def finish(sentences: list[str]) -> str | None:
 def title_of(text: str) -> str:
     match = re.search(r"<title>(.*?)</title>", text, re.S)
     title = html.unescape(match.group(1)).strip() if match else ""
-    return title.removesuffix(f" – {SITE_NAME}").strip()
+    return title.removesuffix(TITLE_SUFFIX).removesuffix(f" – {SITE_NAME}").strip()
 
 
 HATNOTE = re.compile(
@@ -378,6 +404,169 @@ def existing_description(text: str) -> str | None:
     return html.unescape(match.group(1)) if match else None
 
 
+# ---------------------------------------------------------------- page sources
+#
+# A rendered page's tracked source: the repository file a reader should edit
+# to change the page, and the file whose history dates the page. Generated
+# pages with no single tracked source map to the generator itself for dating
+# and to no file at all for editing (see edit_target).
+
+CHAPTER_DIRS = (
+    "sources/book/chapters",
+    "sources/stat2003/chapters",
+    "sources/stat2004/chapters",
+    "sources/stat1301/chapters",
+    "sources/using-r/chapters",
+    "sources/stat3004/chapters",
+    "sources/stat3006/chapters",
+    "sources/prep/chapters",
+)
+PRACTICE_TEX = "sources/practice/stat3500_final_practice.tex"
+DEPTH_JSON = "sources/depth-questions.json"
+GENERATOR = "build_wiki.py"
+ANCHOR = re.compile(r"\{#((?:exr|ex|sol)-[\w-]+)[\s}]")
+QUESTION_LIST_PAGES = {"index", "by-topic", "random"}
+
+
+def chapter_files(root: Path = ROOT) -> dict[str, str]:
+    """Chapter file name -> tracked path, across every course's chapters."""
+    found: dict[str, str] = {}
+    for folder in CHAPTER_DIRS:
+        directory = root / folder
+        if directory.is_dir():
+            for path in sorted(directory.glob("*.qmd")):
+                found.setdefault(path.name, f"{folder}/{path.name}")
+    return found
+
+
+def anchor_files(root: Path = ROOT) -> dict[str, str]:
+    """Exercise/solution anchor id -> the tracked chapter file holding it."""
+    found: dict[str, str] = {}
+    for folder in CHAPTER_DIRS:
+        directory = root / folder
+        if directory.is_dir():
+            for path in sorted(directory.glob("*.qmd")):
+                for anchor in ANCHOR.findall(path.read_text(encoding="utf-8")):
+                    found.setdefault(anchor, f"{folder}/{path.name}")
+    return found
+
+
+_DEPTH_IDS: set[str] | None = None
+
+
+def depth_ids(root: Path = ROOT) -> set[str]:
+    """Question ids that live in the depth-questions file.
+
+    Book research exercises share the exr- prefix, so the pattern alone
+    cannot tell a depth question from a book one; membership can.
+    """
+    global _DEPTH_IDS
+    if _DEPTH_IDS is None:
+        try:
+            rows = json.loads((root / DEPTH_JSON).read_text(encoding="utf-8"))
+            _DEPTH_IDS = {row["id"] for row in rows}
+        except (OSError, ValueError, KeyError, TypeError):
+            _DEPTH_IDS = set()
+    return _DEPTH_IDS
+
+
+def tracked_source(rel: str, chapters: dict[str, str], anchors: dict[str, str],
+                   root: Path = ROOT) -> str | None:
+    """The tracked file a rendered page (site-relative .html path) came from."""
+    parts = rel.split("/")
+    stem = parts[-1].removesuffix(".html")
+    if rel == "index.html" or rel == "search.html":
+        return GENERATOR
+    if rel in ("overview.html", "404.html"):
+        return f"{stem}.qmd"
+    if rel == "history.html":
+        return "research/content/history-of-statistics.md"
+    if parts[0] == "articles" and len(parts) == 2:
+        source = f"research/content/{stem}.md"
+        return source if (root / source).is_file() else None
+    if parts[0] == "notes" and len(parts) == 2:
+        if stem == "index":
+            return "sources/book/index.qmd"
+        if stem == "final-preparation":
+            return "sources/prep/index.qmd"
+        if stem == "final-bayesian":
+            return "sources/prep/chapters/ian.qmd"
+        if stem == "final-applied":
+            return "sources/prep/chapters/alan.qmd"
+        return chapters.get(f"{stem}.qmd")
+    if parts[0] == "labs" and len(parts) == 2:
+        source = f"labs/{stem}.qmd"
+        return source if (root / source).is_file() else None
+    if parts[0] == "questions" and len(parts) == 2:
+        if stem in QUESTION_LIST_PAGES:
+            return GENERATOR
+        if re.fullmatch(r"[cq]-\d+", stem):
+            return PRACTICE_TEX
+        if stem in depth_ids(root):
+            return DEPTH_JSON
+        return anchors.get(stem)
+    if parts[0] == "answers" and len(parts) == 3:
+        group = parts[1]
+        if group in ("concepts", "practice"):
+            return PRACTICE_TEX
+        if group == "depth":
+            return DEPTH_JSON
+        return anchors.get(stem)
+    if parts[0] == "reference":
+        if stem == "distributions":
+            return "distributions.json"
+        if stem == "notation":
+            return "general_notation.json"
+        if stem == "formulas":
+            for name, path in chapters.items():
+                if name.endswith("-reference.qmd"):
+                    return path
+            return None
+        return GENERATOR
+    if parts[0] == "files" and len(parts) == 2:
+        figure = f"sources/book/figures/{stem}.pdf"
+        return figure if (root / figure).is_file() else None
+    return None
+
+
+def edit_target(rel: str, chapters: dict[str, str], anchors: dict[str, str],
+                root: Path = ROOT) -> str | None:
+    """The tracked file the page's edit link should open, if there is one."""
+    source = tracked_source(rel, chapters, anchors, root)
+    if source is None or source == GENERATOR:
+        return None
+    return source
+
+
+def file_iso_lastmod(path: Path) -> str:
+    """A file's mtime in the format Quarto stamps sitemap <lastmod> with."""
+    ms = path.stat().st_mtime_ns // 1_000_000
+    dt = datetime.fromtimestamp(ms / 1000.0, tz=timezone.utc)
+    return f"{dt:%Y-%m-%dT%H:%M:%S}.{ms % 1000:03d}Z"
+
+
+def git_lastmods(sources: set[str], root: Path = ROOT) -> dict[str, str]:
+    """Last commit date (ISO 8601) per tracked source, from this checkout.
+
+    A source with no history here — a shallow checkout, or git missing —
+    is simply absent from the result; callers then omit <lastmod> rather
+    than invent a date.
+    """
+    dates: dict[str, str] = {}
+    for source in sorted(sources):
+        try:
+            out = subprocess.run(
+                ["git", "log", "-1", "--format=%cI", "--", source],
+                cwd=root, capture_output=True, text=True, timeout=60,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        date = out.stdout.strip()
+        if out.returncode == 0 and date:
+            dates[source] = date
+    return dates
+
+
 # ---------------------------------------------------------------- writing pages
 
 def set_meta(text: str, pattern: str, tag: str, after: str) -> str:
@@ -399,6 +588,39 @@ def with_description(text: str, description: str) -> str:
     return text
 
 
+def canonical_of(text: str, rel: str) -> str:
+    """The page's canonical URL: its own canonical link, else its address."""
+    match = re.search(r'<link rel="canonical" href="([^"]+)"', text)
+    return match.group(1) if match else SITE + rel
+
+
+def base_title(text: str) -> str:
+    """The page title with any site suffix taken off."""
+    title = title_of(text)
+    return title.removesuffix(TITLE_SUFFIX).strip()
+
+
+def fix_title(text: str, rel: str) -> str:
+    """Standardise the title suffix; mark question pages as questions.
+
+    Quarto titles every page "<title> – StatWiki". The suffix becomes
+    "- StatWiki.io" (STA-869), and an individual question page gains a
+    "· Practice question" marker so its title cannot be identical to the
+    article of the same name.
+    """
+    match = re.search(r"<title>(.*?)</title>", text, re.S)
+    if not match:
+        return text
+    base = base_title(text)
+    if rel.startswith("questions/") and rel.split("/")[-1].removesuffix(".html") not in QUESTION_LIST_PAGES:
+        if not base.endswith("· Practice question"):
+            base = f"{base} · Practice question"
+    new = f"{base}{TITLE_SUFFIX}"
+    if html.unescape(match.group(1)).strip() == new:
+        return text
+    return text[: match.start(1)] + html.escape(new) + text[match.end(1):]
+
+
 def website_data() -> str:
     data = {
         "@context": "https://schema.org",
@@ -408,16 +630,246 @@ def website_data() -> str:
         "url": SITE,
         "description": DESCRIPTION,
         "inLanguage": "en",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": f"{SITE}search.html?query={{search_term_string}}",
+            },
+            "query-input": "required name=search_term_string",
+        },
     }
     body = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
     return f'<script type="application/ld+json" id="website-data">\n{body}\n</script>'
 
 
+def json_ld_script(data, element_id: str) -> str:
+    body = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return f'<script type="application/ld+json" id="{element_id}">\n{body}\n</script>'
+
+
+def with_json_ld(text: str, data, element_id: str = "page-data") -> str:
+    # Strip the block with the newline this function writes after it, so a
+    # second pass over its own output is byte-identical (warm renders).
+    text = re.sub(rf'<script type="application/ld\+json" id="{element_id}">.*?</script>\n?', "", text, flags=re.S)
+    return text.replace("</head>", json_ld_script(data, element_id) + "\n</head>", 1)
+
+
+# The section a page sits in, for breadcrumbs: the sidebar's own grouping.
+SECTIONS = {
+    "articles": ("Topics", "notes/index.html"),
+    "notes": ("Topics", "notes/index.html"),
+    "questions": ("Question bank", "questions/index.html"),
+    "answers": ("Question bank", "questions/index.html"),
+    "labs": ("Laboratories", "labs/index.html"),
+    "reference": ("Reference", "reference/index.html"),
+    "files": ("Files", "files/index.html"),
+}
+
+
+def breadcrumb_data(rel: str, title: str, canonical: str, canonicals: dict[str, str]) -> dict | None:
+    if rel == "index.html":
+        return None
+    items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE}]
+    parts = rel.split("/")
+    if len(parts) > 1 and parts[0] in SECTIONS:
+        name, index_rel = SECTIONS[parts[0]]
+        if rel != index_rel:
+            items.append({
+                "@type": "ListItem", "position": 2, "name": name,
+                "item": canonicals.get(index_rel, SITE + index_rel),
+            })
+    items.append({"@type": "ListItem", "position": len(items) + 1, "name": title, "item": canonical})
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+
+
+def article_data(title: str, description: str, canonical: str) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "DefinedTerm",
+        "name": title,
+        "description": description,
+        "url": canonical,
+        "inDefinedTermSet": {"@id": TERM_SET_ID},
+    }
+
+
+def term_set_data(terms: list[tuple[str, str]]) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "DefinedTermSet",
+        "@id": TERM_SET_ID,
+        "name": f"{SITE_NAME} glossary of terms",
+        "url": f"{SITE}reference/glossary.html",
+        "hasDefinedTerm": [
+            {"@type": "DefinedTerm", "name": name, "url": url} for name, url in terms
+        ],
+    }
+
+
+def learning_resource_data(title: str, description: str, canonical: str, kind: str) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "name": title,
+        "description": description,
+        "url": canonical,
+        "inLanguage": "en",
+        "learningResourceType": kind,
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE},
+    }
+
+
+MATH_SPAN = re.compile(r'<span class="math (?:inline|display)">(.*?)</span>', re.S)
+ANY_TAG = re.compile(r"<[^>]+>")
+DETAILS = re.compile(r"<details[^>]*>(.*?)</details>", re.S)
+ANSWER_HEADING = re.compile(
+    r"<h[23][^>]*>(?:(?!</h[23]>).)*?(?:Answer|Solution)(?:(?!</h[23]>).)*?</h[23]>", re.S)
+WORKED_ANSWER = re.compile(r'<div[^>]*id="worked-answer"[^>]*>')
+DIV_TAG = re.compile(r"</?div\b[^>]*>")
+
+
+def worked_answer_fragment(body: str) -> str | None:
+    """The #worked-answer callout's HTML, found by balancing its divs."""
+    match = WORKED_ANSWER.search(body)
+    if not match:
+        return None
+    depth = 1
+    for tag in DIV_TAG.finditer(body, match.end()):
+        text = tag.group(0)
+        if text.startswith("</"):
+            depth -= 1
+            if depth == 0:
+                return body[match.start():tag.end()]
+        elif not text.endswith("/>"):
+            depth += 1
+    return body[match.start():]
+
+
+def plain_fragment(fragment: str) -> str:
+    """Rendered HTML -> plain text, with simple maths written out."""
+
+    def math_text(match: re.Match) -> str:
+        source = html.unescape(match.group(1)).strip()
+        for opener, closer in (("\\(", "\\)"), ("\\[", "\\]")):
+            if source.startswith(opener) and source.endswith(closer):
+                source = source[len(opener):-len(closer)]
+        try:
+            return latex_to_text(source)
+        except Hard:
+            return " "
+
+    text = MATH_SPAN.sub(math_text, fragment)
+    text = ANY_TAG.sub(" ", text)
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def answer_fragment(text: str) -> str | None:
+    """The page's folded worked answer, as HTML, if it carries one."""
+    main = re.search(r"<main[^>]*>(.*?)</main>", text, re.S)
+    body = main.group(1) if main else text
+    worked = worked_answer_fragment(body)
+    if worked:
+        return worked
+    blocks = DETAILS.findall(body)
+    if blocks:
+        block = max(blocks, key=len)
+        return re.sub(r"<summary[^>]*>.*?</summary>", "", block, flags=re.S)
+    heading = ANSWER_HEADING.search(body)
+    if heading:
+        rest = body[heading.end():]
+        stop = re.search(r"<h[12][^>]*>", rest)
+        return rest[: stop.start()] if stop else rest
+    return None
+
+
+def question_data(text: str, rel: str, title: str, description: str, canonical: str) -> dict | None:
+    """Education Q&A data for one question page (STA-869).
+
+    A page that folds its worked answer into the page gets QAPage markup
+    with that answer; a page without one gets a Quiz flashcard naming its
+    topic, the other form the issue allows.
+    """
+    parser = Opening()
+    parser.feed(text)
+    hatnote = QUESTION_HATNOTE.match(parser.hatnote or "")
+    topic = hatnote["topic"] if hatnote else None
+    level = hatnote["level"] if hatnote else None
+    fragment = answer_fragment(text)
+    answer = plain_fragment(fragment) if fragment else ""
+    answer = re.sub(r"^Worked answer\s+", "", answer)
+    if len(answer) >= 40:
+        # The opening paragraphs are the question itself: the reader of the
+        # page never sees the folded answer in them, and hard maths is
+        # marked HARD and dropped rather than written wrongly.
+        asked = " ".join(clean(p) for p in parser.paragraphs)
+        asked = re.sub(r"\s+", " ", asked.replace(HARD, " ")).strip()
+        question_text = asked[:4000] if len(asked) >= SHORTEST else description
+        data = {
+            "@context": "https://schema.org",
+            "@type": "QAPage",
+            "mainEntity": {
+                "@type": "Question",
+                "name": title.removesuffix(" · Practice question"),
+                "text": question_text,
+                "answerCount": 1,
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": answer[:4000],
+                    "url": canonical,
+                },
+            },
+        }
+        if level:
+            data["mainEntity"]["educationalLevel"] = level
+        return data
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Quiz",
+        "name": title.removesuffix(" · Practice question"),
+        "eduQuestionType": "Flashcard",
+        "learningResourceType": "Flashcard",
+        "url": canonical,
+    }
+    if topic:
+        data["about"] = {"@type": "Thing", "name": topic}
+    if level:
+        data["educationalLevel"] = level
+    return data
+
+
 def home_page(text: str) -> str:
     text = re.sub(r"<title>.*?</title>", f"<title>{html.escape(HOME_TITLE)}</title>", text, count=1, flags=re.S)
     text = with_description(text, DESCRIPTION)
-    text = re.sub(r'\n?<script type="application/ld\+json" id="website-data">.*?</script>', "", text, flags=re.S)
+    text = re.sub(r'<script type="application/ld\+json" id="website-data">.*?</script>\n?', "", text, flags=re.S)
     return text.replace("</head>", website_data() + "\n</head>", 1)
+
+
+EDIT_HREF = re.compile(r'href="' + REPO_URL + r'/edit/main/[^"]+"' + r"")
+EDIT_TEXT = re.compile(
+    r'(<a [^>]*href="[^"]*(?:/edit/main/|issues/new\?)[^"]*"[^>]*>(?:<i[^>]*></i>)?)Edit this page')
+
+
+def fix_edit_link(text: str, rel: str, title: str, canonical: str,
+                  chapters: dict[str, str], anchors: dict[str, str]) -> str:
+    """Point the page's edit action at its tracked source (STA-867).
+
+    Quarto builds the edit link from the generated .qmd path, which is not
+    in the repository. A page with a tracked source links to that file; a
+    page without one links to a pre-filled suggestion form, and its link
+    text says so. The separate issue action is not matched and keeps
+    working unchanged.
+    """
+    target = edit_target(rel, chapters, anchors)
+    if target:
+        return EDIT_HREF.sub(lambda _: f'href="{EDIT_BASE}{target}"', text)
+    query = urllib.parse.urlencode({
+        "title": f"Suggestion: {title}",
+        "body": f"Page: {canonical}\n\nSuggested change:\n",
+    })
+    fallback = html.escape(f"{ISSUE_BASE}?{query}", quote=True)
+    text = EDIT_HREF.sub(lambda _: f'href="{fallback}"', text)
+    return EDIT_TEXT.sub(r"\1Suggest an edit", text)
 
 
 SKIP_LINK_PREFIX = re.compile(r"^\s*Skip to main content(?:\n\s*|\Z)")
@@ -475,15 +927,95 @@ def clean_search_index(site_dir: Path) -> int:
     return changed
 
 
-def fix_sitemap(site_dir: Path) -> None:
+SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+
+
+def fix_sitemap(site_dir: Path, chapters: dict[str, str], anchors: dict[str, str],
+                dates: dict[str, str]) -> None:
+    """Canonical locs only, each with its source's last-commit date.
+
+    An entry stays only if the page it names calls that URL its canonical
+    address; an alias redirect names another page, whose own entry covers
+    it. The home page is listed at the site root, not at index.html. An
+    entry whose source has no commit date is stamped from its .qmd
+    file's mtime, in Quarto's format: the value is a function of the
+    source tree, never of when the render ran, and an entry must carry
+    some <lastmod> — Quarto's incremental sitemap update drops entries
+    that have none, which would remove the page from the sitemap on the
+    next warm render.
+
+    The file is written by hand in the canonical byte format that
+    tools/incremental_render.py's canonicalize_search_and_sitemap()
+    produces (XML declaration, two-space <url>, four-space children, one
+    trailing newline), so a clean render and a warm render leave
+    byte-identical sitemaps; ElementTree's serialisation does not match
+    that format.
+    """
+    import xml.etree.ElementTree as ET
+
     path = site_dir / "sitemap.xml"
     if not path.is_file():
         raise SystemExit("Missing sitemap.xml")
-    text = path.read_text(encoding="utf-8")
-    text = text.replace(f"<loc>{SITE}index.html</loc>", f"<loc>{SITE}</loc>")
-    if f"<loc>{SITE}</loc>" not in text:
+    root = ET.parse(path).getroot()
+
+    def bare(url: str) -> str:
+        return url.removesuffix("index.html")
+
+    entries: list[list[tuple[str, str]]] = []
+    home_listed = False
+    for url in root.findall(f"{SITEMAP_NS}url"):
+        children = [
+            (child.tag.removeprefix(SITEMAP_NS), (child.text or "").strip())
+            for child in url
+        ]
+        loc = url.find(f"{SITEMAP_NS}loc")
+        if loc is None or not (loc.text or "").strip():
+            entries.append(children)
+            continue
+        href = loc.text.strip()
+        if href == f"{SITE}index.html":
+            href = SITE
+        if not href.startswith(SITE):
+            entries.append(children)
+            continue
+        rel = href[len(SITE):] or "index.html"
+        if rel.endswith("/"):
+            rel += "index.html"
+        page = site_dir / rel
+        if not page.is_file():
+            entries.append(children)
+            continue
+        canonical = canonical_of(page.read_text(encoding="utf-8"), rel)
+        if bare(canonical) != bare(href):
+            continue
+        if rel == "index.html":
+            home_listed = True
+        entry = [("loc", SITE if rel == "index.html" else canonical)]
+        source = tracked_source(rel, chapters, anchors)
+        date = dates.get(source) if source else None
+        if not date:
+            qmd = ROOT / (rel.removesuffix(".html") + ".qmd")
+            if qmd.is_file():
+                date = file_iso_lastmod(qmd)
+            else:
+                stamped = url.find(f"{SITEMAP_NS}lastmod")
+                date = (stamped.text or "").strip() if stamped is not None else None
+        if date:
+            entry.append(("lastmod", date))
+        entries.append(entry)
+    if not home_listed:
         raise SystemExit("sitemap.xml does not list the home page")
-    path.write_text(text, encoding="utf-8")
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for entry in entries:
+        lines.append("  <url>")
+        for tag, text in entry:
+            lines.append(f"    <{tag}>{html.escape(text, quote=False)}</{tag}>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 DESCRIPTION_OVERRIDES = {
@@ -561,14 +1093,62 @@ def main(site_dir: Path = SITE_DIR) -> None:
         # Worth fixing in the pages, but not worth stopping a publish for.
         print(f"Warning: {len(repeats)} descriptions are shared by more than one page, e.g. {repeats[0]!r}")
 
+    chapters = chapter_files()
+    anchors = anchor_files()
+    chapter_paths = set(chapters.values())
+    canonicals = {
+        path.relative_to(site_dir).as_posix(): canonical_of(text, path.relative_to(site_dir).as_posix())
+        for path, text in texts.items()
+    }
+
+    updated: dict[Path, str] = {}
+    terms: list[tuple[str, str]] = []
     for path, text in texts.items():
+        rel = path.relative_to(site_dir).as_posix()
         if path == site_dir / "index.html":
-            updated = home_page(text)
-        else:
-            updated = with_description(text, chosen[path])
-        if updated != text:
-            path.write_text(updated, encoding="utf-8")
-    fix_sitemap(site_dir)
+            new = home_page(text)
+            updated[path] = fix_edit_link(new, rel, HOME_TITLE, canonicals[rel], chapters, anchors)
+            continue
+        new = with_description(text, chosen[path])
+        new = fix_title(new, rel)
+        title = base_title(new)
+        canonical = canonicals[rel]
+        new = fix_edit_link(new, rel, title, canonical, chapters, anchors)
+        blocks: list[dict] = []
+        crumb = breadcrumb_data(rel, title, canonical, canonicals)
+        if crumb:
+            blocks.append(crumb)
+        stem = rel.split("/")[-1].removesuffix(".html")
+        if rel.startswith("articles/"):
+            blocks.append(article_data(title, chosen[path], canonical))
+            terms.append((title, canonical))
+        elif rel.startswith("notes/") and tracked_source(rel, chapters, anchors) in chapter_paths:
+            blocks.append(learning_resource_data(title, chosen[path], canonical, "Chapter"))
+        elif rel.startswith("labs/") and stem != "index":
+            blocks.append(learning_resource_data(title, chosen[path], canonical, "Lab"))
+        elif rel.startswith("questions/") and stem not in QUESTION_LIST_PAGES:
+            question = question_data(new, rel, title, chosen[path], canonical)
+            if question:
+                blocks.append(question)
+        if blocks:
+            new = with_json_ld(new, blocks[0] if len(blocks) == 1 else blocks)
+        updated[path] = new
+
+    glossary = site_dir / "reference" / "glossary.html"
+    if glossary in updated and terms:
+        terms.sort(key=lambda term: term[0].lower())
+        updated[glossary] = with_json_ld(updated[glossary], term_set_data(terms), "term-set-data")
+
+    for path, new in updated.items():
+        if new != texts[path]:
+            path.write_text(new, encoding="utf-8")
+
+    sources = {
+        source
+        for rel in canonicals
+        if (source := tracked_source(rel, chapters, anchors)) is not None
+    }
+    fix_sitemap(site_dir, chapters, anchors, git_lastmods(sources))
     stripped = clean_search_index(site_dir)
     print(f"Descriptions on {len(chosen) + 1} pages; stripped skip-link prefix from {stripped} search records")
 
