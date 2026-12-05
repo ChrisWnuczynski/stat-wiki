@@ -154,11 +154,13 @@ $$
 $$
 
 
- turns \eqref{eq:normal-post-mean} into
+ turns \eqref{eq:normal-post-mean} for $n>0$ into
 
 $$
  \mu_1=(1-w)\overline x+w\mu_0.
 $$
+
+(For empty data $n=0$, $\overline x$ is undefined, and the sum-based expression above directly returns $\mu_1=\mu_0$ and $\sigma_1^2=\sigma_0^2$.)
 
 
  The posterior mean is therefore a precision-weighted average.{{cite:gelman_bda2013}} (Ch. 2, §2.5, pp. 39–41) {{cite:raiffa_schlaifer1961}} (Ch. 3, §3.3.4, pp. 64–65) {{cite:hoff2013_bayes_estimators}} (§1, pp. 1–2) Equivalently, if $\kappa_0=\sigma^2/\sigma_0^2$, then
@@ -172,16 +174,16 @@ $$
 
 :::
 
-The limiting cases check the algebra: \begin{align*}
+The limiting cases check the algebra (using the sum-based update at $n=0$, and requiring $n>0$ wherever $\overline x$ or $\sigma^2/n$ appears): \begin{align*}
  n=0
  &\quad\Longrightarrow\quad
  \mu_1=\mu_0,
  \quad \sigma_1^2=\sigma_0^2,\\
- \sigma_0^2\to\infty
+ \sigma_0^2\to\infty\;(n>0)
  &\quad\Longrightarrow\quad
  \mu_1\to\overline x,
  \quad \sigma_1^2\to\frac{\sigma^2}{n},\\
- \sigma^2\to0
+ \sigma^2\to0\;(n>0)
  &\quad\Longrightarrow\quad
  \mu_1\to\overline x,
  \quad \sigma_1^2\to0,\\
@@ -310,8 +312,10 @@ $$
 
  The posterior mode is therefore \begin{align*}
  \widehat{\sigma^2}_{\mathrm{MAP}}
- &=\frac{\beta_0+S_\mu/2}{\alpha_0+n/2+1}\\
- &=\frac{2\beta_0+S_\mu}{2(\alpha_0+1)+n}\\
+ &=\frac{\beta_0+S_\mu/2}{\alpha_0+n/2+1}
+  =\frac{2\beta_0+S_\mu}{2(\alpha_0+1)+n},
+\end{align*} which reduces to the prior mode $\beta_0/(\alpha_0+1)$ at $n=0$ (with $S_\mu=0$), and for $n>0$ can be written as the weighted average \begin{align*}
+ \widehat{\sigma^2}_{\mathrm{MAP}}
  &=\frac{2(\alpha_0+1)}{2(\alpha_0+1)+n}
     \frac{\beta_0}{\alpha_0+1}
   +\frac{n}{2(\alpha_0+1)+n}

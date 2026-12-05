@@ -28,13 +28,19 @@ $$
 $$
 
 
- Choose $a_0$ when \begin{align*}
- L_{01}\Pr(H_1\given x)
- &<L_{10}\Pr(H_0\given x)\\
- \Longleftrightarrow\quad
- \frac{\Pr(H_0\given x)}{\Pr(H_1\given x)}
- &>\frac{L_{01}}{L_{10}}.
-\end{align*} Equal losses reduce the threshold to one.{{cite:pishro_nik2014}} (§9.1.8, minimum cost hypothesis test){{cite:rasmussen_williams2006}} (§3.1.1, pp. 35–36) This separates the probability calculation from the decision rule.{{cite:rasmussen_williams2006}} (§3.1.1, pp. 35–36)
+ Choose $a_0$ when
+
+$$
+ L_{01}\Pr(H_1\given x)<L_{10}\Pr(H_0\given x),
+$$
+
+choose $a_1$ when the inequality reverses, and either action is optimal when the two posterior expected losses are equal. When $\Pr(H_1\given x)>0$ and $L_{10}>0$, the strict inequality rearranges to the odds threshold
+
+$$
+ \frac{\Pr(H_0\given x)}{\Pr(H_1\given x)}>\frac{L_{01}}{L_{10}}.
+$$
+
+Equal positive losses reduce the threshold to one.{{cite:pishro_nik2014}} (§9.1.8, minimum cost hypothesis test){{cite:rasmussen_williams2006}} (§3.1.1, pp. 35–36) This separates the probability calculation from the decision rule.{{cite:rasmussen_williams2006}} (§3.1.1, pp. 35–36)
 
 :::
 

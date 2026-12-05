@@ -58,22 +58,22 @@ There is no context-free "correct prior for a coin." The population of coins mat
 
 Persi Diaconis made the same contextual point with a mechanical coin-flipping machine: what looks random at one level may be largely determined once the initial conditions are controlled.[^b02-beta-binomial-3]
 
-Rare data remain possible. Under a fair coin, ten heads in ten tosses has probability $2^{-10}=1/1024$; it is surprising, not logically impossible. For $\alpha,\beta>1$,
+Rare data remain possible. Under a fair coin, ten heads in ten tosses has probability $2^{-10}=1/1024$; it is surprising, not logically impossible. For all $\alpha,\beta>0$,
 
 $$
   \E(\theta)=\frac{\alpha}{\alpha+\beta},
   \qquad
-  \operatorname{mode}(\theta)
-  =\frac{\alpha-1}{\alpha+\beta-2},
-$$
-
-
- and for all $\alpha,\beta>0$,
-
-$$
   \Var(\theta)
   =\frac{\alpha\beta}
-  {(\alpha+\beta)^2(\alpha+\beta+1)}.
+  {(\alpha+\beta)^2(\alpha+\beta+1)},
+$$
+
+
+ and when $\alpha,\beta>1$, the density has a unique interior mode at
+
+$$
+  \operatorname{mode}(\theta)
+  =\frac{\alpha-1}{\alpha+\beta-2}.
 $$
 
 
@@ -195,7 +195,7 @@ Relative to $\BetaDist(1,1)$, the prior $\BetaDist(5,5)$ contributes four additi
 ::: {#prp-sequential-coherence .proposition}
 ## Sequential coherence
 
-Sequential updating is exact. If data arrive in batches $(x_1,n_1)$ and $(x_2,n_2)$, then \begin{align*}
+Sequential updating is exact. If data arrive in batches $(x_1,n_1)$ and $(x_2,n_2)$ from Bernoulli trials that are conditionally independent given the shared parameter $\theta$, then \begin{align*}
   \theta\given x_1
   &\sim\BetaDist(\alpha+x_1,\beta+n_1-x_1),\\
   \theta\given x_1,x_2
@@ -435,7 +435,7 @@ Derive the truncated-Laplace normalising constant above. Multiply its density by
 ::: {#exr-sequential-updating .exercise}
 ## Sequential updating
 
-Starting from $\BetaDist(\alpha,\beta)$, update with two independent batches $(x_1,n_1)$ and $(x_2,n_2)$. Show algebraically that the answer is unchanged if the batches are combined before updating.
+Starting from $\BetaDist(\alpha,\beta)$, update with two batches $(x_1,n_1)$ and $(x_2,n_2)$ of Bernoulli trials that are conditionally independent given $\theta$. Show algebraically that the answer is unchanged if the batches are combined before updating.
 
 :::
 
