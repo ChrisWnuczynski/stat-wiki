@@ -69,7 +69,7 @@ Panel A stacks the intervals. A miss is in the contrasting colour. Nothing about
 
 Panel B, for a mean, is the running fraction of hits. Under normality the $t$ interval's reference line is the stated level. The **z with s** line sits below it. The bar at the final repetition is a normal approximation to the sampling distribution of the hit fraction after all $m$ intervals, $c\pm z_{0.975}\sqrt{c(1-c)/m}$, centred on the formula's coverage $c$ rather than on the fraction itself. The multiplier is fixed at $z_{0.975}\approx 1.96$ whatever level the simulated intervals use, so the range is approximate, not an exact 95% guarantee: with 80% intervals and $m=200$, the bar runs from 0.7446 to 0.8554 around $c=0.8$. It describes only that final fraction: at earlier counts the running fraction is more variable, and nothing is drawn for it. It is not a confidence interval for a parameter. The approximation can fall outside $[0,1]$; the bar is drawn clipped at the boundary.
 
-For a proportion, panel B drops the simulation and draws the exact coverage of Wald and of Wilson against $p$. The dot is the $p$ on the slider. Wald's coverage falls well below the stated level for $p$ near $0$ or $1$. Wilson tracks the stated level more closely and still wiggles, because the binomial distribution is discrete.
+For a proportion, panel B drops the simulation and draws the exact coverage of Wald and of Wilson against $p$. The dot is the $p$ on the slider. Wald's coverage falls well below the stated level for $p$ near $0$ or $1$. Wilson avoids that boundary collapse and tends to stay closer on average, though the discrete binomial distribution still makes its curve wiggle and leaves particular pairs such as $n=15$, $p=0.30$ at $95\%$ where Wald sits closer to the stated level.
 
 The exponential sample uses the normal-theory intervals in a place they were not derived for. The Monte Carlo line is the check, and it will not sit exactly on $95\%$.
 
@@ -77,7 +77,7 @@ The exponential sample uses the normal-theory intervals in a place they were not
 
 The coverage belongs to the procedure. After a particular sample, the interval contains $\mu$ or it does not; the $95\%$ is not a posterior probability for that interval. A $t$ interval has coverage $1-\alpha$ when the observations are independent and normal. It does not, in general, when they are exponential, and the page's Monte Carlo is there to make that visible. A sample of size $1$ has no $s$ with divisor $n-1$, so a mean interval is refused.
 
-Wald's normal approximation is a large-sample statement. At small $n$, or at a $p$ near the boundary, the exact sum is the coverage, and it is not the stated level. Quoting the interval anyway does not restore the missing probability. Wilson repairs the boundary collapse and improves the coverage; it is still an approximation to a discrete problem, not an identity.
+Wald's normal approximation is a large-sample statement. At small $n$, or at a $p$ near the boundary, the exact sum is the coverage, and it is not the stated level. Quoting the interval anyway does not restore the missing probability. Wilson avoids the boundary collapse and generally behaves better across $p$, without guaranteeing pointwise improvement over the nominal level everywhere; it is still an approximation to a discrete problem, not an identity.
 
 The bar on the final fraction treats the hits as independent Bernoulli trials. They are, for independent samples. It says nothing about one interval. If the inputs are not a usable sample size, level, probability, or seed, the figure says so and does not draw intervals.
 
@@ -107,7 +107,7 @@ The bar on the final fraction treats the hits as independent Bernoulli trials. T
   <div class="cite-body">
     <div class="cite-entry">
       <span class="cite-format">Plain text</span>
-      <pre class="cite-code"><code>StatWiki (2026). &quot;Confidence interval laboratory.&quot; StatWiki. Last updated 19 November 2026. https://www.statwiki.io/labs/ci-coverage.html</code></pre>
+      <pre class="cite-code"><code>StatWiki (2026). &quot;Confidence interval laboratory.&quot; StatWiki. Last updated 5 December 2026. https://www.statwiki.io/labs/ci-coverage.html</code></pre>
     </div>
     <div class="cite-entry">
       <span class="cite-format">BibTeX</span>
@@ -116,8 +116,8 @@ The bar on the final fraction treats the hits as independent Bernoulli trials. T
   title = {{Confidence interval laboratory}},
   year = {2026},
   url = {https://www.statwiki.io/labs/ci-coverage.html},
-  urldate = {2026-11-19},
-  note = {StatWiki, last updated 19 November 2026}
+  urldate = {2026-12-05},
+  note = {StatWiki, last updated 5 December 2026}
 }</code></pre>
     </div>
   </div>
