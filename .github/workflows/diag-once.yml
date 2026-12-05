@@ -43,15 +43,13 @@ jobs:
           text = p.read_text(encoding="utf-8")
           marker = "## Motivating example"
           idx = text.index(marker)
-          new_lead = """## Lead context
-
-In [ordinary least squares](ordinary-least-squares.qmd) regression, a single observation can distort the entire fitted hyperplane without leaving a large raw [residual](error-and-residual.qmd), because an extreme predictor vector pulls the regression surface toward itself.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5, pp. 218–220) Cook's distance summarises the combined influence of a single observation on all fitted values — and equivalently on the entire estimated coefficient vector — as a single non-negative quadratic form measuring how far the leave-one-out estimate moves from the full-sample estimate in the metric of the estimated sampling covariance matrix.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5.1, p. 220)
-
-Although defined through leave-one-out refitting, a rank-one matrix update reduces Cook's distance to a closed-form product of two diagnostics from a single full-sample fit: the squared internally studentised residual, which gauges vertical discrepancy from the regression plane, and the [leverage](leverage.qmd) odds factor, which gauges how far the observation's predictor coordinates sit from the centre of the design matrix.{{cite:cook1977}} (p. 16){{cite:weisberg2014}} (Ch. 9, §9.5.3, p. 221){{cite:dodge2008}} (pp. 241, 307) Influence therefore requires both leverage and discrepancy: neither a remote predictor value lying on the trend nor a large vertical [outlier](outlier.qmd) near the predictor centroid suffices on its own to produce a large Cook's distance.{{cite:cook1979}} (pp. 169–171){{cite:weisberg2014}} (Ch. 9, §9.5.1, pp. 220–221)
-
-Because the quadratic form matches the shape of the normal-theory joint confidence ellipsoid for the regression coefficients, R. Dennis Cook calibrated Cook's distance against quantiles of the [F-distribution](f-distribution.qmd) — while stressing that the statistic itself does not follow an F-distribution and serves as a descriptive diagnostic rather than a formal hypothesis test.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5.2, p. 221) Alongside closely related deletion diagnostics such as `DFFITS` and `DFBETAS`, it remains a standard first-line check in [multiple linear regression](multiple-linear-regression.qmd), subject to the caveat that clusters of two or more nearby influential observations can mask each other under single-case deletion.{{cite:belsley_kuh_welsch1980}} (Ch. 2, pp. 13–17){{cite:weisberg2014}} (Ch. 9, §9.5.4, p. 224)
-
-"""
+          paragraphs = [
+              "## Lead context",
+              "In [ordinary least squares](ordinary-least-squares.qmd) regression, a single observation can distort the entire fitted hyperplane without leaving a large raw [residual](error-and-residual.qmd), because an extreme predictor vector pulls the regression surface toward itself.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5, pp. 218–220) Cook's distance summarises the combined influence of a single observation on all fitted values — and equivalently on the entire estimated coefficient vector — as a single non-negative quadratic form measuring how far the leave-one-out estimate moves from the full-sample estimate in the metric of the estimated sampling covariance matrix.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5.1, p. 220)",
+              "Although defined through leave-one-out refitting, a rank-one matrix update reduces Cook's distance to a closed-form product of two diagnostics from a single full-sample fit: the squared internally studentised residual, which gauges vertical discrepancy from the regression plane, and the [leverage](leverage.qmd) odds factor, which gauges how far the observation's predictor coordinates sit from the centre of the design matrix.{{cite:cook1977}} (p. 16){{cite:weisberg2014}} (Ch. 9, §9.5.3, p. 221){{cite:dodge2008}} (pp. 241, 307) Influence therefore requires both leverage and discrepancy: neither a remote predictor value lying on the trend nor a large vertical [outlier](outlier.qmd) near the predictor centroid suffices on its own to produce a large Cook's distance.{{cite:cook1979}} (pp. 169–171){{cite:weisberg2014}} (Ch. 9, §9.5.1, pp. 220–221)",
+              "Because the quadratic form matches the shape of the normal-theory joint confidence ellipsoid for the regression coefficients, R. Dennis Cook calibrated Cook's distance against quantiles of the [F-distribution](f-distribution.qmd) — while stressing that the statistic itself does not follow an F-distribution and serves as a descriptive diagnostic rather than a formal hypothesis test.{{cite:cook1977}} (pp. 15–16){{cite:weisberg2014}} (Ch. 9, §9.5.2, p. 221) Alongside closely related deletion diagnostics such as `DFFITS` and `DFBETAS`, it remains a standard first-line check in [multiple linear regression](multiple-linear-regression.qmd), subject to the caveat that clusters of two or more nearby influential observations can mask each other under single-case deletion.{{cite:belsley_kuh_welsch1980}} (Ch. 2, pp. 13–17){{cite:weisberg2014}} (Ch. 9, §9.5.4, p. 224)",
+          ]
+          new_lead = "\n\n".join(paragraphs) + "\n\n"
           assert "$" not in new_lead, "Math found in new_lead!"
           p.write_text(new_lead + text[idx:], encoding="utf-8")
           PYEOF
@@ -68,7 +66,6 @@ Because the quadratic form matches the shape of the normal-theory joint confiden
           import test_wiki_graph
 
           qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
-          # Use exact same word counter as test_wiki_graph if available, else 6000
           if hasattr(test_wiki_graph, "prose_words"):
               wc = test_wiki_graph.prose_words(qmd)
           elif hasattr(test_wiki_graph, "article_words"):
