@@ -7486,7 +7486,7 @@ Press Enter in the search box at the top to open this page. Each page appears on
 ```{=html}
 <form id="site-search" class="site-search" role="search">
   <label for="site-search-q">Search</label>
-  <input id="site-search-q" type="search" name="q" autocomplete="off">
+  <input id="site-search-q" type="search" name="query" autocomplete="off">
   <button type="submit">Search</button>
 </form>
 <div id="site-search-exact" class="search-exact" hidden></div>
@@ -7676,6 +7676,7 @@ form.addEventListener("submit", async function (event) {
   }
   const url = new URL(location.href);
   if (q) url.searchParams.set("query", q); else url.searchParams.delete("query");
+  url.searchParams.delete("q");
   url.searchParams.delete("go");
   url.hash = "";
   history.replaceState(null, "", url);
@@ -8119,9 +8120,9 @@ toc: false
 
 ```{{=html}}
 <p class="home-tagline">A study wiki for probability, inference, and the calculations that connect a sample to a conclusion.</p>
-<form id="home-search" class="home-search" role="search">
+<form id="home-search" class="home-search" role="search" action="search.html" method="get">
   <label class="home-search-label" for="home-search-q">Search</label>
-  <input id="home-search-q" class="home-search-input" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Concepts, chapters, questions" role="combobox" aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false">
+  <input id="home-search-q" class="home-search-input" type="search" name="query" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Concepts, chapters, questions" role="combobox" aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false">
 </form>
 <p id="home-search-note" class="home-search-note" role="status" aria-live="polite" aria-atomic="true"></p>
 <ul id="home-search-results" class="home-search-results" role="listbox" hidden></ul>
