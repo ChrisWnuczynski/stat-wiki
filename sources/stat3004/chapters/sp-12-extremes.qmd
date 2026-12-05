@@ -37,7 +37,7 @@ $$
 \mathrm{P}(M_n/a_n\le x)=\bigl(1-(n^{1/\alpha}x)^{-\alpha}\bigr)^n=\Bigl(1-\frac{x^{-\alpha}}{n}\Bigr)^n\to e^{-x^{-\alpha}}.
 $$
 
-The limit is the Fréchet distribution function.{{cite:durrett2019}} (§3.2, Ex. 3.2.2(i), p. 123) The heavy tail changes the scale from $\log n$ to a power of $n$. Multiplying the sample size by a constant multiplies this scale by that constant to the power $1/\alpha$.
+The limit is the Fréchet distribution function, equal to $0$ for $x\le 0$.{{cite:durrett2019}} (§3.2, Ex. 3.2.2(i), p. 123) Unlike the exponential maximum, where $b_n=(\log n)/\lambda$ provides logarithmic centring while the scale $a_n=1/\lambda$ remains constant, the heavy-tailed Pareto maximum takes zero centring ($b_n=0$) and a growing power-law scale $a_n=n^{1/\alpha}$. Multiplying the sample size by a constant multiplies this scale by that constant to the power $1/\alpha$.
 
 ### A finite endpoint, and a Weibull extreme-value law
 
