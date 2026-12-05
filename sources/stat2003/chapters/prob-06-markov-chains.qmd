@@ -112,7 +112,7 @@ $$
 0.4\times0.8+0.6\times0.4=0.56.
 $$
 
-For any two-state chain with switching probabilities $a$ (dry to wet) and $b$ (wet to dry), the limit is $(b,a)/(a+b)$, and $P^n$ approaches it geometrically fast, at rate $(1-a-b)^n$. Here $1-a-b=0.4$, so after a week the starting state has almost no influence.
+For any two-state chain with switching probabilities $a$ (dry to wet) and $b$ (wet to dry), the unique stationary row whenever $a+b>0$ is $\boldsymbol\pi=(b,a)/(a+b)$ (whereas at $a=b=0$, $P=I$, every initial row is stationary and the ratio is $0/0$). Distributions satisfy $\boldsymbol\mu_n-\boldsymbol\pi=(1-a-b)^n(\boldsymbol\mu_0-\boldsymbol\pi)$, so convergence $\boldsymbol\mu_n\to\boldsymbol\pi$ holds geometrically fast with deviation factor $|1-a-b|^n$ when $0<a+b<2$, but fails at $a=b=1$ where $P^2=I$ makes powers alternate even though $(1/2,1/2)$ is stationary. Here $a=0.2$, $b=0.4$, and $|1-a-b|=0.4$, so after a week the starting state has almost no influence.
 
 :::
 
