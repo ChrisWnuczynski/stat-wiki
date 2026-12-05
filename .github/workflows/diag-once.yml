@@ -1,0 +1,75 @@
+name: Diagnose Graph Failure Once
+on:
+  push:
+    branches:
+      - gemini/content/cook-s-distance
+    paths:
+      - '.github/workflows/diag-once.yml'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          python3 -m pip install -q numpy scipy matplotlib
+
+      - name: Build wiki and run graph-job checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 build_wiki.py > build.log 2>&1
+          B_RC=$?
+          echo "BUILD_RC=$B_RC" > report.txt
+          if [ $B_RC -ne 0 ]; then
+            tail -n 60 build.log >> report.txt
+          else
+            python3 - << 'PYEOF' >> report.txt 2>&1
+          import json
+          from pathlib import Path
+          import test_wiki_graph
+          qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
+          print("cook-s-distance.qmd split words:", len(qmd.split()))
+          PYEOF
+            python3 verify_citations.py --offline > cit.log 2>&1
+            echo "CIT_RC=$?" >> report.txt
+            tail -n 10 cit.log >> report.txt
+            python3 check_overview_links.py > ov.log 2>&1
+            echo "OV_RC=$?" >> report.txt
+            python3 checks/cook-s-distance.py > ck.log 2>&1
+            echo "CK_RC=$?" >> report.txt
+            cat ck.log >> report.txt
+            python3 -m unittest test_wiki_graph.py test_citations.py test_article_guide.py test_connection_links.py test_expectation_notation.py test_tex_math.py test_question_headings.py test_section_repetition.py test_table_a11y.py test_reading_order.py test_prerender_math.py > ut.log 2>&1
+            echo "UT_RC=$?" >> report.txt
+            tail -n 120 ut.log >> report.txt
+          fi
+
+          python3 - << 'PYEOF'
+          import os, urllib.request, json
+          from pathlib import Path
+          body = "Graph failure diagnosis:\n```\n" + Path("report.txt").read_text(encoding="utf-8")[-6000:] + "\n```"
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/issues/383/comments",
+              data=json.dumps({"body": body}).encode(),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          urllib.request.urlopen(req)
+          PYEOF
