@@ -1727,6 +1727,23 @@
         "id": "https://openlibrary.org/authors/OL712611A"
       }
     },
+    "cook1977": {
+      "authors": [
+        "Cook, R. D."
+      ],
+      "year": 1977,
+      "title": "Detection of Influential Observation in Linear Regression",
+      "kind": "article",
+      "venue": "Technometrics",
+      "volume": "19",
+      "issue": "1",
+      "pages": "15–18",
+      "doi": "10.1080/00401706.1977.10489493",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00401706.1977.10489493"
+      }
+    },
     "cook_sackett1995": {
       "authors": [
         "Cook, R. J.",
@@ -1743,6 +1760,21 @@
       "verification": {
         "source": "crossref",
         "id": "10.1136/bmj.310.6977.452"
+      }
+    },
+    "cook_weisberg1982": {
+      "authors": [
+        "Cook, R. D.",
+        "Weisberg, S."
+      ],
+      "year": 1982,
+      "title": "Residuals and Influence in Regression",
+      "kind": "book",
+      "publisher": "Chapman and Hall",
+      "url": "https://conservancy.umn.edu/server/api/core/bitstreams/1d2f06b5-2a93-4831-af8c-c174f3da0b84/content",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://conservancy.umn.edu/server/api/core/bitstreams/1d2f06b5-2a93-4831-af8c-c174f3da0b84/content"
       }
     },
     "cortes_vapnik1995": {
@@ -4114,6 +4146,39 @@
         "id": "10.1109/34.709601"
       }
     },
+    "hoaglin_welsch1977": {
+      "authors": [
+        "Hoaglin, D. C.",
+        "Welsch, R. E."
+      ],
+      "year": 1977,
+      "title": "The Hat Matrix in Regression and ANOVA",
+      "kind": "article",
+      "venue": "Sloan School of Management, Massachusetts Institute of Technology, Working Paper 901-77",
+      "url": "https://dspace.mit.edu/entities/publication/3253493c-f031-4482-9957-b292be171269",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://dspace.mit.edu/entities/publication/3253493c-f031-4482-9957-b292be171269"
+      }
+    },
+    "hoaglin_welsch1978": {
+      "authors": [
+        "Hoaglin, D. C.",
+        "Welsch, R. E."
+      ],
+      "year": 1978,
+      "title": "The Hat Matrix in Regression and ANOVA",
+      "kind": "article",
+      "venue": "The American Statistician",
+      "volume": "32",
+      "issue": "1",
+      "pages": "17–22",
+      "doi": "10.1080/00031305.1978.10479237",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00031305.1978.10479237"
+      }
+    },
     "hoerl_kennard1970": {
       "authors": [
         "Hoerl, A. E.",
@@ -4356,6 +4421,22 @@
       "verification": {
         "source": "openalex",
         "id": "W2099756352"
+      }
+    },
+    "huber_ronchetti2009": {
+      "authors": [
+        "Huber, P. J.",
+        "Ronchetti, E. M."
+      ],
+      "year": 2009,
+      "title": "Robust Statistics",
+      "kind": "book",
+      "edition": "2nd ed.",
+      "publisher": "John Wiley & Sons",
+      "doi": "10.1002/9780470434697",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/9780470434697"
       }
     },
     "hubert_arabie1985": {
@@ -5117,6 +5198,20 @@
       "verification": {
         "source": "crossref",
         "id": "10.1038/44565"
+      }
+    },
+    "leemis2023": {
+      "authors": [
+        "Leemis, L. M."
+      ],
+      "year": 2023,
+      "title": "Statistical Modeling: Regression, Survival Analysis, and Time Series Analysis",
+      "kind": "book",
+      "publisher": "William & Mary Press",
+      "url": "https://www.math.wm.edu/~leemis/otext.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.math.wm.edu/~leemis/otext.pdf"
       }
     },
     "legendre1805": {
@@ -9498,6 +9593,23 @@
         "id": "https://www.math.mcgill.ca/dstephens/559/Handouts/Math559-Fall2023-01-DeFinetti.pdf"
       }
     },
+    "stevens1984": {
+      "authors": [
+        "Stevens, J. P."
+      ],
+      "year": 1984,
+      "title": "Outliers and Influential Data Points in Regression Analysis",
+      "kind": "article",
+      "venue": "Psychological Bulletin",
+      "volume": "95",
+      "issue": "2",
+      "pages": "334–344",
+      "doi": "10.1037/0033-2909.95.2.334",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0033-2909.95.2.334"
+      }
+    },
     "stigler2010_galton_multivariate": {
       "authors": [
         "Stigler, S. M."
@@ -10270,6 +10382,21 @@
       "verification": {
         "source": "crossref",
         "id": "10.1115/1.4010337"
+      }
+    },
+    "weisberg2005": {
+      "authors": [
+        "Weisberg, S."
+      ],
+      "year": 2005,
+      "title": "Applied Linear Regression",
+      "kind": "book",
+      "edition": "3rd ed.",
+      "publisher": "John Wiley & Sons",
+      "doi": "10.1002/0471704091",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/0471704091"
       }
     },
     "welch1947": {
