@@ -133,7 +133,7 @@ $$
 
 because $h'(\lambda)=-e^{-\lambda}$ and $\xi^2=\lambda$. The estimated standard error is $e^{-\widehat\lambda}\sqrt{\widehat\lambda/n}$.
 
-If $h$ is twice differentiable at $\theta$ with $h'(\theta)=0$ and $h''(\theta)\neq 0$, and $\sqrt n(T_n-\theta)\xrightarrow{d}\Normal(0,\xi^2)$ with $\xi^2>0$, the first term in the expansion vanishes and the rate changes. The leading term becomes $\tfrac12(T_n-\theta)^2 h''(\theta)$, so $n\{h(T_n)-h(\theta)\}\xrightarrow{d}\tfrac12 h''(\theta)\xi^2\chi^2_1$ rather than $\sqrt n\{h(T_n)-h(\theta)\}$ converging to a normal law (if $h''(\theta)=0$ as well, as with $t^4$ at $0$, even this $1/n$ term vanishes and the convergence is faster still). Estimating a normal variance when the mean is the target of a different function is not this boundary case. Estimating $\mu^2$ at $\mu=0$ is: the derivative $2\mu$ is zero with second derivative $2\neq 0$, and $\overline X^2$ is of exact order $1/n$, not $1/\sqrt n$.
+If $h'(\theta)=0$, the first term in the expansion vanishes and the rate changes. The next term is $\tfrac12(T_n-\theta)^2 h''(\theta)$, so $n\{h(T_n)-h(\theta)\}$ converges to a multiple of a chi-squared law rather than $\sqrt n\{h(T_n)-h(\theta)\}$ converging to a normal law. Estimating a normal variance when the mean is the target of a different function is not this boundary case. Estimating $\mu^2$ at $\mu=0$ is: the derivative $2\mu$ is zero and $\overline X^2$ is of exact order $1/n$, not $1/\sqrt n$.
 
 ```r
 # Delta-method standard error for exp(-lambda) from a Poisson sample.
