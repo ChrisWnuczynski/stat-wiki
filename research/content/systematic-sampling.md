@@ -37,10 +37,10 @@ Systematic sampling is listed with simple random sampling, stratified sampling, 
 
 A street has $N = 40$ houses and a sample of $n = 8$ is required. The interval is $r = 40/8 = 5$. The possible starts are 1, 2, 3, 4, and 5, so there are 5 possible samples. If the random start is $b = 3$, the labels are $3, 8, 13, 18, 23, 28, 33, 38$. The last label is $3 + (8-1)\times 5 = 38$. There are 8 labels.{{cite:dodge2008}} (p. 533)
 
-**Your turn.** The start is $b = 1$ instead, with the same $N$, $n$, and $r$. What is the last label, and how many houses are selected?
+**Your turn.** Suppose every fifth house along that $40$-house street sits on a corner lot at labels $5, 10, 15, \ldots, 40$. Under systematic sampling with $N=40$, $n=8$, $r=5$, and a uniform random start $b \in \{1,2,3,4,5\}$, what is the selection probability of drawing all $8$ corner houses, and how does it compare with simple random sampling without replacement?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-The last label is $1 + (8-1)\times 5 = 36$. The sample still contains 8 houses.
+Only the random start $b = 5$ selects labels $5, 10, 15, \ldots, 40$, so drawing all $8$ corner houses occurs with probability $1/5 = 0.20$ (whereas starts $b = 1,2,3,4$ include none). Under simple random sampling without replacement, every $8$-house subset has probability $1/\binom{40}{8} = 1/76{,}904{,}685$, illustrating how periodicity at interval $r$ inflates sampling error.
 :::
 
 ## Assumptions and limits
