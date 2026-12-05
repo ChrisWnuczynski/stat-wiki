@@ -1,6 +1,6 @@
 """Recompute every numerical claim in the mcnemar-s-test article: the worked
 example (a=10, b=25, c=9, d=6, n=50), the small-sample contrast (b=1, c=7),
-Agresti's textbook example (132 vs 107), the concordant-count counterexample
+Agresti's worked example (132 vs 107), the concordant-count counterexample
 (b=25, c=5), the Edwards-correction edge case at b=c (fix F2), the exact-test
 cap at b=c, the Cochran's Q identity at k=2, and the Check yourself exercise
 (a=20, b=12, c=3, d=15). Exit 0 only if all pass.
@@ -126,7 +126,7 @@ assert round(chi2_sf_1df(float(cor2)), 4) == 0.0771
 assert round(float(exact_two_sided(1, 7)), 4) == 0.0703
 assert round(float(mid_p(1, 7)), 4) == 0.0391
 
-# ---------- 4. Agresti's textbook example: 132 vs 107 ----------
+# ---------- 4. Agresti's worked example: 132 vs 107 ----------
 z3 = (132 - 107) / math.sqrt(132 + 107)
 assert round(z3, 2) == 1.62
 assert round(chi2_sf_1df(z3**2), 3) == 0.106
