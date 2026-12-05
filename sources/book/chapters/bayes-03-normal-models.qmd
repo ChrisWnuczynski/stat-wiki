@@ -229,7 +229,7 @@ The natural candidates can be rejected or repaired one at a time. An exponential
 ::: {#def-inverse-gamma-distribution .definition}
 ## Inverse-Gamma distribution
 
-Take the inverse-Gamma's second parameter as a scale; the reciprocal precision then has a Gamma distribution whose second parameter is a rate.
+Take the inverse-Gamma's second parameter as a scale with $\alpha_0 > 0$ and $\beta_0 > 0$; the precision $\tau = 1/\sigma^2$ then has a Gamma distribution whose second parameter is a rate.
 
 $$
  \sigma^2\sim\InvGamma(\alpha_0,\beta_0),
@@ -245,7 +245,7 @@ $$
  \exp\!\left(-\frac{\beta_0}{\sigma^2}\right).
 $$
 
-This is the inverse-Gamma density with shape $\alpha_0$ and scale $\beta_0$.{{cite:stan_functions2026}} (§“Inverse gamma Distribution”) {{cite:raiffa_schlaifer1961}} (Ch. 11, §11.1.3, pp. 290–291, using Gamma precision)
+This is the inverse-Gamma density with shape $\alpha_0 > 0$ and scale $\beta_0 > 0$ (positivity is required for a proper distribution: for instance, at $\alpha_0 = 2$ and $\beta_0 = 0$, the kernel $(\sigma^2)^{-3}$ is non-integrable near $0$).{{cite:stan_functions2026}} (§“Inverse gamma Distribution”) {{cite:raiffa_schlaifer1961}} (Ch. 11, §11.1.3, pp. 290–291, using Gamma precision)
 
 :::
 
