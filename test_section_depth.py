@@ -62,6 +62,16 @@ class SectionDepthTagTests(unittest.TestCase):
         self.assertIn('data-section-depth="extension"', out)
         self.assertIn('data-section-depth="skip-on-first-pass"', out)
 
+        with_lead = (
+            "In probability, the **central limit theorem** describes sums.\n\n"
+            "## Statement {#statement}\n\nText A.\n"
+        )
+        lead_out = section_depth.apply_section_depth_tags(with_lead, "central-limit-theorem")
+        self.assertTrue(
+            lead_out.startswith("In probability, the **central limit theorem** describes sums.\n\n"),
+            lead_out[:120],
+        )
+
     def test_badge_colours_clear_wcag_aa_in_light_and_dark_themes(self) -> None:
         style = section_depth._SECTION_DEPTH_STYLE_BLOCK
         pairs = re.findall(r"color:(#[0-9a-fA-F]{6});background:(#[0-9a-fA-F]{6})", style)

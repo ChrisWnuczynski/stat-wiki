@@ -113,4 +113,8 @@ def apply_section_depth_tags(markdown: str, slug: str) -> str:
     updated = _H2_ANCHOR_RE.sub(repl, markdown)
     if not tagged:
         return markdown
-    return f"{_SECTION_DEPTH_STYLE_BLOCK}\n\n{updated}"
+    m_first_h2 = _H2_ANCHOR_RE.search(updated)
+    if m_first_h2:
+        idx = m_first_h2.start()
+        return f"{updated[:idx]}{_SECTION_DEPTH_STYLE_BLOCK}\n\n{updated[idx:]}"
+    return f"{updated.rstrip()}\n\n{_SECTION_DEPTH_STYLE_BLOCK}\n"
