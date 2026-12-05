@@ -2,7 +2,7 @@
 Random assignment gives treatment comparisons a probability model; the realised groups can still differ by chance.
 
 ## Motivating example
-A treatment group improves more than a control group. Without knowing how treatment was assigned, that difference may reflect differences between the people who received each option. Random allocation makes assignment independent of their pre-treatment characteristics under the allocation design. It supplies a basis for causal comparison, provided outcomes and follow-up support that comparison.{{cite:openintro2019}} (§1.4.1, principles of experimental design)
+A treatment group improves more than a control group. Without knowing how treatment was assigned, that difference may reflect differences between the people who received each option. For binary treatment, random allocation with the same treatment probability across baseline covariates makes assignment marginally independent of those covariates under the allocation design. If treatment is randomised using stratum-specific probabilities, assignment is independent of potential outcomes within the design strata; marginal exchangeability is not guaranteed, so causal contrasts for the target group must account for that design.{{cite:hernan_robins2020}} (§2.2, pp. 17–18) It supplies a basis for causal comparison, provided outcomes and follow-up support that comparison.{{cite:openintro2019}} (§1.4.1, principles of experimental design)
 
 ## Definition — An assigned intervention and a comparison group
 A randomised controlled trial assigns experimental units to interventions by a random procedure and compares outcomes across the assigned groups. The control can receive a placebo, usual care, or another active intervention. Randomisation, replication and control address different parts of the design; a large sample does not replace random assignment. Blinding can reduce expectations and assessment differences after assignment.{{cite:openintro2019}} (§§1.4.1–1.4.2)
@@ -14,7 +14,7 @@ For $n$ fixed participants, let $Y_i(1)$ and $Y_i(0)$ denote outcomes under the 
 $$
 \tau=\frac1n\sum_i\{Y_i(1)-Y_i(0)\}.
 $$
-To verify its unbiasedness, write the treated mean as $n_1^{-1}\sum_i A_iY_i(1)$. Each indicator has expectation $n_1/n$, so its expectation is the population average of the fixed $Y_i(1)$ values. The same calculation for controls gives the average of $Y_i(0)$, and subtraction gives $E(\widehat\tau)=\tau$. This calculation averages over assignments; it does not make the two observed groups identical.{{cite:openintro2019}} (§1.4.1, randomisation)
+To verify its unbiasedness, write the treated mean as $n_1^{-1}\sum_i A_iY_i(1)$. Each indicator has expectation $n_1/n$, so its expectation is the population average of the fixed $Y_i(1)$ values. The same calculation for controls gives the average of $Y_i(0)$, and subtraction gives $\E(\widehat\tau)=\tau$. This calculation averages over assignments; it does not make the two observed groups identical.{{cite:openintro2019}} (§1.4.1, randomisation)
 
 The same argument shows that a pre-treatment covariate's difference in group means has expectation zero. A particular allocation can nevertheless produce a substantial imbalance. Recording prognostic covariates supports precision, description of participants and assessment of applicability. Reporting baseline characteristics and the numbers analysed remains informative after randomisation.{{cite:schulz_altman_moher2010}} (p. 2, Tbl. 1, items 15–17)
 

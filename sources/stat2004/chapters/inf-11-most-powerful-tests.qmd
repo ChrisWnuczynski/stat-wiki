@@ -14,19 +14,25 @@ H_0:\theta=\theta_0,
 H_1:\theta=\theta_1
 $$
 
-are both simple. Write $L(\theta;x)$ for the likelihood. If $L(\theta_0;x)/L(\theta_1;x)$ is small, the observed sample is much more probable under $\theta_1$ than under $\theta_0$. The likelihood-ratio test rejects $H_0$ when
+are both simple. Write $L(\theta;x)$ for the likelihood. Where both likelihoods are positive, a small ratio $L(\theta_0;x)/L(\theta_1;x)$ favours $H_1$. For $c>0$ and $k=1/c$, taking the reciprocal gives
 
 $$
 \frac{L(\theta_0;x)}{L(\theta_1;x)}\le c
+\quad\Longleftrightarrow\quad
+\frac{L(\theta_1;x)}{L(\theta_0;x)}\ge k.
 $$
 
-for a threshold $c$ chosen so that the type I error equals $\alpha$, or comes as close as a discrete statistic allows. Equivalently, the critical region is
+The equality case is retained. To specify the test without dividing by zero, write its strict rejection region in the cross-product form used in the Neyman–Pearson lemma:
 
 $$
-R=\bigl\{x: L(\theta_1;x)/L(\theta_0;x)>k\bigr\},
+R_>=\bigl\{x: L(\theta_1;x)>k\,L(\theta_0;x)\bigr\}.
 $$
 
-the form used to prove the Neyman–Pearson lemma. The two descriptions differ only by taking a reciprocal and renaming the constant.
+Reject on $R_>$, do not reject where $L(\theta_1;x)<k\,L(\theta_0;x)$, and on the equality boundary reject with a specified probability $\gamma\in[0,1]$. The choice $\gamma=1$ recovers the non-strict reciprocal rule wherever both likelihoods are positive; $\gamma=0$ excludes the boundary. Choose the cutoff and boundary rule so that the size is at most $\alpha$. Randomisation may be needed to attain $\alpha$ exactly, as discussed after the [Neyman–Pearson proof](#s-neyman-pearson-lemma). Dropping a boundary of positive null probability changes the size.
+
+If $L(\theta_0;x)=0<L(\theta_1;x)$, the cross-product rule rejects: these observations are impossible under the null and contribute power without increasing size. If both likelihoods are zero, the decision affects neither size nor power under the two specified models.
+
+For example, take one Bernoulli observation with $p_0=1/2$ and $p_1=3/4$. At $X=1$ the ratios are $L(p_0;1)/L(p_1;1)=2/3$ and $L(p_1;1)/L(p_0;1)=3/2$. The rule $L(p_0;X)/L(p_1;X)\le2/3$ rejects exactly when $X=1$, with size $1/2$ and power $3/4$. The strict rule $L(p_1;X)/L(p_0;X)>3/2$ never rejects. At cutoff $k=3/2$, rejecting with probability $1/2$ on the boundary $X=1$ gives size $(1/2)(1/2)=1/4$ and power $(1/2)(3/4)=3/8$.
 
 For a normal sample with known variance the ratio collapses to the sample mean. Let $X_j$ be independent $\Normal(\mu,\sigma^2)$ and test $\mu=\mu_0$ against $\mu=\mu_1$, with $\mu_1>\mu_0$. The log likelihood ratio is
 
@@ -102,7 +108,7 @@ $$
 
 and the critical region is $|\overline X-\mu_0|>k$.
 
-The same split explains the $t$ test when $\sigma$ is unknown. Replacing $\sigma$ by $s$ in the likelihood ratio, using the joint normal likelihood of the sample, reduces a one-sided test to a one-sided $t_{n-1}$ critical value and a two-sided test to the equal-tailed $t$ critical value. The unknown variance is estimated by the residual sum of squares, which is independent of $\overline X$ in a normal sample, and the ratio is the $t$ pivot already used for [confidence intervals](inf-03-confidence-intervals.qmd#thm-one-sample-t). The duality is exact: the two-sided level-$\alpha$ test accepts $\mu_0$ if and only if the level $1-\alpha$ interval contains $\mu_0$.
+The same split explains the $t$ test when $\sigma$ is unknown, with $n\ge 2$ and observed sample standard deviation $s>0$. Instead of plugging a single $s$ into the known-$\sigma$ likelihood ratio, the generalised likelihood ratio maximises $\sigma^2$ separately under the null and under the full model: for the two-sided test of $\mu=\mu_0$, $\Lambda=\bigl(1+t^2/(n-1)\bigr)^{-n/2}$, which rejects for large $|t|$ at the equal-tailed $t_{n-1}$ critical value; for the one-sided null $\mu\le\mu_0$, $\Lambda=1$ whenever $\overline X\le\mu_0$ and $\Lambda=\bigl(1+t^2/(n-1)\bigr)^{-n/2}$ when $\overline X>\mu_0$, which rejects for large positive $t$ at the one-sided $t_{n-1}$ critical value. (With $\sigma$ unknown, these $t$ tests are uniformly most powerful among *unbiased* tests rather than among all tests.) The denominator uses the residual sum of squares, which is independent of $\overline X$ in a normal sample, and the ratio is the $t$ pivot already used for [confidence intervals](inf-03-confidence-intervals.qmd#thm-one-sample-t). The duality is exact: the two-sided level-$\alpha$ test accepts $\mu_0$ if and only if the level $1-\alpha$ interval contains $\mu_0$.
 
 ```r
 # Level 0.05 critical value for a two-sided t test, n = 42.

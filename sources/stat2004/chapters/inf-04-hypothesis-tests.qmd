@@ -53,7 +53,7 @@ The shape of $C$ follows from $H_1$. For the blood pressures, a mean much larger
 ::: {#def-p-value .definition}
 ## p-value
 
-The $p$-value of an observed statistic $t$ is the probability, under $H_0$, that $T$ is at least as extreme as $t$, in the direction of $H_1$.{{cite:siegrist2022_testing}} (§9.1, P-value) For a two-sided normal or $t$ statistic it is twice the one-sided tail probability beyond $|t|$.{{cite:siegrist2022_testing}} (§9.1, P-value, two-sided tests)
+The $p$-value of an observed statistic $t$ is the probability, under $H_0$, that $T$ is at least as extreme as $t$, in the direction of $H_1$.{{cite:siegrist2022_testing}} (§9.1, P-value) For a two-sided normal or $t$ statistic it is twice the one-sided tail probability beyond $|t|$.{{cite:siegrist2022_testing_normal_model}} (§9.2, Tests in the Normal Model)
 
 :::
 
@@ -94,7 +94,7 @@ Fix a significance level $\alpha$. Among critical regions whose type I error is 
 
 :::
 
-For the serves, $C=\{c,\ldots,15\}$, and the type I error is $\Pr_{H_0}(X\ge c)$. Under $\Bin(15,0.6)$, $\Pr(X\ge12)=0.0905$ and $\Pr(X\ge13)=0.0271$. At $\alpha=0.05$ the largest allowed region is $\{13,14,15\}$, and the actual size of the test is $0.0271$, not $0.05$. A discrete statistic usually cannot hit $\alpha$ exactly.
+For the serves, $C=\{c,\ldots,15\}$, and the type I error is $\Pr_{H_0}(X\ge c)$. Under $\Bin(15,0.6)$, $\Pr(X\ge12)=0.0905$ and $\Pr(X\ge13)=0.027114$ ($0.0271$ to four decimals). Among nonrandomised upper-tail regions at $\alpha=0.05$, the largest allowed region is $\{13,14,15\}$, and its actual size is $0.027114$, not $0.05$: a nonrandomised discrete test usually cannot hit $\alpha$ exactly. A randomised test can attain size $0.05$ exactly by rejecting when $X\ge 13$ and rejecting when $X=12$ (where $\Pr_{H_0}(X=12)=0.063388$) with probability $(0.05-0.027114)/0.063388\approx 0.361047$, raising power at $p=0.8$ from $0.398023$ to $0.488335$.
 
 ::: {#def-power-function .definition}
 ## Power function
@@ -105,7 +105,7 @@ For a test with critical region $C$, the power at $\theta$ is $\operatorname{Pow
 
 ![Power curves for two tests of $H_0:p=0.6$ against $p>0.6$ from 15 serves. Rejecting at 13 or more keeps the size at $0.027$, but has power only $0.40$ even at $p=0.8$. Rejecting at 12 or more gains power everywhere, and its size rises to $0.091$, above the 5% level.](../figures/inf-power-curve.pdf){#fig-inf-power-curve}
 
-One test is better than another at the same size if its power curve lies above the other's on the whole alternative. With 15 serves, no test of size $0.05$ has much power against a moderate improvement. That is a statement about the sample size, not about the player.
+One test is better than another at the same size if its power curve lies above the other's on the whole alternative. With 15 serves, neither the nonrandomised cutoff $\{X\ge 13\}$ nor the exact-size-$0.05$ randomised test above has high power against a small improvement near $0.6$ (and even at $p=0.8$ the randomised test reaches power $0.488335$). That limit reflects the sample size, not the player.
 
 The two decision rules agree. Rejecting when $T$ falls in the level-$\alpha$ critical region is the same as rejecting when the $p$-value is at most $\alpha$. The $p$-value is the smallest significance level at which this sample would reject $H_0$. Reporting the $p$-value says more than reporting a decision at a level chosen in advance.
 
@@ -220,7 +220,7 @@ For two independent normal samples, $F=s_1^2/s_2^2$ has the $F_{n_1-1,n_2-1}$ di
 
 :::
 
-The pooled $t$ test assumes equal variances, so that assumption should be checked. For the weights, $F=15^2/12^2=1.56$ on $(14,9)$ degrees of freedom. The 5% critical region is $[0,\ 0.312]\cup[3.80,\ \infty)$, using $F_{14,9;0.975}=3.80$ and $F_{14,9;0.025}=1/F_{9,14;0.975}=0.312$. The observed value is not in it, so pooling is reasonable.
+The pooled $t$ test assumes equal variances, which requires a defensible common-variance justification rather than data-driven pre-testing. For the weights, $F=15^2/12^2=1.56$ on $(14,9)$ degrees of freedom. The 5% critical region is $[0,\ 0.312]\cup[3.80,\ \infty)$, using $F_{14,9;0.975}=3.80$ and $F_{14,9;0.025}=1/F_{9,14;0.975}=0.312$. The observed value does not fall in this critical region and fails to reject $\sigma_1^2=\sigma_2^2$, though nonrejection neither establishes equal variances nor preserves nominal calibration after choosing a mean test from the same data; when equal variances cannot be justified in advance, use Welch's unequal-variance comparison instead.
 
 ## Paired samples
 
@@ -293,7 +293,7 @@ All tests above assume a family of distributions up to a few parameters. A nonpa
 ::: {#def-sign-test .definition}
 ## Sign test
 
-For independent pairs $(X_i,Y_i)$, $i=1,\ldots,n$, let $N$ be the number of pairs with $Y_i>X_i$, ties discarded. If $H_0:\Pr(Y_i>X_i)=1/2$ holds, $N\sim\Bin(n,1/2)$, and $H_0$ is tested with the binomial test.{{cite:arbuthnot1710}}{{cite:dixon_mood1946}}{{cite:lehmann_romano2005}}
+For independent pairs $(X_i,Y_i)$, $i=1,\ldots,n$, let $M$ be the number of untied pairs and $N$ the number with $Y_i>X_i$. Under $H_0$, each pair that can be untied has equal chances of a positive and a negative sign conditional on being untied: $\Pr(Y_i>X_i\mid Y_i\ne X_i)=1/2$ for every $i$ with $\Pr(Y_i\ne X_i)>0$. Conditional on $M=m$, the null distribution is $N\mid(M=m)\sim\Bin(m,1/2)$, so apply the binomial test to the $m$ untied pairs.{{cite:arbuthnot1710}}{{cite:dixon_mood1946}}{{cite:lehmann_romano2005}} If $m=0$, the signs carry no evidence.
 
 :::
 
@@ -304,7 +304,7 @@ Two examiners each mark the same 12 exams.
 | Examiner 1 | 3.5 | 5 | 8 | 6 | 7 | 6 | 5 | 7 | 5.5 | 6.5 | 7 | 8 |
 | Examiner 2 | 4 | 4.5 | 9 | 6.5 | 6.5 | 5.5 | 5.5 | 8 | 6.5 | 6 | 8 | 9 |
 
-Examiner 2 gives the higher mark on $N=8$ of the 12 exams, with no ties. Against the two-sided alternative that one examiner is stricter, the $p$-value is $2\Pr(N\ge8)=2\times0.194=0.39$, so there is no evidence of a difference. The test needs no normal model for the marks, only independent exams. The price is power: it uses only the signs of the differences, not their sizes.
+Examiner 2 gives the higher mark on $N=8$ of the 12 exams, with no ties. Against the two-sided alternative that one examiner is stricter, the $p$-value is $2\Pr(N\ge8)=2\times0.194=0.39$, so there is no evidence of a difference. The test needs no normal model for the marks; it assumes independent exams and, under the null, equally likely positive and negative differences for each exam conditional on no tie. The price is power: it uses only the signs of the differences, not their sizes.
 
 ## Tests and intervals
 

@@ -53,7 +53,7 @@ Suppose the family $\{p(\xvec\given\theta):\theta\in\Omega\}$ is dominated by a 
 
 :::
 
-The factorisation says that every part of the likelihood that depends on $\theta$ must pass through $T(\xvec)$.{{cite:dasgupta2011_exponential_family}} (§18.4.1, pp. 512–514, factorization) For a discrete sample, the easy direction of the theorem can be seen directly. If $T(\xvec)=t$, then \begin{align*}
+The factorisation says that every part of the likelihood that depends on $\theta$ must pass through $T(\xvec)$.{{cite:dasgupta2011_exponential_family}} (§18.4.1, pp. 512–514, factorization) For a discrete sample, the easy direction of the theorem can be seen directly on any fibre with positive probability. If $T(\xvec)=t$ and $\Pr_\theta(T=t)>0$, then $g_\theta(t)>0$ and $\sum_{\vect u:T(\vect u)=t}h(\vect u)>0$, so \begin{align*}
  \Pr_\theta(\Xvec=\xvec\given T=t)
  &=\frac{p(\xvec\given\theta)}
          {\sum_{\vect u:T(\vect u)=t}
@@ -63,7 +63,7 @@ The factorisation says that every part of the likelihood that depends on $\theta
           g_\theta(t)h(\vect u)}\\
  &=\frac{h(\xvec)}
          {\sum_{\vect u:T(\vect u)=t}h(\vect u)}.
-\end{align*} The final expression contains no $\theta$. The measure-theoretic theorem extends the same cancellation to continuous and mixed models.
+\end{align*} The final expression contains no $\theta$; on a fibre where $\Pr_\theta(T=t)=0$ the elementary conditional quotient is undefined, while the normalised fibre weights $h(\xvec)/\sum_{\vect u:T(\vect u)=t}h(\vect u)$ still provide a parameter-free version of the conditional distribution whenever $\sum_{\vect u:T(\vect u)=t}h(\vect u)>0$. The measure-theoretic theorem extends the same cancellation to continuous and mixed models.
 
 The Bayesian consequence is immediate. If the prior density is $\pi(\theta)$, then \begin{align*}
  p(\theta\given\xvec)

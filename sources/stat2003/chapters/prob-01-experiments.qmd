@@ -113,7 +113,7 @@ The empty set is disjoint from $\Omega$, so the sum rule gives $\Pr(\Omega)=\Pr(
 
 :::
 
-On a discrete space $\Omega=\{a_1,a_2,\ldots\}$ it is enough to give a weight $p_i=\Pr(\{a_i\})$ to each outcome, with $p_i\ge 0$ and $\sum_i p_i=1$. An event then has probability equal to the total weight of the outcomes it contains. On a continuous space this fails: each single point must have probability zero, or an uncountable sum of equal positive weights could not be one. Probabilities are assigned to intervals, or to other sets with a length or a volume.
+On a discrete space $\Omega=\{a_1,a_2,\ldots\}$ it is enough to give a weight $p_i=\Pr(\{a_i\})$ to each outcome, with $p_i\ge 0$ and $\sum_i p_i=1$. An event then has probability equal to the total weight of the outcomes it contains. On an uncountable continuous space, total probability cannot be formed from *equal* positive point masses (an uncountable sum of equal positive weights cannot sum to one), so an equally weighted law such as uniform length gives every single point probability zero. That does not rule out point masses in general: countable additivity forces only that at most countably many singletons carry positive probability. For example, on $\Omega=[0,1]$ the mixed distribution $\tfrac12\delta_0+\tfrac12\operatorname{Uniform}[0,1]$ assigns $\Pr(\{0\})=1/2$ and $\Pr((0,1/4])=1/8$, whereas uniform length assigns probability zero to every point and assigns probabilities to intervals or other sets with a length or a volume.
 
 ::: {#thm-equilikely .theorem}
 ## Equally likely outcomes
@@ -253,21 +253,21 @@ The birthday probability above is the same rule. Let $A_k$ be the event that the
 If $B_1,\ldots,B_n$ are disjoint and their union is $\Omega$, then for every event $A$
 
 $$
-\Pr(A)=\sum_{i=1}^n \Pr(A\given B_i)\,\Pr(B_i).
+\Pr(A)=\sum_{i=1}^n \Pr(A\cap B_i)=\sum_{i:\,\Pr(B_i)>0} \Pr(A\given B_i)\,\Pr(B_i).
 $$
 {{cite:grinstead_snell1997}} (§4.1, Bayes' formula)
 
-The events $A\cap B_i$ are disjoint and exhaust $A$, so the sum rule applies, and each term is the product rule.{{cite:grinstead_snell1997}} (§4.1, Bayes' formula)
+The events $A\cap B_i$ are disjoint and exhaust $A$, so the sum rule applies. For each cell with $\Pr(B_i)>0$, its term is the product rule. If $\Pr(B_i)=0$, then $\Pr(A\cap B_i)=0$, while $\Pr(A\given B_i)$ is undefined, even if $B_i$ is nonempty; such cells are omitted from the conditional-product sum.{{cite:grinstead_snell1997}} (§4.1, Bayes' formula)
 
 :::
 
 Dividing one term by the sum is Bayes' rule for events. For each $j$,
 
 $$
-\Pr(B_j\given A)=\frac{\Pr(A\given B_j)\,\Pr(B_j)}{\sum_{i=1}^n \Pr(A\given B_i)\,\Pr(B_i)},
+\Pr(B_j\given A)=\frac{\Pr(A\cap B_j)}{\sum_{i:\,\Pr(B_i)>0} \Pr(A\given B_i)\,\Pr(B_i)},
 $$
 
-provided the denominator is positive. This is the same algebra as the density form on [Bayesian foundations](bayes-01-foundations.qmd#thm-bayes-rule). The difference is the object that carries the probability. Here it is an event. There it is an unknown parameter, and the factors are a likelihood and a prior.
+provided the denominator is positive. When $\Pr(B_j)>0$, the numerator is also $\Pr(A\given B_j)\,\Pr(B_j)$. When $\Pr(B_j)=0$, the joint numerator is zero, so $\Pr(B_j\given A)=0$ without using the undefined $\Pr(A\given B_j)$. This is the same algebra as the density form on [Bayesian foundations](bayes-01-foundations.qmd#thm-bayes-rule). The difference is the object that carries the probability. Here it is an event. There it is an unknown parameter, and the factors are a likelihood and a prior.
 
 ::: {#exm-three-factories .example}
 ## Three factories
@@ -314,7 +314,7 @@ $$
 \binom{n}{k}p^k(1-p)^{n-k}, \qquad k=0,1,\ldots,n.
 $$
 
-That is the binomial distribution. Its mean, variance and the rest of the named distributions are on the [common distributions](../reference/distributions.qmd) page. Tossing until the first head, with the same independence, gives the geometric distribution on $\{1,2,\ldots\}$: the first head arrives at toss $k$ with probability $(1-p)^{k-1}p$.
+That is the binomial distribution. Its mean, variance and the rest of the named distributions are on the [common distributions](../reference/distributions.qmd) page. For $0<p\le 1$, tossing until the first head with the same independence gives the geometric distribution on $\{1,2,\ldots\}$: the first head arrives at toss $k$ with probability $(1-p)^{k-1}p$ (at $p=1$ the first head arrives at $k=1$ almost surely, whereas at $p=0$ no finite toss produces a head and the waiting time is infinite almost surely).
 
 ::: {.callout-note}
 ## Key idea

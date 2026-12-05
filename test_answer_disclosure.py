@@ -55,7 +55,7 @@ class GeneratedAnswerProvenanceTests(unittest.TestCase):
     def test_real_fences_headings_and_original_comparison_key(self):
         original = (
             "\n### A question {#self-check-answer-fixture-q1}\n\n"
-            "[Question-bank page](../questions/answer-fixture-q1.qmd)\n\n"
+            "[Question-bank page: A question](../questions/answer-fixture-q1.qmd)\n\n"
             "Compute the margin.\n\n"
             ':::::::: {.callout-tip collapse="true" title="Answer"}\n\n'
             + self.question["prepared_answer"].replace("## Reasoning", "### Reasoning")
@@ -133,6 +133,7 @@ class AnswerDisclosureTests(unittest.TestCase):
   render:
     - articles/hinge-loss.qmd
     - articles/hazard-rate.qmd
+    - articles/fisher-s-exact-test.qmd
     - questions/depth-hinge-loss-q1.qmd
     - articles/linear-separators-and-the-margin.qmd
     - article-fixture.qmd
@@ -161,6 +162,7 @@ format:
 ''', encoding="utf-8")
         # Copy complete generated pages, without normalising bodies or fixtures.
         for name in ("articles/hinge-loss.qmd", "articles/hazard-rate.qmd",
+                     "articles/fisher-s-exact-test.qmd",
                      "questions/depth-hinge-loss-q1.qmd",
                      "articles/linear-separators-and-the-margin.qmd"):
             source = ROOT / name
@@ -201,6 +203,7 @@ format:
             '[Generated](article-fixture.qmd#self-check-fixture-bank)\n\n'
             '[Relocated](article-fixture.qmd#self-check-fixture-relocated)\n\n'
             '[Real practice](articles/hinge-loss.qmd#self-check-depth-hinge-loss-q1)\n\n'
+            '[Fisher your turn](articles/fisher-s-exact-test.qmd#worked-example)\n\n'
             '[Worked answer](questions/depth-hinge-loss-q1.qmd#worked-answer)\n', encoding="utf-8")
         result = subprocess.run(["quarto", "render"], cwd=cls.root, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -306,8 +309,9 @@ format:
                         sibling = page.locator("#self-check-depth-hinge-loss-q2 .callout-collapse")
                         self.assertFalse(sibling.is_visible())
                         self.assertEqual(page.locator("#self-check-depth-hinge-loss-q1").count(), 1)
+                        # The link names its question, not just "Question-bank page" (STA-197).
                         link = page.locator("#self-check-depth-hinge-loss-q1").get_by_role(
-                            "link", name="Question-bank page", exact=True)
+                            "link", name=re.compile(r"^Question-bank page: What is the hinge at margin"))
                         self.assertEqual(link.count(), 1)
                         self.assertEqual(link.evaluate("el => new URL(el.href).pathname"),
                                          "/questions/depth-hinge-loss-q1.html")
@@ -358,14 +362,15 @@ format:
     def test_hover_excerpts_do_not_clone_wrapped_answers(self):
         page = self.page("hover-fixture.html")
         for label, absent in (("Generated", "Body link"), ("Relocated", "Relocated answer"),
-                              ("Real practice", "The hinge is"), ("Worked answer", "The hinge is")):
+                              ("Real practice", "The hinge is"), ("Fisher your turn", "8.1531"),
+                              ("Worked answer", "The hinge is")):
             with self.subTest(link=label):
                 page.get_by_role("link", name=label, exact=True).hover()
                 preview = page.locator("#wiki-preview")
                 preview.wait_for(state="visible")
                 self.assertNotIn(absent, preview.inner_text())
                 self.assertEqual(preview.locator(
-                    "." + MARKER + ", .callout-collapse, [data-bs-toggle=collapse], [aria-controls]"
+                    "." + MARKER + ", .statwiki-answer-disclosure, .callout-collapse, [data-bs-toggle=collapse], [aria-controls]"
                 ).count(), 0)
                 self.assertEqual(preview.locator("[id]").count(), 0)
                 self.assertGreater(len(preview.locator(".wp-body").inner_text()), 20)
@@ -385,6 +390,35 @@ format:
         self.assertEqual(wrapped, plain)
         self.assertNotIn(MARKER, json.dumps(rows))
         self.assertFalse(any("callout-" in r["href"] for r in rows))
+
+    def test_fisher_authored_answer_disclosures_keyboard_reachable(self):
+        selectors = (
+            "#worked-example .statwiki-answer-disclosure > .callout-tip",
+            "#self-check-ex-inf-fisher-smaller .statwiki-answer-disclosure > .callout-tip",
+            "#self-check-ex-inf-homogeneity-or-independence .statwiki-answer-disclosure > .callout-tip",
+        )
+        for width in (1280, 1024, 390):
+            with self.subTest(width=width):
+                page = self.page("articles/fisher-s-exact-test.html", width)
+                for sel in selectors:
+                    callout = page.locator(sel)
+                    self.assertEqual(callout.count(), 1)
+                    header = callout.locator(":scope > .callout-header")
+                    body = callout.locator(":scope > .callout-collapse")
+                    self.assertFalse(body.is_visible())
+                    self.tab_to(page, header)
+                    button = header.get_by_role("button", name="Answer", exact=True)
+                    self.assertEqual(button.count(), 1)
+                    self.assertTrue(button.evaluate("el => el === document.activeElement"))
+                    self.assert_state(page, button, body, False)
+                    for key in ("Enter", "Space"):
+                        page.keyboard.press(key)
+                        self.assert_state(page, button, body, True)
+                        page.keyboard.press(key)
+                        self.assert_state(page, button, body, False)
+        nojs = self.page("articles/fisher-s-exact-test.html", 1024, java_script_enabled=False)
+        self.assertEqual(nojs.locator(".statwiki-answer-toggle").count(), 0)
+        self.assertEqual(nojs.locator(".callout-collapse.show").count(), 0)
 
     def test_authored_controls_infobox_sidebar_and_no_js_unchanged(self):
         for name, selectors in (

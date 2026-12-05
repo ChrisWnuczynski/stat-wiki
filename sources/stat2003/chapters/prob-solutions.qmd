@@ -206,7 +206,7 @@ $\Pr(X>5)=e^{-(1/10)\cdot 5}=e^{-1/2}\approx 0.607$.
 
 $\E X=0\cdot(1/2)+2\cdot(1/3)+5\cdot(1/6)=4/6+5/6=3/2$.
 
-[]{#sol-prob-second-moment} **[Recovering the second moment](#ex-prob-second-moment).**
+[]{#sol-prob-second-moment} **[Finding the second moment from the mean and variance](#ex-prob-second-moment).**
 
 $\E X^2=\Var(X)+(\E X)^2=1+4=5$.
 
@@ -242,7 +242,7 @@ The mean is 2, so the rate is $\lambda=1/2$.
 
 (b) Memorylessness gives $\Pr(X>10\given X>7)=\Pr(X>3)=e^{-3/2}\approx 0.223$.
 
-[]{#sol-prob-normal-variance} **[Why a normal variance is $\sigma^2$](#ex-prob-normal-variance).**
+[]{#sol-prob-normal-variance} **[Deriving the variance of a normal random variable](#ex-prob-normal-variance).**
 
 The standard normal density satisfies $\varphi'(x)=-x\varphi(x)$, and $\E X=0$, so $\Var(X)=\E X^2$. Integrate by parts with $u=x$ and $\dd v=x\varphi(x)\,\dd x$, so $v=-\varphi(x)$. The boundary term $x\varphi(x)$ vanishes at both infinities, and
 
@@ -258,7 +258,7 @@ The moment generating function of the rate-1 exponential law is $M(s)=1/(1-s)$ f
 
 []{#sol-prob-generate-exp} **[Draws from an exponential law](#ex-prob-generate-exp).**
 
-Draw $U\sim\operatorname{U}[0,1]$ and return $X=-\log(U)/10$. This is the inverse-transform method: the distribution function $1-e^{-10x}$ inverts to $-\log(1-u)/10$, and $1-U$ has the same distribution as $U$.
+Draw $U\sim\operatorname{U}(0,1)$ (or draw from $[0,1)$ and reject and redraw $U=0$) and return $X=-\log(U)/10$, avoiding $\log 0$; at $U=1/2$, for example, $X=\log(2)/10$. This is the inverse-transform method: the distribution function $1-e^{-10x}$ inverts to $-\log(1-u)/10$, and $1-U$ has the same distribution as $U$.
 
 []{#sol-prob-generate-uniform} **[Draws from a uniform interval](#ex-prob-generate-uniform).**
 
@@ -561,19 +561,19 @@ $$
 
 (a) If $X$ has this density, then $Y=X-1$ has density $4e^{-4y}$ for $y\ge0$, which is $\Exp(4)$. So $\E X=1+1/4=1.25$.
 
-(b) The distribution function is $F(x)=1-e^{-4(x-1)}$ for $x\ge1$. Solving $F(x)=u$ gives $x=1-\tfrac14\log(1-u)$. Draw $U\sim\operatorname{U}[0,1]$ and return $1-\tfrac14\log U$, using that $1-U$ is again uniform.
+(b) The distribution function is $F(x)=1-e^{-4(x-1)}$ for $x\ge1$. Solving $F(x)=u$ for $0\le u<1$ gives $x=1-\tfrac14\log(1-u)$. Draw $U\sim\operatorname{U}(0,1)$ (or draw from $[0,1)$ and reject and redraw $U=0$) and return $1-\tfrac14\log U$ (at $U=1/2$, for example, $1+\tfrac14\log 2$), using that $1-U$ is again uniform on $(0,1)$.
 
 []{#sol-prob-triangle-conditional} **[A point in a triangle](#ex-prob-triangle-conditional).**
 
-(a) Given $X=x$, $Y$ is uniform on $[0,x]$, so $f_{Y\given X}(y\given x)=1/x$ for $0\le y\le x$ and $0$ otherwise.{{cite:billingsley1995}} (§33, Ex. 33.5)
+(a) For $0<x\le1$, given $X=x$, $Y$ is uniform on $[0,x]$, so $f_{Y\given X}(y\given x)=1/x$ for $0\le y\le x$ (for instance at $x=1/2$, $f_{Y\given X}(y\given 1/2)=2$ over $[0,1/2]$) and $0$ otherwise; the vertex $x=0$ is a null event where $1/x$ is not defined.{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 (b) By the product rule for densities,{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 $$
-f_{X,Y}(x,y)=f_X(x)\,f_{Y\given X}(y\given x)=\frac1x,\qquad 0\le y\le x\le1,
+f_{X,Y}(x,y)=f_X(x)\,f_{Y\given X}(y\given x)=\frac1x,\qquad 0<x\le1,\quad 0\le y\le x,
 $$
 
-and zero elsewhere. The point is not uniform on the triangle, whose uniform density would be the constant $2$: it is crowded towards the vertex at the origin, where the thin vertical slices are.{{cite:billingsley1995}} (§33, Ex. 33.5)
+and zero elsewhere (assigning density $0$ at the null vertex $x=0$ rather than evaluating $1/0$; integrating $1/x$ over $0<x\le1$, $0\le y\le x$ equals $1$). The point is not uniform on the triangle, whose uniform density would be the constant $2$: it is crowded towards the vertex at the origin, where the thin vertical slices are.{{cite:billingsley1995}} (§33, Ex. 33.5)
 
 (c) Integrating out $x$,{{cite:billingsley1995}} (§33, Ex. 33.5)
 
@@ -682,7 +682,7 @@ $$
 
 for $|k|\le n$ with $n+k$ even, and $0$ otherwise. $X_n=2K-n$ has the same parity as $n$, so an odd number of steps can never end at $0$.
 
-[]{#sol-prob-k-out-of-n} **[Structure of a $k$-out-of-$n$ system](#ex-prob-k-out-of-n).**
+[]{#sol-prob-k-out-of-n} **[Structure of a system with a minimum number of working components](#ex-prob-k-out-of-n).**
 
 $$
 \varphi(\mathbf x)=\begin{cases}1,&\sum_{i=1}^nx_i\ge k,\\0,&\text{otherwise}.\end{cases}
@@ -740,14 +740,22 @@ With a density, the same follows from integration by parts: $\int_0^\infty tf(t)
 
 []{#sol-prob-hazard-survival} **[Survival from the hazard](#ex-prob-hazard-survival).**
 
-Since $R=1-F$, $R'(t)=-f(t)$, so
+Since $R=1-F$, $R'(t)=-f(t)$ almost everywhere, so, where $R(t)>0$,
 
 $$
 h(t)=\frac{f(t)}{R(t)}=-\frac{R'(t)}{R(t)}=-\frac{\dd}{\dd t}\log R(t).
 $$
 
-Integrating from $0$ to $t$ and using $R(0)=\Pr(T>0)=1$ for a lifetime with a density,
+Fix $t>0$ with $R(t)>0$ and a cutoff $0<a<t$. On $[a,t]$, $R(u)\ge R(t)>0$, so $\log R$ is absolutely continuous there. Integrating first from $a$ to $t$ gives
+
+$$
+\int_a^t h(u)\,\dd u=\log R(a)-\log R(t).
+$$
+
+Since $T\ge0$ has a density, $R(a)\to R(0)=\Pr(T>0)=1$ as $a\downarrow0$. Thus the improper integral from $0$ converges to $-\log R(t)$, even if the hazard is singular at $0$, and
 
 $$
 \log R(t)=-\int_0^th(u)\,\dd u,\qquad R(t)=\exp\Bigl(-\int_0^th(u)\,\dd u\Bigr).
 $$
+
+At $t=0$ both sides of the survival identity equal $1$. If $R$ first reaches zero at a finite endpoint $\tau$, continuity gives $R(t)\downarrow0$ as $t\uparrow\tau$. Hence $\int_0^t h(u)\,\dd u=-\log R(t)\to\infty$, and its negative exponential tends to zero. Because a survival function is non-negative and non-increasing, $R(t)=0$ for all $t\ge\tau$. This extends survival by a limit from below without evaluating $f/R$ at or beyond $\tau$, where the denominator is zero.

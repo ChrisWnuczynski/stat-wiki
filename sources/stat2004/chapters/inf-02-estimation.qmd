@@ -80,7 +80,7 @@ $$
 
 Replace $\E(XY)$ by $\frac1n\sum x_iy_i$, the means by sample means, and each variance by its divide-by-$n$ moment estimator. The numerator becomes $\frac1n\sum x_iy_i-\overline x\,\overline y=\frac1n\sum(x_i-\overline x)(y_i-\overline y)$, and the factors of $1/n$ cancel to give $r$. The same statistic returns in [Linear regression](inf-06-regression.qmd), where $r^2$ is the proportion of variation explained by a fitted line.
 
-Moment estimators are easy to write down and are consistent whenever the moments are continuous functions of $\theta$. They are not, in general, the estimators with the smallest variance, and they can fall outside the parameter space.
+Moment estimators are easy to write down and, provided the sample moments converge to finite population moments that identify $\theta$, are consistent whenever the inverse map from the population moments back to $\theta$ is continuous at the true moments (continuity of the forward moment map alone is not enough). They are not, in general, the estimators with the smallest variance, and they can fall outside the parameter space.
 
 ## Maximum likelihood
 
@@ -140,13 +140,13 @@ For a scalar parameter the likelihood equation is $\partial\log L/\partial\theta
 
 ### Binomial
 
-A single $\Bin(n,p)$ count $X=x$ has log-likelihood $x\log p+(n-x)\log(1-p)$, up to a constant. The likelihood equation is
+For $n=0$, a $\Bin(0,p)$ observation carries no information ($X=0$ with probability $1$ for every $p\in[0,1]$), so the likelihood is constant and gives no unique estimate. For $n>0$, a single $\Bin(n,p)$ count $X=x$ with $0<x<n$ has log-likelihood $x\log p+(n-x)\log(1-p)$, up to a constant, which is strictly concave on $(0,1)$. The likelihood equation
 
 $$
-\frac xp-\frac{n-x}{1-p}=0,
+\frac xp-\frac{n-x}{1-p}=0
 $$
 
-so $\widehat p=x/n$, and the estimator is $X/n$. The observed success fraction is therefore the maximum likelihood estimate.{{cite:fisher1922}} (pp. 323–325){{cite:wang2025_foundations}} (Ch. 12, §17.4)
+therefore has the unique interior root $\widehat p=x/n$. At the boundaries ($x=0$ and $x=n$) the score equation fails or is undefined, and the likelihood is maximised directly on $[0,1]$: when $x=0$, the log-likelihood $n\log(1-p)$ decreases strictly and is maximised at $\widehat p=0$; when $x=n$, the log-likelihood $n\log p$ increases strictly and is maximised at $\widehat p=1$. Thus for every $n>0$ and $0\le x\le n$, the observed success fraction $\widehat p=x/n$ is the maximum likelihood estimate, and $X/n$ is the maximum likelihood estimator.{{cite:fisher1922}} (pp. 323–325){{cite:wang2025_foundations}} (Ch. 12, §17.4)
 
 ### Normal
 
@@ -238,7 +238,7 @@ The split is the variance–bias tradeoff. Removing a bias often raises the vari
 ::: {#exm-two-variance-estimators .example}
 ## Two variance estimators
 
-Let $X_1,\ldots,X_n$ be a normal random sample with $n\ge 2$.{{cite:wang2025_foundations}} (Ch. 13, §17.2)
+Let $X_1,\ldots,X_n$ be a normal random sample with $n\ge 2$ and $\sigma^2>0$.{{cite:wang2025_foundations}} (Ch. 13, §17.2)
 
 **Question.** Compare the mean squared errors of $s^2$ and $\widehat\sigma^2=((n-1)/n)s^2$ as estimators of $\sigma^2$.
 
@@ -254,7 +254,7 @@ $$
 \operatorname{MSE}(\widehat\sigma^2)=\frac{(n-1)^2}{n^2}\cdot\frac{2\sigma^4}{n-1}+\frac{\sigma^4}{n^2}=\frac{(2n-1)\sigma^4}{n^2}.
 $$
 
-Since $(2n-1)(n-1)=2n^2-3n+1<2n^2$, the biased estimator has the smaller mean squared error for every $n$ and every $\sigma^2$. With $n=10$ the two are $0.222\,\sigma^4$ and $0.190\,\sigma^4$. The unbiased sample variance $s^2$ is convenient for the usual $t$ and chi-squared pivots; multiplying the MLE variance by $n/(n-1)$ yields the same $s^2$ and hence the same pivots.{{cite:wang2025_foundations}} (Ch. 13, §§17.1–17.2)
+Since $(2n-1)(n-1)=2n^2-3n+1<2n^2$, the divisor-$n$ estimator $\widehat\sigma^2$ has the smaller mean squared error for every $n\ge 2$ and every $\sigma^2>0$ under this normal model. With $n=10$ the two are $0.222\,\sigma^4$ and $0.190\,\sigma^4$. While the divisor-$n$ statistic $\widehat\sigma^2=\frac1n\sum_{i=1}^n (X_i-\overline X)^2$ is always computable (and equals $0$ when all observations agree), it is not an attained MLE on an all-identical sample: setting $\mu=\overline x$ leaves the likelihood proportional to $(\sigma^2)^{-n/2}$, which is unbounded as $\sigma^2\downarrow 0$, so no MLE is attained in $\sigma^2>0$. Whenever observations are not all identical under the normal model with $n\ge 2$ and $\sigma^2>0$, $\widehat\sigma^2$ is the MLE, and multiplying it by $n/(n-1)$ yields the same $s^2$ and hence the same $t$ and chi-squared pivots.{{cite:wang2025_foundations}} (Ch. 13, §§17.1–17.2)
 
 :::
 
@@ -288,7 +288,7 @@ A sequence of estimators $T_n$, one for each sample size $n$, is consistent for 
 
 :::
 
-For a large sample the leading question is whether the estimator settles on $\theta$. If the mean squared error tends to zero, the estimator is consistent, by Chebyshev's inequality: $\Pr(|T_n-\theta|>\varepsilon)\le\operatorname{MSE}(T_n)/\varepsilon^2$. The [law of large numbers](prob-05-transforms-and-limits.qmd#thm-law-of-large-numbers) says that the sample mean is consistent for $\mu$, and the same limit passes to continuous functions of a consistent estimator, which is why moment estimators are usually consistent. Both estimators in each example above are consistent. Maximum likelihood estimators are consistent in the regular models used here. The rate, and the comparison of two consistent estimators by asymptotic variance, are on [Large-sample estimation](inf-10-large-sample-estimation.qmd).
+For a large sample the leading question is whether the estimator settles on $\theta$. If the mean squared error tends to zero, the estimator is consistent, by Chebyshev's inequality: $\Pr(|T_n-\theta|>\varepsilon)\le\operatorname{MSE}(T_n)/\varepsilon^2$. The [law of large numbers](prob-05-transforms-and-limits.qmd#thm-law-of-large-numbers) says that each finite sample moment is consistent for its population counterpart, and the continuous mapping theorem passes that limit through continuous functions of the sample moments. A moment estimator is therefore consistent when the moment equations identify $\theta$ and the **inverse** map from the moment vector to $\theta$ is continuous at the true moments; continuity of the forward moment map alone does not guarantee consistency. Both estimators in each example above are consistent. Maximum likelihood estimators are consistent in the regular models used here. The rate, and the comparison of two consistent estimators by asymptotic variance, are on [Large-sample estimation](inf-10-large-sample-estimation.qmd).
 
 ## Loss and risk {#s-loss-and-risk}
 
@@ -300,7 +300,7 @@ $$
 
 Squared error, $\ell(\theta,t)=(\theta-t)^2$, has risk equal to the mean squared error.{{cite:casella_berger2002}} Absolute error, $\ell(\theta,t)=|\theta-t|$, penalises a large miss in proportion to its size rather than its square. For a sample from a distribution symmetric about $\theta$, the estimator that minimises $\sum_i|x_i-t|$ is the sample median, and the estimator that minimises $\sum_i(x_i-t)^2$ is the sample mean. Letting the power on the absolute deviation tend to infinity moves the minimiser to the mid-range, halfway between the smallest and largest observations. The three estimators answer three different losses. None of them is the risk minimiser for every $\theta$ at once.
 
-No estimator has smallest risk at every $\theta$, except in the trivial parameter space that contains only one point. If $\theta_0$ is the only possible value, the constant estimator $T=\theta_0$ has risk zero and nothing beats it. If some other value is also possible, that constant has positive risk there, and the constant at the other value beats it at that other value. Restricting the competition, to unbiased estimators or to equivariant ones, is what makes "best" mean something. The [Cramér–Rao bound](inf-08-information-and-bounds.qmd#s-cramer-rao-lower-bound) is the result of restricting to unbiased estimators. Squared-error risk without that restriction has no uniform winner.
+An estimator with smallest squared-error risk at every $\theta$ over all competitors would need zero risk at every $\theta$: for each parameter value $\theta_0$, the constant estimator $T=\theta_0$ has risk zero at $\theta_0$, so any uniform winner must match zero risk there. Whether that is attainable depends on the family. In a degenerate case such as a single Bernoulli draw with $\theta\in\{0,1\}$, the estimator $T=X$ recovers $\theta$ identically under both parameter values and attains zero risk across a two-point space. By contrast, when distinct parameter values overlap with positive probability on common outcomes—such as a Bernoulli draw with $\theta\in\{1/4,3/4\}$, where zero risk at $\theta=1/4$ forces $T(0)=T(1)=1/4$ whereas zero risk at $\theta=3/4$ forces $T(0)=T(1)=3/4$—no uniform winner exists. Restricting the competition, to unbiased estimators or to equivariant ones, is what makes "best" mean something. The [Cramér–Rao bound](inf-08-information-and-bounds.qmd#s-cramer-rao-lower-bound) is the result of restricting to unbiased estimators. Without that restriction, squared-error risk in overlapping families has no uniform winner.
 
 ## Median-unbiased estimators {#s-median-unbiased-estimators}
 
@@ -312,7 +312,7 @@ $$
 
 The median of the sampling distribution of $T$ is $\theta$. This is a different impartiality from $\E T=\theta$. A skewed sampling distribution can be unbiased and still sit mostly on one side of $\theta$, or median-unbiased and still have a mean pulled by a long tail.
 
-For a continuous distribution symmetric about $\theta$, the sample median is median-unbiased, because the number of observations above $\theta$ is $\Bin(n,1/2)$ and the sample median falls above $\theta$ when more than half the sample does. The sample mean is unbiased, and under symmetry it is median-unbiased as well. The two properties part company for an asymmetric family. The uniform maximum $M$ on $(0,\theta)$ has $\E M=n\theta/(n+1)$, so it is biased low. Its median solves $\Pr(M\le m)=(m/\theta)^n=1/2$, so the median is $\theta\,2^{-1/n}$, which is also below $\theta$. The rescaled estimator $M\,2^{1/n}$ is median-unbiased. It is not the unbiased estimator $(n+1)M/n$.
+For a continuous distribution symmetric about $\theta$, the sample median $m$ is median-unbiased for every sample size $n\ge 1$: under i.i.d. sampling, reflecting every observation via $X_i\mapsto 2\theta-X_i$ preserves the joint distribution and sends $m$ to $2\theta-m$, so $\Pr_\theta(m>\theta)=\Pr_\theta(2\theta-m>\theta)=\Pr_\theta(m<\theta)$, while continuity gives $\Pr_\theta(m=\theta)=0$. The sample mean is unbiased, and under symmetry it is median-unbiased as well. The two properties part company for an asymmetric family. The uniform maximum $M$ on $(0,\theta)$ has $\E M=n\theta/(n+1)$, so it is biased low. Its median solves $\Pr(M\le m)=(m/\theta)^n=1/2$, so the median is $\theta\,2^{-1/n}$, which is also below $\theta$. The rescaled estimator $M\,2^{1/n}$ is median-unbiased. It is not the unbiased estimator $(n+1)M/n$.
 
 ## Nuisance parameters {#s-nuisance-parameters}
 

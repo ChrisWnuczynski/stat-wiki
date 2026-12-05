@@ -1,17 +1,17 @@
-## Motivating example — The Poisson log link matches y log μ in the likelihood
+## Motivating example — How the Poisson log link simplifies the log-likelihood
 In a study of counts, a Poisson mean must be positive although a linear predictor $\eta_i=x_i^\top\beta$ can be any real number. The log link makes $\mu_i=e^{\eta_i}$ positive automatically. It is also the canonical link: the Poisson log-likelihood contains $y_i\log\mu_i$, so the coefficient of the observed count is exactly $\eta_i$. This alignment simplifies the score and information calculations. For binary outcomes the corresponding alignment uses log odds, rather than the probability itself, as the linear predictor.{{cite:nelder_wedderburn1972}} (§§1.1–1.3, 3.2–3.3, pp. 371–373, 378–380)
 
 ## Intuition — The predictor is set equal to the natural parameter
 A generalised linear model has a sampling distribution for $Y_i$, a linear predictor, and a link connecting the conditional mean to that predictor. Exponential-family distributions already have a parameter that multiplies the observed response in the log-likelihood. A canonical link chooses the linear predictor to be that parameter. It does not transform each observed $Y_i$ into a straight line, and it does not assert that the mean itself is linear. The choice is mathematically convenient because differentiating the log-likelihood then leaves the simple residual $y_i-\mu_i$ multiplied by a covariate.{{cite:nelder_wedderburn1972}} (§§1.1–1.3, 2.2, pp. 371–374)
 
-## Definition — g(μ) = θ, for the family's natural parameter θ
+## Definition — Choosing the link to match the natural parameter
 In the regular one-parameter exponential-family form
 
 $$f(y_i\mid\theta_i,\phi)=\exp\!\left\{\frac{y_i\theta_i-A(\theta_i)}{a(\phi)}+c(y_i,\phi)\right\},$$
 
 $\theta_i$ is the natural parameter and $\mu_i=A'(\theta_i)$. A link $g$ is **canonical** when $g(\mu_i)=\theta_i=\eta_i=x_i^\top\beta$.{{cite:mccullagh_nelder1989}} (§2.2.4, p. 32) With the natural-parameter convention fixed, the identity link is canonical for a normal mean, the log link for a Poisson mean, and the logit link for a Bernoulli probability. For a gamma mean the natural parameter is $-1/\mu$ in the common shape-scale exponential-family expression; a positive inverse link differs by a sign convention, and its predictor must still stay in the valid domain.{{cite:nelder_wedderburn1972}} (§§1.1–1.3, 3.1–3.4, pp. 371–372, 377–380)
 
-## Properties — Score Xᵀ(y−μ), and observed Hessian equals expected
+## Properties — Score equations and equality of observed and expected Hessians
 At fixed dispersion and design matrix $X$, a canonical-link model has score $U(\beta)=X^\top(y-\mu)/a(\phi)$.{{cite:mccullagh_nelder1989}} (§2.5.1, pp. 41–43, eq. 2.13; $W=V$ on p. 43) Its observed negative Hessian $X^\top\operatorname{diag}\{A''(\eta_i)\}X/a(\phi)$ contains no observed $y_i$, so it equals its own expectation, and Fisher scoring takes the same step as Newton–Raphson.{{cite:mccullagh_nelder1989}} (§2.5.1, p. 43) The likelihood depends on the observations through $X^\top y$ and the base factors, so $X^\top y$ is sufficient for $\beta$ when the dispersion and design are fixed.{{cite:mccullagh_nelder1989}} (§2.2.4, p. 32){{cite:geyer2022_exp_family}} (§9.3.4) These conveniences do not guarantee a unique finite estimate: the design may be rank deficient or a binary sample may be completely separated.{{cite:nelder_wedderburn1972}} (§2.2, eqs. 10–11, p. 374)
 
 ::: {.callout-note collapse="true" title="Proof"}

@@ -78,13 +78,13 @@ because deviations from a group mean sum to zero within that group. $\mathrm{SS}
 ::: {#thm-anova-f-distribution .theorem}
 ## ANOVA F distribution
 
-In the one-way model, $\mathrm{SS}_{\mathrm{error}}/\sigma^2$ is $\chi^2_{n-k}$, and it is independent of $\mathrm{SS}_{\mathrm{treatment}}$. Under $H_0:\mu_1=\cdots=\mu_k$, $\mathrm{SS}_{\mathrm{treatment}}/\sigma^2$ is $\chi^2_{k-1}$, and therefore
+In the independent Gaussian one-way model with $k\ge 2$ nonempty groups, total sample size $n>k$, and common variance $\sigma^2>0$, $\mathrm{SS}_{\mathrm{error}}/\sigma^2$ is $\chi^2_{n-k}$, and it is independent of $\mathrm{SS}_{\mathrm{treatment}}$. Under $H_0:\mu_1=\cdots=\mu_k$, $\mathrm{SS}_{\mathrm{treatment}}/\sigma^2$ is $\chi^2_{k-1}$, and therefore
 
 $$
 F=\frac{\mathrm{SS}_{\mathrm{treatment}}/(k-1)}{\mathrm{SS}_{\mathrm{error}}/(n-k)}=\frac{\mathrm{MS}_{\mathrm{treatment}}}{\mathrm{MS}_{\mathrm{error}}}
 $$
 
-has the $F_{k-1,\,n-k}$ distribution.{{cite:taback2022_design}} (§5.3.6, ANOVA F statistic)
+has the $F_{k-1,\,n-k}$ distribution.{{cite:taback2022_design}} (§5.3.6, ANOVA F statistic) Requiring $n>k$ rules out having only one observation in every group, where $\mathrm{SS}_{\mathrm{error}}=0$, $n-k=0$, and the error mean square is $0/0$. Having a singleton in only some groups is still valid when $n>k$: a singleton group contributes zero residual and adds nothing to $\mathrm{SS}_{\mathrm{error}}$ (for example, groups with observations $0$ and $1,3$ give $\mathrm{SS}_{\mathrm{error}}=2$, residual df $1$, and $F=4/3$).
 
 :::
 
@@ -98,7 +98,7 @@ The mean squares $\mathrm{MS}=\mathrm{SS}/\text{degrees of freedom}$ are estimat
 | Error | $n-k$ | $\mathrm{SS}_{\mathrm{error}}$ | $\mathrm{MS}_{\mathrm{error}}$ | |
 | Total | $n-1$ | $\mathrm{SS}_{\mathrm{total}}$ | | |
 
-For the heart rates, $\mathrm{SS}_{\mathrm{treatment}}=67.475$ on 3 degrees of freedom and $\mathrm{SS}_{\mathrm{error}}=935.500$ on 36, so $F=22.49/25.99=0.866$, against $F_{3,36;0.95}=2.87$. The $p$-value is $0.47$. The age groups show no difference in mean increase.
+For the heart rates, $\mathrm{SS}_{\mathrm{treatment}}=67.475$ on 3 degrees of freedom and $\mathrm{SS}_{\mathrm{error}}=935.500$ on 36, so $F=22.49/25.99=0.866$, against $F_{3,36;0.95}=2.87$. The $p$-value is $0.47$. The age groups show little evidence of a difference in mean increase (failing to reject $H_0$ does not establish equal means).
 
 With $k=2$ this $F$ equals the square of the pooled two-sample $t$ statistic, and the test is the same test.
 
@@ -139,13 +139,13 @@ The coefficients specify the comparison before looking at the outcomes. Their ze
 
 :::
 
-A fixed contrast tests a specified sub-hypothesis. With $\mathrm{SS}_C=\widehat C^2/\sum_jc_j^2/n_j$, under $H_0:C=0$ the ratio $\mathrm{SS}_C/\sigma^2$ is $\chi^2_1$, independent of $\mathrm{SS}_{\mathrm{error}}$, so
+A fixed nonzero contrast ($c\neq 0$) tests a specified sub-hypothesis (if $c=0$, both $\widehat C$ and $\sum_jc_j^2/n_j$ vanish, giving $\mathrm{SS}_C=0/0$). Under the one-way model above ($k\ge 2$ nonempty groups, $n>k$, and $\sigma^2>0$) with $\mathrm{SS}_C=\widehat C^2/\sum_jc_j^2/n_j$, under $H_0:C=0$ the ratio $\mathrm{SS}_C/\sigma^2$ is $\chi^2_1$, independent of $\mathrm{SS}_{\mathrm{error}}$, so
 
 $$
 F=\frac{\mathrm{SS}_C}{\mathrm{MS}_{\mathrm{error}}}
 $$
 
-has the $F_{1,\,n-k}$ distribution. The first part holds because $\widehat C$ is normal with mean $0$ under $H_0$, and $\mathrm{SS}_C/\sigma^2$ is its square over its variance. For any fixed contrast the stated null law holds. Choosing the most extreme contrast after inspecting the same outcomes changes the distribution of the selected statistic, so inference for that selection needs a multiple-comparison calibration, such as simultaneous Scheffe intervals.{{cite:nist_scheffe2002}} (§7.4.7.2, simultaneous intervals)
+has the $F_{1,\,n-k}$ distribution; computing the observed ratio requires $\mathrm{MS}_{\mathrm{error}}>0$. The first part holds because $\widehat C$ is normal with mean $0$ under $H_0$, and $\mathrm{SS}_C/\sigma^2$ is its square over its variance. For any fixed nonzero contrast the stated null law holds. Choosing the most extreme contrast after inspecting the same outcomes changes the distribution of the selected statistic, so inference for that selection needs a multiple-comparison calibration, such as simultaneous Scheffe intervals.{{cite:nist_scheffe2002}} (§7.4.7.2, simultaneous intervals)
 
 Suppose varieties 1, 2, 4 and 5 of corn are mutations of one parent strain and variety 3 is not, so the question is whether variety 3 differs from the average of the others. The contrast is $C=(\mu_1+\mu_2+\mu_4+\mu_5)/4-\mu_3$, with estimate
 
@@ -164,14 +164,14 @@ The individual interval answers a question about one chosen pair. When the whole
 ::: {#def-tukey-intervals .definition}
 ## Tukey intervals
 
-In a one-way design with $k$ groups of equal size $r$, and $n=kr$, the probability is $1-\alpha$ that every one of the $\binom k2$ differences $\mu_i-\mu_j$ simultaneously satisfies
+In a balanced one-way design with $k\ge2$ groups of equal size $r\ge2$, let $n=kr$. Suppose the errors are independent $\Normal(0,\sigma^2)$ with the same positive variance $\sigma^2>0$ in every group. For $0<\alpha<1$, the probability is exactly $1-\alpha$ that every one of the $\binom k2$ differences $\mu_i-\mu_j$ simultaneously satisfies
 
 $$
 \overline Y_{\cdot i}-\overline Y_{\cdot j}-D\sqrt{\mathrm{MS}_{\mathrm{error}}}<\mu_i-\mu_j<\overline Y_{\cdot i}-\overline Y_{\cdot j}+D\sqrt{\mathrm{MS}_{\mathrm{error}}},
 \qquad D=\frac{Q_{k,\,n-k;\,1-\alpha}}{\sqrt r},
 $$
 
-where $Q_{k,\,n-k;\,1-\alpha}$ is the quantile of the studentised range for $k$ groups and $n-k$ error degrees of freedom.
+where $Q_{k,\,n-k;\,1-\alpha}$ is the quantile of the studentised range for $k$ groups and $n-k$ error degrees of freedom. Here $n-k=k(r-1)>0$. With $r=1$, the pooled error mean square is $0/0$, so these intervals are undefined. A zero common variance makes the studentisation degenerate; unequal variances or nonnormal errors do not have the stated exact studentised-range calibration.
 
 :::
 

@@ -91,12 +91,12 @@ cutree(hc, k = 3)                   # cut the tree into 3 clusters
 
 ## Kernel density estimation
 
-Place probability mass $1/n$ at each observation. That empirical distribution remembers the sample exactly, and it has no ordinary density with respect to volume. A kernel estimate replaces each point mass by a small density bump. Its width controls how far the influence of an observation extends. With Gaussian bumps this is a mixture with one equally weighted component per observation. The bandwidth is chosen directly, in place of a component count.
+Place probability mass $1/n$ at each of the $n\ge 1$ observations. That empirical distribution remembers the sample exactly, and it has no ordinary density with respect to volume. A kernel estimate replaces each point mass by a small density bump. Its width controls how far the influence of an observation extends. With Gaussian bumps this is a mixture with one equally weighted component per observation. The bandwidth is chosen directly, in place of a component count.
 
 ::: {#def-sl-07-kernel-density .definition}
 ## Kernel density estimator
 
-For a sample $\{\mathbf{x}_1,\ldots,\mathbf{x}_n\}$ in $p$ dimensions, take $K$ to be a symmetric probability density and $H$ a symmetric positive definite bandwidth matrix. The kernel density estimate is
+For a nonempty sample $\{\mathbf{x}_1,\ldots,\mathbf{x}_n\}$ with $n\ge 1$ in $p$ dimensions, take $K$ to be a symmetric probability density and $H$ a symmetric positive definite bandwidth matrix. The kernel density estimate is
 
 $$
 \widehat f(\mathbf{x};H)=\frac1n\sum_{i=1}^{n}K_H(\mathbf{x}-\mathbf{x}_i),
@@ -115,7 +115,7 @@ $$
 =|H|^{-1/2}\int K\bigl(H^{-1/2}(\mathbf{x}-\mathbf{x}_i)\bigr)\,d\mathbf{x}.
 $$
 
-Put $\mathbf{u}=H^{-1/2}(\mathbf{x}-\mathbf{x}_i)$, so $d\mathbf{x}=|H|^{1/2}\,d\mathbf{u}$, because the Jacobian determinant of $\mathbf{x}=H^{1/2}\mathbf{u}+\mathbf{x}_i$ is $|H^{1/2}|=|H|^{1/2}$. The integral collapses to $\int K(\mathbf{u})\,d\mathbf{u}=1$. Each of the $n$ terms integrates to one, and the factor $1/n$ gives total mass one. That is the change of variables asked for in the exercises.
+Put $\mathbf{u}=H^{-1/2}(\mathbf{x}-\mathbf{x}_i)$, so $d\mathbf{x}=|H|^{1/2}\,d\mathbf{u}$, because the Jacobian determinant of $\mathbf{x}=H^{1/2}\mathbf{u}+\mathbf{x}_i$ is $|H^{1/2}|=|H|^{1/2}$. The integral collapses to $\int K(\mathbf{u})\,d\mathbf{u}=1$. Each of the $n\ge 1$ terms integrates to one, and the factor $1/n$ gives total mass one. That is the change of variables asked for in the exercises.
 
 One kernel is the standard multivariate normal density,
 
@@ -131,7 +131,7 @@ The Epanechnikov kernel has bounded support, so a sample point contributes nothi
 
 ### Choosing the bandwidth
 
-The matrix $H$ may be constrained to be diagonal, or left unconstrained. Either way the target is approximation of the density $f$ that generated the sample. There is no unique choice, and the multivariate problem is not a coordinate-wise copy of the univariate one. Likelihood cross-validation, as on [Model selection](sl-06-model-selection.qmd), fits the estimate on one part of the sample and scores the log-likelihood on the left-out part. The bandwidth with the highest held-out score is preferred. With a short sample the split is repeated over folds.
+The matrix $H$ may be constrained to be diagonal, or left unconstrained. Either way the target is approximation of the density $f$ that generated the sample. There is no unique choice, and the multivariate problem is not a coordinate-wise copy of the univariate one. Likelihood cross-validation, as on [Model selection](sl-06-model-selection.qmd), fits the estimate on one part of the sample and scores the log-likelihood on the left-out part, assuming all held-out density scores are positive and finite (with a compact-support kernel such as Epanechnikov, a held-out point outside the training kernels' support scores density $0$ and log-likelihood $-\infty$—for instance, one training point at $0$ with Epanechnikov bandwidth $h=1$ scores $0$ at held-out $x=2$). When all held-out log-scores are finite, the bandwidth with the highest held-out score is preferred. With a short sample the split is repeated over folds.
 
 A standard distance between $f$ and $\widehat f$, different from Kullback–Leibler divergence, is the mean integrated squared error{{cite:wasserman_lecture26}} (§2, pp. 2–3, integrated squared error),
 

@@ -74,7 +74,7 @@ $$
 =\sum_{k=1}^K\sum_{C(i)=k}\|\mathbf{x}_i-\mathbf{m}_k\|^2.
 $$
 
-At $\mathbf{m}_k=\bar{\mathbf{x}}_k$ this is $\tfrac12\sum_k N_k^{-1}\sum_{C(i)=C(l)=k}\|\mathbf{x}_i-\mathbf{x}_l\|^2$. It is the criterion most software reports (`tot.withinss` in R). With the weights $N_k$ of $W(C)$, the reassignment step need not decrease the criterion, because moving a point changes two cluster sizes as well as two sums. The two statements agree as identities at the cluster means. The reassignment step is guaranteed to decrease only the unweighted sum. The worked example below reports both quantities.
+At $\mathbf{m}_k=\bar{\mathbf{x}}_k$ this is $\tfrac12\sum_k N_k^{-1}\sum_{C(i)=C(l)=k}\|\mathbf{x}_i-\mathbf{x}_l\|^2$. It is the criterion most software reports (`tot.withinss` in R). With the weights $N_k$ of $W(C)$, the reassignment step need not decrease the criterion, because moving a point changes two cluster sizes as well as two sums. The two statements agree as identities at the cluster means. The reassignment step is guaranteed not to increase the unweighted sum $\widetilde W$ (equal-cost states remain possible, as with clusters $\{0,2\}$ and $\{8,10\}$ around centres $1$ and $9$ keeping total cost $4$). The worked example below reports both quantities.
 
 ### Why the partitions are not all searched
 
@@ -91,7 +91,7 @@ For a very small sample, enumeration is possible. It rapidly becomes expensive: 
 ::: {#def-sl-04-lloyd .definition}
 ## Lloyd's K-means algorithm
 
-Choose $K$ initial $p$-dimensional centres $\mathbf{m}_1,\ldots,\mathbf{m}_K$. They need not be the mean of any subset of the observations, but they will be after one iteration. Then repeat:
+Choose $K$ initial $p$-dimensional centres $\mathbf{m}_1,\ldots,\mathbf{m}_K$. They need not be the mean of any subset of the observations; after one iteration, every centre that receives at least one assigned point becomes the mean of its assigned subset (any empty centre has no subset mean and requires a chosen handling rule, such as retaining its previous position, restarting at another point, or being dropped). Then repeat:
 
 1. Assign each observation to the closest centre,
 
@@ -99,7 +99,7 @@ $$
 C(i)=\operatorname*{arg\,min}_k\|\mathbf{x}_i-\mathbf{m}_k\|^2.
 $$
 
-2. Update the centres: $\mathbf{m}_k\leftarrow\bar{\mathbf{x}}_k$, the mean of the observations assigned to $k$.
+2. For each cluster $k$ with at least one assigned point, update $\mathbf{m}_k\leftarrow\bar{\mathbf{x}}_k$, the mean of the observations assigned to $k$ (applying the empty-cluster rule if any cluster is empty).
 
 Stop when the assignments of observations to clusters do not change{{cite:lloyd1982}}{{cite:hastie_esl2009}}{{cite:james_islr2021}}.
 
@@ -340,7 +340,7 @@ For $k=1,\ldots,5$ the gap values are $0.30$, $0.70$, $1.10$, $1.15$, $1.00$ and
 :::
 
 ::: {#ex-sl-04-6 .exercise}
-## The within-cluster sum cannot choose $K$
+## Why within-cluster sum of squares alone cannot choose the number of clusters
 
 A student reports that $K=10$ is best because it gives the smallest total within-cluster sum of squares among $K=1,\ldots,10$. Explain what is wrong with the argument and what to compute instead.
 

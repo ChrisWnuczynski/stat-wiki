@@ -1,5 +1,6 @@
-// Homepage search. Uses Quarto's search.json and the same ranker as the search page.
-import { documentsFromIndex, rankDocuments, tierOf } from "./search-rank.js";
+// Homepage search uses the same loader and ranking rules as the navbar.
+import { resultsPageHref, tierOf } from "./search-rank.js";
+import { searchLoader } from "./search-data.js";
 
 const form = document.getElementById("home-search");
 const input = document.getElementById("home-search-q");
@@ -7,13 +8,15 @@ const list = document.getElementById("home-search-results");
 const note = document.getElementById("home-search-note");
 
 if (form && input && list && note) {
+  note.setAttribute("role", "status");
+  note.setAttribute("aria-live", "polite");
+  note.setAttribute("aria-atomic", "true");
   const desktop = window.matchMedia("(min-width: 992px)");
-  let docs = null;
-  let meta = null;
+  const loader = searchLoader(new URL("./", location.href));
   let shown = [];
   let selected = 0;
   let timer = 0;
-  let loading = null;
+  let revision = 0;
 
   function kindOf(href) {
     const path = String(href || "").split("#")[0].replace(/^\//, "");
@@ -25,31 +28,6 @@ if (form && input && list && note) {
     if (tier === 1) return "Chapter";
     if (tier === 3) return "Figure";
     return "Page";
-  }
-
-  function asDocs(payload) {
-    return documentsFromIndex(payload)
-      .map((doc) => ({
-        ...doc,
-        href: doc.href || doc.objectID || "",
-        title: doc.title || doc.href || doc.objectID || "",
-        text: doc.text || "",
-      }))
-      .filter((doc) => doc.href);
-  }
-
-  function load() {
-    if (docs) return Promise.resolve();
-    if (loading) return loading;
-    loading = Promise.all([
-      fetch(new URL("search.json", location.href)),
-      fetch(new URL("search-aliases.json", location.href)).catch(() => null),
-    ]).then(async ([indexRes, aliasRes]) => {
-      if (!indexRes.ok) throw new Error("index unavailable");
-      docs = asDocs(await indexRes.json());
-      meta = aliasRes && aliasRes.ok ? await aliasRes.json() : null;
-    });
-    return loading;
   }
 
   function setExpanded(open) {
@@ -68,22 +46,25 @@ if (form && input && list && note) {
     });
   }
 
-  function openSelected() {
-    const doc = shown[selected] || shown[0];
-    if (doc) window.location.href = doc.href;
+  const hint = "Results appear as you type. Press Enter for a results page.";
+
+  function goToResults() {
+    const q = input.value.trim();
+    if (!q) return;
+    window.location.href = resultsPageHref(q);
   }
 
-  function render(query) {
+  function render(query, hits) {
     const q = query.trim();
     list.innerHTML = "";
     shown = [];
     selected = 0;
     if (!q) {
-      note.textContent = "Results appear as you type. Arrow keys move, and Enter opens the highlighted result.";
+      note.textContent = hint;
       setExpanded(false);
       return;
     }
-    shown = rankDocuments(docs, q, meta).slice(0, 8);
+    shown = hits.slice(0, 8);
     if (!shown.length) {
       note.textContent = "No pages match.";
       setExpanded(false);
@@ -111,27 +92,31 @@ if (form && input && list && note) {
     setExpanded(true);
   }
 
-  async function schedule() {
+  function schedule() {
     window.clearTimeout(timer);
+    const ticket = ++revision;
+    const query = input.value;
+    if (!query.trim()) {
+      render(query, []);
+      return;
+    }
     timer = window.setTimeout(async () => {
       try {
-        await load();
-      } catch (_err) {
+        const { hits } = await loader.search(query, null, (initial) => {
+          if (ticket === revision && initial.length) render(query, initial);
+        });
+        if (ticket === revision) render(query, hits);
+      } catch {
+        if (ticket !== revision) return;
         note.textContent = "The search index is not available.";
         setExpanded(false);
-        return;
       }
-      render(input.value);
     }, 40);
   }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!shown.length) {
-      schedule();
-      return;
-    }
-    openSelected();
+    goToResults();
   });
 
   input.addEventListener("input", schedule);
@@ -145,9 +130,11 @@ if (form && input && list && note) {
       choose(next);
       input.setAttribute("aria-activedescendant", "home-search-result-" + next);
     } else if (event.key === "Enter") {
-      if (!shown.length) return;
+      // An input method uses Enter to commit composed text. keyCode 229 is the
+      // composition signal some browsers send without isComposing.
+      if (event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
-      openSelected();
+      goToResults();
     } else if (event.key === "Escape") {
       setExpanded(false);
       note.textContent = "";
@@ -155,5 +142,5 @@ if (form && input && list && note) {
   });
 
   if (desktop.matches) input.focus();
-  note.textContent = "Results appear as you type. Arrow keys move, and Enter opens the highlighted result.";
+  note.textContent = hint;
 }

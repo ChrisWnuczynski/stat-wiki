@@ -10,7 +10,7 @@ $$
 \mathbf Y=X\boldsymbol\beta+\boldsymbol\varepsilon,\qquad \varepsilon_i\ \text{independent}\ \Normal(0,\sigma^2),
 $$
 
-where the design matrix $X$ holds the explanatory variables and $\boldsymbol\beta$ the parameters. The least-squares estimate is $\widehat{\boldsymbol\beta}=(X^{\mathsf T}X)^{-1}X^{\mathsf T}\mathbf Y$; the geometry is in [Bayesian linear regression](bayes-09-linear-regression.qmd).
+where the design matrix $X$ holds the explanatory variables and $\boldsymbol\beta$ the parameters. When $X$ has full column rank, the unique least-squares estimate is $\widehat{\boldsymbol\beta}=(X^{\mathsf T}X)^{-1}X^{\mathsf T}\mathbf Y$; if columns of $X$ are linearly dependent, $X^{\mathsf T}X$ is singular and coefficients are aliased, though the fitted values $X\widehat{\boldsymbol\beta}$ remain unique (the geometry is in [Bayesian linear regression](bayes-09-linear-regression.qmd)).
 
 For simple linear regression the design matrix has a column of ones and a column of $x$ values:
 
@@ -31,7 +31,7 @@ A categorical explanatory variable with $d$ levels enters a linear model through
 
 :::
 
-Using all $d$ indicators together with the intercept would make the columns of $X$ linearly dependent, since the indicators add up to the column of ones, and the parameters would not be identifiable. Dropping one level, the reference, removes the dependence. In R, a variable stored as numbers must be declared a factor, with `factor()`, or it will be fitted as a straight-line trend in its codes.
+Using all $d$ indicators together with the intercept would make the columns of $X$ linearly dependent, since the indicators add up to the column of ones, and the parameters would not be identifiable. Dropping one level, the reference (matching the default treatment coding above alongside the intercept), removes that intercept-indicator redundancy, although other exact collinearities can still make $X^{\mathsf T}X$ singular—for instance, a two-level factor $A/B$ paired with numeric $x=(0,0,1,1)$ in row order $A,A,B,B$ duplicates the retained indicator $1_B$, leaving $(1,x,1_B)$ with rank $2$ rather than $3$ (in which case fitted values remain unique even though coefficients are aliased). In R, a variable stored as numbers must be declared a factor, with `factor()`, or it will be fitted as a straight-line trend in its codes.
 
 ## Birth weight
 
@@ -63,7 +63,7 @@ summary(model1)
 The overall $F$ test, $p=1.8\times10^{-5}$, says at least one of the variables is associated with birth weight. Taking them one at a time, each with the others held fixed:
 
 - each extra pound of the mother's weight goes with 4.0 g more birth weight on average ($p=0.022$);
-- the mother's age adds nothing once the other variables are known ($p=0.84$);
+- the data provide little evidence of an adjusted linear association with the mother's age in `model1` once the other variables are included (estimate $-1.95\text{ g/year}$, $p=0.84$, approximate 95% CI $-21.3$ to $+17.4\text{ g/year}$; non-significance does not establish zero association);
 - babies of black mothers weigh 511 g less on average than those of white mothers, the reference level, and those of mothers of other races 399 g less ($p=0.001$ for both);
 - babies of mothers who smoked weigh 402 g less than those of non-smokers of the same weight, age and race ($p=0.0003$).
 
@@ -98,7 +98,7 @@ summary(model2)
 # age:smoke    -46.572     20.447  -2.278   0.0239 *
 ```
 
-The interaction is significant ($p=0.024$). For non-smokers, birth weight rises by 27.7 g per year of the mother's age; for smokers, the slope is $27.73-46.57=-18.8$ g per year, a decline. The coefficient of `smoke` alone, $+798$ g, is the difference between smokers and non-smokers at age zero, an extrapolation with no meaning; with an interaction in the model, main-effect coefficients have to be read together with it. Age had no association with birth weight in the additive model above precisely because the two groups' slopes point in opposite directions and largely cancel.
+The interaction is significant ($p=0.024$). For non-smokers, birth weight rises by 27.7 g per year of the mother's age; for smokers, the slope is $27.73-46.57=-18.8$ g per year, a decline. The coefficient of `smoke` alone, $+798$ g, is the difference between smokers and non-smokers at age zero, an extrapolation with no meaning; with an interaction in the model, main-effect coefficients have to be read together with it. Because `model2` (`bwt ~ age * smoke`) also drops `lwt` and `factor(race)`, it is not nested with `model1`; isolating the interaction itself requires comparing nested `age + smoke` and `age * smoke` models on the same rows with identical adjustment terms rather than attributing differences between `model1` and `model2` solely to opposite-signed slopes cancelling.
 
 :::
 
@@ -120,7 +120,7 @@ It explains 26% of the variation, with residual standard deviation 640 g; uterin
 
 ## Transformations
 
-When the residual plot curves or fans out, a transformation of the response or of an explanatory variable often straightens the relationship and steadies the variance. Common choices are $\log y$ for a response whose spread grows with its mean, $\sqrt y$ for counts, and $\log x$ for an explanatory variable spanning several orders of magnitude.{{cite:box_cox1964}}{{cite:tukey1977}}{{cite:beall1942_sprays}} A model for $\log y$ describes multiplicative effects: a unit increase in $x$ multiplies the median of the response by $e^\beta$, roughly $1+\beta$ for small $\beta$. The residual plots are read on the scale that was fitted. Predictions are made on the transformed scale and then transformed back. The melanoma data in [Linear regression](inf-06-regression.qmd#exm-melanoma-and-latitude) are an example.
+When the residual plot curves or fans out, a transformation of the response or of an explanatory variable often straightens the relationship and steadies the variance. Common choices are $\log y$ for a response whose spread grows with its mean, $\sqrt y$ for counts, and $\log x$ for an explanatory variable spanning several orders of magnitude.{{cite:box_cox1964}}{{cite:tukey1977}}{{cite:beall1942_sprays}} A model for $\log y$ describes multiplicative effects: if the log-scale error has conditional median zero at every covariate value, as in the normal error model, a unit increase in $x$ with the other covariates held fixed multiplies the conditional median of the response by $e^\beta$, roughly $1+\beta$ for small $\beta$. The residual plots are read on the scale that was fitted. To predict the original-scale conditional median under this assumption, exponentiate the fitted log-scale mean; this does not generally predict the original-scale conditional mean. The melanoma data in [Linear regression](inf-06-regression.qmd#exm-melanoma-and-latitude) are an example.
 
 ::: {.callout-note}
 ## Key idea

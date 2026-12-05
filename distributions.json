@@ -73,10 +73,10 @@
     "mean": "$\\mathbb{E}(X)=\\alpha/(\\alpha+\\beta)$",
     "variance": "$\\operatorname{Var}(X)=\\alpha\\beta/((\\alpha+\\beta)^{2}(\\alpha+\\beta+1))$",
     "pmf": "",
-    "cdf": "$F(x)=I_x(\\alpha,\\beta)$",
+    "cdf": "$F(x)=0$ for $x\\le0$; $I_x(\\alpha,\\beta)$ for $0<x<1$; $1$ for $x\\ge1$",
     "quantile": "",
     "median": "",
-    "mode": "$(\\alpha-1)/(\\alpha+\\beta-2)$ for $\\alpha,\\beta>1$; boundary mode if a shape is at most $1$, except all $x\\in[0,1]$ when $\\alpha=\\beta=1$",
+    "mode": "$(\\alpha-1)/(\\alpha+\\beta-2)$ for $\\alpha,\\beta>1$; every $x\\in(0,1)$ for $\\alpha=\\beta=1$. Otherwise no attained mode: finite supremum $\\beta$ as $x\\downarrow0$ for $\\alpha=1,\\beta>1$, or $\\alpha$ as $x\\uparrow1$ for $\\beta=1,\\alpha>1$; density diverges as $x\\downarrow0$ if $\\alpha<1$ and as $x\\uparrow1$ if $\\beta<1$",
     "skewness": "$2(\\beta-\\alpha)\\sqrt{\\alpha+\\beta+1}/[(\\alpha+\\beta+2)\\sqrt{\\alpha\\beta}]$",
     "excess_kurtosis": "$6[(\\alpha-\\beta)^2(\\alpha+\\beta+1)-\\alpha\\beta(\\alpha+\\beta+2)]/[\\alpha\\beta(\\alpha+\\beta+2)(\\alpha+\\beta+3)]$",
     "entropy": "$\\log B(\\alpha,\\beta)-(\\alpha-1)\\psi(\\alpha)-(\\beta-1)\\psi(\\beta)+(\\alpha+\\beta-2)\\psi(\\alpha+\\beta)$",
@@ -118,12 +118,12 @@
     "conjugate_prior_for": "$X\\mid p\\sim\\operatorname{Bin}(n,p)$, giving $p\\mid x\\sim\\operatorname{Beta}(\\alpha+x,\\beta+n-x)$",
     "lead_context": "{{cite:gelman_bda2013}} (§2.1, pp. 29–31)",
     "statistical_use": "Its adjustable shapes make it a standard model for uncertain proportions and a conjugate prior for a binomial success probability. In binomial inference, a beta prior updates by adding observed successes and failures to its two shape parameters. The posterior can be summarised by a mean or credible interval, but those summaries need not coincide when the posterior is skewed.{{cite:gelman_bda2013}} (§2.1, pp. 29–31)",
-    "worked_example": "### A probability below one half\n\nFor $X\\sim\\operatorname{Beta}(2,3)$, integration of the density gives $P(X<1/2)=11/16=0.6875$. This is a probability about the unknown proportion under the model; it is not the proportion of successes in any one sample.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)",
+    "worked_example": "### A probability below one half\n\nFor $X\\sim\\operatorname{Beta}(2,3)$, integration of the density gives $P(X<1/2)=11/16=0.6875$. This is a probability about the unknown proportion under the model; it is not the proportion of successes in any one sample.{{cite:siegrist2022_beta}} (§5.17, Distribution Functions)",
     "key_result": {
       "title": "Mean of a beta probability",
-      "statement": "For $X\\sim\\operatorname{Beta}(\\alpha,\\beta)$, $\\mathrm E(X)=\\alpha/(\\alpha+\\beta)$.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)",
+      "statement": "For $X\\sim\\operatorname{Beta}(\\alpha,\\beta)$, $\\mathrm E(X)=\\alpha/(\\alpha+\\beta)$.{{cite:siegrist2022_beta}} (§5.17, Moments)",
       "meaning": "Each shape contributes to the expected share of the total concentration.",
-      "proof": "The density normaliser is $B(\\alpha,\\beta)$. Multiplying its kernel by $x$ makes the integral $B(\\alpha+1,\\beta)/B(\\alpha,\\beta)$. The beta-function identity $B(\\alpha+1,\\beta)=\\alpha B(\\alpha,\\beta)/(\\alpha+\\beta)$ gives the stated mean.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)"
+      "proof": "The density normaliser is $B(\\alpha,\\beta)$. Multiplying its kernel by $x$ makes the integral $B(\\alpha+1,\\beta)/B(\\alpha,\\beta)$. The beta-function identity $B(\\alpha+1,\\beta)=\\alpha B(\\alpha,\\beta)/(\\alpha+\\beta)$ gives the stated mean.{{cite:siegrist2022_beta}} (§5.17, Moments)"
     }
   },
   "binomial-distribution": {
@@ -136,10 +136,10 @@
     "mean": "$\\mathbb{E}(X)=np$",
     "variance": "$\\operatorname{Var}(X)=np(1-p)$",
     "pdf": "",
-    "cdf": "$F(k)=\\sum_{j=0}^{\\lfloor k\\rfloor}\\binom njp^j(1-p)^{n-j}$ for $0\\le k<n$",
+    "cdf": "$F(k)=0$ for $k<0$; $\\sum_{j=0}^{\\lfloor k\\rfloor}\\binom njp^j(1-p)^{n-j}$ for $0\\le k<n$; $1$ for $k\\ge n$",
     "quantile": "",
     "median": "",
-    "mode": "$\\lfloor(n+1)p\\rfloor$; also one less if $(n+1)p\\in\\{1,\\ldots,n\\}$ is an integer",
+    "mode": "$0$ for $p=0$; $n$ for $p=1$. For $0<p<1$, $\\lfloor(n+1)p\\rfloor$; also one less if $(n+1)p\\in\\{1,\\ldots,n\\}$ is an integer",
     "skewness": "$(1-2p)/\\sqrt{np(1-p)}$ for $0<p<1$",
     "excess_kurtosis": "$[1-6p(1-p)]/[np(1-p)]$ for $0<p<1$",
     "entropy": "$-\\sum_{k=0}^{n}\\binom nk p^k(1-p)^{n-k}\\log[\\binom nk p^k(1-p)^{n-k}]$, with $0\\log0=0$",
@@ -441,7 +441,7 @@
     "cdf": "$F(x)=1-e^{-\\lambda x}$ for $x\\ge0$",
     "quantile": "$Q(u)=-\\log(1-u)/\\lambda$",
     "median": "$\\log 2/\\lambda$",
-    "mode": "$0$",
+    "mode": "No attained mode on $x>0$: the density decreases strictly, approaching the supremum $\\lambda$ as $x\\downarrow0$",
     "skewness": "$2$",
     "excess_kurtosis": "$6$",
     "entropy": "$1-\\log\\lambda$",
@@ -559,10 +559,10 @@
     "mean": "$\\mathbb{E}(X)=\\alpha/\\lambda$",
     "variance": "$\\operatorname{Var}(X)=\\alpha/\\lambda^{2}$",
     "pmf": "",
-    "cdf": "$F(x)=\\gamma(\\alpha,\\lambda x)/\\Gamma(\\alpha)$",
+    "cdf": "$F(x)=0$ for $x\\le0$; $\\gamma(\\alpha,\\lambda x)/\\Gamma(\\alpha)$ for $x>0$",
     "quantile": "",
     "median": "",
-    "mode": "$(\\alpha-1)/\\lambda$ for $\\alpha>1$; boundary $0$ for $\\alpha\\le1$",
+    "mode": "$(\\alpha-1)/\\lambda$ for $\\alpha>1$. For $\\alpha\\le1$, no attained mode: the density decreases on $x>0$, approaching the finite supremum $\\lambda$ as $x\\downarrow0$ when $\\alpha=1$, and diverging there when $0<\\alpha<1$",
     "skewness": "$2/\\sqrt{\\alpha}$",
     "excess_kurtosis": "$6/\\alpha$",
     "entropy": "$\\alpha-\\log\\lambda+\\log\\Gamma(\\alpha)+(1-\\alpha)\\psi(\\alpha)$",
@@ -608,7 +608,7 @@
       "title": "Mean and variance in shape-rate form",
       "statement": "For $X\\sim\\operatorname{Gamma}(\\alpha,\\lambda)$, $\\mathrm E(X)=\\alpha/\\lambda$ and $\\operatorname{Var}(X)=\\alpha/\\lambda^2$.{{cite:nist_gamma_handbook}} (§8.1.6.5, mean and variance)",
       "meaning": "Increasing the shape raises the mean, while increasing the rate shortens the waiting-time scale.",
-      "proof": "Write $f(x)=\\lambda^\\alpha x^{\\alpha-1}e^{-\\lambda x}/\\Gamma(\\alpha)$ for $x>0$. The substitution $u=\\lambda x$ gives $\\int_0^\\infty f(x)\\,dx=1$ and $F(x)=\\gamma(\\alpha,\\lambda x)/\\Gamma(\\alpha)$. More generally, the gamma integral gives $\\mathbb E(X^r)=\\Gamma(\\alpha+r)/[\\Gamma(\\alpha)\\lambda^r]$ for $r>-\\alpha$. At $r=1,2$ this yields $\\mathbb E X=\\alpha/\\lambda$ and $\\operatorname{Var}X=\\alpha/\\lambda^2$. The same integral gives $M(t)=(1-t/\\lambda)^{-\\alpha}$ for $t<\\lambda$ and characteristic function $M(it)$. Expanding $\\log M(t)=-\\alpha\\log(1-t/\\lambda)$ gives cumulants $\\kappa_r=\\alpha(r-1)!/\\lambda^r$; hence skewness $2/\\sqrt\\alpha$ and excess kurtosis $6/\\alpha$. Multiplication of MGFs proves that independent gamma variables with a common rate add their shapes. The derivative of $\\log f(x)$ with respect to $x$ is $(\\alpha-1)/x-\\lambda$, giving interior mode $(\\alpha-1)/\\lambda$ for $\\alpha>1$ and a boundary mode at zero otherwise. Differentiating the normalizing identity with respect to $\\alpha$ gives $\\mathbb E\\log X=\\psi(\\alpha)-\\log\\lambda$. Substitution into $-\\mathbb E\\log f(X)$ gives the displayed entropy. Finally the expected negative Hessian of $\\log f$ in $(\\alpha,\\lambda)$ has entries $\\psi_1(\\alpha)$, $-1/\\lambda$, and $\\alpha/\\lambda^2$, proving the Fisher-information matrix. For a Poisson likelihood $\\theta^S e^{-n\\theta}$, multiplying by the gamma prior kernel $\\theta^{\\alpha-1}e^{-\\lambda\\theta}$ gives the gamma posterior with shape $\\alpha+S$ and rate $\\lambda+n$.{{cite:siegrist2022_gamma}} (§5.8, density, moments, MGF and relations){{cite:nist_gamma_handbook}} (§8.1.6.5, gamma moments){{cite:gelman_bda2013}} (§2.7, pp. 47–50, Poisson–Gamma update)"
+      "proof": "Write $f(x)=\\lambda^\\alpha x^{\\alpha-1}e^{-\\lambda x}/\\Gamma(\\alpha)$ for $x>0$. The substitution $u=\\lambda x$ gives $\\int_0^\\infty f(x)\\,dx=1$ and $F(x)=\\gamma(\\alpha,\\lambda x)/\\Gamma(\\alpha)$. More generally, the gamma integral gives $\\mathbb E(X^r)=\\Gamma(\\alpha+r)/[\\Gamma(\\alpha)\\lambda^r]$ for $r>-\\alpha$. At $r=1,2$ this yields $\\mathbb E X=\\alpha/\\lambda$ and $\\operatorname{Var}X=\\alpha/\\lambda^2$. The same integral gives $M(t)=(1-t/\\lambda)^{-\\alpha}$ for $t<\\lambda$ and characteristic function $M(it)$. Expanding $\\log M(t)=-\\alpha\\log(1-t/\\lambda)$ gives cumulants $\\kappa_r=\\alpha(r-1)!/\\lambda^r$; hence skewness $2/\\sqrt\\alpha$ and excess kurtosis $6/\\alpha$. Multiplication of MGFs proves that independent gamma variables with a common rate add their shapes. The derivative of $\\log f(x)$ with respect to $x$ is $(\\alpha-1)/x-\\lambda$, giving interior mode $(\\alpha-1)/\\lambda$ for $\\alpha>1$. For $\\lambda>0$ and $0<\\alpha\\le1$, this derivative is negative throughout $x>0$, so the density decreases and no mode is attained. As $x\\downarrow0$, the density approaches the finite supremum $\\lambda$ when $\\alpha=1$ and diverges when $0<\\alpha<1$. Differentiating the normalizing identity with respect to $\\alpha$ gives $\\mathbb E\\log X=\\psi(\\alpha)-\\log\\lambda$. Substitution into $-\\mathbb E\\log f(X)$ gives the displayed entropy. Finally the expected negative Hessian of $\\log f$ in $(\\alpha,\\lambda)$ has entries $\\psi_1(\\alpha)$, $-1/\\lambda$, and $\\alpha/\\lambda^2$, proving the Fisher-information matrix. For a Poisson likelihood $\\theta^S e^{-n\\theta}$, multiplying by the gamma prior kernel $\\theta^{\\alpha-1}e^{-\\lambda\\theta}$ gives the gamma posterior with shape $\\alpha+S$ and rate $\\lambda+n$.{{cite:siegrist2022_gamma}} (§5.8, density, moments, MGF and relations){{cite:nist_gamma_handbook}} (§8.1.6.5, gamma moments){{cite:gelman_bda2013}} (§2.7, pp. 47–50, Poisson–Gamma update)"
     }
   },
   "geometric-distribution": {
@@ -621,9 +621,9 @@
     "mean": "$\\mathbb{E}(X)=1/p$",
     "variance": "$\\operatorname{Var}(X)=(1-p)/p^{2}$",
     "pdf": "",
-    "cdf": "$F(k)=1-(1-p)^{\\lfloor k\\rfloor}$ for $k\\ge1$",
+    "cdf": "$F(k)=0$ for $k<1$; $1-(1-p)^{\\lfloor k\\rfloor}$ for $k\\ge1$",
     "quantile": "",
-    "median": "$\\lceil\\log(1/2)/\\log(1-p)\\rceil$ for $0<p<1$; $1$ for $p=1$",
+    "median": "Lower median $k=\\lceil\\log(1/2)/\\log(1-p)\\rceil$ for $0<p<1$; if $F(k)=1/2$, every real $m\\in[k,k+1]$ is a median, otherwise $k$ is unique. For $p=1$, unique median $1$",
     "mode": "$1$",
     "skewness": "$(2-p)/\\sqrt{1-p}$ for $0<p<1$",
     "excess_kurtosis": "$6+p^2/(1-p)$ for $0<p<1$",
@@ -677,7 +677,7 @@
     "support": "$\\max(0,\\,n-(N-r))\\le x\\le\\min(n,r)$",
     "pmf": "$p(x)=\\binom{r}{x}\\binom{N-r}{n-x}/\\binom{N}{n}$",
     "mean": "$\\mathbb{E}(X)=np$",
-    "variance": "$\\operatorname{Var}(X)=np(1-p)(N-n)/(N-1)$",
+    "variance": "$\\operatorname{Var}(X)=np(1-p)(N-n)/(N-1)$ for $N>1$; $0$ for $N=1$, when $X=nr$ is deterministic",
     "pdf": "",
     "cdf": "",
     "quantile": "",
@@ -863,7 +863,7 @@
     "parameters": "$\\mu\\in\\mathbb{R}$, $\\sigma>0$",
     "support": "$x>0$",
     "pdf": "$f(x)=\\exp[-(\\log x-\\mu)^2/(2\\sigma^2)]/(x\\sigma\\sqrt{2\\pi})$",
-    "cdf": "$F(x)=\\Phi((\\log x-\\mu)/\\sigma)$",
+    "cdf": "$F(x)=0$ for $x\\le0$; $\\Phi((\\log x-\\mu)/\\sigma)$ for $x>0$",
     "mean": "$e^{\\mu+\\sigma^2/2}$",
     "variance": "$(e^{\\sigma^2}-1)e^{2\\mu+\\sigma^2}$",
     "median": "$e^\\mu$",
@@ -1180,7 +1180,7 @@
     "parameters": "$x_m,\\alpha>0$",
     "support": "$x\\ge x_m$",
     "pdf": "$f(x)=\\alpha x_m^\\alpha/x^{\\alpha+1}$",
-    "cdf": "$F(x)=1-(x_m/x)^\\alpha$ for $x\\ge x_m$",
+    "cdf": "$F(x)=0$ for $x<x_m$; $1-(x_m/x)^\\alpha$ for $x\\ge x_m$",
     "quantile": "$Q(p)=x_m(1-p)^{-1/\\alpha}$",
     "mean": "$\\alpha x_m/(\\alpha-1)$ for $\\alpha>1$",
     "variance": "$\\alpha x_m^2/[(\\alpha-1)^2(\\alpha-2)]$ for $\\alpha>2$",
@@ -1232,7 +1232,7 @@
       "title": "Power-law survival",
       "statement": "For $X\\sim\\operatorname{Pareto}(x_m,\\alpha)$ and $x\\ge x_m$, $P(X>x)=(x_m/x)^\\alpha$.{{cite:forbes2011}}",
       "meaning": "The tail probability shrinks by a fixed power when the threshold is multiplied.",
-      "proof": "Integrate the density $\\alpha x_m^\\alpha u^{-\\alpha-1}$ from $x$ to infinity: $\\int_x^\\infty\\alpha x_m^\\alpha u^{-\\alpha-1}\\,du=x_m^\\alpha x^{-\\alpha}$.{{cite:forbes2011}}"
+      "proof": "Integrate the density $\\alpha x_m^\\alpha u^{-\\alpha-1}$ from $x$ to infinity: $\\int_x^\\infty\\alpha x_m^\\alpha u^{-\\alpha-1}\\,du=x_m^\\alpha x^{-\\alpha}$.{{cite:forbes2011}}{{cite:siegrist2022_pareto}} (“Distribution Functions”)"
     }
   },
   "poisson-distribution": {
@@ -1245,7 +1245,7 @@
     "mean": "$\\mathbb{E}(X)=\\lambda$",
     "variance": "$\\operatorname{Var}(X)=\\lambda$",
     "pdf": "",
-    "cdf": "$F(k)=e^{-\\lambda}\\sum_{j=0}^{\\lfloor k\\rfloor}\\lambda^j/j!$ for $k\\ge0$",
+    "cdf": "$F(k)=0$ for $k<0$; $e^{-\\lambda}\\sum_{j=0}^{\\lfloor k\\rfloor}\\lambda^j/j!$ for $k\\ge0$",
     "quantile": "",
     "median": "",
     "mode": "$\\lfloor\\lambda\\rfloor$; also $\\lambda-1$ if $\\lambda$ is an integer",
@@ -1282,19 +1282,19 @@
         "meaning": "mean event count"
       }
     ],
-    "history": "Poisson’s 1837 treatise addressed probability questions about civil and criminal judgements and presented the count law now associated with his name.{{cite:dodge2008}} (pp. 425–426, “Poisson Distribution”)\n\nLater probability models linked Poisson counts to events in time and space and to the rare-event limit of binomial trials. Contemporary count regression still uses the equal-mean-and-variance law as a baseline.{{cite:siegrist2022_poisson_distribution}} (§4, The Binomial Distribution){{cite:zhou2020_glm}} (§3.2, Poisson regression)",
+    "history": "Poisson’s 1837 treatise addressed probability questions about civil and criminal judgements and presented the count law now associated with his name.{{cite:dodge2008}} (pp. 425–426, “Poisson Distribution”)\n\nLater probability models linked Poisson counts to events in time and space and to the rare-event limit of binomial trials. Contemporary count regression still uses the equal-mean-and-variance law as a baseline.{{cite:siegrist2022_poisson_distribution}} (§13.4, The Binomial Distribution){{cite:zhou2020_glm}} (§3.2, Poisson regression)",
     "sampling": "Draw a uniform value $U$ and return the smallest count $x$ whose cumulative probability is at least $U$.",
     "conjugate_prior_for": "",
-    "lead_context": "{{cite:siegrist2022_poisson_distribution}} (§4, Basic Theory and Moments)",
+    "lead_context": "{{cite:siegrist2022_poisson_distribution}} (§13.4, Basic Theory and Moments)",
     "statistical_use": "A Poisson likelihood estimates an event rate from counts and their exposures; a regression offset can account for different exposure lengths. A variance much larger or smaller than the fitted mean indicates that its equal-mean-and-variance assumption needs checking.{{cite:zhou2020_glm}} (§3.2, count regression and dispersion)",
-    "worked_example": "### Two arrivals at mean three\n\nFor $X\\sim\\operatorname{Poisson}(3)$, $P(X=2)=e^{-3}3^2/2!\\approx0.2240$. The value $3$ is the expected count for the exposure, not a maximum possible count.{{cite:siegrist2022_poisson_distribution}} (§4, Basic Theory)",
+    "worked_example": "### Two arrivals at mean three\n\nFor $X\\sim\\operatorname{Poisson}(3)$, $P(X=2)=e^{-3}3^2/2!\\approx0.2240$. The value $3$ is the expected count for the exposure, not a maximum possible count.{{cite:siegrist2022_poisson_distribution}} (§13.4, Basic Theory)",
     "key_result": {
       "title": "Adding independent Poisson counts",
-      "statement": "If $X_1\\sim\\operatorname{Poisson}(\\lambda_1)$ and $X_2\\sim\\operatorname{Poisson}(\\lambda_2)$ are independent, then $X_1+X_2\\sim\\operatorname{Poisson}(\\lambda_1+\\lambda_2)$.{{cite:siegrist2022_poisson_distribution}} (§4, Sums)",
+      "statement": "If $X_1\\sim\\operatorname{Poisson}(\\lambda_1)$ and $X_2\\sim\\operatorname{Poisson}(\\lambda_2)$ are independent, then $X_1+X_2\\sim\\operatorname{Poisson}(\\lambda_1+\\lambda_2)$.{{cite:siegrist2022_poisson_distribution}} (§13.4, Sums)",
       "meaning": "Counts from disjoint independent exposures can be pooled by adding their expected counts.",
-      "proof": "The probability-generating function of a Poisson count is $G_i(z)=\\exp[\\lambda_i(z-1)]$. Independence makes the generating function of the sum the product $G_1(z)G_2(z)=\\exp[(\\lambda_1+\\lambda_2)(z-1)]$, which identifies the stated Poisson law.{{cite:siegrist2022_poisson_distribution}} (§4, Sums)"
+      "proof": "The probability-generating function of a Poisson count is $G_i(z)=\\exp[\\lambda_i(z-1)]$. Independence makes the generating function of the sum the product $G_1(z)G_2(z)=\\exp[(\\lambda_1+\\lambda_2)(z-1)]$, which identifies the stated Poisson law.{{cite:siegrist2022_poisson_distribution}} (§13.4, Sums)"
     },
-    "definition_note": "It models counts over a fixed exposure and is the reference point for assessing count-data dispersion.{{cite:siegrist2022_poisson_distribution}} (§4, Basic Theory and Moments)"
+    "definition_note": "It models counts over a fixed exposure and is the reference point for assessing count-data dispersion.{{cite:siegrist2022_poisson_distribution}} (§13.4, Basic Theory and Moments)"
   },
   "student-t-distribution": {
     "name": "Student t",
@@ -1421,7 +1421,7 @@
     "parameters": "$k,\\lambda>0$ (shape, scale)",
     "support": "$x\\ge0$",
     "pdf": "$f(x)=(k/\\lambda)(x/\\lambda)^{k-1}e^{-(x/\\lambda)^k}$",
-    "cdf": "$F(x)=1-e^{-(x/\\lambda)^k}$",
+    "cdf": "$F(x)=0$ for $x<0$; $1-e^{-(x/\\lambda)^k}$ for $x\\ge0$",
     "quantile": "$Q(p)=\\lambda[-\\log(1-p)]^{1/k}$",
     "mean": "$\\lambda\\Gamma(1+1/k)$",
     "variance": "$\\lambda^2[\\Gamma(1+2/k)-\\Gamma(1+1/k)^2]$",

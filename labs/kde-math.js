@@ -42,7 +42,7 @@ export const ERRORS = Object.freeze({
 // Quartiles are R's type 7. The fallback matches stats::bw.nrd0 when
 // min(s, IQR/1.34) is not strictly positive.
 export const SILVERMAN_RULE =
-  "Silverman rule of thumb, R bw.nrd0: 0.9 min(s, IQR/1.34) n^(-1/5), with s the sample standard deviation using divisor n-1 and IQR the gap between type-7 quartiles.";
+  "Silverman rule of thumb, R bw.nrd0: 0.9 min(s, IQR/1.34) n^(-1/5), with s the sample standard deviation using divisor n-1 and IQR the gap between type-7 quartiles; when min(s, IQR/1.34) is not positive, it substitutes the first positive scale among s, |x[1]| (the first observation), and 1.";
 
 export const POPULATIONS = [
   {
@@ -412,11 +412,23 @@ export function minimiseRisk(evaluate, lo, hi, coarseCount, fineStep) {
   let x = best.x;
   let y = best.y;
   if (fineStep > 0 && right > left) {
-    for (let t = left; t <= right + fineStep * 0.25; t += fineStep) {
+    let last = left;
+    for (let step = 0; ; step++) {
+      const t = left + step * fineStep;
+      if (t > right) break;
+      last = t;
       const row = evaluate(t);
       if (row.error) return row;
       if (row.value < y) {
         x = t;
+        y = row.value;
+      }
+    }
+    if (last < right) {
+      const row = evaluate(right);
+      if (row.error) return row;
+      if (row.value < y) {
+        x = right;
         y = row.value;
       }
     }

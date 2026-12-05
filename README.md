@@ -6,7 +6,7 @@ A Wikipedia-style study wiki for data analysis, probability, stochastic processe
 
 `build_wiki.py` turns the files in `sources/` into the wiki's pages. `quarto render` then turns those pages into the website in `_site/`.
 
-On every push to `main`, the publish workflow runs both steps and publishes the result. It takes about 4 minutes. The generated pages are not stored in the repository.
+On every push to `main`, the publish workflow runs both steps and publishes the result; check the per-job status on the workflow run (render, deploy, and cache purge) rather than elapsed time before treating a publish as stuck. The generated pages are not stored in the repository.
 
 ## What to edit
 

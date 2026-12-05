@@ -14,6 +14,8 @@
   and the alternatives to use if that name is taken.
 - sitemap.xml lists the home page at the site root, its canonical URL,
   rather than at index.html.
+- search.json drops the leading "Skip to main content" text that Quarto
+  indexes from _theme-body.html, while rendered pages keep the skip link.
 
 Google ignores a description repeated on many pages. Two pages that end up
 with the same one get their titles put in front; any still shared are
@@ -418,6 +420,61 @@ def home_page(text: str) -> str:
     return text.replace("</head>", website_data() + "\n</head>", 1)
 
 
+SKIP_LINK_PREFIX = re.compile(r"^\s*Skip to main content(?:\n\s*|\Z)")
+
+
+def strip_skip_link_text(text: str) -> str:
+    """Drop the leading skip-link label Quarto copies from _theme-body.html."""
+    return SKIP_LINK_PREFIX.sub("", text, count=1)
+
+
+def clean_search_index(site_dir: Path) -> int:
+    path = site_dir / "search.json"
+    if not path.is_file():
+        raise SystemExit("Missing search.json")
+    raw = path.read_text(encoding="utf-8")
+    rows = json.loads(raw)
+    if not isinstance(rows, list):
+        raise SystemExit("search.json must contain a JSON array")
+    base_counts: dict[str, int] = {}
+    for row in rows:
+        if isinstance(row, dict):
+            base = str(row.get("href") or "").split("#", 1)[0]
+            if base:
+                base_counts[base] = base_counts.get(base, 0) + 1
+    changed = 0
+    kept: list = []
+    for row in rows:
+        if not isinstance(row, dict):
+            kept.append(row)
+            continue
+        text = row.get("text")
+        if isinstance(text, str):
+            cleaned = strip_skip_link_text(text)
+            if cleaned != text:
+                changed += 1
+                href = str(row.get("href") or "")
+                base = href.split("#", 1)[0]
+                if not cleaned.strip() and not row.get("section") and "#" not in href and base_counts.get(base, 0) > 1:
+                    base_counts[base] -= 1
+                    continue
+                row = {**row, "text": cleaned}
+            if SKIP_LINK_PREFIX.match(row["text"]):
+                raise SystemExit(f"search.json still begins with skip-link text: {row.get('href')}")
+        kept.append(row)
+    # Always leave search.json in the canonical serialisation shared with
+    # tools/incremental_render.py's canonicalize_search_and_sitemap —
+    # json.dumps(indent=2) with no trailing newline, matching Quarto's Deno
+    # JSON.stringify writer — even when no record changed in this pass.
+    # Writing only on change (or in any other form) leaves warm and clean
+    # renders of the same records differing byte-for-byte, because the two
+    # writers run last in opposite render modes.
+    canonical = json.dumps(kept, ensure_ascii=False, indent=2)
+    if raw != canonical:
+        path.write_text(canonical, encoding="utf-8", newline="\n")
+    return changed
+
+
 def fix_sitemap(site_dir: Path) -> None:
     path = site_dir / "sitemap.xml"
     if not path.is_file():
@@ -429,10 +486,32 @@ def fix_sitemap(site_dir: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+DESCRIPTION_OVERRIDES = {
+    "articles/expected-duration-of-a-random-walk.html": (
+        "For a random walk absorbed at either end of a finite interval, "
+        "the mean number of steps to absorption follows from a first-step equation."
+    ),
+    "articles/wishart-distribution.html": (
+        "The Wishart distribution is the law of a scatter matrix built from "
+        "independent zero-mean normal vectors: a matrix analogue of a chi-squared variable."
+    ),
+    "questions/ex-prob-hazard-survival.html": (
+        "Given a lifetime's density, survival function and hazard, "
+        "this question shows how the survival function is recovered from the hazard rate alone."
+    ),
+    "notes/sl-01-multivariate-normal.html": (
+        "Covariance algebra for a random vector is developed, together with "
+        "the multivariate normal, whose law is fixed by a mean vector and a covariance matrix."
+    ),
+}
+
+
 def describe(rel: str, text: str) -> str:
     """The description a page should carry."""
     if rel == "search.html":
         return f"Search {SITE_NAME}: every chapter, topic page and practice question, ranked by how well each matches."
+    if rel in DESCRIPTION_OVERRIDES:
+        return DESCRIPTION_OVERRIDES[rel]
     parser = Opening()
     parser.feed(text)
     found = opening_description(parser.paragraphs)
@@ -457,6 +536,9 @@ def main(site_dir: Path = SITE_DIR) -> None:
     for path, text in texts.items():
         rel = path.relative_to(site_dir).as_posix()
         if rel == "index.html":
+            continue
+        if rel in DESCRIPTION_OVERRIDES:
+            chosen[path] = DESCRIPTION_OVERRIDES[rel]
             continue
         mine = existing_description(text)
         # Keep a written description when it is specific to this page.
@@ -487,7 +569,8 @@ def main(site_dir: Path = SITE_DIR) -> None:
         if updated != text:
             path.write_text(updated, encoding="utf-8")
     fix_sitemap(site_dir)
-    print(f"Descriptions on {len(chosen) + 1} pages")
+    stripped = clean_search_index(site_dir)
+    print(f"Descriptions on {len(chosen) + 1} pages; stripped skip-link prefix from {stripped} search records")
 
 
 def _counts(values) -> dict[str, int]:

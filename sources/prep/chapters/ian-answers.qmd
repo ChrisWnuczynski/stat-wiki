@@ -1193,6 +1193,13 @@ For fixed prior parameters this approaches the data-based estimate $1/(1+\bar x)
 
 This is a limit of proper beta priors, not substitution of $\alpha=\beta=0$ into a proper prior density. If $F=0$, the limiting estimate is the boundary value $1$ and the limiting beta kernel is not a proper density; the posteriors for positive hyperparameters remain proper.
 
+For fixed data with $n\ge 1$, as positive $\alpha,\beta\to0$, the proper posterior laws $\BetaDist(n+\alpha,F+\beta)$ converge weakly to $\BetaDist(n,F)$ when $F>0$. When $F=0$, they instead converge weakly to a point mass at $p=1$, even though the formal kernel obtained by setting $\alpha=\beta=0$ is not integrable. Indeed, in this case $\E(1-p\given\xvec)=\beta/(n+\alpha+\beta)\to0$, and Markov's inequality gives, for every $\varepsilon>0$,
+
+$$
+\mathbb{P}(1-p\ge\varepsilon\given\xvec)
+\le\frac{\beta}{\varepsilon(n+\alpha+\beta)}\to0.
+$$
+
 ```{=latex}
 \Needspace{8\baselineskip}
 ```

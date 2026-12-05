@@ -154,11 +154,13 @@ $$
 $$
 
 
- turns \eqref{eq:normal-post-mean} into
+ turns \eqref{eq:normal-post-mean} for $n>0$ into
 
 $$
  \mu_1=(1-w)\overline x+w\mu_0.
 $$
+
+(For empty data $n=0$, $\overline x$ is undefined, and the sum-based expression above directly returns $\mu_1=\mu_0$ and $\sigma_1^2=\sigma_0^2$.)
 
 
  The posterior mean is therefore a precision-weighted average.{{cite:gelman_bda2013}} (Ch. 2, §2.5, pp. 39–41) {{cite:raiffa_schlaifer1961}} (Ch. 3, §3.3.4, pp. 64–65) {{cite:hoff2013_bayes_estimators}} (§1, pp. 1–2) Equivalently, if $\kappa_0=\sigma^2/\sigma_0^2$, then
@@ -172,16 +174,16 @@ $$
 
 :::
 
-The limiting cases check the algebra: \begin{align*}
+The limiting cases check the algebra (using the sum-based update at $n=0$, and requiring $n>0$ wherever $\overline x$ or $\sigma^2/n$ appears): \begin{align*}
  n=0
  &\quad\Longrightarrow\quad
  \mu_1=\mu_0,
  \quad \sigma_1^2=\sigma_0^2,\\
- \sigma_0^2\to\infty
+ \sigma_0^2\to\infty\;(n>0)
  &\quad\Longrightarrow\quad
  \mu_1\to\overline x,
  \quad \sigma_1^2\to\frac{\sigma^2}{n},\\
- \sigma^2\to0
+ \sigma^2\to0\;(n>0)
  &\quad\Longrightarrow\quad
  \mu_1\to\overline x,
  \quad \sigma_1^2\to0,\\
@@ -227,7 +229,7 @@ The natural candidates can be rejected or repaired one at a time. An exponential
 ::: {#def-inverse-gamma-distribution .definition}
 ## Inverse-Gamma distribution
 
-Take the inverse-Gamma's second parameter as a scale; the reciprocal precision then has a Gamma distribution whose second parameter is a rate.
+Take the inverse-Gamma's second parameter as a scale with $\alpha_0 > 0$ and $\beta_0 > 0$; the precision $\tau = 1/\sigma^2$ then has a Gamma distribution whose second parameter is a rate.
 
 $$
  \sigma^2\sim\InvGamma(\alpha_0,\beta_0),
@@ -243,7 +245,7 @@ $$
  \exp\!\left(-\frac{\beta_0}{\sigma^2}\right).
 $$
 
-This is the inverse-Gamma density with shape $\alpha_0$ and scale $\beta_0$.{{cite:stan_functions2026}} (§“Inverse gamma Distribution”) {{cite:raiffa_schlaifer1961}} (Ch. 11, §11.1.3, pp. 290–291, using Gamma precision)
+This is the inverse-Gamma density with shape $\alpha_0 > 0$ and scale $\beta_0 > 0$ (positivity is required for a proper distribution: for instance, at $\alpha_0 = 2$ and $\beta_0 = 0$, the kernel $(\sigma^2)^{-3}$ is non-integrable near $0$).{{cite:stan_functions2026}} (§“Inverse gamma Distribution”) {{cite:raiffa_schlaifer1961}} (Ch. 11, §11.1.3, pp. 290–291, using Gamma precision)
 
 :::
 
@@ -310,8 +312,10 @@ $$
 
  The posterior mode is therefore \begin{align*}
  \widehat{\sigma^2}_{\mathrm{MAP}}
- &=\frac{\beta_0+S_\mu/2}{\alpha_0+n/2+1}\\
- &=\frac{2\beta_0+S_\mu}{2(\alpha_0+1)+n}\\
+ &=\frac{\beta_0+S_\mu/2}{\alpha_0+n/2+1}
+  =\frac{2\beta_0+S_\mu}{2(\alpha_0+1)+n},
+\end{align*} which reduces to the prior mode $\beta_0/(\alpha_0+1)$ at $n=0$ (with $S_\mu=0$), and for $n>0$ can be written as the weighted average \begin{align*}
+ \widehat{\sigma^2}_{\mathrm{MAP}}
  &=\frac{2(\alpha_0+1)}{2(\alpha_0+1)+n}
     \frac{\beta_0}{\alpha_0+1}
   +\frac{n}{2(\alpha_0+1)+n}
@@ -430,7 +434,7 @@ Starting from \eqref{eq:joint-normal-post}, retain every term involving $\mu$ an
 **Applied problems.**
 
 ::: {#ex-applied-normal-invchisq .exercise}
-## Normal--inverse-$\chi^2$ conjugacy
+## Normal–inverse-chi-squared conjugacy
 
 A pair $(r,s)$ has a normal--inverse-$\chi^2$ distribution, written $(r,s)\sim N\text{-}\chi^{-2}(\alpha,\beta,\gamma,\delta)$, if
 

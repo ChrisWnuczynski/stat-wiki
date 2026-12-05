@@ -157,7 +157,7 @@ To assess generalisation, the data are divided into a training set, a validation
 - The validation set is monitored during or after training to choose when to stop, the number of nodes or weights, the learning rate, and the other tuning choices.
 - The test set is used to assess how well the final model performs.
 
-This is the same discipline as nested cross-validation. Anything chosen by looking at data is part of model building and must be assessed on data that played no part. Early stopping uses the validation error: stop at the epoch where it is smallest.
+This is the same discipline as nested cross-validation. Anything chosen by looking at data is part of model building and must be assessed on data that played no part. Early stopping monitors validation error during training, halts via an online stopping rule—such as an epoch budget or a patience window without improvement—and then restores the best validation checkpoint seen, leaving the test set untouched.
 
 ### Regularisation and weight decay
 

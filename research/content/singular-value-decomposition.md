@@ -33,7 +33,7 @@ These rows were not centred, so 9 and 4 are eigenvalues of $A^TA$, not automatic
 **Your turn.** If the singular values are 5, 3 and 1, what is the squared Frobenius error of the best rank-one approximation?
 
 ::: {.callout-tip collapse="true" title="Answer"}
-It is 3²+1²=10. The first squared singular value, 25, is the captured part of the total 35.
+It is $3^2+1^2=10$. The first squared singular value, 25, is the captured part of the total 35.
 :::
 
 ## Assumptions and limits — A factorisation is not a population model

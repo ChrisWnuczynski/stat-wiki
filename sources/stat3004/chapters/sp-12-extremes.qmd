@@ -37,7 +37,7 @@ $$
 \mathrm{P}(M_n/a_n\le x)=\bigl(1-(n^{1/\alpha}x)^{-\alpha}\bigr)^n=\Bigl(1-\frac{x^{-\alpha}}{n}\Bigr)^n\to e^{-x^{-\alpha}}.
 $$
 
-The limit is the Fréchet distribution function.{{cite:durrett2019}} (§3.2, Ex. 3.2.2(i), p. 123) The heavy tail changes the scale from $\log n$ to a power of $n$. Multiplying the sample size by a constant multiplies this scale by that constant to the power $1/\alpha$.
+The limit is the Fréchet distribution function, equal to $0$ for $x\le 0$.{{cite:durrett2019}} (§3.2, Ex. 3.2.2(i), p. 123) Unlike the exponential maximum, where $b_n=(\log n)/\lambda$ provides logarithmic centring while the scale $a_n=1/\lambda$ remains constant, the heavy-tailed Pareto maximum takes zero centring ($b_n=0$) and a growing power-law scale $a_n=n^{1/\alpha}$. Multiplying the sample size by a constant multiplies this scale by that constant to the power $1/\alpha$.
 
 ### A finite endpoint, and a Weibull extreme-value law
 
@@ -63,9 +63,11 @@ $$
 n\,\mathrm{P}(X>u_n)\approx 1.
 $$
 
-For an exponential tail $e^{-\lambda u}$ this gives $u_n\approx(\log n)/\lambda$, the centring used above. For a Pareto tail $u^{-\alpha}$ it gives $u_n\approx n^{1/\alpha}$. For a distribution with finite upper endpoint $x_F$ it gives a level approaching $x_F$ from below. The heuristic suggests a normalisation. The limit still has to be computed from $F(b_n+a_n x)^n$, as in the three examples.
+This heuristic requires upper-tail probabilities that can be made approximately $1/n$. For an exponential tail $e^{-\lambda u}$ this gives $u_n\approx(\log n)/\lambda$, the centring used above. For a Pareto tail $u^{-\alpha}$ it gives $u_n\approx n^{1/\alpha}$. For a distribution with finite upper endpoint $x_F$, such levels, when available, approach $x_F$ from below. The heuristic suggests a normalisation. The limit still has to be computed from $F(b_n+a_n x)^n$, as in the three examples.
 
-The same tail arithmetic is why an average and a maximum answer different questions about risk. A finite-variance central limit theorem describes fluctuations of order $\sqrt{n}$ around the mean. It does not describe a high quantile driven by a heavy tail. An extreme-value approximation describes that upper tail. Using it as a statement about the mean still requires the mean to exist. A Pareto law with $\alpha\le 1$ has an infinite mean, and the maximum scaling $n^{1/\alpha}$ is then a statement about a variable whose expectation is already infinite.
+An atom at the endpoint prevents this choice of level. If $\mathrm{P}(X=x_F)=p>0$, then $\mathrm{P}(X>u)\ge p$ for every $u<x_F$, whereas $\mathrm{P}(X>x_F)=0$. Thus the expected exceedance count jumps from at least $np$ to zero, and cannot stay near one as $n$ grows. Instead, $\mathrm{P}(M_n=x_F)=1-(1-p)^n\to 1$. For example, a mixture of half $\mathrm{Uniform}(0,1)$ and half point mass at $1$ has $\mathrm{P}(M_n=1)=1-2^{-n}$, already $0.9990234375$ at $n=10$.
+
+The same tail arithmetic is why an average and a maximum answer different questions about risk. For independent copies with finite positive variance $\sigma^2$, the central limit theorem describes fluctuations of the average around the mean on the scale $\sigma/\sqrt{n}$, of order $n^{-1/2}$; the centred sum has scale $\sigma\sqrt{n}$, of order $\sqrt{n}$. It does not describe a high quantile driven by a heavy tail. An extreme-value approximation describes that upper tail. Using it as a statement about the mean still requires the mean to exist. A Pareto law with $\alpha\le 1$ has an infinite mean, and the maximum scaling $n^{1/\alpha}$ is then a statement about a variable whose expectation is already infinite.
 
 ## Dependence changes the number of independent chances
 
@@ -73,13 +75,13 @@ The identity $\mathrm{P}(M_n\le x)=F(x)^n$ uses independence. If $X_1=\cdots=X_n
 
 ::: {.callout-note}
 ## Key idea
-For independent copies, $\mathrm{P}(M_n\le x)=F(x)^n$. An exponential tail produces a Gumbel limit after centring at $(\log n)/\lambda$. A Pareto tail of index $\alpha$ produces a Fréchet limit on the scale $n^{1/\alpha}$. A uniform sample produces a Weibull extreme-value limit for the gap $n(1-M_n)$. Dependence replaces $n$ by a smaller count of independent chances.
+For independent copies, $\mathrm{P}(M_n\le x)=F(x)^n$. In the worked $\mathrm{Exp}(\lambda)$ model, centring at $(\log n)/\lambda$ produces a Gumbel limit, whereas other light tails use their own tail-matched centring (a $\mathrm{Gamma}(2,1)$ tail $e^{-u}(1+u)$ needs $\log n+\log\log n$). A Pareto tail of index $\alpha$ produces a Fréchet limit on the scale $n^{1/\alpha}$. For a $\mathrm{Uniform}(0,1)$ sample, the positive gap $n(1-M_n)$ tends in distribution to $\mathrm{Exp}(1)$, while its negative $n(M_n-1)$ has a reversed-exponential limit of Weibull extreme-value type. Under weak dependence an extreme-value limit can still hold with a clustering factor, whereas exact dependence freezes the maximum and clustering is not a universal fixed reduction of $n$.
 :::
 
 ## Exercises
 
 ::: {#ex-sp-uniform-max .exercise}
-## The expected maximum of $n$ uniforms
+## Expected maximum of independent uniform draws
 
 For $n$ independent $\mathrm{Uniform}(0,1)$ variables, find $\E M_n$ and show that it tends to the upper endpoint.
 

@@ -1,8 +1,9 @@
 // Probability mass or density, and the distribution function, for the
 // univariate families the distribution laboratory draws. Parameterisations
-// match distributions.json. No DOM.
+// match distributions.json, with Uniform's upper endpoint derived from its
+// lower endpoint plus width. No DOM.
 
-import { betaCdf, betaPdf, binomPmf, gammaP, lgamma, normalCdf, normalPdf } from "./stat-math.js";
+import { betaCdf, betaPdf, binomPmf, gammaP, lgamma, normalCdf, normalPdf, tCdf } from "./stat-math.js";
 
 const PI = Math.PI;
 
@@ -18,6 +19,15 @@ function poissonCdf(k, lambda) {
   let total = 0;
   for (let j = 0; j <= m; j += 1) total += poissonPmf(j, lambda);
   return total;
+}
+
+// Right-hand limit at zero of a density that behaves like C·x^(a−1) there.
+// It diverges for a < 1, equals C for a = 1 and vanishes for a > 1. The plot
+// clips Infinity at the top edge, as it does for betaPdf at its endpoints.
+function limitAtZero(a, logC) {
+  if (a < 1) return Infinity;
+  if (a === 1) return Math.exp(logC);
+  return 0;
 }
 
 function binomCdf(k, n, p) {
@@ -88,22 +98,20 @@ export const FAMILIES = [
     name: "Uniform",
     discrete: false,
     params: [
-      { key: "a", label: "a", min: -2, max: 2, step: 0.1, value: 0 },
-      { key: "b", label: "b", min: 0.5, max: 5, step: 0.1, value: 1 },
+      { key: "a", label: "Lower endpoint a", min: -2, max: 2, step: 0.1, value: 0 },
+      { key: "width", label: "Width", min: 0.1, max: 5, step: 0.1, value: 1 },
     ],
-    domain: ({ a, b }) => [Math.min(a, b) - 0.5, Math.max(a, b) + 0.5],
-    pmf(x, { a, b }) {
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      if (!(hi > lo) || x < lo || x > hi) return 0;
-      return 1 / (hi - lo);
+    domain: ({ a, width }) => [a - 0.5, a + width + 0.5],
+    pmf(x, { a, width }) {
+      const b = a + width;
+      if (x < a || x > b) return 0;
+      return 1 / width;
     },
-    cdf(x, { a, b }) {
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      if (x < lo) return 0;
-      if (x > hi) return 1;
-      return (x - lo) / (hi - lo);
+    cdf(x, { a, width }) {
+      const b = a + width;
+      if (x <= a) return 0;
+      if (x >= b) return 1;
+      return (x - a) / width;
     },
   },
   {
@@ -137,8 +145,10 @@ export const FAMILIES = [
     ],
     domain: ({ shape, rate }) => [0, (shape + 4 * Math.sqrt(shape)) / rate],
     pmf(x, { shape, rate }) {
-      if (x <= 0) return 0;
-      return Math.exp(-rate * x + (shape - 1) * Math.log(x) + shape * Math.log(rate) - lgamma(shape));
+      if (x < 0) return 0;
+      const logC = shape * Math.log(rate) - lgamma(shape);
+      if (x === 0) return limitAtZero(shape, logC);
+      return Math.exp(-rate * x + (shape - 1) * Math.log(x) + logC);
     },
     cdf(x, { shape, rate }) { return x <= 0 ? 0 : gammaP(shape, rate * x); },
   },
@@ -161,10 +171,12 @@ export const FAMILIES = [
     params: [{ key: "df", label: "df", min: 1, max: 20, step: 1, value: 4 }],
     domain: ({ df }) => [0, df + 4 * Math.sqrt(2 * df)],
     pmf(x, { df }) {
-      if (x <= 0) return 0;
+      if (x < 0) return 0;
       const shape = df / 2;
       const rate = 0.5;
-      return Math.exp(-rate * x + (shape - 1) * Math.log(x) + shape * Math.log(rate) - lgamma(shape));
+      const logC = shape * Math.log(rate) - lgamma(shape);
+      if (x === 0) return limitAtZero(shape, logC);
+      return Math.exp(-rate * x + (shape - 1) * Math.log(x) + logC);
     },
     cdf(x, { df }) { return x <= 0 ? 0 : gammaP(df / 2, x / 2); },
   },
@@ -178,11 +190,7 @@ export const FAMILIES = [
       const c = lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * PI);
       return Math.exp(c - ((df + 1) / 2) * Math.log1p((x * x) / df));
     },
-    cdf(x, { df }) {
-      const z = df / (df + x * x);
-      const tail = 0.5 * betaCdf(z, df / 2, 0.5);
-      return x >= 0 ? 1 - tail : tail;
-    },
+    cdf(x, { df }) { return tCdf(x, df); },
   },
   {
     id: "cauchy",
@@ -249,12 +257,12 @@ export const FAMILIES = [
     ],
     domain: ({ d1, d2 }) => [0, d2 > 2 ? 3 * d2 / (d2 - 2) : 8],
     pmf(x, { d1, d2 }) {
-      if (x <= 0) return 0;
+      if (x < 0) return 0;
       const a = d1 / 2;
       const b = d2 / 2;
-      const log = a * Math.log(d1 / d2) + (a - 1) * Math.log(x) - lgamma(a) - lgamma(b) + lgamma(a + b)
-        - (a + b) * Math.log1p((d1 * x) / d2);
-      return Math.exp(log);
+      const logC = a * Math.log(d1 / d2) - lgamma(a) - lgamma(b) + lgamma(a + b);
+      if (x === 0) return limitAtZero(a, logC);
+      return Math.exp(logC + (a - 1) * Math.log(x) - (a + b) * Math.log1p((d1 * x) / d2));
     },
     cdf(x, { d1, d2 }) {
       if (x <= 0) return 0;
@@ -274,6 +282,33 @@ export function readParams(family, values) {
   return out;
 }
 
+// Density has its own grid: the CDF keeps the original evenly spaced samples.
+function densitySamples(family, params, xs) {
+  if (family.id === "lognormal") {
+    const { mu, sigma } = params;
+    const logMode = mu - sigma ** 2;
+    // In log x, density relative to its peak is exp(-z²/2). Sample both
+    // shoulders at quarter-sigma intervals, including the analytic mode.
+    const nearMode = Array.from({ length: 33 }, (_, i) => Math.exp(logMode + (i - 16) * sigma / 4))
+      .filter((x) => x >= xs[0] && x <= xs.at(-1));
+    const densityXs = [...new Set([...xs, ...nearMode])].sort((a, b) => a - b);
+    return { densityXs, density: densityXs.map((x) => family.pmf(x, params)) };
+  }
+  const jumps = [];
+  if (family.id === "pareto") {
+    jumps.push([params.xm, 0, family.pmf(params.xm, params)]);
+  } else if (family.id === "uniform") {
+    jumps.push([params.a, 0, 1 / params.width], [params.a + params.width, 1 / params.width, 0]);
+  }
+  // Replace a grid point on an edge too, so the left/right order is exact
+  // even when an edge happens to coincide with the regular grid.
+  const samples = xs.filter((x) => !jumps.some(([edge]) => x === edge))
+    .map((x) => [x, family.pmf(x, params)]);
+  for (const [x, left, right] of jumps) samples.push([x, left], [x, right]);
+  samples.sort((a, b) => a[0] - b[0]);
+  return { densityXs: samples.map(([x]) => x), density: samples.map(([, y]) => y) };
+}
+
 export function curve(family, values, points = 160) {
   const params = readParams(family, values);
   const [lo, hi] = family.domain(params);
@@ -282,6 +317,7 @@ export function curve(family, values, points = 160) {
     for (let x = Math.ceil(lo); x <= Math.floor(hi); x += 1) xs.push(x);
     return {
       xs,
+      densityXs: xs,
       density: xs.map((x) => family.pmf(x, params)),
       cdf: xs.map((x) => family.cdf(x, params)),
     };
@@ -291,7 +327,7 @@ export function curve(family, values, points = 160) {
   for (let i = 0; i < points; i += 1) xs.push(lo + i * step);
   return {
     xs,
-    density: xs.map((x) => family.pmf(x, params)),
+    ...densitySamples(family, params, xs),
     cdf: xs.map((x) => family.cdf(x, params)),
   };
 }

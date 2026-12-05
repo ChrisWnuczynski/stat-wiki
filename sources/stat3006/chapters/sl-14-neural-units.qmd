@@ -57,7 +57,7 @@ f(\mathrm{net})=
 g(z)=\frac{1}{1+e^{-z}}.
 $$
 
-The threshold is a hard cut. Its derivative is zero on each open half-space, so a gradient method has nothing to follow. The sigmoid is a smooth stand-in for the same cut. It satisfies
+The threshold is a hard cut. When $w\ne 0$, its derivative is zero on each open half-space, so a gradient method has nothing to follow. The sigmoid is a smooth stand-in for the same cut. It satisfies
 
 $$
 g'(z)=g(z)\bigl(1-g(z)\bigr)=e^{-z}g(z)^2.
@@ -65,21 +65,21 @@ $$
 
 The identity is what the chain rule multiplies by on the [backpropagation](sl-15-backpropagation.qmd) page. The derivative is largest at $z=0$, where it equals $1/4$, and it becomes small once $|z|$ is large. A unit that has already saturated is slow to correct.
 
-Place $m$ units side by side with the same inputs and different weights. That computes $m$ scalar features, each a function of a linear score. A later layer can combine those features. If they are used only as separate threshold outputs, each output still defines a half-space in the original coordinates.
+Place $m$ units side by side with the same inputs and different weights. That computes $m$ scalar features, each a function of a linear score. A later layer can combine those features. If they are used only as separate threshold outputs and each unit has nonzero input weights $w\ne 0$, each output still defines a half-space in the original coordinates.
 
-A sigmoid unit with output $o=1/(1+e^{-w^\top x-w_0})$ is the same log-odds map as [logistic regression](sl-10-logistic-regression.qmd): the output is the logistic probability of that linear score. A threshold unit is the hard classification rule attached to the same score. A single unit is a linear classifier of the same kind as linear discriminant analysis and logistic regression. This page adds hidden layers, so that one unit receives the outputs of others. The gradient of the resulting loss is calculated on the backpropagation page. Those two steps are the ones a single logistic regression does not take.
+A sigmoid unit with output $o=1/(1+e^{-w^\top x-w_0})$ is the same log-odds map as [logistic regression](sl-10-logistic-regression.qmd): the output is the logistic probability of that linear score. A threshold unit is the hard classification rule attached to the same score. A single unit with $w\ne 0$ is a linear classifier of the same kind as linear discriminant analysis and logistic regression. This page adds hidden layers, so that one unit receives the outputs of others. The gradient of the resulting loss is calculated on the backpropagation page. Those two steps are the ones a single logistic regression does not take.
 
 ## What one threshold unit can separate
 
-With two inputs and one threshold output, the output changes where the net input changes sign. The decision boundary is the zero set of $w_0+w^\top x$. For one threshold unit the partition is always a half-space, and the geometric question is where the bounding hyperplane sits{{cite:rosenblatt1958}}{{cite:minsky_papert1969}}{{cite:bishop2006}}.
+With two inputs and one threshold output, where $w\ne 0$ the output changes across the decision boundary $\{x:w_0+w^\top x=0\}$, partitioning space into two half-spaces and a bounding hyperplane{{cite:rosenblatt1958}}{{cite:minsky_papert1969}}{{cite:bishop2006}}.
 
 ### Without a bias
 
-With $w_0=0$ the boundary is $\{x:\sum_j x_j w_j=0\}$, which passes through the origin. A separator that ought to miss the origin cannot be represented. For $w=(1,-2)^\top$ the boundary is $x_1-2x_2=0$, the line $x_2=\tfrac12 x_1$. The weights $(0.5,1)$, $(1,1)$ and $(2,1)$ instead give the three lines $x_2=-x_1/2$, $x_2=-x_1$ and $x_2=-2x_1$.
+With $w_0=0$ and $w\ne 0$ the boundary is the hyperplane $\{x:\sum_j x_j w_j=0\}$, which passes through the origin. A separator that ought to miss the origin cannot be represented. For $w=(1,-2)^\top$ the boundary is $x_1-2x_2=0$, the line $x_2=\tfrac12 x_1$. The weights $(0.5,1)$, $(1,1)$ and $(2,1)$ instead give the three lines $x_2=-x_1/2$, $x_2=-x_1$ and $x_2=-2x_1$.
 
 ### With a bias
 
-The bias is the constant term that frees the boundary from the origin. With it, a threshold unit can realise any linear separator. For $w=(1,1)^\top$ the boundary is $x_1+x_2+w_0=0$, and changing $w_0$ translates that line. In general the boundary is the hyperplane $\{x:w_0+w^\top x=0\}$, which has normal vector $w$, and the unit outputs $1$ on the side the normal points to. The distance from a point to this hyperplane is derived with the [support vector machine](sl-17-support-vectors.qmd); the same normal is the object that derivation starts from.
+The bias is the constant term that frees the boundary from the origin. When $w\ne 0$, changing $w_0$ translates the hyperplane $\{x:w_0+w^\top x=0\}$ (with normal vector $w$, outputting $1$ on the half-space $\{x:w_0+w^\top x\ge 0\}$), so a threshold unit can realise any linear separator: for $w=(1,1)^\top$, the boundary is $x_1+x_2+w_0=0$. (If $w=0$, there is no decision boundary: at $w=0, w_0=0$ the score's zero set is the entire space while the $\ge 0$ threshold outputs $1$ everywhere, and at $w=0, w_0\ne 0$ the zero set is empty with constant output $0$ or $1$.) The distance from a point to this hyperplane is derived with the [support vector machine](sl-17-support-vectors.qmd); the same normal is the object that derivation starts from.
 
 ## The perceptron
 

@@ -8,8 +8,8 @@
   {
     "a": "binomial-distribution",
     "b": "poisson-distribution",
-    "a_text": "{target} is the limit of a binomial count when $n$ grows, $p$ shrinks, and $np$ tends to the Poisson mean $\\lambda$. The approximation is useful for rare events.{{cite:siegrist2022_poisson_distribution}} (§4, The Binomial Distribution)",
-    "b_text": "{target} converges to this law when $n\\to\\infty$ and $p=\\lambda/n$. This rare-event limit explains the Poisson count model.{{cite:siegrist2022_poisson_distribution}} (§4, The Binomial Distribution)"
+    "a_text": "{target} is the limit of a binomial count when $n$ grows, $p$ shrinks, and $np$ tends to the Poisson mean $\\lambda$. The approximation is useful for rare events.{{cite:siegrist2022_poisson_distribution}} (§13.4, The Binomial Distribution)",
+    "b_text": "{target} converges to this law when $n\\to\\infty$ and $p=\\lambda/n$. This rare-event limit explains the Poisson count model.{{cite:siegrist2022_poisson_distribution}} (§13.4, The Binomial Distribution)"
   },
   {
     "a": "binomial-distribution",
@@ -20,8 +20,8 @@
   {
     "a": "beta-distribution",
     "b": "uniform-distribution",
-    "a_text": "{target} on $(0,1)$ is exactly $\\operatorname{Beta}(1,1)$: setting both beta shapes to one leaves a constant density.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)",
-    "b_text": "{target} with $\\alpha=\\beta=1$ is this law on $(0,1)$. Its beta density then equals one throughout the unit interval.{{cite:siegrist2022_beta}} (§5.17, Basic Theory)"
+    "a_text": "{target} on $(0,1)$ is exactly $\\operatorname{Beta}(1,1)$: setting both beta shapes to one leaves a constant density.{{cite:siegrist2022_beta}} (§5.17, Distribution Functions)",
+    "b_text": "{target} with $\\alpha=\\beta=1$ is this law on $(0,1)$. Its beta density then equals one throughout the unit interval.{{cite:siegrist2022_beta}} (§5.17, Distribution Functions)"
   },
   {
     "a": "beta-distribution",
@@ -44,14 +44,14 @@
   {
     "a": "chi-squared-distribution",
     "b": "f-distribution",
-    "a_text": "{target} is the ratio $(U/d_1)/(V/d_2)$ when independent $U$ and $V$ have chi-squared laws with $d_1$ and $d_2$ degrees of freedom.{{cite:siegrist2022_chisq}} (§5.9, Related Distributions)",
-    "b_text": "{target} supplies the numerator and denominator of an F ratio: independent $U\\sim\\chi^2_{d_1}$ and $V\\sim\\chi^2_{d_2}$ give $(U/d_1)/(V/d_2)$.{{cite:siegrist2022_chisq}} (§5.9, Related Distributions)"
+    "a_text": "{target} is the ratio $(U/d_1)/(V/d_2)$ when independent $U$ and $V$ have chi-squared laws with $d_1$ and $d_2$ degrees of freedom.{{cite:siegrist2022_chisq}} (§5.9, Relations)",
+    "b_text": "{target} supplies the numerator and denominator of an F ratio: independent $U\\sim\\chi^2_{d_1}$ and $V\\sim\\chi^2_{d_2}$ give $(U/d_1)/(V/d_2)$.{{cite:siegrist2022_chisq}} (§5.9, Relations)"
   },
   {
     "a": "chi-squared-distribution",
     "b": "wishart-distribution",
-    "a_text": "{target} in one dimension, with scale matrix equal to one, is a chi-squared law with $\\nu$ degrees of freedom.{{cite:siegrist2022_chisq}} (§5.9, Related Distributions)",
-    "b_text": "{target} is the one-dimensional case of this matrix law when the scale is one. The Wishart construction generalises a sum of squared normals.{{cite:siegrist2022_chisq}} (§5.9, Related Distributions)"
+    "a_text": "{target} in one dimension, with scale matrix equal to one, is a chi-squared law with $\\nu$ degrees of freedom.{{cite:siegrist2022_chisq}} (§5.9, Relations)",
+    "b_text": "{target} is the one-dimensional case of this matrix law when the scale is one. The Wishart construction generalises a sum of squared normals.{{cite:siegrist2022_chisq}} (§5.9, Relations)"
   },
   {
     "a": "conway-maxwell-poisson-distribution",

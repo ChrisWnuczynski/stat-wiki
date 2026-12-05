@@ -101,14 +101,16 @@ where $\theta_h$ holds the mean and covariance of component $h$. These probabili
 
 :::
 
-Because $\tau_h(\mathbf{x}_i;\Psi)/\pi_h=f_h(\mathbf{x}_i)/\sum_m\pi_m f_m(\mathbf{x}_i)$, the score in $\pi_j$ is $\sum_i\bigl(\tau_j(\mathbf{x}_i)/\pi_j-\tau_H(\mathbf{x}_i)/\pi_H\bigr)$. Setting it to zero forces $\sum_i\tau_h(\mathbf{x}_i)=c\,\pi_h$ for every $h$, with the same $c$. Summing over $h$ gives $c=n$, and therefore a maximum likelihood estimate $\widehat\Psi$ satisfies the fixed-point equation
+Because $\tau_h(\mathbf{x}_i;\Psi)/\pi_h=f_h(\mathbf{x}_i)/\sum_m\pi_m f_m(\mathbf{x}_i)$, the score in $\pi_j$ is $\sum_i\bigl(\tau_j(\mathbf{x}_i)/\pi_j-\tau_H(\mathbf{x}_i)/\pi_H\bigr)$. Setting it to zero forces $\sum_i\tau_h(\mathbf{x}_i)=c\,\pi_h$ for every $h$, with the same $c$. Summing over $h$ gives $c=n$.
+
+At an interior stationary fit every mixing weight lies in $(0,1)$ and every component covariance is positive definite, so the score exists and division by $\pi_h$ is valid. Each mixing weight then equals the mean fitted responsibility,
 
 $$
 \widehat\pi_h=\frac1n\sum_{i=1}^{n}\tau_h(\mathbf{x}_i;\widehat\Psi),
 \qquad h=1,\ldots,H.
 $$
 
-The display is a fixed point. The weights $\widehat\pi_h$ appear on the right-hand side through $\tau_h$, which depends on the whole of $\widehat\Psi$. The equation does identify the missing data: the weights it asks for are the conditional probabilities of the component indicators{{cite:dempster_laird_rubin1977}}{{cite:fraley_raftery2002}} (§§2–4, pp. 613–616, mixture fitting){{cite:bishop2006}}.
+where $\tau_h(\mathbf{x}_i;\widehat\Psi)$ is the conditional probability of component $h$ given $\mathbf{x}_i$, computed at the whole stationary parameter $\widehat\Psi$. The weight $\widehat\pi_h$ stands on the right-hand side because that probability depends on every mixing weight and every component parameter. The fixed point equates the stationary weights with the means of those fitted responsibilities. It identifies neither the unobserved indicators nor the component label that realised them. An E-step responsibility is that same conditional probability at the current parameter. It is not a recovered indicator.{{cite:dempster_laird_rubin1977}} (§4.3, pp. 15–16){{cite:fraley_raftery2002}} (§§2–4, pp. 613–616, mixture fitting){{cite:bishop2006}}
 
 ## The complete-data likelihood
 
@@ -186,6 +188,8 @@ $$
 {\sum_{m=1}^{H}\pi_m^{(k)}f_m\bigl(\mathbf{x}_i;\theta_m^{(k)}\bigr)}.
 $$
 
+This ratio is a conditional probability at $\Psi^{(k)}$. It is not a recovered indicator, and it is not the realised component label. Current weights $1/2$ and component densities $0.4$ and $0.1$ give responsibilities $0.8$ and $0.2$, strictly between the indicator values $0$ and $1$. A change in the current parameter can change that pair.{{cite:dempster_laird_rubin1977}} (§4.3, p. 16)
+
 ### The M step
 
 Maximise $Q$ in $\Psi$, with the weights $\tau_{ih}:=\tau_h(\mathbf{x}_i;\Psi^{(k)})$ held at the values just computed. The objective separates into a term in the weights $\pi_h$ and a weighted normal log-likelihood for each component. Write $N_h=\sum_i\tau_{ih}$ for the effective sample size of component $h$.
@@ -246,23 +250,32 @@ An exact EM step cannot decrease the observed log-likelihood{{cite:ng_cs229_em20
 
 :::
 
-Write the observed log-density by splitting off the conditional probability of the latent labels,
+To avoid $\infty-\infty$ cancellations when a candidate $\Psi$ assigns zero probability to a latent state $z$ carrying positive current responsibility $p^{(k)}(z)=\Pr(Z=z\given X_{\mathrm{all}};\Psi^{(k)})>0$ (where both $Q$ and $G$ below would equal $-\infty$), write the log-likelihood change directly using Jensen's inequality summed over $\mathcal{Z}_+^{(k)}=\{z:p^{(k)}(z)>0\}$:
+
+$$
+\ell(\Psi)-\ell(\Psi^{(k)})
+\ge \ln\sum_{z\in\mathcal{Z}_+^{(k)}} p^{(k)}(z)\frac{f_C(\Psi;X_{\mathrm{all}},z)}{f_C(\Psi^{(k)};X_{\mathrm{all}},z)}
+\ge \sum_{z\in\mathcal{Z}_+^{(k)}} p^{(k)}(z)\ln\frac{f_C(\Psi;X_{\mathrm{all}},z)}{f_C(\Psi^{(k)};X_{\mathrm{all}},z)}
+=Q(\Psi;\Psi^{(k)})-Q(\Psi^{(k)};\Psi^{(k)}),
+$$
+
+which is tight at $\Psi=\Psi^{(k)}$ and immediately yields $-\infty$ rather than an undefined difference if $\Psi$ puts zero mass on any state in $\mathcal{Z}_+^{(k)}$. For candidates with $\Pr(Z=z\given X_{\mathrm{all}};\Psi)>0$ on all $z\in\mathcal{Z}_+^{(k)}$, both terms below are finite and separate cleanly by splitting off the conditional probability of the latent labels,
 
 $$
 \ln f(X_{\mathrm{all}};\Psi)
 =\ell_C(\Psi;X_{\mathrm{all}},Z)-\ln\Pr(Z\given X_{\mathrm{all}};\Psi).
 $$
 
-Take the expectation over $Z$ drawn from the conditional distribution at the current parameter $\Psi^{(k)}$. The first term becomes $Q$, and the second becomes a function $G$:
+Take the expectation over $Z$ drawn from $\Pr(Z\given X_{\mathrm{all}};\Psi^{(k)})$ (supported on $\mathcal{Z}_+^{(k)}$). The first term becomes $Q$, and the second becomes a function $G$:
 
 $$
 \ell(\Psi)=Q(\Psi;\Psi^{(k)})-G(\Psi;\Psi^{(k)}),
 \qquad
 G(\Psi;\Psi^{(k)})
-=\E_{\Psi^{(k)}}\bigl[\ln\Pr(Z\given X_{\mathrm{all}};\Psi)\bigm|X_{\mathrm{all}}\bigr].
+=\E_{\Psi^{(k)}}\bigl[\ln\Pr(Z\given X_{\mathrm{all}};\Psi)\bigm|X_{\mathrm{all}}\bigr],
 $$
 
-Gibbs' inequality is nonnegativity of Kullback–Leibler divergence, so $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$ for every $\Psi${{cite:goodfellow_bengio_courville2016}} (§3.13, pp. 72–73). Split the change in the observed log-likelihood:
+on all candidates with positive probability on $\mathcal{Z}_+^{(k)}$. Gibbs' inequality is nonnegativity of Kullback–Leibler divergence, so $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$ for every such $\Psi${{cite:goodfellow_bengio_courville2016}} (§3.13, pp. 72–73). Split the change in the observed log-likelihood:
 
 \begin{align*}
 \ell(\Psi^{(k+1)})-\ell(\Psi^{(k)})
@@ -272,9 +285,9 @@ Gibbs' inequality is nonnegativity of Kullback–Leibler divergence, so $G(\Psi;
 \underbrace{G(\Psi^{(k)};\Psi^{(k)})-G(\Psi^{(k+1)};\Psi^{(k)})}_{\ge 0\text{ (Gibbs)}}.
 \end{align*}
 
-Both terms are nonnegative. Increasing $Q$ is enough; finding its exact maximum is sufficient and stronger than necessary. An algorithm that only increases $Q$ is generalised EM. At a differentiable interior fixed point, with differentiation under the expectation justified, the score of $G$ vanishes and the score of $\ell$ equals the score of $Q$. Such a fixed point is stationary. The interior and smoothness qualifications matter near zero weights or singular covariances.
+Both terms are nonnegative (and by the positive-support Jensen bound above, any $\Psi^{(k+1)}$ increasing $Q$ above $Q(\Psi^{(k)};\Psi^{(k)})>-\infty$ must keep positive probability on $\mathcal{Z}_+^{(k)}$). Increasing $Q$ is enough; finding its exact maximum is sufficient and stronger than necessary. An algorithm that only increases $Q$ is generalised EM. At a differentiable interior fixed point, with differentiation under the expectation justified, the score of $G$ vanishes and the score of $\ell$ equals the score of $Q$. Such a fixed point is stationary. The interior and smoothness qualifications matter near zero weights or singular covariances.
 
-The lower-bound form is the same identity rearranged. Because $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$,
+The lower-bound form is the same Jensen inequality directly: since $G(\Psi;\Psi^{(k)})\le G(\Psi^{(k)};\Psi^{(k)})$ when finite, and equality holds at $\Psi=\Psi^{(k)}$,
 
 $$
 \ell(\Psi)\ge Q(\Psi;\Psi^{(k)})-G(\Psi^{(k)};\Psi^{(k)}),
@@ -543,7 +556,7 @@ Show that the two-component parameter vectors $(\pi,\mu_1,\sigma_1^2,\mu_2,\sigm
 :::
 
 ::: {#ex-sl-05-7 .exercise}
-## Mixtures versus $K$-means
+## Gaussian mixtures versus k-means
 
 Two analysts cluster the same two-dimensional data. One fits $K$-means. The other fits a three-component Gaussian mixture with unrestricted component covariance matrices.
 

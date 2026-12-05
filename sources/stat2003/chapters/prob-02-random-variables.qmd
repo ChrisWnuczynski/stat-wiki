@@ -46,7 +46,7 @@ For such a density, the probability of an interval is the area under $f$ between
 
 :::
 
-A density is not a probability. The probability of an infinitesimal interval $(x,x+\dd x)$ is about $f(x)\,\dd x$. A single point still has probability zero. Drawing uniformly from $[0,1]$ has density $f(x)=1$ on that interval and distribution function $F(x)=x$ there.{{cite:billingsley1995}} (§12)
+A density is not a probability. For $h>0$, the interval probability is exactly $\Pr(x<X\le x+h)=\int_x^{x+h}f(u)\,\dd u$. If $f$ is continuous at $x$, then $\Pr(x<X\le x+h)=f(x)h+o(h)$ as $h\downarrow0$; continuity is a sufficient condition for this approximation. A single point still has probability zero. Drawing uniformly from $[0,1]$ has density $f(x)=1$ on that interval and distribution function $F(x)=x$ there.{{cite:billingsley1995}} (§12)
 
 ![Mass, density and distribution function. Left: a fair die's mass function, and its distribution function, a right-continuous staircase whose jumps are the masses. Right: an $\Exp(1)$ density, with $\Pr(0.5<X\le1.6)$ as the area under it, and the same probability as the rise $F(1.6)-F(0.5)$ of the distribution function.](../figures/prob-02-random-variables-distribution-function.pdf){#fig-prob-distribution-function}
 
@@ -81,11 +81,11 @@ No independence is required. Linearity is why a sum of indicators has expectatio
 ::: {#def-variance .definition}
 ## Variance
 
-The variance of $X$ is $\Var(X)=\E(X-\E X)^2$, when that expectation exists.{{cite:grinstead_snell1997}} (Ch. 6, §§6.2–6.3) Equivalently, $\Var(X)=\E X^2-(\E X)^2$.{{cite:grinstead_snell1997}} (Ch. 6, §§6.2–6.3) The standard deviation is the square root of the variance.{{cite:nist_handbook2002}} (§1.3.5.6)
+If $\E X^2<\infty$, then $X$ has a finite mean and its finite variance is $\Var(X)=\E(X-\E X)^2$.{{cite:grinstead_snell1997}} (Ch. 6, §§6.2–6.3) Equivalently, $\Var(X)=\E X^2-(\E X)^2$.{{cite:grinstead_snell1997}} (Ch. 6, §§6.2–6.3) If the mean is finite but $\E X^2=\infty$, the centred expectation $\E(X-\E X)^2$ is $+\infty$. If the mean is infinite or undefined, variance about the mean is undefined. The standard deviation is the square root of the variance.{{cite:nist_handbook2002}} (§1.3.5.6)
 
 :::
 
-Variance measures spread about the expectation. It scales by the square of a constant: $\Var(aX+b)=a^2\Var(X)$.{{cite:grinstead_snell1997}} (Ch. 6, §§6.2–6.3) The shift $b$ does not appear, because variance ignores location.
+Variance measures spread about the expectation. For $X$ with finite variance and real constants $a,b$, it scales by the square of the constant: $\Var(aX+b)=a^2\Var(X)$.{{cite:grinstead_snell1997}} (Ch. 6, §§6.2–6.3) When $a=0$, $aX+b=b$ has variance $0$ directly, regardless of the moments of $X$. The shift $b$ does not appear, because variance ignores location.
 
 ## Transforms
 
@@ -96,11 +96,20 @@ If $N$ takes values in $\{0,1,2,\ldots\}$, its probability generating function i
 
 :::
 
-The mass function can be recovered by differentiation at the origin: $\Pr(N=n)=G^{(n)}(0)/n!$. The mean and variance sit at the other endpoint, when they exist:
+The mass function can be recovered by differentiation at the origin: $\Pr(N=n)=G^{(n)}(0)/n!$. At the other endpoint, define the derivatives by limits of the interior derivatives along the real interval $0<z<1$:
 
 $$
-\E N=G'(1), \qquad \Var(N)=G''(1)+G'(1)-\bigl(G'(1)\bigr)^2.
+G'(1^-):=\lim_{z\uparrow1}G'(z)=\E N, \qquad
+G''(1^-):=\lim_{z\uparrow1}G''(z)=\E[N(N-1)].
 $$
+
+These limits may be $+\infty$; the second is the second factorial moment. A finite first moment gives the finite mean $\E N=G'(1^-)$. If the second moment $\E N^2$ is finite, the variance is finite and
+
+$$
+\Var(N)=G''(1^-)+G'(1^-)-\bigl(G'(1^-)\bigr)^2.
+$$
+
+For the named laws below, we write these endpoint limits as $G'(1)$ and $G''(1)$.
 
 For a fair comparison with the sheet, the generating functions of the named non-negative integer laws are $(1-p+zp)$ for a Bernoulli trial, $(1-p+zp)^n$ for a binomial count, $zp/(1-(1-p)z)$ for a geometric count that starts at $1$, and $e^{\lambda(z-1)}$ for a Poisson count.
 
@@ -201,9 +210,9 @@ $X$ has the Poisson distribution with mean $\lambda>0$, written $X\sim\Poisson(\
 $$
 \Pr(X=x)=e^{-\lambda}\frac{\lambda^x}{x!},\qquad x=0,1,2,\ldots
 $$
-{{cite:siegrist2022_poisson_distribution}} (§4, Basic Theory)
+{{cite:siegrist2022_poisson_distribution}} (§13.4, Basic Theory)
 
-Then $\E X=\Var(X)=\lambda$.{{cite:siegrist2022_poisson_distribution}} (§4, Moments)
+Then $\E X=\Var(X)=\lambda$.{{cite:siegrist2022_poisson_distribution}} (§13.4, Moments)
 
 :::
 
@@ -237,7 +246,7 @@ $$
 \Pr(X\le1)\approx e^{-2}(1+2)=0.4060.
 $$
 
-The two agree to three decimal places. The approximation is good whenever $n$ is large and $p$ is small, and it needs only the product $np$.
+The two agree to three decimal places. The approximation is reliable in the rare-event regime where $n$ is large, $p$ is small, and $np$ is moderate, and it needs only the product $np$; relative accuracy need not hold in a very small tail—for example, at $n=10{,}000$ and $p=0.01$ ($np=100$), $0.99^{10000}/e^{-100}=0.6045$, so the Poisson value overstates $\Pr(X=0)$ by about $65\%$ even though $n$ is large and $p$ is small.
 
 :::
 
@@ -246,7 +255,7 @@ The two agree to three decimal places. The approximation is good whenever $n$ is
 ::: {#def-hypergeometric-distribution .definition}
 ## Hypergeometric distribution
 
-A hypergeometric count draws $n$ items without replacement from a population of size $N$ that contains $r$ marked items. If $X$ is the number of marked items in the draw, then
+A hypergeometric count draws $n$ items without replacement from a population of size $N$ that contains $r$ marked items, where $N\ge1$ and $0\le n,r\le N$ are integers. If $X$ is the number of marked items in the draw, then
 
 $$
 \Pr(X=x)=\frac{\binom{r}{x}\binom{N-r}{n-x}}{\binom{N}{n}},
@@ -255,13 +264,15 @@ $$
 for every integer $x$ with $\max(0,n-(N-r))\le x\le\min(n,r)$.{{cite:siegrist_hypergeometric2022}} (§ “Basic Theory”) Write $p=r/N$. Then $\E X=np$ and
 
 $$
-\Var(X)=np(1-p)\frac{N-n}{N-1}.
+\Var(X)=np(1-p)\frac{N-n}{N-1},\qquad N\ge2.
 $$
 {{cite:siegrist_hypergeometric2022}} (§ “Moments”)
 
+When $N=1$, $X=nr$ with probability $1$, so $\Var(X)=0$. An empty draw ($n=0$) also has variance $0$.
+
 :::
 
-The mass function counts the ways to choose $x$ of the marked items and $n-x$ of the others, over the ways to choose any $n$. The mean matches the with-replacement, binomial, experiment. The variance is smaller by the factor $(N-n)/(N-1)$, which is the effect of not putting items back. When the population is much larger than the sample, the factor is close to 1 and the binomial is a good approximation.
+The mass function counts the ways to choose $x$ of the marked items and $n-x$ of the others, over the ways to choose any $n$. The mean matches the with-replacement, binomial, experiment. For $N>1$ and $n\ge1$, the variance is no larger than the binomial variance $np(1-p)$: sampling without replacement multiplies it by $(N-n)/(N-1)$. The reduction is strict exactly when $n\ge2$ and $0<p<1$; for $n=1$ the factor is $1$, and for $p=0$ or $p=1$ both variances are $0$. When the population is much larger than the sample, the factor is close to 1 and the binomial is a good approximation.
 
 ::: {#exm-aces-in-a-hand .example}
 ## Aces in a hand
@@ -285,11 +296,11 @@ The full distribution is $0.6588$, $0.2995$, $0.0399$, $0.0017$ and $0.00002$ fo
 ::: {#def-uniform-distribution .definition}
 ## Uniform distribution
 
-$X$ is uniform on the interval $[a,b]$, written $X\sim\operatorname{U}[a,b]$, when its density is $1/(b-a)$ on that interval and zero elsewhere.{{cite:siegrist2022_uniform_interval}} (§5.21, Basic Theory) Then $\E X=(a+b)/2$ and $\Var(X)=(b-a)^2/12$.{{cite:siegrist2022_uniform_interval}} (§5.21, Basic Theory)
+$X$ is uniform on the interval $[a,b]$ with $a<b$, written $X\sim\operatorname{U}[a,b]$, when its density is $1/(b-a)$ on that interval and zero elsewhere.{{cite:siegrist2022_uniform_interval}} (§5.21, Basic Theory) Then $\E X=(a+b)/2$ and $\Var(X)=(b-a)^2/12$.{{cite:siegrist2022_uniform_interval}} (§5.21, Basic Theory)
 
 :::
 
-The continuous analogue of an equally likely finite set is the uniform distribution: probability is proportional to length. The distribution function rises linearly from $0$ to $1$ across $[a,b]$. For the moments, $\E X^2=\int_a^bx^2\,\dd x/(b-a)=(a^2+ab+b^2)/3$, and subtracting $((a+b)/2)^2$ leaves $(b-a)^2/12$. The uniform law on $[0,1]$ is the raw material of [simulation](prob-03-simulation.qmd).
+The continuous analogue of an equally likely finite set is the uniform distribution: probability is proportional to length. For $a<b$, the distribution function rises linearly from $0$ to $1$ across $[a,b]$. For the moments, $\E X^2=\int_a^bx^2\,\dd x/(b-a)=(a^2+ab+b^2)/3$, and subtracting $((a+b)/2)^2$ leaves $(b-a)^2/12$. The uniform law on $[0,1]$ is the raw material of [simulation](prob-03-simulation.qmd).
 
 ### Exponential
 
@@ -305,7 +316,7 @@ The moment generating function is $M(s)=\int_0^\infty e^{sx}\lambda e^{-\lambda 
 ::: {#thm-memoryless .theorem}
 ## Memoryless property
 
-A positive random variable $X$ is memoryless when $\Pr(X>s+t\given X>s)=\Pr(X>t)$ for all $s,t>0$.{{cite:siegrist2022_exponential}} (§14.2, Memoryless Property) The exponential distributions are the continuous memoryless laws, and the geometric distributions are the discrete ones.{{cite:siegrist2022_exponential}} (§14.2, Memoryless Property)
+A positive random variable $X$ is memoryless when $\Pr(X>s+t\given X>s)=\Pr(X>t)$ for all times $s,t$ in its time domain with $\Pr(X>s)>0$. For a continuous waiting time the time domain is the nonnegative real numbers; for a waiting time counted in trials from $1$ it is the nonnegative integers.{{cite:siegrist2022_exponential}} (§14.2, Memoryless Property) The exponential distributions are the continuous memoryless laws, and the geometric distributions are the discrete ones.{{cite:siegrist2022_exponential}} (§14.2, Memoryless Property) For a geometric law with $p=1$, the conditioning requirement permits only $s=0$.
 
 For the exponential law with rate $\lambda$, the survival probability is $e^{-\lambda x}$, so
 
@@ -568,7 +579,7 @@ A random variable takes the values $0$, $2$ and $5$ with probabilities $1/2$, $1
 :::
 
 ::: {#ex-prob-second-moment .exercise}
-## Recovering the second moment
+## Finding the second moment from the mean and variance
 
 A random variable has expectation $2$ and variance $1$. Find $\E X^2$.
 
@@ -639,7 +650,7 @@ A component has an exponential lifetime with expectation 2 years.
 :::
 
 ::: {#ex-prob-normal-variance .exercise}
-## Why a normal variance is $\sigma^2$
+## Deriving the variance of a normal random variable
 
 Let $X$ be standard normal. Show that $\Var(X)=1$, and deduce $\Var(Y)=\sigma^2$ for $Y\sim\Normal(\mu,\sigma^2)$.
 

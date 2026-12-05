@@ -232,7 +232,7 @@ $$
 $$
 
 
- where $B$ is the number of discarded iterations. Because the draws are dependent, $L$ correlated draws contain less information than $L$ independent draws. Autocorrelation, trace plots, multiple chains, and effective sample size are therefore part of a serious analysis.
+ where $B$ is the number of discarded iterations. Positive serial dependence often reduces Monte Carlo precision relative to the same number of independent posterior draws, but dependence alone does not imply a loss of precision. For a stationary chain, the variance of a Monte Carlo average and its effective sample size depend on the quantity being averaged (here $\mu$) and its autocovariances; negative serial correlation can improve precision. Autocorrelation, trace plots, multiple chains, and effective sample size are therefore part of a serious analysis.
 
 :::
 
@@ -308,16 +308,20 @@ $$
 $$
 
 
- Consequently the paired acceptance probabilities must obey \begin{equation}
+ Whenever both directional proposal flows $\pi(x)q(y\given x)$ and $\pi(y)q(x\given y)$ are positive, detailed balance requires \begin{equation}
  \frac{a(x,y)}{a(y,x)}
  =\frac{\pi(y)q(x\given y)}{\pi(x)q(y\given x)}
  =:r(x,y).
  \label{eq:mh-ratio-condition}
-\end{equation} Only their ratio is prescribed. Since rejection wastes a possible move, take the largest probabilities compatible with \eqref{eq:mh-ratio-condition} and with $0\leq a\leq1$. If $r(x,y)\leq1$, set $a(x,y)=r(x,y)$ and $a(y,x)=1$; if $r(x,y)>1$, set $a(x,y)=1$ and $a(y,x)=1/r(x,y)$. Both cases are \begin{equation}
- a(x,y)=\min\!\left\{
-  1,
-  \frac{\pi(y)q(x\given y)}{\pi(x)q(y\given x)}
- \right\}.
+\end{equation} Only their ratio is prescribed. Since rejection wastes a possible move, take the largest probabilities compatible with \eqref{eq:mh-ratio-condition} and with $0\leq a\leq1$. If $r(x,y)\leq1$, set $a(x,y)=r(x,y)$ and $a(y,x)=1$; if $r(x,y)>1$, set $a(x,y)=1$ and $a(y,x)=1/r(x,y)$. More generally, $r(x,y)$ is well-defined whenever the forward flow $\pi(x)q(y\given x)>0$ (giving $r(x,y)=0$ and $a(x,y)=0$ if the reverse flow is zero, matching $\pi(x)q(y\given x)a(x,y)=0$), while if $\pi(x)q(y\given x)=0$ we set $a(x,y)=0$. All cases are combined by \begin{equation}
+ a(x,y)=
+ \begin{cases}
+  \min\!\left\{
+   1,
+   \frac{\pi(y)q(x\given y)}{\pi(x)q(y\given x)}
+  \right\}, & \pi(x)q(y\given x)>0,\\
+  0, & \pi(x)q(y\given x)=0.
+ \end{cases}
  \label{eq:mh-accept}
 \end{equation}
 
@@ -328,7 +332,7 @@ Let $\pi(x)$ be a target density known only up to proportionality. Given $X_t=x$
 
 1.  propose $Y=y$ from a proposal density $q(y\given x)$;
 
-2.  calculate $r(x,y)$ from \eqref{eq:mh-ratio-condition} and put $a(x,y)=\min\{1,r(x,y)\}$;
+2.  if $\pi(x)q(y\given x)>0$, calculate $r(x,y)$ from \eqref{eq:mh-ratio-condition} and put $a(x,y)=\min\{1,r(x,y)\}$; otherwise put $a(x,y)=0$;
 
 3.  draw $U\sim\operatorname{Unif}(0,1)$ and set
 
@@ -382,17 +386,15 @@ $$
 $$
 
 
- Thus a rejected proposal is not thrown away in search of another proposal: the current value is recorded again. If instead we redraw until a proposal is accepted, the transition density becomes
+ Thus a rejected proposal is not thrown away in search of another proposal: the current value is recorded again. Define the acceptance probability from $x$ by $A(x)=\int q(z\given x)a(x,z)\dd z$. Whenever $A(x)>0$, redrawing until a proposal is accepted gives the conditional transition density
 
 $$
  \widetilde q(y\given x)
- =\frac{q(y\given x)a(x,y)}{A(x)},
- \qquad
- A(x)=\int q(z\given x)a(x,z)\dd z.
+ =\frac{q(y\given x)a(x,y)}{A(x)} \qquad (A(x)>0).
 $$
 
 
- The extra normaliser depends on the current state. This altered chain is in detailed balance with a density proportional to $\pi(x)A(x)$, not generally with $\pi(x)$, and therefore targets the wrong distribution.
+ If $A(x)=0$—as occurs with target $\operatorname{Unif}(0,1)$ and proposal $\operatorname{Unif}(x,1)$ for $x\in(0,1)$, where every proposed $y>x$ has zero reverse density—ordinary Metropolis--Hastings rejects every proposal and leaves $x$ unchanged (still preserving $\pi$), whereas redrawing until acceptance never terminates and $\widetilde q(y\given x)$ is $0/0$. Whenever the total accepted mass $\int \pi(x)A(x)\dd x$ is strictly positive, the extra normaliser $A(x)$ depends on the current state: on $\{x:A(x)>0\}$ the altered chain is in detailed balance with the normalised density proportional to $\pi(x)A(x)$, not generally with $\pi(x)$, and therefore targets the wrong distribution.
 
 ### Detailed-balance proof without skipped cases
 
@@ -404,47 +406,34 @@ The Metropolis--Hastings transition defined by \eqref{eq:mh-accept} satisfies de
 :::
 
 ::: {.proof}
-*Proof.* Let
+*Proof.* For $y\neq x$, the accepted off-diagonal flow from $x$ to $y$ is $\pi(x)q_{\mathrm{MH}}(y\given x)=\pi(x)q(y\given x)a(x,y)$. Evaluating \eqref{eq:mh-accept} in both flow regimes gives:
 
+- if $\pi(x)q(y\given x)=0$, then $a(x,y)=0$ by definition, and since $\pi(y)q(x\given y)\geq 0$ we have
 $$
- r(x,y)=\frac{\pi(y)q(x\given y)}
-              {\pi(x)q(y\given x)}.
-$$
-
-
- For $y\neq x$, \begin{align*}
  \pi(x)q_{\mathrm{MH}}(y\given x)
- &=\pi(x)q(y\given x)\min\{r(x,y),1\}.
-\end{align*} There are two cases.
+ =0
+ =\min\!\big\{\pi(x)q(y\given x),\,\pi(y)q(x\given y)\big\};
+$$
 
-If $r(x,y)\leq1$, then \begin{align*}
+- if $\pi(x)q(y\given x)>0$, multiplying $a(x,y)=\min\{1,\,\pi(y)q(x\given y)/(\pi(x)q(y\given x))\}$ by the positive flow $\pi(x)q(y\given x)$ cancels the denominator and yields
+$$
  \pi(x)q_{\mathrm{MH}}(y\given x)
- &=\pi(x)q(y\given x)r(x,y)\\
- &=\pi(x)q(y\given x)
-   \frac{\pi(y)q(x\given y)}{\pi(x)q(y\given x)}\\
- &=\pi(y)q(x\given y).
-\end{align*} Since $r(y,x)=1/r(x,y)\geq1$, the reverse move is accepted with probability one, so
-
+ =\min\!\big\{\pi(x)q(y\given x),\,\pi(y)q(x\given y)\big\},
 $$
- \pi(y)q_{\mathrm{MH}}(x\given y)
- =\pi(y)q(x\given y).
+which likewise assigns zero accepted flow when $\pi(y)q(x\given y)=0$.
+
+Hence for every pair $x\neq y$, without dividing by a possibly zero flow,
 $$
-
-
-If $r(x,y)>1$, then the forward move is accepted with probability one:
-
+ \pi(x)q_{\mathrm{MH}}(y\given x)
+ =\min\!\big\{\pi(x)q(y\given x),\,\pi(y)q(x\given y)\big\}.
 $$
- \pi(x)q_{\mathrm{MH}}(y\given x)=\pi(x)q(y\given x).
+Because the minimum is symmetric in $x$ and $y$, interchanging $x$ and $y$ shows that
 $$
-
-
- Now $r(y,x)<1$, so \begin{align*}
- \pi(y)q_{\mathrm{MH}}(x\given y)
- &=\pi(y)q(x\given y)r(y,x)\\
- &=\pi(y)q(x\given y)
-   \frac{\pi(x)q(y\given x)}{\pi(y)q(x\given y)}\\
- &=\pi(x)q(y\given x).
-\end{align*} Thus detailed balance holds in both cases. For $x=y$, both sides of the detailed-balance equation are identical. Therefore $\pi$ is stationary. 
+ \pi(x)q_{\mathrm{MH}}(y\given x)
+ =\min\!\big\{\pi(x)q(y\given x),\,\pi(y)q(x\given y)\big\}
+ =\pi(y)q_{\mathrm{MH}}(x\given y).
+$$
+For $x=y$, both sides of the detailed-balance identity are identical. Therefore $\pi$ is stationary.
 
 :::
 

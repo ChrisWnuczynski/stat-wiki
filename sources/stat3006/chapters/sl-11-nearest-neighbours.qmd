@@ -2,7 +2,7 @@
 
 Instead of fitting a global boundary, look near the point to be classified. Which labels occur among nearby training points? The nearest-neighbour rule uses the closest label. The $k$-nearest-neighbour rule uses a vote among the closest $k$. There is no fitted coefficient vector. There are still assumptions: the distance must make nearby measurements informative about nearby class probabilities.
 
-Two choices carry the assumptions that a density model would have carried explicitly. The metric decides which differences count as large, so a change of units can change the neighbours unless the predictors are put on a common scale first. That scaling has to be learned from the training cases alone. A scale computed from the whole sample, test cases included, leaks the test set into the fit. In high dimension an irrelevant predictor adds a coordinate that moves the distances without moving the class, and it can overwhelm the coordinates that were actually close. Ties, the choice of $k$, and the sense in which the rule approaches the Bayes rule are the remaining questions. The neighbourhood size $k$ is chosen by the cross-validation on [Estimating error rates](sl-09-error-rates.qmd), because the apparent error always prefers $k=1$.
+Two choices carry the assumptions that a density model would have carried explicitly. The metric decides which differences count as large, so a change of units can change the neighbours unless the predictors are put on a common scale first. That scaling has to be learned from the training cases alone. A scale computed from the whole sample, test cases included, leaks the test set into the fit. In high dimension an irrelevant predictor adds a coordinate that moves the distances without moving the class, and it can overwhelm the coordinates that were actually close. Ties, the choice of $k$, and the sense in which the rule approaches the Bayes rule are the remaining questions. The neighbourhood size $k$ is chosen by the cross-validation on [Estimating error rates](sl-09-error-rates.qmd): when training inputs are distinct and each point counts as its own neighbour, $k=1$ attains zero training error and is a minimiser of apparent error (not necessarily unique), whereas ties—for example three coincident inputs with labels $(0,1,1)$ breaking distance ties toward the earliest row, giving error $2/3$ at $k=1$ versus $1/3$ at $k=3$—can reverse the preference.
 
 The equal-cost Bayes classifier predicts a class of largest posterior probability $\tau_g(x)=\Pr(Y=g\given X=x)$. Its risk is a floor for zero–one loss. That rule, and the reason no classifier undercuts it, are on [Linear discriminant analysis](sl-08-discriminant-analysis.qmd#thm-sl-08-bayes-rule).
 
@@ -55,7 +55,7 @@ Any strictly increasing transformation of a single coordinate, including a chang
 ::: {#def-sl-11-knn .definition}
 ## $k$-nearest neighbours
 
-Given a metric, order the training points by increasing distance from a query $x$. The $1$-nearest-neighbour rule predicts the label of the closest training point.{{cite:cover_hart1967}} (pp. 21–22, nearest-neighbour rule). The $k$-nearest-neighbour rule predicts the majority label among the $k$ closest.{{cite:sklearn_neighbors}} (§1.6.2, nearest-neighbour classification). A soft version uses the class proportions in that neighbourhood as an estimate of $\tau_g(x)$.{{cite:sklearn_neighbors}} (§1.6.2, class-probability estimates).
+Given a metric, order the training points by increasing distance from a query $x$. The $1$-nearest-neighbour rule predicts the label of the closest training point.{{cite:cover_hart1967}} (pp. 21–22, nearest-neighbour rule). The $k$-nearest-neighbour rule predicts the most frequent label among the $k$ closest.{{cite:sklearn_neighbors}} (§1.6.2, nearest-neighbour classification). A soft version uses the class proportions in that neighbourhood as an estimate of $\tau_g(x)$.{{cite:sklearn_neighbors}} (§1.6.2, class-probability estimates).
 
 :::
 
@@ -63,7 +63,7 @@ There are two kinds of ties. Several observations can be equally distant, and se
 
 The neighbourhood size is a bias–variance choice, and the apparent error cannot make it. The neighbours of a new $x$ are useful when they carry the class probabilities that hold at $x$. If the regions where one class has the highest true posterior are large and roughly spherical in the scaled predictor space, a $k$ with $k/n$ not tiny can be used: many neighbours still lie inside the region. If those regions are small or winding, a large neighbourhood mixes in the other class, and a smaller $k$ is required. The smallest choice is $k=1$. Nothing guarantees that the single nearest training point is close enough to $x$ to say anything useful, particularly in high dimension, where most neighbours of a point are far away.
 
-Small $k$ produces a jagged boundary, flexible and variable from sample to sample. Large $k$ produces a smooth boundary, stable and biased toward the majority. At $k=n$ every query has the same neighbours, the whole sample, and the rule always predicts the majority class. On the iris petal plane the regions for $k=1$ follow the local labels closely, the regions for a moderate $k$ such as $7$ smooth the boundary, and a neighbourhood as large as $35$ pulls the decision toward the majority species. In practice $k$ is chosen by cross-validation. The apparent error always prefers $k=1$, for the same reason the $1$-nearest-neighbour apparent error is zero: each training point is its own nearest neighbour.
+Small $k$ produces a jagged boundary, flexible and variable from sample to sample. Large $k$ produces a smooth boundary, stable and biased toward the overall most frequent class. At $k=n$ every query has the same neighbours, the whole sample, and the rule always predicts a most frequent class across the sample (up to tie handling). On the iris petal plane the regions for $k=1$ follow the local labels closely, the regions for a moderate $k$ such as $7$ smooth the boundary, and a neighbourhood as large as $35$ pulls the decision toward the most frequent species. In practice $k$ is chosen by cross-validation. With distinct training inputs and each point counting as its own nearest neighbour, the $1$-nearest-neighbour apparent error is zero and $k=1$ is a minimiser (though larger $k$ can tie at zero, and coincident inputs with conflicting labels can reverse the ranking).
 
 Small neighbourhoods follow local noise. Large ones can smooth away a real minority-class pocket. Only a held-out comparison can tell whether added detail improves prediction. The iris picture illustrates the geometry. It does not claim that the true iris Bayes boundary is known.
 
@@ -193,7 +193,7 @@ If $\tau_1(x)=0.9$ at a point, find the conditional Bayes error and the asymptot
 :::
 
 ::: {#ex-sl-11-5 .exercise}
-## A training point cannot be its own neighbour when choosing $k$
+## Self-matches when choosing the number of neighbours
 
 A student chooses $k$ by minimising the training-set error of the $k$-nearest-neighbour classifier over $k=1,\ldots,50$, counting each training point as its own neighbour. What happens, and what should be done instead?
 

@@ -171,26 +171,26 @@ Knowing $\E(A)$ does not say how much $A$ fluctuates. An exact test needs the sa
 ::: {#def-sl-02-wishart .definition}
 ## Wishart distribution
 
-Let $\mathbf{U}_1,\ldots,\mathbf{U}_\nu$ be independent $\Normal_p(\mathbf{0},\Sigma)$ vectors, with $\nu\ge p$ and $\Sigma$ positive definite. The matrix
+Let $\mathbf{U}_1,\ldots,\mathbf{U}_\nu$ be independent $\Normal_p(\mathbf{0},\Sigma)$ vectors with $\nu\ge 1$ and $\Sigma$ positive definite. The matrix
 
 $$
 W=\sum_{m=1}^\nu\mathbf{U}_m\mathbf{U}_m^\top
 $$
 
-has the Wishart distribution $W\sim W_p(\Sigma,\nu)$, with density
+has the Wishart distribution $W\sim W_p(\Sigma,\nu)$. When $\nu\ge p$, $W$ is positive definite almost surely and admits the ordinary density on positive definite $W$
 
 $$
 w(W;\Sigma,\nu)
 =\frac{|W|^{(\nu-p-1)/2}\exp\bigl\{-\tfrac12\operatorname{tr}(W\Sigma^{-1})\bigr\}}
-{2^{\nu p/2}\,\pi^{p(p-1)/4}\,|\Sigma|^{\nu/2}\prod_{j=1}^p\Gamma\bigl((\nu+1-j)/2\bigr)}
+{2^{\nu p/2}\,\pi^{p(p-1)/4}\,|\Sigma|^{\nu/2}\prod_{j=1}^p\Gamma\bigl((\nu+1-j)/2\bigr)},
 $$
 
-for positive definite $W$, and $0$ otherwise.
+and $0$ otherwise; when $\nu<p$, $W$ still follows a singular Wishart law of rank $\min(\nu,p)$, with no density on the space of positive definite matrices (for example, when $n=p=2$ and $\Sigma=I$, $\nu=n-1=1$ leaves $A$ of rank $1$ almost surely and the normalising constant above would invoke $\Gamma(0)$).
 
 {{cite:wishart1928}}{{cite:anderson2003_mva}}
 :::
 
-For the corrected cross-product matrix of a normal sample the degrees of freedom are $\nu=n-1$, and the density is
+For the corrected cross-product matrix of a normal sample the degrees of freedom are $\nu=n-1$, so an ordinary positive-definite density exists when $\nu\ge p$ (that is, $n>p$):
 
 $$
 w(A;\Sigma,n-1)
@@ -198,9 +198,9 @@ w(A;\Sigma,n-1)
 {2^{(n-1)p/2}\,\pi^{p(p-1)/4}\,|\Sigma|^{(n-1)/2}\prod_{j=1}^p\Gamma\bigl((n-j)/2\bigr)}.
 $$
 
-The exponent checks: $(\nu-p-1)/2$ at $\nu=n-1$ is $(n-p-2)/2$, and $\Gamma((\nu+1-j)/2)$ becomes $\Gamma((n-j)/2)$. When $p=1$ and $\Sigma=1$, $W$ reduces to a sum of squares of standard normals, which is $\chi^2_\nu$.
+The exponent checks: $(\nu-p-1)/2$ at $\nu=n-1$ is $(n-p-2)/2$, and $\Gamma((\nu+1-j)/2)$ becomes $\Gamma((n-j)/2)$. When $p=1$ and $\Sigma=1$, $W$ reduces to a sum of squares of standard normals, which is $\chi^2_\nu$. Do not extend the matrix density, the Hotelling inverse $A^{-1}$, or the $F$ calibration below to singular scatter ($\nu<p$, i.e. $n\le p$).
 
-The expectation does not use the density. From the definition, $W=\sum_m\mathbf{U}_m\mathbf{U}_m^\top$ and $\E(\mathbf{U}_m\mathbf{U}_m^\top)=\Sigma$, so linearity gives $\E(W)=\nu\Sigma${{cite:anderson2003_mva}}. Setting $\nu=n-1$ recovers $\E(A)=(n-1)\Sigma$. Normality is not required for this expectation. It is required for the density, and for the claim that $A$ is Wishart.
+The expectation does not use the density. From the definition, $W=\sum_m\mathbf{U}_m\mathbf{U}_m^\top$ and $\E(\mathbf{U}_m\mathbf{U}_m^\top)=\Sigma$, so linearity gives $\E(W)=\nu\Sigma${{cite:anderson2003_mva}}. Setting $\nu=n-1$ ($n\ge 2$) recovers $\E(A)=(n-1)\Sigma$. Normality is not required for this expectation. It is required for the Wishart law, for the $n>p$ density, and for the claim that $A$ is Wishart.
 
 ::: {#thm-sl-02-mean-and-scatter .theorem}
 ## Sampling law of the normal mean and scatter
@@ -724,7 +724,7 @@ when the null mean is true. When $p=1$ the statistic is the square of the ordina
 ## Exercises
 
 ::: {#ex-sl-02-1 .exercise}
-## Where the $n-1$ comes from
+## Why sample covariance uses one fewer degree of freedom
 
 Show that
 
@@ -799,7 +799,7 @@ $|A+\mathbf{d}\mathbf{d}^\top|=|A|\,(1+\mathbf{d}^\top A^{-1}\mathbf{d})$.
 :::
 
 ::: {#ex-sl-02-5 .exercise}
-## A small $T^2$ test
+## A small-sample Hotelling test
 
 Six subjects give $\bar{\mathbf{x}}=(2,1)^\top$ and
 

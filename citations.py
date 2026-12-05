@@ -1999,10 +1999,26 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('true-value',), ("dodge2008", "nist_glossary2002", "hernan_robins2020",)),
  (('uncertainty',), ("nist_glossary2002", "dodge2008", "hernan_robins2020", "openintro2019",)),
  (('unsupervised-learning',), ("james_islr2021", "hastie_esl2009",)),
+ (('kolmogorov-smirnov-test',), ('kolmogorov1933_ks', 'smirnov1948', 'massey1951', 'marsaglia_tsang_wang2003', 'lilliefors1967', 'nist_ks_gof2002')),
+ (('welch-s-anova',), ('welch1951', 'welch1947', 'satterthwaite1946', 'games_howell1976', 'brown_forsythe1974_means', 'brown_forsythe1974_variances', 'tomarken_serlin1986', 'lix_keselman_keselman1996', 'delacre2017_welch', 'nist_anova2002', 'nist_levene2002', 'rstats_oneway2026')),
+ (('anderson-darling-test',), ('anderson_darling1952', 'anderson_darling1954', 'stephens1974', 'nist_anderson_darling2002', 'marsaglia_marsaglia2004', 'scholz_stephens1987', 'razali_wah2011')),
+ (('variational-inference',), ('blei_kucukelbir_mcauliffe2017', 'jordan_etal1999_variational', 'hoffman_etal2013_svi')),
+ (('hamiltonian-monte-carlo',), ('neal2011_hmc', 'betancourt2017_hmc', 'hoffman_gelman2014')),
+ (('importance-sampling',), ('hastings1970', 'owen2013_mc', 'tokdar_kass2010')),
+ (('dirichlet-process',), ('ferguson1973', 'sethuraman1994', 'antoniak1974', 'neal2000_dpmm', 'escobar_west1995', 'blackwell_macqueen1973')),
+ (('propensity-score',), ('austin2011', 'rosenbaum_rubin1983', 'stuart2010', 'hernan_robins2020')),
+ (('potential-outcomes',), ('hernan_robins2020', 'holland1986', 'splawa_neyman1990', 'rubin2005', 'ding_li2018')),
+ (('causal-diagram',), ('greenland_pearl_robins1999', 'shrier_platt2008', 'hernan_robins2020', 'tennant_etal2021')),
+ (('mediation-analysis',), ('baron_kenny1986', 'mackinnon_fairchild2009', 'imai_keele_tingley2010', 'pearl2001', 'robins_greenland1992', 'vanderweele2016')),
  (('kaplan-meier-estimator',), ('kaplan_meier1958', 'james_islr2021', 'bland_altman1998', 'rodriguez2018', 'nist_kaplan2002')),
  (('cox-proportional-hazards-model',), ('cox1972', 'james_islr2021', 'rocke2021', 'schoenfeld1982', 'austin2020', 'survival_coxzph')),
  (('log-rank-test',), ('bland_altman2004', 'james_islr2021', 'peto_peto1972', 'cox1972')),
  (('competing-risks',), ('austin_lee_fine2016', 'zhang2017', 'coemans2022', 'fine_gray1999', 'aalen_johansen1977', 'cox1972', 'kaplan_meier1958')),
+ (('number-needed-to-treat',), ('cook_sackett1995', 'altman1998_nnt', 'altman_andersen1999', 'altman_deeks2002', 'vancak_goldberg_levine2022', 'hernan_robins2020', 'dodge2008')),
+ (('rao-score-test',), ('rao1948', 'engle1984', 'lehmann_romano2005', 'white1982', 'agresti_coull1998', 'agresti_ryu2010', 'dodge2008')),
+ (('fieller-confidence-sets',), ('von_luxburg_franz2009', 'hwang1995_fieller', 'cox2006_inference', 'piegorsch_bailer2005', 'christensen2011_plane', 'briggs_obrien_blackhouse2002')),
+ (('roc-curves-and-auc',), ('fawcett2006_roc', 'hanley_mcneil1982', 'cleves2002_roc', 'pepe_longton_janes2009', 'davis_goadrich2006', 'goncalves2014_roc', 'alonzo2014_verification', 'stata_roccomp2025', 'gneiting_raftery2007_scoring', 'james_islr2013', 'dodge2008')),
+ (('kendall-s-tau',), ('nelsen2006', 'vandervaart1998', 'agresti2002', 'berry_johnston_zahran_mielke2009', 'fang_fang_kotz2002', 'helsel_hirsch2002', 'sepulveda2025_kendallknight', 'dodge2008')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {
@@ -2078,6 +2094,7 @@ _CITE_SUP_KEY_RE = re.compile(
 )
 _EXPLICIT_CITE_RE = re.compile(r"\{\{cite:([a-z0-9_,\s]+)\}\}")
 _AFTER_CITE_PUNCT_RE = re.compile(r"^[.,;:!?]+")
+_ADJACENT_CITE_SEP_RE = re.compile(r"^[ \t]*;+[ \t]*(?:\r?\n[ \t]*)?$")
 _LOCATOR_MATH_RE = re.compile(r"\$\$([^$]+?)\$\$|\$([^$]+?)\$", re.S)
 
 
@@ -2499,59 +2516,6 @@ def doi_href(doi: str) -> str:
     return f"https://doi.org/{encoded}"
 
 
-def format_work_md(work: dict) -> str:
-    authors = format_authors(work["authors"])
-    year = work["year"]
-    title = work["title"].rstrip(".")
-    kind = work["kind"]
-    edition = work.get("edition")
-    ed_str = f" ({edition})" if edition else ""
-
-    if kind == "book":
-        pub = work["publisher"].rstrip(".")
-        core = f"{authors} ({year}). *{title}*{ed_str}. {pub}."
-    elif kind == "incollection":
-        venue = work.get("venue")
-        pub = work.get("publisher")
-        vol = work.get("volume")
-        pages = work.get("pages")
-        parts = []
-        if venue:
-            v_str = f"In *{venue}*"
-            if vol:
-                v_str += f", Vol. {vol}"
-            if pages:
-                v_str += f" (pp. {pages})"
-            parts.append(v_str)
-        if pub and (not venue or pub not in venue):
-            parts.append(pub.rstrip("."))
-        tail = ". ".join(parts)
-        core = f"{authors} ({year}). {title}. {tail}."
-    else:
-        venue = work["venue"].rstrip(".")
-        vol = work.get("volume")
-        issue = work.get("issue")
-        pages = work.get("pages")
-        loc = f"*{venue}*"
-        if vol:
-            loc += f", {vol}"
-            if issue and issue != vol:
-                loc += f"({issue})"
-        if pages:
-            loc += f", {pages}"
-        core = f"{authors} ({year}). {title}. {loc}."
-
-    if work.get("doi"):
-        disp = f"https://doi.org/{work['doi']}".replace("<", "&lt;").replace(">", "&gt;")
-        link = f"[{disp}]({doi_href(work['doi'])})"
-    else:
-        url = work["url"]
-        disp = url.replace("<", "&lt;").replace(">", "&gt;")
-        safe_url = url.replace("(", "%28").replace(")", "%29")
-        link = f"[{disp}]({safe_url})"
-    return f"{core} {link}"
-
-
 def format_work_html(work: dict) -> str:
     authors = html.escape(format_authors(work["authors"]))
     year = work["year"]
@@ -2614,6 +2578,101 @@ def _alpha_label(idx: int) -> str:
     return out
 
 
+_SUP_MAP = str.maketrans("0123456789+-=()in", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿ")
+_SUB_MAP = str.maketrans("0123456789+-=()aeijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ")
+_ATTR_COMMANDS = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ",
+    "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η",
+    "theta": "θ", "vartheta": "θ", "iota": "ι", "kappa": "κ",
+    "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ",
+    "pi": "π", "varpi": "π", "rho": "ρ", "varrho": "ρ",
+    "sigma": "σ", "varsigma": "σ", "tau": "τ", "upsilon": "υ",
+    "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Sigma": "Σ", "Phi": "Φ", "Gamma": "Γ", "Delta": "Δ",
+    "Theta": "Θ", "Lambda": "Λ", "Pi": "Π", "Psi": "Ψ", "Omega": "Ω",
+    "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠",
+    "approx": "≈", "sim": "~", "equiv": "≡", "in": "∈", "notin": "∉",
+    "subset": "⊂", "subseteq": "⊆", "times": "×", "cdot": "·",
+    "pm": "±", "mp": "∓", "infty": "∞", "to": "→", "rightarrow": "→",
+    "leftarrow": "←", "mapsto": "↦", "ell": "ℓ", "partial": "∂",
+    "nabla": "∇", "top": "ᵀ", "mid": "|", "Pr": "Pr", "E": "E",
+    "Var": "Var", "Cov": "Cov", "log": "log", "exp": "exp",
+    "min": "min", "max": "max", "sup": "sup", "inf": "inf",
+    "qquad": " ", "quad": " ",
+}
+
+
+def _tex_expr_to_plain(expr: str) -> str:
+    s = expr.strip()
+    s = s.replace(r"\{", "{").replace(r"\}", "}")
+    s = re.sub(
+        r"\\(?:mathbb|mathrm|mathbf|boldsymbol|mathcal|mathsf|text|operatorname)\s*\{([^{}]*)\}",
+        r"\1",
+        s,
+    )
+    s = re.sub(
+        r"\\(?:mathbb|mathrm|mathbf|boldsymbol|mathcal|mathsf|operatorname)\s+([A-Za-z])",
+        r"\1",
+        s,
+    )
+    s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", r"√(\1)", s)
+    s = re.sub(r"\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"\1/\2", s)
+    s = re.sub(r"\\[,;:!]", "", s)
+    # Replace accent names temporarily so \alpha -> α happens before accent attachment.
+    s = re.sub(r"\\(bar|widehat|hat|tilde)(?![A-Za-z])", lambda m: "\ue001" + m.group(1) + "\ue001", s)
+    s = re.sub(r"\\([A-Za-z]+)", lambda m: _ATTR_COMMANDS.get(m.group(1), m.group(1)), s)
+    s = re.sub(
+        r"\ue001(bar|widehat|hat|tilde)\ue001\s*\{?([A-Za-zα-ωΑ-Ω])\}?",
+        lambda m: m.group(2) + ("\u0302" if "hat" in m.group(1) else ("\u0303" if m.group(1) == "tilde" else "\u0304")),
+        s,
+    )
+    s = re.sub(
+        r"\^\s*\{([^{}]+)\}",
+        lambda m: (
+            m.group(1).translate(_SUP_MAP)
+            if set(m.group(1)) <= set("0123456789+-=()in")
+            else ("ᵀ" if m.group(1).strip() in ("T", "ᵀ") else f"^({m.group(1)})")
+        ),
+        s,
+    )
+    s = re.sub(
+        r"\^\s*([A-Za-z0-9ᵀ])",
+        lambda m: (
+            m.group(1).translate(_SUP_MAP)
+            if m.group(1) in "0123456789in"
+            else ("ᵀ" if m.group(1) == "ᵀ" else f"^{m.group(1)}")
+        ),
+        s,
+    )
+    s = re.sub(
+        r"_\s*\{([^{}]+)\}",
+        lambda m: (
+            m.group(1).translate(_SUB_MAP)
+            if set(m.group(1)) <= set("0123456789+-=()aeijklmnoprstuvx")
+            else f"_{m.group(1)}"
+        ),
+        s,
+    )
+    s = re.sub(
+        r"_\s*([A-Za-z0-9])",
+        lambda m: m.group(1).translate(_SUB_MAP) if m.group(1) in "0123456789aeijklmnoprstuvx" else f"_{m.group(1)}",
+        s,
+    )
+    s = s.replace("{", "").replace("}", "")
+    return " ".join(s.split())
+
+
+def plain_attr_text(text: str) -> str:
+    """Turn ``$...$`` maths into readable plain text for HTML/Markdown attributes."""
+    text = re.sub(
+        r"\$\$([^$]+)\$\$|\$([^$]+)\$",
+        lambda m: _tex_expr_to_plain(m.group(1) or m.group(2)),
+        text,
+    )
+    text = text.replace(r"\'", "'").replace("--", "–")
+    return " ".join(text.split())
+
+
 class PageCitationLinker:
     """Stateful per-page linker that numbers inline citations [1], [2], ... in order of first appearance."""
 
@@ -2641,7 +2700,7 @@ class PageCitationLinker:
         if key not in self.page_keys:
             self.page_keys.append(key)
         tip = html.escape(work_tooltip(self.works[key]), quote=True)
-        loc_attr = f' data-locator="{html.escape(locator, quote=True)}"' if locator else ""
+        loc_attr = f' data-locator="{html.escape(plain_attr_text(locator), quote=True)}"' if locator else ""
         return (
             f'<sup id="{ref_id}" class="cite-ref" data-cite-key="{key}"{loc_attr}>'
             f'<a href="#cite_note-{num}" title="{tip}">[{num}]</a></sup>'
@@ -2720,23 +2779,54 @@ class PageCitationLinker:
         if not events:
             return seg
 
+        def _consume_locator(end_pos: int) -> tuple[str, int]:
+            embedded = _EMBEDDED_LOCATOR_RE.match(seg[end_pos:])
+            if embedded:
+                return (
+                    base64.urlsafe_b64decode(embedded.group(1).encode()).decode(),
+                    end_pos + embedded.end(),
+                )
+            return _following_locator(seg, end_pos)
+
         events.sort(key=lambda item: item[0])
         out: list[str] = []
         pos = 0
-        for start, end, mode, keys in events:
+        idx = 0
+        n_events = len(events)
+        while idx < n_events:
+            start, end, mode, keys = events[idx]
+            idx += 1
             if start < pos:
                 continue
             out.append(seg[pos:start])
             if mode == "drop":
                 pos = end
                 continue
-            embedded = _EMBEDDED_LOCATOR_RE.match(seg[end:])
-            if embedded:
-                locator = base64.urlsafe_b64decode(embedded.group(1).encode()).decode()
-                end += embedded.end()
-            else:
-                locator, end = _following_locator(seg, end)
-            sups = self.cite_sups(keys, locator)
+            locator, end = _consume_locator(end)
+            sups_parts = [self.cite_sups(keys, locator)]
+            while idx < n_events:
+                next_start, next_end, next_mode, next_keys = events[idx]
+                if next_start < end:
+                    idx += 1
+                    continue
+                if not _ADJACENT_CITE_SEP_RE.match(seg[end:next_start]):
+                    break
+                if next_mode == "drop":
+                    if (
+                        idx + 1 < n_events
+                        and events[idx + 1][0] == next_end
+                        and events[idx + 1][2] != "drop"
+                    ):
+                        idx += 1
+                        _, next_end, next_mode, next_keys = events[idx]
+                        idx += 1
+                    else:
+                        break
+                else:
+                    idx += 1
+                next_locator, end = _consume_locator(next_end)
+                sups_parts.append(self.cite_sups(next_keys, next_locator))
+            sups = "".join(sups_parts)
             # The author-year words are not printed beside the number. Punctuation stays
             # before the superscript: "the claim.{{cite:key}}" and "(Author, 1998)." both
             # render as "the claim.[n]". A following "(p. 12)" is kept on the note.
@@ -2851,22 +2941,6 @@ class PageCitationLinker:
             "</div>\n"
             "```\n"
         )
-
-
-def strip_cite_markers(text: str) -> str:
-    """Remove raw ``{{cite:...}}`` markers and rendered ``<sup class="cite-ref">...</sup>`` tags cleanly."""
-    text = _EXPLICIT_CITE_RE.sub("", text)
-    return _EXISTING_CITE_SUP_RE.sub("", text)
-
-
-def render_references_md(keys: tuple[str, ...] | list[str], *, works: dict[str, dict] | None = None) -> str:
-    linker = PageCitationLinker(keys, works=works)
-    return linker.render_references_section()
-
-
-def render_references_html_fenced(keys: tuple[str, ...] | list[str], *, works: dict[str, dict] | None = None) -> str:
-    linker = PageCitationLinker(keys, works=works)
-    return linker.render_references_section()
 
 
 def attach_page_references(pages: list[dict], article_by_path: dict[Path, dict]) -> None:

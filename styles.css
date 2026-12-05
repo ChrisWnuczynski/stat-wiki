@@ -7,6 +7,7 @@
   --wiki-link: #3366cc;
   --wiki-link-hover: #2a4b8d;
   --wiki-border: #a2a9b1;
+  --wiki-field-border: #72777d;
   --wiki-rule: #c8ccd1;
   --wiki-panel: #f8f9fa;
   --wiki-panel-head: #eaecf0;
@@ -30,6 +31,7 @@ body.quarto-dark {
   --wiki-link: #88a3e8;
   --wiki-link-hover: #b0c2f2;
   --wiki-border: #54595d;
+  --wiki-field-border: #767d85;
   --wiki-rule: #404244;
   --wiki-panel: #1b1e22;
   --wiki-panel-head: #27292d;
@@ -51,8 +53,8 @@ body.quarto-dark {
    root because the page's own scrollbar takes its colours from there, while
    Quarto marks dark mode on the body. Safari reads the ::-webkit rules. */
 :root {
-  --scroll-thumb: #c2c2c2;
-  --scroll-thumb-hover: #a0a0a0;
+  --scroll-thumb: #767676;
+  --scroll-thumb-hover: #595959;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
 
@@ -147,12 +149,18 @@ body.quarto-dark nav.quarto-page-breadcrumbs .breadcrumb-item::before {
   color: #d5d8dc !important;
 }
 
+.aa-Form,
+.aa-Input,
+#quarto-search input {
+  border-color: var(--wiki-field-border) !important;
+}
+
 body.quarto-dark .aa-Form,
 body.quarto-dark .aa-Input,
 body.quarto-dark #quarto-search input {
   background-color: var(--wiki-bg) !important;
   color: var(--wiki-text) !important;
-  border-color: var(--wiki-border) !important;
+  border-color: var(--wiki-field-border) !important;
 }
 
 /* The book draws matrices in blue; keep them readable on a dark page. */
@@ -283,11 +291,9 @@ code, pre, kbd, samp, .sourceCode {
   margin-left: 0.35rem;
   font-size: 0.85rem;
   line-height: 1.5;
-  white-space: nowrap;
-  /* A long title is cut short with an ellipsis rather than widening the page. */
+  white-space: normal;
+  overflow-wrap: break-word;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   vertical-align: bottom;
 }
 
@@ -310,6 +316,12 @@ code, pre, kbd, samp, .sourceCode {
 .qtable th {
   background: var(--wiki-panel-head);
   font-weight: 600;
+}
+
+/* Row headers used to be ordinary cells. The column-header fill stays on thead. */
+.qtable tbody th[scope="row"] {
+  background: transparent;
+  font-weight: 400;
 }
 
 .qtable th,
@@ -340,7 +352,7 @@ code, pre, kbd, samp, .sourceCode {
   flex: 1;
   max-width: 28rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-field-border);
   border-radius: 2px;
   font: inherit;
   background: var(--wiki-bg);
@@ -371,6 +383,8 @@ a.term:hover {
   z-index: 2000;
   width: min(26rem, calc(100vw - 24px));
   max-height: 22rem;
+  max-height: min(22rem, calc(100vh - 16px));
+  max-height: min(22rem, calc(100dvh - 16px));
   overflow: hidden;
   background: var(--wiki-bg);
   border: 1px solid var(--wiki-border);
@@ -381,7 +395,21 @@ a.term:hover {
   line-height: 1.5;
 }
 
+/* The card is a flex column so the viewport cap lands on the body:
+   the title keeps its height and the body takes what is left. */
+#wiki-preview:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+#wiki-preview > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 #wiki-preview .wp-title {
+  flex-shrink: 0;
   font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
   font-size: 1.1rem;
   margin-bottom: 0.35rem;
@@ -399,9 +427,10 @@ a.term:hover {
 
 #wiki-preview .wp-body {
   max-height: 17.5rem;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  min-height: 0;
+  overflow-y: auto;
+  /* No fade mask any more: the body scrolls, and the mask would wash
+     out the final lines exactly when they are scrolled into view. */
 }
 
 #wiki-preview p {
@@ -497,7 +526,8 @@ a.term:hover {
   display: none;
 }
 
-.infobox td {
+.infobox td,
+.infobox tbody th[scope="row"] {
   border: 0 !important;
   border-top: 1px solid var(--wiki-rule) !important;
   padding: 0.28rem 0.3rem !important;
@@ -514,7 +544,8 @@ a.term:hover {
   hyphens: manual;
 }
 
-.infobox td:first-child {
+.infobox td:first-child,
+.infobox tbody th[scope="row"] {
   font-weight: 600;
   width: 8.75rem;
   min-width: 8.75rem;
@@ -575,6 +606,21 @@ body.quarto-dark .qtable.can-scroll-x,
 body.quarto-dark .qtable table.can-scroll-x,
 body.quarto-dark main table.can-scroll-x {
   box-shadow: inset -18px 0 14px -6px rgba(255, 255, 255, 0.55);
+}
+
+@media (forced-colors: active) {
+  .katex-display.can-scroll-x,
+  .callout.can-scroll-x,
+  .theorem.can-scroll-x,
+  .infobox.can-scroll-x,
+  .infobox td.can-scroll-x,
+  .qtable.can-scroll-x,
+  .qtable table.can-scroll-x,
+  main table.can-scroll-x {
+    box-shadow: none;
+    border-inline-end: 3px solid CanvasText;
+    outline: 1px solid CanvasText;
+  }
 }
 
 /* Compact summaries are enabled only after their native control is ready. */
@@ -705,7 +751,8 @@ a.box-article:hover {
   text-align: left;
 }
 
-.qtable.glossary td:first-child {
+.qtable.glossary td:first-child,
+.qtable.glossary tbody th[scope="row"] {
   width: 15rem;
 }
 
@@ -784,6 +831,13 @@ a.box-article:hover {
 #quarto-sidebar {
   padding-left: 10px;
   border-right: 1px solid var(--nav-border) !important;
+}
+
+/* Sticky sidebars have their own scrollbars; keep root document scroll
+   anchoring on main content so cold Back/Forward does not jump window.scrollY. */
+#quarto-sidebar,
+#quarto-margin-sidebar {
+  overflow-anchor: none;
 }
 
 #quarto-sidebar > * {
@@ -959,6 +1013,24 @@ nav#TOC h2#toc-title {
 #quarto-document-content table {
   display: block;
   overflow-x: auto;
+}
+
+/* A generated caption names the table for assistive technology. The heading
+   or infobox title is already on the page, so the caption takes no space. */
+caption.a11y-caption {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+tbody th[scope="row"] {
+  font-weight: 400;
 }
 
 .qtable table {
@@ -1202,7 +1274,7 @@ main,
   font-size: 1.15rem;
   line-height: 1.4;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-field-border);
   border-radius: 2px;
   background: var(--wiki-bg);
   color: var(--wiki-text);
@@ -1339,6 +1411,14 @@ main,
 .site-search button {
   font: inherit;
   padding: 0.3rem 0.5rem;
+}
+
+.random-question select,
+.site-search input {
+  border: 1px solid var(--wiki-field-border);
+  border-radius: 2px;
+  background: var(--wiki-bg);
+  color: var(--wiki-text);
 }
 
 .rq-check {
@@ -1547,6 +1627,154 @@ main,
   color: inherit;
 }
 
+/* Dark-mode code blocks and Pandoc syntax tokens. Keep code on the dark panel
+   surface and clear 4.5:1 WCAG AA contrast whether or not Quarto's alternate
+   stylesheet has loaded. Light mode is untouched. */
+body.quarto-dark {
+  --quarto-hl-al-color: #ff8086;
+  --quarto-hl-an-color: #a2a9b1;
+  --quarto-hl-at-color: #7fd1d8;
+  --quarto-hl-bn-color: #f2be79;
+  --quarto-hl-bu-color: #eaecf0;
+  --quarto-hl-cf-color: #ff9e80;
+  --quarto-hl-ch-color: #8fd19e;
+  --quarto-hl-cn-color: #f6c977;
+  --quarto-hl-co-color: #a2a9b1;
+  --quarto-hl-cv-color: #a2a9b1;
+  --quarto-hl-do-color: #a2a9b1;
+  --quarto-hl-dt-color: #79c0ff;
+  --quarto-hl-dv-color: #f2be79;
+  --quarto-hl-er-color: #ff8086;
+  --quarto-hl-ex-color: #eaecf0;
+  --quarto-hl-fl-color: #f2be79;
+  --quarto-hl-fu-color: #8fb0ff;
+  --quarto-hl-im-color: #79c0ff;
+  --quarto-hl-in-color: #a2a9b1;
+  --quarto-hl-kw-color: #ff9e80;
+  --quarto-hl-op-color: #c9d6ea;
+  --quarto-hl-ot-color: #c9d6ea;
+  --quarto-hl-pp-color: #e3b341;
+  --quarto-hl-re-color: #79c0ff;
+  --quarto-hl-sc-color: #c9d6ea;
+  --quarto-hl-ss-color: #8fd19e;
+  --quarto-hl-st-color: #8fd19e;
+  --quarto-hl-va-color: #eaecf0;
+  --quarto-hl-vs-color: #8fd19e;
+  --quarto-hl-wa-color: #e3b341;
+}
+
+body.quarto-dark div.sourceCode,
+body.quarto-dark pre.sourceCode,
+body.quarto-dark div.sourceCode pre.sourceCode {
+  background-color: var(--wiki-panel);
+  border-color: var(--wiki-rule);
+  color: var(--wiki-text);
+}
+
+body.quarto-dark div.sourceCode pre.sourceCode {
+  background-color: transparent;
+}
+
+body.quarto-dark :not(pre) > code.sourceCode {
+  background-color: var(--wiki-panel);
+  border: 1px solid var(--wiki-panel-head);
+  color: var(--wiki-text);
+}
+
+body.quarto-dark pre:not([class]) {
+  color: var(--wiki-text);
+}
+
+body.quarto-dark pre > code.sourceCode > span,
+body.quarto-dark code.sourceCode > span,
+body.quarto-dark .sourceCode code span {
+  color: var(--wiki-text);
+}
+
+body.quarto-dark .sourceCode span.bu,
+body.quarto-dark .sourceCode span.ex,
+body.quarto-dark .sourceCode span.va {
+  color: #eaecf0;
+}
+
+body.quarto-dark .sourceCode span.an,
+body.quarto-dark .sourceCode span.co,
+body.quarto-dark .sourceCode span.cv,
+body.quarto-dark .sourceCode span.do,
+body.quarto-dark .sourceCode span.in {
+  color: #a2a9b1;
+}
+
+body.quarto-dark .sourceCode span.cf,
+body.quarto-dark .sourceCode span.kw {
+  color: #ff9e80;
+}
+
+body.quarto-dark .sourceCode span.fu {
+  color: #8fb0ff;
+}
+
+body.quarto-dark .sourceCode span.at {
+  color: #7fd1d8;
+}
+
+body.quarto-dark .sourceCode span.dt,
+body.quarto-dark .sourceCode span.im,
+body.quarto-dark .sourceCode span.re {
+  color: #79c0ff;
+  background-color: transparent;
+}
+
+body.quarto-dark .sourceCode span.bn,
+body.quarto-dark .sourceCode span.dv,
+body.quarto-dark .sourceCode span.fl {
+  color: #f2be79;
+}
+
+body.quarto-dark .sourceCode span.cn {
+  color: #f6c977;
+}
+
+body.quarto-dark .sourceCode span.ch,
+body.quarto-dark .sourceCode span.ss,
+body.quarto-dark .sourceCode span.st,
+body.quarto-dark .sourceCode span.vs {
+  color: #8fd19e;
+}
+
+body.quarto-dark .sourceCode span.op,
+body.quarto-dark .sourceCode span.ot,
+body.quarto-dark .sourceCode span.sc {
+  color: #c9d6ea;
+}
+
+body.quarto-dark .sourceCode span.pp,
+body.quarto-dark .sourceCode span.wa {
+  color: #e3b341;
+}
+
+body.quarto-dark .sourceCode span.al,
+body.quarto-dark .sourceCode span.er {
+  color: #ff8086;
+  background-color: transparent;
+}
+
+body.quarto-dark pre.sourceCode:hover > .code-copy-button > .bi::before {
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(234, 236, 240)" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>');
+}
+
+body.quarto-dark pre.sourceCode:hover > .code-copy-button-checked > .bi::before {
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(234, 236, 240)" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>');
+}
+
+body.quarto-dark pre.sourceCode:hover > .code-copy-button:hover > .bi::before {
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(176, 194, 242)" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>');
+}
+
+body.quarto-dark pre.sourceCode:hover > .code-copy-button-checked:hover > .bi::before {
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(176, 194, 242)" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>');
+}
+
 /* The top bar is the same height in both themes, so switching theme does
    not move the page. The dark theme pads it twice as much by default.
    Keep the StatWiki brand unclipped. Five navbar items collapse below
@@ -1669,6 +1897,22 @@ main,
   content: "Next";
 }
 
+@media (max-width: 767px) {
+  .page-navigation {
+    flex-direction: column;
+  }
+
+  .page-navigation .nav-page {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .page-navigation .nav-page-next a {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
 /* Beginner orientation map and SVG roadmap at the top of overview.qmd */
 
 .overview-map {
@@ -1720,6 +1964,12 @@ main,
   min-width: 31rem;
   height: auto;
   font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (max-width: 560px) {
+  .overview-roadmap {
+    min-width: 0;
+  }
 }
 
 .overview-roadmap a,
@@ -2172,5 +2422,20 @@ body.quarto-dark .infobox figcaption {
   #navbarCollapse .nav-link:focus-visible,
   #navbarCollapse .dropdown-item:focus-visible {
     outline-offset: -3px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

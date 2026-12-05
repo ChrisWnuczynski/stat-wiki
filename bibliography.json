@@ -29,6 +29,42 @@
         "id": "10.1002/0471249688"
       }
     },
+    "agresti_coull1998": {
+      "authors": [
+        "Agresti, A.",
+        "Coull, B. A."
+      ],
+      "year": 1998,
+      "title": "Approximate is Better than “Exact” for Interval Estimation of Binomial Proportions",
+      "kind": "article",
+      "venue": "The American Statistician",
+      "volume": "52",
+      "issue": "2",
+      "pages": "119–126",
+      "doi": "10.1080/00031305.1998.10480550",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00031305.1998.10480550"
+      }
+    },
+    "agresti_ryu2010": {
+      "authors": [
+        "Agresti, A.",
+        "Ryu, E."
+      ],
+      "year": 2010,
+      "title": "Pseudo-score confidence intervals for parameters in discrete statistical models",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "97",
+      "issue": "1",
+      "pages": "215–222",
+      "doi": "10.1093/biomet/asp074",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/asp074"
+      }
+    },
     "agresti_tarantola_varriale2023": {
       "authors": [
         "Agresti, A.",
@@ -104,6 +140,76 @@
         "id": "10.1073/pnas.96.12.6745"
       }
     },
+    "alonzo2014_verification": {
+      "authors": [
+        "Alonzo, T. A."
+      ],
+      "year": 2014,
+      "title": "Verification Bias—Impact and Methods for Correction When Assessing Accuracy of Diagnostic Tests",
+      "kind": "article",
+      "venue": "REVSTAT–Statistical Journal",
+      "volume": "12",
+      "issue": "1",
+      "pages": "67–83",
+      "url": "https://www.ine.pt/revstat/pdf/rs140104.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.ine.pt/revstat/pdf/rs140104.pdf"
+      }
+    },
+    "altman1998_nnt": {
+      "authors": [
+        "Altman, D. G."
+      ],
+      "year": 1998,
+      "title": "Confidence intervals for the number needed to treat",
+      "kind": "article",
+      "venue": "BMJ",
+      "volume": "317",
+      "issue": "7168",
+      "pages": "1309–1312",
+      "doi": "10.1136/bmj.317.7168.1309",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1136/bmj.317.7168.1309"
+      }
+    },
+    "altman_andersen1999": {
+      "authors": [
+        "Altman, D. G.",
+        "Andersen, P. K."
+      ],
+      "year": 1999,
+      "title": "Calculating the number needed to treat for trials where the outcome is time to an event",
+      "kind": "article",
+      "venue": "BMJ",
+      "volume": "319",
+      "issue": "7223",
+      "pages": "1492–1495",
+      "doi": "10.1136/bmj.319.7223.1492",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1136/bmj.319.7223.1492"
+      }
+    },
+    "altman_deeks2002": {
+      "authors": [
+        "Altman, D. G.",
+        "Deeks, J. J."
+      ],
+      "year": 2002,
+      "title": "Meta-analysis, Simpson's paradox, and the number needed to treat",
+      "kind": "article",
+      "venue": "BMC Medical Research Methodology",
+      "volume": "2",
+      "issue": "1",
+      "pages": "3",
+      "doi": "10.1186/1471-2288-2-3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1186/1471-2288-2-3"
+      }
+    },
     "anastasiou_reinert2020": {
       "authors": [
         "Anastasiou, A.",
@@ -155,6 +261,23 @@
         "id": "/works/OL2972902W"
       }
     },
+    "antoniak1974": {
+      "authors": [
+        "Antoniak, C. E."
+      ],
+      "year": 1974,
+      "title": "Mixtures of Dirichlet Processes with Applications to Bayesian Nonparametric Problems",
+      "kind": "article",
+      "venue": "The Annals of Statistics",
+      "volume": "2",
+      "issue": "6",
+      "pages": "1152–1174",
+      "doi": "10.1214/aos/1176342871",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aos/1176342871"
+      }
+    },
     "arbuthnot1710": {
       "authors": [
         "Arbuthnot, J."
@@ -201,6 +324,23 @@
       "verification": {
         "source": "crossref",
         "id": "10.2307/2527655"
+      }
+    },
+    "austin2011": {
+      "authors": [
+        "Austin, P. C."
+      ],
+      "year": 2011,
+      "title": "An Introduction to Propensity Score Methods for Reducing the Effects of Confounding in Observational Studies",
+      "kind": "article",
+      "venue": "Multivariate Behavioral Research",
+      "volume": "46",
+      "issue": "3",
+      "pages": "399–424",
+      "doi": "10.1080/00273171.2011.568786",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00273171.2011.568786"
       }
     },
     "azzalini_bowman1990": {
@@ -339,6 +479,24 @@
       "verification": {
         "source": "crossref",
         "id": "10.1093/biomet/34.1-2.123"
+      }
+    },
+    "baron_kenny1986": {
+      "authors": [
+        "Baron, R. M.",
+        "Kenny, D. A."
+      ],
+      "year": 1986,
+      "title": "The moderator-mediator variable distinction in social psychological research: Conceptual, strategic, and statistical considerations",
+      "kind": "article",
+      "venue": "Journal of Personality and Social Psychology",
+      "volume": "51",
+      "issue": "6",
+      "pages": "1173–1182",
+      "doi": "10.1037/0022-3514.51.6.1173",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0022-3514.51.6.1173"
       }
     },
     "basu1955": {
@@ -554,6 +712,26 @@
         "source": "archival_url",
         "id": "https://www.e-rara.ch/zut/content/titleinfo/1250279",
         "openlibrary": "/works/OL15459656W"
+      }
+    },
+    "berry_johnston_zahran_mielke2009": {
+      "authors": [
+        "Berry, K. J.",
+        "Johnston, J. E.",
+        "Zahran, S.",
+        "Mielke, P. W."
+      ],
+      "year": 2009,
+      "title": "Stuart's tau measure of effect size for ordinal variables: Some methodological considerations",
+      "kind": "article",
+      "venue": "Behavior Research Methods",
+      "volume": "41",
+      "issue": "4",
+      "pages": "1144–1148",
+      "doi": "10.3758/BRM.41.4.1144",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3758/BRM.41.4.1144"
       }
     },
     "bertsekas_tsitsiklis2008_summary": {
@@ -1042,6 +1220,25 @@
         "id": "10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2"
       }
     },
+    "briggs_obrien_blackhouse2002": {
+      "authors": [
+        "Briggs, A. H.",
+        "O'Brien, B. J.",
+        "Blackhouse, G."
+      ],
+      "year": 2002,
+      "title": "Thinking Outside the Box: Recent Advances in the Analysis and Presentation of Uncertainty in Cost-Effectiveness Studies",
+      "kind": "article",
+      "venue": "Annual Review of Public Health",
+      "volume": "23",
+      "issue": "1",
+      "pages": "377–401",
+      "doi": "10.1146/annurev.publhealth.23.100901.140534",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1146/annurev.publhealth.23.100901.140534"
+      }
+    },
     "brockwell_davis1991": {
       "authors": [
         "Brockwell, P. J.",
@@ -1055,6 +1252,23 @@
       "verification": {
         "source": "crossref",
         "id": "10.1007/978-1-4419-0320-4"
+      }
+    },
+    "brockwell_davis2016": {
+      "authors": [
+        "Brockwell, P. J.",
+        "Davis, R. A."
+      ],
+      "year": 2016,
+      "title": "Introduction to Time Series and Forecasting",
+      "kind": "book",
+      "edition": "3rd ed.",
+      "publisher": "Springer",
+      "doi": "10.1007/978-3-319-29854-2",
+      "url": "https://doi.org/10.1007/978-3-319-29854-2",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/978-3-319-29854-2"
       }
     },
     "brown1964_sufficiency": {
@@ -1384,6 +1598,20 @@
         "id": "10.1186/s12911-020-1023-5"
       }
     },
+    "christensen2011_plane": {
+      "authors": [
+        "Christensen, R."
+      ],
+      "year": 2011,
+      "title": "Plane Answers to Complex Questions: The Theory of Linear Models",
+      "kind": "book",
+      "publisher": "Springer",
+      "doi": "10.1007/978-1-4419-9816-3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/978-1-4419-9816-3"
+      }
+    },
     "clemmensen2011_sda": {
       "authors": [
         "Clemmensen, L.",
@@ -1399,6 +1627,23 @@
       "verification": {
         "source": "archival_url",
         "id": "https://hastie.su.domains/public/Papers/sda_resubm_daniela-final.pdf"
+      }
+    },
+    "cleves2002_roc": {
+      "authors": [
+        "Cleves, M. A."
+      ],
+      "year": 2002,
+      "title": "Comparative Assessment of Three Common Algorithms for Estimating the Variance of the Area under the Nonparametric Receiver Operating Characteristic Curve",
+      "kind": "article",
+      "venue": "The Stata Journal",
+      "volume": "2",
+      "issue": "3",
+      "pages": "280–289",
+      "doi": "10.1177/1536867x0200200304",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1177/1536867x0200200304"
       }
     },
     "clifford1990_hc": {
@@ -1482,6 +1727,24 @@
         "id": "https://openlibrary.org/authors/OL712611A"
       }
     },
+    "cook_sackett1995": {
+      "authors": [
+        "Cook, R. J.",
+        "Sackett, D. L."
+      ],
+      "year": 1995,
+      "title": "The number needed to treat: a clinically useful measure of treatment effect",
+      "kind": "article",
+      "venue": "BMJ",
+      "volume": "310",
+      "issue": "6977",
+      "pages": "452–454",
+      "doi": "10.1136/bmj.310.6977.452",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1136/bmj.310.6977.452"
+      }
+    },
     "cortes_vapnik1995": {
       "authors": [
         "Cortes, C.",
@@ -1550,6 +1813,20 @@
       "verification": {
         "source": "crossref",
         "id": "10.1111/j.2517-6161.1972.tb00899.x"
+      }
+    },
+    "cox2006_inference": {
+      "authors": [
+        "Cox, D. R."
+      ],
+      "year": 2006,
+      "title": "Principles of Statistical Inference",
+      "kind": "book",
+      "publisher": "Cambridge University Press",
+      "doi": "10.1017/cbo9780511813559",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1017/cbo9780511813559"
       }
     },
     "cramer1946": {
@@ -1646,6 +1923,23 @@
       "verification": {
         "source": "archival_url",
         "id": "https://www.stat.purdue.edu/~dasgupta/expfamily.pdf"
+      }
+    },
+    "davis_goadrich2006": {
+      "authors": [
+        "Davis, J.",
+        "Goadrich, M."
+      ],
+      "year": 2006,
+      "title": "The relationship between Precision-Recall and ROC curves",
+      "kind": "incollection",
+      "venue": "Proceedings of the 23rd International Conference on Machine Learning (ICML '06)",
+      "publisher": "ACM Press",
+      "pages": "233–240",
+      "doi": "10.1145/1143844.1143874",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1145/1143844.1143874"
       }
     },
     "davison2003": {
@@ -1981,6 +2275,24 @@
         "id": "10.1093/oso/9780198522065.001.0001"
       }
     },
+    "ding_li2018": {
+      "authors": [
+        "Ding, P.",
+        "Li, F."
+      ],
+      "year": 2018,
+      "title": "Causal Inference: A Missing Data Perspective",
+      "kind": "article",
+      "venue": "Statistical Science",
+      "volume": "33",
+      "issue": "2",
+      "pages": "214–237",
+      "doi": "10.1214/18-STS645",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/18-STS645"
+      }
+    },
     "dirichlet1839": {
       "authors": [
         "Dirichlet, P. G. L."
@@ -2281,6 +2593,22 @@
         "id": "10.2307/1912773"
       }
     },
+    "engle1984": {
+      "authors": [
+        "Engle, R. F."
+      ],
+      "year": 1984,
+      "title": "Wald, likelihood ratio, and Lagrange multiplier tests in econometrics",
+      "kind": "incollection",
+      "venue": "Handbook of Econometrics",
+      "publisher": "Elsevier",
+      "pages": "775–826",
+      "doi": "10.1016/s1573-4412(84)02005-5",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1016/s1573-4412(84)02005-5"
+      }
+    },
     "engle1986_plm": {
       "authors": [
         "Engle, R. F.",
@@ -2350,6 +2678,24 @@
         "id": "https://archive.org/details/solution-of-some-problems-in-the-theory-of-probabilities-of-significance-in-auto"
       }
     },
+    "escobar_west1995": {
+      "authors": [
+        "Escobar, M. D.",
+        "West, M."
+      ],
+      "year": 1995,
+      "title": "Bayesian Density Estimation and Inference Using Mixtures",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "90",
+      "issue": "430",
+      "pages": "577–588",
+      "doi": "10.1080/01621459.1995.10476550",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1995.10476550"
+      }
+    },
     "evans2025_graphical": {
       "authors": [
         "Evans, R. J."
@@ -2394,6 +2740,25 @@
         "id": "10.1007/978-1-4757-3454-6"
       }
     },
+    "fang_fang_kotz2002": {
+      "authors": [
+        "Fang, H.-B.",
+        "Fang, K.-T.",
+        "Kotz, S."
+      ],
+      "year": 2002,
+      "title": "The Meta-elliptical Distributions with Given Marginals",
+      "kind": "article",
+      "venue": "Journal of Multivariate Analysis",
+      "volume": "82",
+      "issue": "1",
+      "pages": "1–16",
+      "doi": "10.1006/jmva.2001.2017",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1006/jmva.2001.2017"
+      }
+    },
     "fatou1906": {
       "authors": [
         "Fatou, P."
@@ -2424,6 +2789,23 @@
       "verification": {
         "source": "openlibrary",
         "id": "/works/OL146759W"
+      }
+    },
+    "ferguson1973": {
+      "authors": [
+        "Ferguson, T. S."
+      ],
+      "year": 1973,
+      "title": "A Bayesian Analysis of Some Nonparametric Problems",
+      "kind": "article",
+      "venue": "The Annals of Statistics",
+      "volume": "1",
+      "issue": "2",
+      "pages": "209–230",
+      "doi": "10.1214/aos/1176342360",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aos/1176342360"
       }
     },
     "fisher1912_curve": {
@@ -3237,6 +3619,26 @@
         "id": "/works/OL3261782W"
       }
     },
+    "goncalves2014_roc": {
+      "authors": [
+        "Gonçalves, L.",
+        "Subtil, A.",
+        "Oliveira, M. R.",
+        "de Zea Bermudez, P."
+      ],
+      "year": 2014,
+      "title": "ROC Curve Estimation: An Overview",
+      "kind": "article",
+      "venue": "REVSTAT–Statistical Journal",
+      "volume": "12",
+      "issue": "1",
+      "pages": "1–20",
+      "url": "https://www.ine.pt/revstat/pdf/rs140101.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.ine.pt/revstat/pdf/rs140101.pdf"
+      }
+    },
     "goodfellow_bengio_courville2016": {
       "authors": [
         "Goodfellow, I.",
@@ -3344,6 +3746,25 @@
         "id": "10.1007/978-1-4899-4473-3"
       }
     },
+    "greenland_pearl_robins1999": {
+      "authors": [
+        "Greenland, S.",
+        "Pearl, J.",
+        "Robins, J. M."
+      ],
+      "year": 1999,
+      "title": "Causal Diagrams for Epidemiologic Research",
+      "kind": "article",
+      "venue": "Epidemiology",
+      "volume": "10",
+      "issue": "1",
+      "pages": "37–48",
+      "doi": "10.1097/00001648-199901000-00008",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1097/00001648-199901000-00008"
+      }
+    },
     "greenwood_yule1920": {
       "authors": [
         "Greenwood, M.",
@@ -3441,6 +3862,24 @@
       "verification": {
         "source": "crossref",
         "id": "10.1214/aoms/1177730032"
+      }
+    },
+    "hanley_mcneil1982": {
+      "authors": [
+        "Hanley, J. A.",
+        "McNeil, B. J."
+      ],
+      "year": 1982,
+      "title": "The meaning and use of the area under a receiver operating characteristic (ROC) curve",
+      "kind": "article",
+      "venue": "Radiology",
+      "volume": "143",
+      "issue": "1",
+      "pages": "29–36",
+      "doi": "10.1148/radiology.143.1.7063747",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1148/radiology.143.1.7063747"
       }
     },
     "hannay2019_statsdata": {
@@ -3575,6 +4014,21 @@
         "id": "10.1093/biomet/57.1.97"
       }
     },
+    "helsel_hirsch2002": {
+      "authors": [
+        "Helsel, D. R.",
+        "Hirsch, R. M."
+      ],
+      "year": 2002,
+      "title": "Statistical Methods in Water Resources",
+      "kind": "book",
+      "publisher": "U.S. Geological Survey",
+      "doi": "10.3133/twri04a3",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3133/twri04a3"
+      }
+    },
     "henderson1975": {
       "authors": [
         "Henderson, C. R."
@@ -3692,6 +4146,42 @@
         "id": "https://www2.stat.duke.edu/~pdh10/Teaching/581/LectureNotes/Static/bayes.pdf"
       }
     },
+    "hoffman_etal2013_svi": {
+      "authors": [
+        "Hoffman, M. D.",
+        "Blei, D. M.",
+        "Wang, C.",
+        "Paisley, J."
+      ],
+      "year": 2013,
+      "title": "Stochastic Variational Inference",
+      "kind": "article",
+      "venue": "Journal of Machine Learning Research",
+      "volume": "14",
+      "pages": "1303–1347",
+      "url": "https://jmlr.org/papers/v14/hoffman13a.html",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://jmlr.org/papers/v14/hoffman13a.html"
+      }
+    },
+    "hoffman_gelman2014": {
+      "authors": [
+        "Hoffman, M. D.",
+        "Gelman, A."
+      ],
+      "year": 2014,
+      "title": "The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo",
+      "kind": "article",
+      "venue": "Journal of Machine Learning Research",
+      "volume": "15",
+      "pages": "1593–1623",
+      "url": "https://jmlr.org/papers/v15/hoffman14a.html",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://jmlr.org/papers/v15/hoffman14a.html"
+      }
+    },
     "hojsgaard2006_geepack": {
       "authors": [
         "Halekoh, U.",
@@ -3708,6 +4198,23 @@
       "verification": {
         "source": "crossref",
         "id": "10.18637/jss.v015.i02"
+      }
+    },
+    "holland1986": {
+      "authors": [
+        "Holland, P. W."
+      ],
+      "year": 1986,
+      "title": "Statistics and Causal Inference",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "81",
+      "issue": "396",
+      "pages": "945–960",
+      "doi": "10.1080/01621459.1986.10478354",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1986.10478354"
       }
     },
     "holst1996_lidar": {
@@ -3920,6 +4427,23 @@
         "id": "/works/OL4850496W"
       }
     },
+    "hwang1995_fieller": {
+      "authors": [
+        "Hwang, J. T. G."
+      ],
+      "year": 1995,
+      "title": "Fieller's problems and resampling techniques",
+      "kind": "article",
+      "venue": "Statistica Sinica",
+      "volume": "5",
+      "issue": "1",
+      "pages": "161–171",
+      "url": "https://www3.stat.sinica.edu.tw/statistica/j5n1/j5n110/j5n110.htm",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www3.stat.sinica.edu.tw/statistica/j5n1/j5n110/j5n110.htm"
+      }
+    },
     "hyndman_athanasopoulos2021": {
       "authors": [
         "Hyndman, R. J.",
@@ -3987,6 +4511,25 @@
       "verification": {
         "source": "crossref",
         "id": "10.1080/10618600.1996.10474713"
+      }
+    },
+    "imai_keele_tingley2010": {
+      "authors": [
+        "Imai, K.",
+        "Keele, L.",
+        "Tingley, D."
+      ],
+      "year": 2010,
+      "title": "A general approach to causal mediation analysis",
+      "kind": "article",
+      "venue": "Psychological Methods",
+      "volume": "15",
+      "issue": "4",
+      "pages": "309–334",
+      "doi": "10.1037/a0020761",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/a0020761"
       }
     },
     "ising1925": {
@@ -4110,6 +4653,26 @@
       "verification": {
         "source": "crossref",
         "id": "10.1080/03461238.1953.10419459"
+      }
+    },
+    "jordan_etal1999_variational": {
+      "authors": [
+        "Jordan, M. I.",
+        "Ghahramani, Z.",
+        "Jaakkola, T. S.",
+        "Saul, L. K."
+      ],
+      "year": 1999,
+      "title": "An Introduction to Variational Methods for Graphical Models",
+      "kind": "article",
+      "venue": "Machine Learning",
+      "volume": "37",
+      "issue": "2",
+      "pages": "183–233",
+      "doi": "10.1023/A:1007665907178",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1023/A:1007665907178"
       }
     },
     "kaplan_meier1958": {
@@ -4887,6 +5450,24 @@
         "id": "10.1023/a:1008929526011"
       }
     },
+    "mackinnon_fairchild2009": {
+      "authors": [
+        "MacKinnon, D. P.",
+        "Fairchild, A. J."
+      ],
+      "year": 2009,
+      "title": "Current directions in mediation analysis",
+      "kind": "article",
+      "venue": "Current Directions in Psychological Science",
+      "volume": "18",
+      "issue": "1",
+      "pages": "16–20",
+      "doi": "10.1111/j.1467-8721.2009.01598.x",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1111/j.1467-8721.2009.01598.x"
+      }
+    },
     "macqueen1967": {
       "authors": [
         "MacQueen, J."
@@ -5339,6 +5920,39 @@
         "id": "10.1002/9780470556986"
       }
     },
+    "neal2000_dpmm": {
+      "authors": [
+        "Neal, R. M."
+      ],
+      "year": 2000,
+      "title": "Markov Chain Sampling Methods for Dirichlet Process Mixture Models",
+      "kind": "article",
+      "venue": "Journal of Computational and Graphical Statistics",
+      "volume": "9",
+      "issue": "2",
+      "pages": "249–265",
+      "doi": "10.1080/10618600.2000.10474879",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/10618600.2000.10474879"
+      }
+    },
+    "neal2011_hmc": {
+      "authors": [
+        "Neal, R. M."
+      ],
+      "year": 2011,
+      "title": "MCMC using Hamiltonian Dynamics",
+      "kind": "incollection",
+      "venue": "Handbook of Markov Chain Monte Carlo",
+      "publisher": "Chapman and Hall/CRC",
+      "pages": "113–162",
+      "url": "https://sites.stat.columbia.edu/gelman/bayescomputation/Neal2011.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://sites.stat.columbia.edu/gelman/bayescomputation/Neal2011.pdf"
+      }
+    },
     "nelder_wedderburn1972": {
       "authors": [
         "Nelder, J. A.",
@@ -5355,6 +5969,20 @@
       "verification": {
         "source": "crossref",
         "id": "10.2307/2344614"
+      }
+    },
+    "nelsen2006": {
+      "authors": [
+        "Nelsen, R. B."
+      ],
+      "year": 2006,
+      "title": "An Introduction to Copulas",
+      "kind": "book",
+      "publisher": "Springer, New York",
+      "doi": "10.1007/0-387-28678-0",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/0-387-28678-0"
       }
     },
     "neyman1934": {
@@ -6320,6 +6948,21 @@
         "id": "10.1093/biomet/58.3.545"
       }
     },
+    "pearl2001": {
+      "authors": [
+        "Pearl, J."
+      ],
+      "year": 2001,
+      "title": "Direct and indirect effects",
+      "kind": "incollection",
+      "venue": "Proceedings of the Seventeenth Conference on Uncertainty in Artificial Intelligence",
+      "pages": "411–420",
+      "url": "http://ftp.cs.ucla.edu/pub/stat_ser/R273-U.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "http://ftp.cs.ucla.edu/pub/stat_ser/R273-U.pdf"
+      }
+    },
     "pearson1894_mixture": {
       "authors": [
         "Pearson, K."
@@ -6420,6 +7063,25 @@
         "id": "10.1023/a:1008981510081"
       }
     },
+    "pepe_longton_janes2009": {
+      "authors": [
+        "Pepe, M. S.",
+        "Longton, G.",
+        "Janes, H."
+      ],
+      "year": 2009,
+      "title": "Estimation and Comparison of Receiver Operating Characteristic Curves",
+      "kind": "article",
+      "venue": "The Stata Journal",
+      "volume": "9",
+      "issue": "1",
+      "pages": "1–16",
+      "doi": "10.1177/1536867x0900900101",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1177/1536867x0900900101"
+      }
+    },
     "phipson_smyth2010": {
       "authors": [
         "Phipson, B.",
@@ -6435,6 +7097,21 @@
       "verification": {
         "source": "crossref",
         "id": "10.2202/1544-6115.1585"
+      }
+    },
+    "piegorsch_bailer2005": {
+      "authors": [
+        "Piegorsch, W. W.",
+        "Bailer, A. J."
+      ],
+      "year": 2005,
+      "title": "Analyzing Environmental Data",
+      "kind": "book",
+      "publisher": "John Wiley & Sons",
+      "doi": "10.1002/0470012234",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/0470012234"
       }
     },
     "pishro_nik2014": {
@@ -6701,6 +7378,23 @@
         "reprint_year": 1992
       }
     },
+    "rao1948": {
+      "authors": [
+        "Rao, C. R."
+      ],
+      "year": 1948,
+      "title": "Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation",
+      "kind": "article",
+      "venue": "Mathematical Proceedings of the Cambridge Philosophical Society",
+      "volume": "44",
+      "issue": "1",
+      "pages": "50–57",
+      "doi": "10.1017/s0305004100023987",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1017/s0305004100023987"
+      }
+    },
     "rasmussen_williams2006": {
       "authors": [
         "Rasmussen, C. E.",
@@ -6798,6 +7492,24 @@
         "id": "10.1007/978-1-4757-4145-2"
       }
     },
+    "robins_greenland1992": {
+      "authors": [
+        "Robins, J. M.",
+        "Greenland, S."
+      ],
+      "year": 1992,
+      "title": "Identifiability and exchangeability for direct and indirect effects",
+      "kind": "article",
+      "venue": "Epidemiology",
+      "volume": "3",
+      "issue": "2",
+      "pages": "143–155",
+      "doi": "10.1097/00001648-199203000-00013",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1097/00001648-199203000-00013"
+      }
+    },
     "rodriguez_glm_binomial": {
       "authors": [
         "Rodríguez, G."
@@ -6810,6 +7522,24 @@
       "verification": {
         "source": "archival_url",
         "id": "https://grodri.github.io/glms/notes/a2s4"
+      }
+    },
+    "rosenbaum_rubin1983": {
+      "authors": [
+        "Rosenbaum, P. R.",
+        "Rubin, D. B."
+      ],
+      "year": 1983,
+      "title": "The central role of the propensity score in observational studies for causal effects",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "70",
+      "issue": "1",
+      "pages": "41–55",
+      "doi": "10.1093/biomet/70.1.41",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/70.1.41"
       }
     },
     "rosenblatt1952_pit": {
@@ -7051,6 +7781,41 @@
       "verification": {
         "source": "crossref",
         "id": "10.1093/biomet/63.3.581"
+      }
+    },
+    "rudloff_karatzas2010": {
+      "authors": [
+        "Rudloff, B.",
+        "Karatzas, I."
+      ],
+      "year": 2010,
+      "title": "Testing composite hypotheses via convex duality",
+      "kind": "article",
+      "venue": "Bernoulli",
+      "volume": "16",
+      "issue": "4",
+      "pages": "1224–1239",
+      "doi": "10.3150/10-BEJ249",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3150/10-BEJ249"
+      }
+    },
+    "rubin2005": {
+      "authors": [
+        "Rubin, D. B."
+      ],
+      "year": 2005,
+      "title": "Causal Inference Using Potential Outcomes: Design, Modeling, Decisions",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "100",
+      "issue": "469",
+      "pages": "322–331",
+      "doi": "10.1198/016214504000001880",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1198/016214504000001880"
       }
     },
     "ruggles_brodie1947": {
@@ -7503,6 +8268,40 @@
         "id": "10.1080/00031305.1975.10479121"
       }
     },
+    "sepulveda2025_kendallknight": {
+      "authors": [
+        "Sepulveda, M. V."
+      ],
+      "year": 2025,
+      "title": "Kendallknight: An R package for efficient implementation of Kendall's correlation coefficient computation",
+      "kind": "article",
+      "venue": "PLOS One",
+      "volume": "20",
+      "issue": "6",
+      "pages": "e0326090",
+      "doi": "10.1371/journal.pone.0326090",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1371/journal.pone.0326090"
+      }
+    },
+    "sethuraman1994": {
+      "authors": [
+        "Sethuraman, J."
+      ],
+      "year": 1994,
+      "title": "A Constructive Definition of Dirichlet Priors",
+      "kind": "article",
+      "venue": "Statistica Sinica",
+      "volume": "4",
+      "issue": "2",
+      "pages": "639–650",
+      "url": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A4n26.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A4n26.pdf"
+      }
+    },
     "shafer_vovk2018_grundbegriffe": {
       "authors": [
         "Shafer, G.",
@@ -7622,14 +8421,49 @@
         "id": "https://catalogimages.wiley.com/images/db/pdf/9781118943526.excerpt.pdf"
       }
     },
+    "shumway_stoffer2017": {
+      "authors": [
+        "Shumway, R. H.",
+        "Stoffer, D. S."
+      ],
+      "year": 2017,
+      "title": "Time Series Analysis and Its Applications: With R Examples",
+      "kind": "book",
+      "edition": "4th ed.",
+      "publisher": "Springer",
+      "doi": "10.1007/978-3-319-52452-8",
+      "url": "https://doi.org/10.1007/978-3-319-52452-8",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/978-3-319-52452-8"
+      }
+    },
+    "shrier_platt2008": {
+      "authors": [
+        "Shrier, I.",
+        "Platt, R. W."
+      ],
+      "year": 2008,
+      "title": "Reducing bias through directed acyclic graphs",
+      "kind": "article",
+      "venue": "BMC Medical Research Methodology",
+      "volume": "8",
+      "issue": "1",
+      "pages": "70",
+      "doi": "10.1186/1471-2288-8-70",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1186/1471-2288-8-70"
+      }
+    },
     "siegrist2020_poisson_process": {
       "authors": [
         "Siegrist, K."
       ],
       "year": 2020,
-      "title": "Introduction to the Poisson Process",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §14.1: Introduction to the Poisson Process",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes, RandomServices / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/14:_The_Poisson_Process/14.01:_Introduction_to_the_Poisson_Process",
       "verification": {
         "source": "archival_url",
@@ -7739,7 +8573,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Combinatorial Structures",
+      "title": "Random Services: Combinatorial Structures",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/foundations/Structures.html",
@@ -7781,9 +8615,9 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "The Exponential Distribution",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §14.2: The Exponential Distribution",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/14:_The_Poisson_Process/14.02:_The_Exponential_Distribution",
       "verification": {
         "source": "archival_url",
@@ -7795,9 +8629,9 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "The Gamma Distribution",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §5.8: The Gamma Distribution",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/05:_Special_Distributions/5.08:_The_Gamma_Distribution",
       "verification": {
         "source": "archival_url",
@@ -7809,9 +8643,9 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Gamma Waiting Times in the Poisson Process",
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §14.3: Gamma Waiting Times in the Poisson Process",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / Statistics LibreTexts",
+      "publisher": "Statistics LibreTexts",
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/14:_The_Poisson_Process/14.03:_The_Gamma_Distribution",
       "verification": {
         "source": "archival_url",
@@ -7951,7 +8785,7 @@
       "year": 2022,
       "title": "The Poisson Distribution",
       "kind": "book",
-      "publisher": "Probability, Mathematical Statistics, and Stochastic Processes / RandomServices",
+      "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/Poisson.html",
       "verification": {
         "source": "archival_url",
@@ -7970,6 +8804,20 @@
       "verification": {
         "source": "archival_url",
         "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03:_Distributions/3.06:_Distribution_and_Quantile_Functions"
+      }
+    },
+    "siegrist2022_transformations": {
+      "authors": [
+        "Siegrist, K."
+      ],
+      "year": 2022,
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §3.7: Transformations of Random Variables",
+      "kind": "book",
+      "publisher": "Statistics LibreTexts",
+      "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03:_Distributions/3.07:_Transformations_of_Random_Variables",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/03:_Distributions/3.07:_Transformations_of_Random_Variables"
       }
     },
     "siegrist2022_random_experiments": {
@@ -8028,6 +8876,20 @@
         "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/08:_Set_Estimation/8.01:_Introduction_to_Set_Estimation"
       }
     },
+    "siegrist2022_student_t": {
+      "authors": [
+        "Siegrist, K."
+      ],
+      "year": 2022,
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §5.10: The Student t Distribution",
+      "kind": "book",
+      "publisher": "Statistics LibreTexts",
+      "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/05:_Special_Distributions/5.10:_The_Student_t_Distribution",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/05:_Special_Distributions/5.10:_The_Student_t_Distribution"
+      }
+    },
     "siegrist2022_sufficient_complete": {
       "authors": [
         "Siegrist, K."
@@ -8056,6 +8918,20 @@
         "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/09:_Hypothesis_Testing/9.01:_Introduction_to_Hypothesis_Testing"
       }
     },
+    "siegrist2022_testing_normal_model": {
+      "authors": [
+        "Siegrist, K."
+      ],
+      "year": 2022,
+      "title": "Probability, Mathematical Statistics, and Stochastic Processes, §9.2: Tests in the Normal Model",
+      "kind": "book",
+      "publisher": "Statistics LibreTexts",
+      "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/09:_Hypothesis_Testing/9.02:_Tests_in_the_Normal_Model",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_(Siegrist)/09:_Hypothesis_Testing/9.02:_Tests_in_the_Normal_Model"
+      }
+    },
     "siegrist2022_uniform_interval": {
       "authors": [
         "Siegrist, K."
@@ -8075,7 +8951,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Convergence in Distribution",
+      "title": "Random Services: Convergence in Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/dist/Convergence.html",
@@ -8089,7 +8965,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Vector Spaces of Random Variables",
+      "title": "Random Services: Vector Spaces of Random Variables",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/expect/Spaces.html",
@@ -8103,7 +8979,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Convergence",
+      "title": "Random Services: Convergence",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/prob/Convergence.html",
@@ -8428,6 +9304,25 @@
         "id": "10.1214/aos/1176349846"
       }
     },
+    "splawa_neyman1990": {
+      "authors": [
+        "Splawa-Neyman, J.",
+        "Dabrowska, D. M.",
+        "Speed, T. P."
+      ],
+      "year": 1990,
+      "title": "On the Application of Probability Theory to Agricultural Experiments. Essay on Principles. Section 9",
+      "kind": "article",
+      "venue": "Statistical Science",
+      "volume": "5",
+      "issue": "4",
+      "pages": "465–472",
+      "doi": "10.1214/ss/1177012031",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/ss/1177012031"
+      }
+    },
     "stan_functions2026": {
       "authors": [
         "Stan Development Team"
@@ -8440,6 +9335,20 @@
       "verification": {
         "source": "archival_url",
         "id": "https://mc-stan.org/docs/functions-reference/positive_continuous_distributions.html#inverse-gamma-distribution"
+      }
+    },
+    "stan_reference_analysis2026": {
+      "authors": [
+        "Stan Development Team"
+      ],
+      "year": 2026,
+      "title": "Stan Reference Manual, Version 2.39",
+      "kind": "book",
+      "publisher": "Stan Development Team",
+      "url": "https://mc-stan.org/docs/2_39/reference-manual-2_39.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://mc-stan.org/docs/2_39/reference-manual-2_39.pdf"
       }
     },
     "stan_reference_mcmc2026": {
@@ -8510,6 +9419,20 @@
       "verification": {
         "source": "archival_url",
         "id": "https://web.stanford.edu/class/stats305c/lectures/Hotelling_T2.html"
+      }
+    },
+    "stata_roccomp2025": {
+      "authors": [
+        "StataCorp"
+      ],
+      "year": 2025,
+      "title": "Stata 19 Base Reference Manual: roccomp — Tests of equality of ROC areas",
+      "kind": "book",
+      "publisher": "Stata Press",
+      "url": "https://www.stata.com/manuals/rroccomp.pdf",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.stata.com/manuals/rroccomp.pdf"
       }
     },
     "statistics_canada2003_survey": {
@@ -8674,6 +9597,23 @@
         "id": "10.1186/1471-2105-8-25"
       }
     },
+    "stuart2010": {
+      "authors": [
+        "Stuart, E. A."
+      ],
+      "year": 2010,
+      "title": "Matching Methods for Causal Inference: A Review and a Look Forward",
+      "kind": "article",
+      "venue": "Statistical Science",
+      "volume": "25",
+      "issue": "1",
+      "pages": "1–21",
+      "doi": "10.1214/09-STS313",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/09-STS313"
+      }
+    },
     "student1908": {
       "authors": [
         "Student [Gosset, W. S.]"
@@ -8790,6 +9730,35 @@
       "verification": {
         "source": "crossref",
         "id": "10.1214/aoms/1177703862"
+      }
+    },
+    "tennant_etal2021": {
+      "authors": [
+        "Tennant, P. W. G.",
+        "Murray, E. J.",
+        "Arnold, K. F.",
+        "Berrie, L.",
+        "Fox, M. P.",
+        "Gadd, S. C.",
+        "Harrison, W. J.",
+        "Keeble, C.",
+        "Ranker, L. R.",
+        "Textor, J.",
+        "Tomova, G. D.",
+        "Gilthorpe, M. S.",
+        "Ellison, G. T. H."
+      ],
+      "year": 2021,
+      "title": "Use of directed acyclic graphs (DAGs) to identify confounders in applied health research: review and recommendations",
+      "kind": "article",
+      "venue": "International Journal of Epidemiology",
+      "volume": "50",
+      "issue": "2",
+      "pages": "620–632",
+      "doi": "10.1093/ije/dyaa213",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/ije/dyaa213"
       }
     },
     "tibshirani1996": {
@@ -8949,6 +9918,42 @@
         "id": "10.1017/cbo9780511802256"
       }
     },
+    "vancak_goldberg_levine2022": {
+      "authors": [
+        "Vancak, V.",
+        "Goldberg, Y.",
+        "Levine, S. Z."
+      ],
+      "year": 2022,
+      "title": "The number needed to treat adjusted for explanatory variables in regression and survival analysis: Theory and application",
+      "kind": "article",
+      "venue": "Statistics in Medicine",
+      "volume": "41",
+      "issue": "17",
+      "pages": "3299–3320",
+      "doi": "10.1002/sim.9418",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/sim.9418"
+      }
+    },
+    "vanderweele2016": {
+      "authors": [
+        "VanderWeele, T. J."
+      ],
+      "year": 2016,
+      "title": "Mediation analysis: A practitioner's guide",
+      "kind": "article",
+      "venue": "Annual Review of Public Health",
+      "volume": "37",
+      "issue": "1",
+      "pages": "17–32",
+      "doi": "10.1146/annurev-publhealth-032315-021402",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1146/annurev-publhealth-032315-021402"
+      }
+    },
     "vapnik1995": {
       "authors": [
         "Vapnik, V. N."
@@ -9007,6 +10012,24 @@
       "verification": {
         "source": "crossref",
         "id": "10.1007/978-0-387-21706-2"
+      }
+    },
+    "von_luxburg_franz2009": {
+      "authors": [
+        "von Luxburg, U.",
+        "Franz, V. H."
+      ],
+      "year": 2009,
+      "title": "A geometric approach to confidence sets for ratios: Fieller's theorem, generalizations and bootstrap",
+      "kind": "article",
+      "venue": "Statistica Sinica",
+      "volume": "19",
+      "issue": "3",
+      "pages": "1095–1117",
+      "url": "https://www3.stat.sinica.edu.tw/sstest/j19n3/j19n312/j19n312.html",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www3.stat.sinica.edu.tw/sstest/j19n3/j19n312/j19n312.html"
       }
     },
     "von_neumann1951_random_digits": {
@@ -9312,6 +10335,23 @@
       "verification": {
         "source": "crossref",
         "id": "10.2307/1912934"
+      }
+    },
+    "white1982": {
+      "authors": [
+        "White, H."
+      ],
+      "year": 1982,
+      "title": "Maximum Likelihood Estimation of Misspecified Models",
+      "kind": "article",
+      "venue": "Econometrica",
+      "volume": "50",
+      "issue": "1",
+      "pages": "1–25",
+      "doi": "10.2307/1912526",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/1912526"
       }
     },
     "wickham2014_tidy": {
@@ -9856,13 +10896,27 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Maximum Likelihood",
+      "title": "Random Services: Maximum Likelihood",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/point/Likelihood.html",
       "verification": {
         "source": "archival_url",
         "id": "https://www.randomservices.org/random/point/Likelihood.html"
+      }
+    },
+    "owen2013_mc": {
+      "authors": [
+        "Owen, A. B."
+      ],
+      "year": 2013,
+      "title": "Monte Carlo Theory, Methods and Examples",
+      "kind": "book",
+      "publisher": "Stanford University",
+      "url": "https://artowen.su.domains/mc/",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://artowen.su.domains/mc/"
       }
     },
     "owen2017_thinning": {
@@ -9904,7 +10958,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Expected Value as an Integral",
+      "title": "Random Services: Expected Value as an Integral",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/expect/Integral.html",
@@ -10043,7 +11097,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Transition Matrices and Generators of Continuous-Time Chains",
+      "title": "Random Services: Transition Matrices and Generators of Continuous-Time Chains",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/markov/Transition.html",
@@ -10057,7 +11111,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Weibull Distribution",
+      "title": "Random Services: The Weibull Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/special/Weibull.html",
@@ -10071,7 +11125,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Nonhomogeneous Poisson Processes",
+      "title": "Random Services: Nonhomogeneous Poisson Processes",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/Nonhomogeneous.html",
@@ -10125,6 +11179,24 @@
         "id": "https://d2l.ai/"
       }
     },
+    "tokdar_kass2010": {
+      "authors": [
+        "Tokdar, S. T.",
+        "Kass, R. E."
+      ],
+      "year": 2010,
+      "title": "Importance Sampling: A Review",
+      "kind": "article",
+      "venue": "Wiley Interdisciplinary Reviews: Computational Statistics",
+      "volume": "2",
+      "issue": "1",
+      "pages": "54–60",
+      "doi": "10.1002/wics.56",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/wics.56"
+      }
+    },
     "treil2026_linear_algebra": {
       "authors": [
         "Treil, S."
@@ -10144,7 +11216,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Hypergeometric Distribution",
+      "title": "Random Services: The Hypergeometric Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/urn/Hypergeometric.html",
@@ -10265,7 +11337,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Continuous-Time Birth-Death Chains",
+      "title": "Random Services: Continuous-Time Birth-Death Chains",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/markov/BirthDeath2.html",
@@ -10435,7 +11507,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Continuous-Time Queuing Chains",
+      "title": "Random Services: Continuous-Time Queuing Chains",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/markov/Queuing2.html",
@@ -10572,7 +11644,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Beta-Bernoulli Process",
+      "title": "Random Services: The Beta-Bernoulli Process",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/bernoulli/BetaBernoulli.html",
@@ -10716,6 +11788,25 @@
         "id": "https://mml-book.github.io/book/mml-book.pdf"
       }
     },
+    "blei_kucukelbir_mcauliffe2017": {
+      "authors": [
+        "Blei, D. M.",
+        "Kucukelbir, A.",
+        "McAuliffe, J. D."
+      ],
+      "year": 2017,
+      "title": "Variational Inference: A Review for Statisticians",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "112",
+      "issue": "518",
+      "pages": "859–877",
+      "doi": "10.1080/01621459.2017.1285773",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.2017.1285773"
+      }
+    },
     "blei_ng_jordan2003": {
       "authors": [
         "Blei, D. M.",
@@ -10758,7 +11849,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Bayes' Estimators",
+      "title": "Random Services: Bayes' Estimators",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/point/Bayes.html",
@@ -10790,7 +11881,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Thinning and Superposition",
+      "title": "Random Services: Thinning and Superposition",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/Splitting.html",
@@ -12014,6 +13105,22 @@
       "volume": "334",
       "issue": "6060"
     },
+    "morters_peres2010": {
+      "authors": [
+        "Mörters, P.",
+        "Peres, Y."
+      ],
+      "year": 2010,
+      "title": "Brownian Motion",
+      "kind": "book",
+      "publisher": "Cambridge University Press",
+      "doi": "10.1017/CBO9780511750489",
+      "url": "https://doi.org/10.1017/CBO9780511750489",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1017/CBO9780511750489"
+      }
+    },
     "moraga2023": {
       "authors": [
         "Moraga, Paula"
@@ -12348,6 +13455,24 @@
         "id": "10.1051/ps:2006014"
       }
     },
+    "blackwell_macqueen1973": {
+      "authors": [
+        "Blackwell, D.",
+        "MacQueen, J. B."
+      ],
+      "year": 1973,
+      "title": "Ferguson Distributions via Pólya Urn Schemes",
+      "kind": "article",
+      "venue": "The Annals of Statistics",
+      "volume": "1",
+      "issue": "2",
+      "pages": "353–355",
+      "doi": "10.1214/aos/1176342372",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aos/1176342372"
+      }
+    },
     "blanchard_roquain2009": {
       "authors": [
         "Blanchard, Gilles",
@@ -12474,6 +13599,20 @@
         "id": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html"
       }
     },
+    "r_stats_poisson2026": {
+      "authors": [
+        "R Core Team"
+      ],
+      "year": 2026,
+      "title": "R Documentation: The Poisson Distribution",
+      "kind": "book",
+      "publisher": "R Foundation for Statistical Computing",
+      "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Poisson.html",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Poisson.html"
+      }
+    },
     "chen_chen2008_ebic": {
       "authors": [
         "Chen, J.",
@@ -12544,7 +13683,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: The Multivariate Normal Distribution",
+      "title": "Random Services: The Multivariate Normal Distribution",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/special/MultiNormal.html",
@@ -12683,6 +13822,20 @@
         "id": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/Random.html"
       }
     },
+    "betancourt2017_hmc": {
+      "authors": [
+        "Betancourt, M."
+      ],
+      "year": 2017,
+      "title": "A Conceptual Introduction to Hamiltonian Monte Carlo",
+      "kind": "article",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/pdf/1701.02434",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://arxiv.org/pdf/1701.02434"
+      }
+    },
     "biau_devroye2015": {
       "authors": [
         "Biau, G.",
@@ -12797,7 +13950,7 @@
         "Siegrist, K."
       ],
       "year": 2022,
-      "title": "Probability, Mathematical Statistics, and Stochastic Processes: Poisson Processes on General Spaces",
+      "title": "Random Services: Poisson Processes on General Spaces",
       "kind": "book",
       "publisher": "Random Services",
       "url": "https://www.randomservices.org/random/poisson/General.html",
@@ -13209,6 +14362,283 @@
         "id": "https://www.itl.nist.gov/div898/handbook/prc/section4/prc471.htm"
       }
     },
+    "massey1951": {
+      "authors": [
+        "Massey, F. J."
+      ],
+      "year": 1951,
+      "title": "The Kolmogorov-Smirnov Test for Goodness of Fit",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "46",
+      "issue": "253",
+      "pages": "68–78",
+      "doi": "10.1080/01621459.1951.10500769",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1951.10500769"
+      }
+    },
+    "marsaglia_tsang_wang2003": {
+      "authors": [
+        "Marsaglia, G.",
+        "Tsang, W. W.",
+        "Wang, J."
+      ],
+      "year": 2003,
+      "title": "Evaluating Kolmogorov's Distribution",
+      "kind": "article",
+      "venue": "Journal of Statistical Software",
+      "volume": "8",
+      "issue": "18",
+      "pages": "1–4",
+      "doi": "10.18637/jss.v008.i18",
+      "verification": {
+        "source": "crossref",
+        "id": "10.18637/jss.v008.i18"
+      }
+    },
+    "lilliefors1967": {
+      "authors": [
+        "Lilliefors, H. W."
+      ],
+      "year": 1967,
+      "title": "On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "62",
+      "issue": "318",
+      "pages": "399–402",
+      "doi": "10.1080/01621459.1967.10482916",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1967.10482916"
+      }
+    },
+    "nist_ks_gof2002": {
+      "authors": [
+        "NIST/SEMATECH"
+      ],
+      "year": 2002,
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.16: Kolmogorov-Smirnov Goodness-of-Fit Test",
+      "kind": "book",
+      "publisher": "National Institute of Standards and Technology",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35g.htm",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35g.htm"
+      }
+    },
+    "welch1951": {
+      "authors": [
+        "Welch, B. L."
+      ],
+      "year": 1951,
+      "title": "On the Comparison of Several Mean Values: An Alternative Approach",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "38",
+      "issue": "3-4",
+      "pages": "330–336",
+      "doi": "10.1093/biomet/38.3-4.330",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/38.3-4.330"
+      }
+    },
+    "games_howell1976": {
+      "authors": [
+        "Games, P. A.",
+        "Howell, J. F."
+      ],
+      "year": 1976,
+      "title": "Pairwise Multiple Comparison Procedures with Unequal N's and/or Variances: A Monte Carlo Study",
+      "kind": "article",
+      "venue": "Journal of Educational Statistics",
+      "volume": "1",
+      "issue": "2",
+      "pages": "113–125",
+      "doi": "10.3102/10769986001002113",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3102/10769986001002113"
+      }
+    },
+    "brown_forsythe1974_means": {
+      "authors": [
+        "Brown, M. B.",
+        "Forsythe, A. B."
+      ],
+      "year": 1974,
+      "title": "The Small Sample Behavior of Some Statistics Which Test the Equality of Several Means",
+      "kind": "article",
+      "venue": "Technometrics",
+      "volume": "16",
+      "issue": "1",
+      "pages": "129–132",
+      "doi": "10.1080/00401706.1974.10489158",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00401706.1974.10489158"
+      }
+    },
+    "brown_forsythe1974_variances": {
+      "authors": [
+        "Brown, M. B.",
+        "Forsythe, A. B."
+      ],
+      "year": 1974,
+      "title": "Robust Tests for the Equality of Variances",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "69",
+      "issue": "346",
+      "pages": "364–367",
+      "doi": "10.1080/01621459.1974.10482955",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1974.10482955"
+      }
+    },
+    "tomarken_serlin1986": {
+      "authors": [
+        "Tomarken, A. J.",
+        "Serlin, R. C."
+      ],
+      "year": 1986,
+      "title": "Comparison of ANOVA Alternatives Under Variance Heterogeneity and Specific Noncentrality Structures",
+      "kind": "article",
+      "venue": "Psychological Bulletin",
+      "volume": "99",
+      "issue": "1",
+      "pages": "90–99",
+      "doi": "10.1037/0033-2909.99.1.90",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0033-2909.99.1.90"
+      }
+    },
+    "lix_keselman_keselman1996": {
+      "authors": [
+        "Lix, L. M.",
+        "Keselman, J. C.",
+        "Keselman, H. J."
+      ],
+      "year": 1996,
+      "title": "Consequences of Assumption Violations Revisited: A Quantitative Review of Alternatives to the One-Way Analysis of Variance F Test",
+      "kind": "article",
+      "venue": "Review of Educational Research",
+      "volume": "66",
+      "issue": "4",
+      "pages": "579–619",
+      "doi": "10.3102/00346543066004579",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3102/00346543066004579"
+      }
+    },
+    "anderson_darling1952": {
+      "authors": [
+        "Anderson, T. W.",
+        "Darling, D. A."
+      ],
+      "year": 1952,
+      "title": "Asymptotic Theory of Certain \"Goodness of Fit\" Criteria Based on Stochastic Processes",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "23",
+      "issue": "2",
+      "pages": "193–212",
+      "doi": "10.1214/aoms/1177729437",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177729437"
+      }
+    },
+    "anderson_darling1954": {
+      "authors": [
+        "Anderson, T. W.",
+        "Darling, D. A."
+      ],
+      "year": 1954,
+      "title": "A Test of Goodness of Fit",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "49",
+      "issue": "268",
+      "pages": "765–769",
+      "doi": "10.1080/01621459.1954.10501232",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1954.10501232"
+      }
+    },
+    "stephens1974": {
+      "authors": [
+        "Stephens, M. A."
+      ],
+      "year": 1974,
+      "title": "EDF Statistics for Goodness of Fit and Some Comparisons",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "69",
+      "issue": "347",
+      "pages": "730–737",
+      "doi": "10.1080/01621459.1974.10480196",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1974.10480196"
+      }
+    },
+    "scholz_stephens1987": {
+      "authors": [
+        "Scholz, F. W.",
+        "Stephens, M. A."
+      ],
+      "year": 1987,
+      "title": "K-Sample Anderson-Darling Tests",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "82",
+      "issue": "399",
+      "pages": "918–924",
+      "doi": "10.1080/01621459.1987.10478517",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1987.10478517"
+      }
+    },
+    "marsaglia_marsaglia2004": {
+      "authors": [
+        "Marsaglia, G.",
+        "Marsaglia, J."
+      ],
+      "year": 2004,
+      "title": "Evaluating the Anderson-Darling Distribution",
+      "kind": "article",
+      "venue": "Journal of Statistical Software",
+      "volume": "9",
+      "issue": "2",
+      "doi": "10.18637/jss.v009.i02",
+      "verification": {
+        "source": "crossref",
+        "id": "10.18637/jss.v009.i02"
+      }
+    },
+    "nist_anderson_darling2002": {
+      "authors": [
+        "NIST/SEMATECH"
+      ],
+      "year": 2002,
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.14: Anderson-Darling Test",
+      "kind": "book",
+      "publisher": "National Institute of Standards and Technology",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35e.htm",
+      "verification": {
+        "source": "archival_url",
+        "id": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35e.htm"
+      }
+    },
     "bland_altman1998": {
       "authors": [
         "Bland, J. M.",
@@ -13519,6 +14949,23 @@
       "verification": {
         "source": "archival_url",
         "id": "https://stat.ethz.ch/R-manual/R-devel/library/survival/html/cox.zph.html"
+      }
+    },
+    "stevens1946": {
+      "authors": [
+        "Stevens, S. S."
+      ],
+      "year": 1946,
+      "title": "On the Theory of Scales of Measurement",
+      "kind": "article",
+      "venue": "Science",
+      "volume": "103",
+      "issue": "2684",
+      "pages": "677–680",
+      "doi": "10.1126/science.103.2684.677",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1126/science.103.2684.677"
       }
     }
   }

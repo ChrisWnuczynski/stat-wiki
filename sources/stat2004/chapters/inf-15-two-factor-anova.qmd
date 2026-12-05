@@ -59,11 +59,33 @@ $$
 \end{aligned}
 $$
 
-The term inside $\mathrm{SS}_{AB}$ is the interaction residual of the cell mean. It is zero for every cell when the cell means are additive. The degrees of freedom are $J-1$, $K-1$, $(J-1)(K-1)$ and $nJK-JK$. The mean squares divide by those degrees of freedom, and each $F$ statistic divides a mean square by the error mean square. Under the normal model and the corresponding null hypothesis, the three numerators are independent of the error and the ratios are $F$.{{cite:fisher1935_doe}}{{cite:scheffe1959}}{{cite:casella_berger2002}}
+The term inside $\mathrm{SS}_{AB}$ is the interaction residual of the cell mean. It is zero for every cell when the cell means are additive. The degrees of freedom are $J-1$, $K-1$, $(J-1)(K-1)$ and $JK(n-1)$. The mean squares divide by those degrees of freedom.
 
-Testing the interaction uses $(J-1)(K-1)$ and $JK(n-1)$ degrees of freedom. With one observation per cell, $n=1$, the error sum of squares is zero once the interaction is fitted, and the interaction cannot be tested. That is why a [randomised block design](inf-07-anova.qmd#def-randomised-block-design) assumes additivity and uses the interaction row as the error.
+For the exact $F$ tests, treat both factors as fixed and assume a fully crossed balanced design with $J,K\ge2$ and $n\ge2$ observations in every cell. The errors must be independent $\Normal(0,\sigma^2)$ with the same positive variance $\sigma^2>0$ in every cell. Each numerator sum of squares is then independent of $\mathrm{SS}_E$. Under its corresponding null hypothesis,
 
-These $F$ statistics are the [general linear hypothesis](inf-14-linear-hypotheses.qmd#s-general-linear-hypothesis) for three choices of $R$. No interaction is the set of restrictions $\gamma_{jk}=0$. No main effect of the first factor, in the presence of interaction, is a restriction on the $\alpha_j$ after the coding constraints, and it is often the wrong restriction to read: if the effect of the first factor changes with the second, a single main-effect mean square averages over that change. The cell means are the summary. The main-effect test is the useful one when the interaction is absent, or small enough that an average effect is the quantity the experiment was built to estimate.
+$$
+\begin{aligned}
+F_A&=\frac{\mathrm{MS}_A}{\mathrm{MS}_E}\sim F_{J-1,\,JK(n-1)},\\
+F_B&=\frac{\mathrm{MS}_B}{\mathrm{MS}_E}\sim F_{K-1,\,JK(n-1)},\\
+F_{AB}&=\frac{\mathrm{MS}_{AB}}{\mathrm{MS}_E}\sim F_{(J-1)(K-1),\,JK(n-1)}.
+\end{aligned}
+$$
+
+These null laws use the full model's within-cell error mean square, which is positive with probability one under these assumptions. An observed ratio requires $\mathrm{MS}_E>0$.{{cite:fisher1935_doe}}{{cite:scheffe1959}}{{cite:casella_berger2002}}
+
+With one observation per cell, $n=1$, the full model fits every observation: $\mathrm{SS}_E=0$ and $JK(n-1)=0$. Thus $\mathrm{MS}_E=0/0$, and none of the three ratios above has a residual denominator, including the two main-effect ratios. A [randomised block design](inf-07-anova.qmd#def-randomised-block-design) instead assumes additivity and uses the interaction row as the error; that is a different model.
+
+These $F$ statistics are the [general linear hypothesis](inf-14-linear-hypotheses.qmd#s-general-linear-hypothesis) for three choices of $R$. No interaction is the set of restrictions $\gamma_{jk}=0$. To state the main-effect nulls without depending on coding, write $m_{jk}=\E(Y_{jki})$ for the population cell means and define the equally weighted row and column means
+
+$$
+m_{j\cdot}=\frac1K\sum_{k=1}^K m_{jk},
+\qquad
+m_{\cdot k}=\frac1J\sum_{j=1}^J m_{jk}.
+$$
+
+The balanced main-effect statistic $F_A$ tests $H_{0A}:m_{1\cdot}=\cdots=m_{J\cdot}$, equivalently $m_{j\cdot}-m_{1\cdot}=0$ for $j=2,\ldots,J$. Similarly, $F_B$ tests $H_{0B}:m_{\cdot1}=\cdots=m_{\cdot K}$. These are contrasts of cell means and are unchanged by recoding. They remain the corresponding nulls when interaction is present.
+
+Under treatment coding in the model with interaction, testing only the A coefficients $\alpha_j=0$ instead tests $m_{j1}-m_{11}=0$: A is compared at the reference level of B. For example, let the two rows of population cell means be $(0,0)$ and $(2,-2)$. Both equally weighted row means are zero, so $H_{0A}$ holds, but the reference-level contrast is $2-0=2$. This shows that the coefficient null is a different hypothesis; it does not guarantee rejection by an observed test, which also depends on sampling variation and precision. An average effect may be the intended scientific target even with interaction, but it can hide opposing cell-specific effects, so read the cell means alongside it.
 
 ## Sum-to-zero and contrast constraints {#s-sum-to-zero-and-contrast-constraints}
 
@@ -103,13 +125,13 @@ coef(lm(yield ~ fert * water))
 # mu = 5, alpha_high = 2, beta_wet = 3, gamma = 5
 ```
 
-If the interaction is dropped, the additive fit `yield ~ fert + water` pools $\mathrm{SS}_{\mathrm{int}}$ into the error. The new error sum of squares is $12.5+8=20.5$ on $5$ degrees of freedom, and the main-effect $F$ statistics are recomputed with that larger error mean square. Pooling is reasonable when the interaction $F$ is small and the scientific question is an average fertiliser effect. It is not reasonable when the lines cross so sharply that the average hides the cell that actually matters. The crop example on the data-analysis page is that second situation: the interaction $F$ is enormous, and the report is the table of cell means rather than a single fertiliser coefficient.
+If the interaction is dropped, the additive fit `yield ~ fert + water` pools $\mathrm{SS}_{\mathrm{int}}$ into the error. The new error sum of squares is $12.5+8=20.5$ on $5$ degrees of freedom, and the main-effect $F$ statistics are recomputed with that larger error mean square. However, a small interaction $F$ neither establishes additivity nor preserves nominal $F$-test calibration after choosing the model from the same data; pooling requires a defensible additive assumption in advance, and a prespecified average fertiliser effect remains estimable as a linear contrast of the full-model cell means even when interaction is present. Pooling is especially inappropriate when the lines cross so sharply that the average hides the cell that actually matters. The crop example on the data-analysis page is that second situation: the interaction $F$ is enormous, and the report is the table of cell means rather than a single fertiliser coefficient.
 
-A significant interaction also changes what a main-effect coefficient means. Under the contrast constraints, $\alpha_{\mathrm{high}}=2$ is the fertiliser effect in dry conditions only.{{cite:fisher1935_doe}} It is not the fertiliser effect averaged over water, and it is not the fertiliser effect in the wet. Quoting it as "the effect of fertiliser" drops the condition that makes the number true.
+With an interaction term in the model, the meaning of a main-effect coefficient is fixed by the parameterisation regardless of the interaction $p$-value. Under contrast constraints with low fertiliser and dry water as reference, $\alpha_{\mathrm{high}}=2$ is always the fertiliser effect in dry conditions only (in the example, $F=6.25$ on $(1,4)$ df has $p=0.067$, yet the fertiliser contrast is $2$ in dry conditions and $7$ in wet conditions, averaging $4.5$).{{cite:fisher1935_doe}} It is not the fertiliser effect averaged over water, and it is not the fertiliser effect in the wet; quoting it as "the effect of fertiliser" drops the condition that makes the number true.
 
 ::: {.callout-note}
 ## Key idea
-Two factors need a constraint before their coefficients mean anything. Contrast constraints measure every change from a reference cell, and the interaction is the extra change when both factors leave that cell. Sum-to-zero constraints measure deviations from averages. The $F$ test for no interaction is the same hypothesis either way.{{cite:scheffe1959}}{{cite:casella_berger2002}} When that test is not small, read the cell means. The main-effect coefficients are changes at the reference, or averages, and neither one is the whole experiment.
+Two factors need a constraint before their coefficients mean anything. Contrast constraints measure every change from a reference cell, so each main-effect coefficient is a reference-level contrast regardless of the interaction $p$-value, and the interaction is the extra change when both factors leave that cell. Sum-to-zero constraints measure deviations from averages. The $F$ test for no interaction tests the same hypothesis either way.{{cite:scheffe1959}}{{cite:casella_berger2002}} Read the cell means and targeted cell contrasts whenever they answer the scientific question rather than only when the interaction test rejects: main-effect coefficients are changes at a single reference or averages across levels, and neither summary is the whole experiment.
 :::
 
 ## Exercises

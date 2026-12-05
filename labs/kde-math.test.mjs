@@ -287,3 +287,51 @@ test("grid minima pick the smallest closed-form value and refuse non-finite inpu
   assert.ok(minMise.y <= kde.miseParts(50, 0.2, components).mise);
   assert.ok(minMise.y <= kde.miseParts(50, 1.5, components).mise);
 });
+
+test("minimiseRisk stays inside the requested bracket and checks the exact right endpoint (STA-887)", () => {
+  const seenDec = [];
+  const dec = kde.minimiseRisk(
+    (x) => {
+      seenDec.push(x);
+      return { value: -x };
+    },
+    1,
+    2,
+    3,
+    0.26,
+  );
+  assert.equal(dec.error, undefined);
+  assert.equal(dec.x, 2);
+  assert.equal(dec.y, -2);
+  assert.ok(seenDec.every((t) => t >= 1 && t <= 2), `out-of-bracket evaluations: ${seenDec}`);
+  assert.ok(seenDec.includes(2), "exact right endpoint must be evaluated");
+
+  const seenInc = [];
+  const inc = kde.minimiseRisk(
+    (x) => {
+      seenInc.push(x);
+      return { value: x };
+    },
+    1,
+    2,
+    3,
+    0.26,
+  );
+  assert.equal(inc.error, undefined);
+  assert.equal(inc.x, 1);
+  assert.equal(inc.y, 1);
+  assert.ok(seenInc.every((t) => t >= 1 && t <= 2), `out-of-bracket evaluations: ${seenInc}`);
+});
+
+test("SILVERMAN_RULE and all-equal bw.nrd0 cases match the positive-scale fallback (STA-992)", () => {
+  assert.match(kde.SILVERMAN_RULE, /first positive scale among s, \|x\[1\]\|/);
+  const zeros = kde.silvermanNrd0([0, 0]);
+  assert.equal(zeros.error, undefined);
+  close(zeros.value, 0.9 * 1 * 2 ** -0.2, 1e-12, 1e-12);
+  assert.equal(zeros.value.toFixed(5), "0.78350");
+
+  const fives = kde.silvermanNrd0([5, 5]);
+  assert.equal(fives.error, undefined);
+  close(fives.value, 0.9 * 5 * 2 ** -0.2, 1e-12, 1e-12);
+  assert.equal(fives.value.toFixed(5), "3.91748");
+});

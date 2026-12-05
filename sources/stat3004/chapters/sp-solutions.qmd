@@ -111,7 +111,7 @@ States $1$ and $2$ communicate: each is one step from the other. State $3$ is ac
 
 []{#sol-sp-path-graph} **[A walk on a path of four vertices](#ex-sp-path-graph).**
 
-The degrees are $(1,2,2,1)$, and there are three edges, so $2|E|=6$. The stationary distribution of the simple random walk is $\pi=(1,2,2,1)/6$. The path is bipartite, with parts $\{1,3\}$ and $\{2,4\}$, so every return has even length and the period is $2$. The powers $P^n$ alternate between the two parts and do not converge. The time-average occupation still converges to $\pi$.
+The degrees are $(1,2,2,1)$, and there are three edges, so $2|E|=6$. The stationary distribution of the simple random walk is $\pi=(1,2,2,1)/6$. The path is bipartite, with parts $\{1,3\}$ and $\{2,4\}$, so every return has even length; since each vertex can step to a neighbour and back in two steps (giving two-step return probabilities $1/2$ at the endpoints $1$ and $4$, and $3/4$ at the middle vertices $2$ and $3$), $2$ is a possible return length and therefore the period is $2$. The powers $P^n$ alternate between the two parts and do not converge. The time-average occupation still converges to $\pi$.
 
 []{#sol-sp-birth-death-pi} **[Birth–death balance on three states](#ex-sp-birth-death-pi).**
 
@@ -171,7 +171,7 @@ $$
 
 []{#sol-sp-generator-rows} **[Why a generator row sums to zero](#ex-sp-generator-rows).**
 
-Off-diagonal rates $q_{ij}$ for $j\neq i$ are non-negative: they are rates of jumps. The diagonal entry is defined to be minus their sum, $q_{ii}=-\nu_i\le 0$, which is the rate of leaving $i$. Each row then sums to $\sum_{j\neq i}q_{ij}+q_{ii}=0$. A row of probabilities would sum to $1$. A row of rates sums to $0$ because the outflow is recorded on the diagonal with a minus sign.
+Off-diagonal rates $q_{ij}$ for $j\neq i$ are non-negative: they are rates of jumps, and their sum $\nu_i=\sum_{j\neq i}q_{ij}\ge 0$ is the exit rate (rate of leaving $i$). The diagonal entry is defined to be its negative, $q_{ii}=-\nu_i\le 0$ (as in the preceding example, where state $0$ has exit rate $\nu_0=2$ and diagonal entry $q_{00}=-2$). Each row then sums to $\sum_{j\neq i}q_{ij}+q_{ii}=0$. A row of probabilities would sum to $1$. A row of rates sums to $0$ because the outflow is recorded on the diagonal with a minus sign.
 
 ## Chapter 8
 
@@ -245,7 +245,7 @@ $$
 
 ## Chapter 12
 
-[]{#sol-sp-uniform-max} **[The expected maximum of $n$ uniforms](#ex-sp-uniform-max).**
+[]{#sol-sp-uniform-max} **[Expected maximum of independent uniform draws](#ex-sp-uniform-max).**
 
 On $[0,1]$, $F_{M_n}(x)=x^n$, so the density is $n x^{n-1}$. Therefore
 

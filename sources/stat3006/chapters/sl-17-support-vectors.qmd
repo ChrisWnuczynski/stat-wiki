@@ -66,7 +66,7 @@ For example, $D=10$, $\rho=2$ and $p=1000$ give $h\le 26$. Compare this with the
 
 For linearly separable data there are no slack variables. The construction chooses the orientation of the hyperplane so that the gap is as large as possible, with the support vectors on the boundary of that gap. The algebra that turns the largest gap into the smallest $\lVert w\rVert$ is the derivation below. A factor $\tfrac12$ in front of $\lVert w\rVert^2$ does not move the hard-margin minimiser. It makes the derivative of the objective equal to $w$, which is the form the Lagrange multiplier step wants.
 
-Let the training set $\{(x_i,y_i)\}_{i=1}^{n}$, with $x_i\in\mathbb{R}^p$ and $y_i\in\{-1,1\}$, be separated by a hyperplane with margin $\rho$. Take a linear classifier with $\lVert w\rVert=1$. Then for each training example,
+Let the training set $\{(x_i,y_i)\}_{i=1}^{n}$, with $x_i\in\mathbb{R}^p$ and $y_i\in\{-1,1\}$, contain observations from both classes ($+1$ and $-1$ both present) and be strictly linearly separable by a hyperplane with margin $\rho>0$. Take a unit normal $\lVert w\rVert=1$. Then for each training example,
 
 $$
 \begin{aligned}
@@ -75,7 +75,7 @@ w^\top x_i+b&\ge \rho/2 &&\text{if }y_i=1,
 \end{aligned}
 $$
 
-which is the same statement as $y_i(w^\top x_i+b)\ge\rho/2$. The constraint is a Euclidean width only together with a convention for $\lVert w\rVert$. With $\lVert w\rVert=1$, $\rho$ is the full distance between the parallel planes $y(w^\top x+b)=\pm\rho/2$. Without that normalisation the same algebra describes the width $\rho/\lVert w\rVert$.
+which is the same statement as the sample inequalities $y_i(w^\top x_i+b)\ge\rho/2$. The constraint represents a Euclidean width only together with a convention for $\lVert w\rVert$. With $\lVert w\rVert=1$, $\rho$ is the full distance between the two supporting parallel planes $w^\top x+b=-\rho/2$ and $w^\top x+b=\rho/2$ (without a label multiplier $y$, which sits inside the sample inequalities $y_i(w^\top x_i+b)\ge\rho/2$). Without that normalisation the same algebra describes the width $\rho/\lVert w\rVert$ when $w\neq 0$. (Both labels must appear: if all training points carried label $+1$, then $w=0$ and $b=1$ would satisfy $y_i(w^\top x_i+b)=1\ge 1$ at objective value $0$, leaving no hyperplane and $2/\lVert w\rVert$ undefined.)
 
 For every support vector $x_s$ the inequality is an equality. After rescaling, dividing $w$ and $b$ by $\rho/2$, which does not alter the decision boundary, the distance between each $x_s$ and the hyperplane is
 
@@ -83,12 +83,12 @@ $$
 r=\frac{y_s(w^\top x_s+b)}{\lVert w\rVert}=\frac{1}{\lVert w\rVert},
 $$
 
-and the new margin is $\rho'=2r=2/\lVert w\rVert$ in terms of the rescaled $w$ and $b$, with constraints $y_i(w^\top x_i+b)\ge 1$. Maximising $2/\lVert w\rVert$ is equivalent to minimising $\lVert w\rVert^2${{cite:cortes_vapnik1995}} (§2.1, pp. 277–279){{cite:burges1998}} (§3.1, pp. 128–129).
+and the new margin is $\rho'=2r=2/\lVert w\rVert$ in terms of the rescaled $w$ and $b$, with constraints $y_i(w^\top x_i+b)\ge 1$. When both classes are present and strictly separable, every feasible solution has $w\neq 0$, and maximising $2/\lVert w\rVert$ is equivalent to minimising $\lVert w\rVert^2${{cite:cortes_vapnik1995}} (§2.1, pp. 277–279){{cite:burges1998}} (§3.1, pp. 128–129).
 
 ::: {#def-sl-17-hard-margin .definition}
 ## Hard-margin primal
 
-Find $w$ and $b$ such that $\Phi(w)=\tfrac12 w^\top w$ is minimised subject to the constraints{{cite:cortes_vapnik1995}} (§2.1, pp. 277–279){{cite:burges1998}} (§3.1, pp. 128–129).
+For a strictly linearly separable dataset with both $+1$ and $-1$ labels present, find $w$ and $b$ such that $\Phi(w)=\tfrac12 w^\top w$ is minimised subject to the constraints{{cite:cortes_vapnik1995}} (§2.1, pp. 277–279){{cite:burges1998}} (§3.1, pp. 128–129).
 
 $$
 y_i(w^\top x_i+b)\ge 1,\qquad i=1,\ldots,n.

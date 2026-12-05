@@ -32,7 +32,7 @@ $$
 \mathrm{RSS}=(Y-X\widehat\beta)^\top(Y-X\widehat\beta).
 $$
 
-The maximised likelihood at this $\widehat\beta$, with $\sigma^2$ still free, is $(2\pi e\,\mathrm{RSS}/n)^{-n/2}$ up to the usual constant from the normal density. Comparing two nested models therefore reduces to comparing their residual sums of squares. A smaller residual sum of squares is a larger maximised likelihood. Whether the reduction is large enough is the $F$ statistic for a linear hypothesis.
+When $\mathrm{RSS}>0$, maximising over $\sigma^2>0$ sets $\widehat\sigma^2=\mathrm{RSS}/n$ and gives a finite maximised likelihood $(2\pi e\,\mathrm{RSS}/n)^{-n/2}$ up to the usual constant from the normal density (if $\mathrm{RSS}=0$, for example in an intercept-only fit to identical points $(1,1)$, the likelihood diverges as $\sigma^2\to 0^+$). Provided $\mathrm{RSS}_1>0$ (so $\mathrm{RSS}_0\ge\mathrm{RSS}_1>0$), comparing two nested models therefore reduces to comparing their residual sums of squares: a smaller residual sum of squares is a larger maximised likelihood, and whether the reduction is large enough is measured by the $F$ statistic for a linear hypothesis.
 
 One-way analysis of variance is this model with a column of ones and a column for each group except a reference group, or with any other full-rank coding of the group labels. The coefficient vector holds the reference mean and the group contrasts. The design matrix has $p=J$ columns for $J$ groups, and the residual sum of squares is the within-group sum of squares. The algebra is the same if the groups are written as $\mu+\alpha_j$ with a constraint that makes $X$ full rank. [Two-factor analysis of variance](inf-15-two-factor-anova.qmd) adds columns for the second factor and, when it is present, for the interaction.
 
@@ -56,13 +56,13 @@ $$
 -\frac{1}{2\sigma^2}(\mathrm{RSS}_0-\mathrm{RSS}_1),
 $$
 
-so $-2\log\Lambda=(\mathrm{RSS}_0-\mathrm{RSS}_1)/\sigma^2$. When $H_0$ is true, $\mathrm{RSS}_1/\sigma^2\sim\chi^2_{n-p}$ and $(\mathrm{RSS}_0-\mathrm{RSS}_1)/\sigma^2\sim\chi^2_r$, and the two pieces are independent. Dividing each chi-squared variable by its degrees of freedom cancels $\sigma^2$:
+so $-2\log\Lambda=(\mathrm{RSS}_0-\mathrm{RSS}_1)/\sigma^2$. Under the normal linear model with positive variance $\sigma^2>0$, full column rank $p$, and $1\le r\le p<n$, when $H_0$ is true $\mathrm{RSS}_1/\sigma^2\sim\chi^2_{n-p}$ and $(\mathrm{RSS}_0-\mathrm{RSS}_1)/\sigma^2\sim\chi^2_r$, and the two pieces are independent. Dividing each chi-squared variable by its degrees of freedom cancels $\sigma^2$:
 
 $$
 F=\frac{(\mathrm{RSS}_0-\mathrm{RSS}_1)/r}{\mathrm{RSS}_1/(n-p)}\sim F_{r,\,n-p}.
 $$
 
-The level-$\alpha$ test rejects when $F$ exceeds the upper $\alpha$ point of that $F$ law.{{cite:scheffe1959}}{{cite:fisher1925_smrw}} Large $F$ means the restrictions increased the residual sum of squares by more than sampling variation in $\sigma^2$ can explain.{{cite:casella_berger2002}}
+Evaluating an observed ratio additionally requires $\mathrm{RSS}_1>0$ (at $n=p$, the full-rank unrestricted fit interpolates the responses so $\mathrm{RSS}_1=0$ and the denominator vanishes). The level-$\alpha$ test rejects when $F$ exceeds the upper $\alpha$ point of that $F$ law.{{cite:scheffe1959}}{{cite:fisher1925_smrw}} Large $F$ means the restrictions increased the residual sum of squares by more than sampling variation in $\sigma^2$ can explain.{{cite:casella_berger2002}}
 
 This is the same $F$ as the analysis-of-variance table. There the unrestricted model gives every group its own mean, $\mathrm{RSS}_1=\mathrm{SS}_{\mathrm{error}}$, and the restricted model forces the means to be equal, $\mathrm{RSS}_0=\mathrm{SS}_{\mathrm{total}}$. The numerator sum of squares is $\mathrm{SS}_{\mathrm{treat}}$. For a straight line, the unrestricted model is $\beta_0+\beta_1 x$ and the restriction $\beta_1=0$ leaves an intercept only. Then $\mathrm{RSS}_0-\mathrm{RSS}_1$ is the regression sum of squares, $r=1$, and $F$ is the square of the slope $t$ statistic.
 
@@ -74,7 +74,7 @@ The table that goes with any such comparison is
 | Null, $R\beta=0$ | $n-p+r$ | $\mathrm{RSS}_0$ | |
 | Difference | $r$ | $\mathrm{RSS}_0-\mathrm{RSS}_1$ | $\dfrac{(\mathrm{RSS}_0-\mathrm{RSS}_1)/r}{\mathrm{RSS}_1/(n-p)}$ |
 
-The null distribution is exact when the errors are independent and normal with common variance, and $X$ is fixed. If the variance is known, $(\mathrm{RSS}_0-\mathrm{RSS}_1)/\sigma^2$ is compared with $\chi^2_r$ directly and the denominator estimate of $\sigma^2$ is unnecessary. In either case the procedure is the [generalised likelihood-ratio test](inf-12-generalised-likelihood-ratio.qmd) for this normal likelihood.
+The null distribution is exact when the errors are independent and normal with common variance, and $X$ is fixed. If the variance $\sigma^2>0$ is known, $-2\log\Lambda=(\mathrm{RSS}_0-\mathrm{RSS}_1)/\sigma^2$ is compared with $\chi^2_r$ directly and the denominator estimate of $\sigma^2$ is unnecessary. When $\sigma^2>0$ is unknown, with $r\ge 1$, $n>p$, and $\mathrm{RSS}_1>0$ (since full column rank alone permits $n=p$, where the unrestricted fit interpolates and $\mathrm{RSS}_1=0$ breaks both the log ratio and the $F$ denominator), profiling out $\sigma^2$ gives $-2\log\Lambda=n\log(\mathrm{RSS}_0/\mathrm{RSS}_1)$; because $\mathrm{RSS}_0/\mathrm{RSS}_1=1+rF/(n-p)$ is strictly increasing in $F$, the two tests reject on the exact same samples. In either case the procedure is the [generalised likelihood-ratio test](inf-12-generalised-likelihood-ratio.qmd) for this normal likelihood.
 
 Four points illustrate the arithmetic. Take $x=(1,2,3,4)$ and $y=(2,3,5,6)$. The least-squares line is $\widehat y=0.5+1.4x$. The residual sum of squares is
 
@@ -124,14 +124,14 @@ R=\begin{pmatrix} 0&0&1&0\\ 0&0&0&1\end{pmatrix},
 R\beta=\begin{pmatrix}\beta_2\\ \beta_3\end{pmatrix}.
 $$
 
-Nothing in the derivation used the fact that the second and third columns are powers of the first. They could be an indicator for a group, a product of two indicators, or any other numbers fixed before the responses were seen. What they cannot be is a function of $Y$. A column built from the response makes $X$ random in a way the normal equations $X^\top X\beta=X^\top Y$ did not allow, and the $F$ distribution does not apply.
+Nothing in the derivation requires the predictor columns to be powers of one covariate. They could be an indicator for a group, a product of two indicators, or any other numbers fixed before the responses were seen. The normal equations $X^\top X\beta=X^\top Y$ are algebraic least-squares conditions for any realised $X$ and $Y$, even if $X$ was built using $Y$. Classical $F$ calibration requires a fixed or suitably exogenous design: conditional on $X$, the errors must be independent $\Normal(0,\sigma^2)$ with $\sigma^2>0$, and the model's rank and degrees-of-freedom conditions must hold. Choosing predictor columns from $Y$ can violate that conditional error model, so the usual $F$ distribution is not generally justified after such selection.
 
 ```r
 # A cubic in one covariate is lm() with three computed columns.
-# The sequential table tests beta3 = 0, then beta2 = beta3 = 0, and so on,
-# in the order the columns are added. The extra-sum-of-squares F for a
-# chosen restriction is the comparison of the two fitted models, not
-# necessarily one line of that sequential table.
+# anova(cubic) adds h, h^2, then h^3 one at a time. Each term row gives
+# the extra sum of squares for that addition, with F using the cubic's
+# residual mean square. The last term row compares quadratic vs cubic
+# (beta3 = 0). The two-restriction joint test is anova(line, cubic) below.
 h <- c(1.5, 1.6, 1.7, 1.8, 1.9, 2.0)
 jump <- c(4.1, 4.4, 4.2, 5.0, 5.6, 5.5)
 cubic <- lm(jump ~ h + I(h^2) + I(h^3))

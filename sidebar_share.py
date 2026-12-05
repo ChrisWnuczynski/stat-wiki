@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -221,6 +222,92 @@ def mark_current(html: str, page: Path) -> str:
         return tag
 
     return re.sub(r"<a\b[^>]*>", repl, html)
+
+
+TOPICS_KEY = "notes/"  # href_key of notes/index.html, the Topics item in the Study menu
+
+
+def orient_navbar(html: str, page: Path) -> str:
+    """Mark the top bar for this page in the static HTML.
+
+    Quarto marks a top-bar link current when the sidebar links to the same
+    page. The sidebar starts with "Main page", so every page came out with
+    "Main page" marked as the current page. Keep ``aria-current="page"`` only
+    on a link to this page. An article belongs to Topics, in the Study menu:
+    Topics gets ``aria-current="true"``, the current section rather than this
+    page, and the menu that holds it is highlighted. The page script in
+    build_wiki.py applies the same marks when JavaScript runs.
+    """
+    collapse = html.find('id="navbarCollapse"')
+    if collapse < 0:
+        return html
+    ul = html.find("<ul", collapse)
+    if ul < 0:
+        return html
+    inner_start, inner_end, _outer = _match_pair(html, ul, "ul", "ul")
+    current = page_key(page)
+    in_topics = current.startswith("articles/")
+
+    def link_href(tag: str) -> str:
+        match = re.search(r'href="([^"]*)"', tag)
+        href = match.group(1) if match else ""
+        return "" if href.startswith("#") else href
+
+    def mark_item(item: str) -> str:
+        holds_topics = in_topics and any(
+            href_key(href) == TOPICS_KEY
+            for href in re.findall(r'<a\b[^>]*\bclass="[^"]*\bdropdown-item\b[^"]*"[^>]*\bhref="([^"]*)"', item)
+        )
+
+        def toggle_repl(match: re.Match[str]) -> str:
+            attrs = match.group(2)
+            inner_html = match.group(3)
+            open_tag = f"<button{attrs}>"
+            classes = _class_tokens(open_tag)
+            if not {"nav-link", "dropdown-toggle"} <= classes:
+                return match.group(0)
+            open_tag = re.sub(r'\s+(?:href|role|aria-current)="[^"]*"', "", open_tag)
+            if not re.search(r'\btype="[^"]*"', open_tag):
+                open_tag = "<button type=\"button\"" + open_tag[len("<button"):]
+            if not re.search(r'\baria-haspopup="[^"]*"', open_tag):
+                open_tag = open_tag[:-1] + ' aria-haspopup="true">'
+            open_tag = _set_class(open_tag, "active", holds_topics)
+            return f"{open_tag}{inner_html}</button>"
+
+        item = re.sub(
+            r"<(a|button)\b([^>]*\bdropdown-toggle\b[^>]*)>(.*?)</\1>",
+            toggle_repl,
+            item,
+            flags=re.S,
+        )
+
+        def repl(match: re.Match[str]) -> str:
+            tag = match.group(0)
+            classes = _class_tokens(tag)
+            if not classes & {"nav-link", "dropdown-item"}:
+                return tag
+            tag = re.sub(r'\s+aria-current="[^"]*"', "", tag)
+            if "dropdown-toggle" in classes:
+                return _set_class(tag, "active", holds_topics)
+            href = link_href(tag)
+            exact = bool(href) and href_key(href) == current
+            section = in_topics and "dropdown-item" in classes and bool(href) and href_key(href) == TOPICS_KEY
+            tag = _set_class(tag, "active", exact or section)
+            if exact or section:
+                tag = tag[:-1] + (' aria-current="page">' if exact else ' aria-current="true">')
+            return tag
+
+        return re.sub(r"<a\b[^>]*>", repl, item)
+
+    inner = html[inner_start:inner_end]
+    pieces: list[str] = []
+    last = 0
+    for start, end in top_elements(inner, "li"):
+        pieces.append(inner[last:start])
+        pieces.append(mark_item(inner[start:end]))
+        last = end
+    pieces.append(inner[last:])
+    return html[:inner_start] + "".join(pieces) + html[inner_end:]
 
 
 def crumb_text(item: str) -> str:
@@ -450,6 +537,7 @@ def main() -> None:
         updated = text[:start] + menu + text[end:]
         updated = strip_bucket_crumbs(updated)
         updated = insert_loader(updated, path)
+        updated = orient_navbar(updated, path)
         if updated != text:
             path.write_text(updated, encoding="utf-8")
             changed += 1
@@ -457,6 +545,24 @@ def main() -> None:
     print(
         f"Shared sidebar on {changed} pages; "
         f"{pages} HTML pages, median {median} bytes, _site {total} bytes"
+    )
+    # Search descriptions are already written: this script runs after
+    # search_meta.py. Table captions and build-time maths run here so the
+    # post-render list stays clear of the page-chrome accessibility edit.
+    apply_template_accessibility(SITE_DIR)
+
+
+def apply_template_accessibility(site: Path) -> None:
+    """Row headers, captions, named blocks, and KaTeX HTML plus MathML for one rendered site."""
+    import block_a11y
+    import table_a11y
+
+    table_a11y.main(site)
+    block_a11y.main(site)
+    subprocess.run(
+        ["node", str(ROOT / "tools" / "prerender_math.mjs"), "--site", str(site)],
+        cwd=ROOT,
+        check=True,
     )
 
 

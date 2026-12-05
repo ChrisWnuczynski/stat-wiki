@@ -23,7 +23,7 @@ $$
 d(i)=\gcd\{n\ge 1: p_{ii}^{(n)}>0\}.
 $$
 
-Period $1$ means aperiodic.{{cite:durrett2019}} (§5.6, pp. 312–313)
+Period $1$ means aperiodic.{{cite:durrett2019}} (§5.6, pp. 312–313) When the return set $\{n\ge 1: p_{ii}^{(n)}>0\}$ is empty (for example at state $0$ in the two-state chain $0\to 1\to 1$), the convention is $d(i)=0$; period $0$ marks an empty return set rather than transience itself, because a transient state with a self-loop still has period $1$.
 
 For example, deterministic alternation between two states returns at even times only: both states are recurrent but periodic. In contrast, a state that self-loops with probability $q$ in $(0,1)$ and otherwise enters a distinct absorbing state is transient. Its probability of a first return is $q$, although the self-loop gives it period $1$. Aperiodicity therefore says nothing by itself about whether return is certain.
 
@@ -65,7 +65,7 @@ for all states $i$ and $j$.{{cite:kelly1979}}{{cite:norris1997}}{{cite:grimmett_
 
 Sum the pairwise equations over $i$. The right-hand side becomes $\pi_j\sum_i p_{ji}=\pi_j$, and the left-hand side becomes $\sum_i\pi_i p_{ij}$. Detailed balance implies global balance, and therefore stationarity. The same implication for a general transition kernel is on [Markov chains, Gibbs sampling, and Metropolis--Hastings](bayes-04-mcmc.qmd#thm-detailed-balance-implies-stationarity). What this page adds is the process reading: time reversal, the cycle test, and the chains that are stationary without being reversible.
 
-A chain that satisfies detailed balance is reversible when it is started in $\pi$. A stationary path has the same distribution when time is read backwards. Stationarity alone does not give reversibility. If $\pi_i>0$, the reversed transition probabilities are
+A chain that satisfies detailed balance is reversible when it is started in $\pi$: a stationary path obeying detailed balance has the same distribution when time is read backwards. Stationarity alone does not give reversibility (on a deterministic three-cycle started uniformly, $\Pr(X_0=1,X_1=2)=1/3$ whereas $\Pr(X_0=2,X_1=1)=0$). If $\pi_i>0$, the reversed transition probabilities are
 
 $$
 p_{ij}^*=\frac{\pi_j p_{ji}}{\pi_i}.
@@ -77,13 +77,13 @@ For a finite irreducible chain, Kolmogorov's cycle criterion is an equivalent te
 
 ## Two families with an explicit stationary law
 
-On an undirected graph, the simple random walk steps from $i$ to a uniformly chosen neighbour, so $p_{ij}=1/\deg(i)$ when $\{i,j\}$ is an edge. The weights $\pi_i=\deg(i)/(2|E|)$ satisfy detailed balance: on every edge,
+On a finite undirected graph with at least one edge and positive degrees ($\deg(i)>0$ for every vertex $i$, or after restricting to the subgraph of positive-degree vertices), the simple random walk steps from $i$ to a uniformly chosen neighbour, so $p_{ij}=1/\deg(i)$ when $\{i,j\}$ is an edge. The weights $\pi_i=\deg(i)/(2|E|)$ define a stationary distribution and satisfy detailed balance: on every edge,
 
 $$
 \pi_i p_{ij}=\frac{\deg(i)}{2|E|}\cdot\frac{1}{\deg(i)}=\frac{1}{2|E|}=\pi_j p_{ji}.
 $$
 
-Long-run occupancy follows degree. It is uniform only when the graph is regular.
+On the full graph, this stationary distribution weights vertices by degree; from a fixed starting vertex, the walk stays inside that vertex's connected component, so its long-run time-average occupancy follows degree within that component (matching $\pi$ on the whole graph when the graph is connected) and is uniform on a connected graph only when the graph is regular.
 
 On a nearest-neighbour birth–death chain, let $p_i$ be the probability of a step from $i$ to $i+1$ and $q_i$ the probability of a step from $i$ to $i-1$. Local balance $\pi_i p_i=\pi_{i+1} q_{i+1}$ iterates to
 
@@ -95,7 +95,7 @@ provided the positive weights have a finite sum, so that they can be normalised 
 
 ## When a stationary law fails to be unique
 
-Suppose states $0$ and $1$ are both absorbing, with no transition between them. Both point masses $\delta_0$ and $\delta_1$ are stationary, and so is every mixture $a\delta_0+(1-a)\delta_1$. From a given start, the long-run law is the class the path enters. A finite chain has a unique stationary distribution only when its closed-class structure supports one.
+Suppose states $0$ and $1$ are both absorbing, with no transition between them. Both point masses $\delta_0$ and $\delta_1$ are stationary, and so is every mixture $a\delta_0+(1-a)\delta_1$. From a given start, a trajectory's time-average occupancy converges to the stationary law of the closed class it enters, even if that class is periodic; the marginal distribution at an individual time need not converge, though if every reachable closed class is aperiodic it converges to the mixture weighted by the probabilities of entering those classes. On a finite state space, the stationary distribution is unique if and only if there is exactly one closed communicating class.
 
 Each finite closed irreducible class has its own unique stationary law, by the theorem above. Any stationary law on the whole chain is a mixture of those class laws, with zero mass on the transient states. That decomposition solves the stationary equations before any linear algebra, and it explains why eigenvalue $1$ of $P$ can have more than one independent left eigenvector.
 
