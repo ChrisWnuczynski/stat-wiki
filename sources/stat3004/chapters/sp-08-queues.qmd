@@ -30,7 +30,7 @@ $$
 \pi_n=(1-\rho)\rho^n, \qquad n\ge 0.
 $$
 
-If $\rho\ge 1$ the weights cannot be normalised.{{cite:ross2019}}{{cite:kendall1953}} The queue length drifts to infinity and there is no stationary probability distribution.
+If $\rho\ge 1$ the weights cannot be normalised, so there is no stationary probability distribution.{{cite:ross2019}}{{cite:kendall1953}} At $\rho=1$ ($\lambda=\mu>0$) the queue is null recurrent: it returns to empty almost surely, with infinite mean return time. Only when $\rho>1$ ($\lambda>\mu$) is it transient, with the queue length drifting to infinity almost surely.
 
 The mean number in system, when $\rho<1$, is
 
@@ -119,7 +119,7 @@ A service operation can have a rate that changes with the hour, several customer
 
 ::: {.callout-note}
 ## Key idea
-Local balance gives $\pi_n$ as a product of birth rates over death rates. The product is a probability when its sum converges. For M/M/1 that happens exactly when $\lambda<\mu$, and then the number present is geometric with mean $\rho/(1-\rho)$. Finite capacity restores a stationary law at every load by refusing arrivals, and the throughput falls below the offered rate.
+Local balance gives $\pi_n$ as a product of birth rates over death rates. For an irreducible non-explosive birth–death chain with positive neighbouring rates, the product normalises to a stationary probability distribution when its sum converges. For M/M/1 that happens exactly when $\lambda<\mu$, and then the number present is geometric with mean $\rho/(1-\rho)$. Finite capacity restores a stationary law at every load by refusing arrivals, and the throughput falls below the offered rate.
 :::
 
 ## Exercises
