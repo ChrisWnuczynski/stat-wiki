@@ -50,14 +50,14 @@ R's default type-7 convention, used throughout, instead puts $q_p$ at position $
 ::: {#def-interquartile-range .definition}
 ## Interquartile range
 
-The interquartile range is the difference between the third and first quartiles.{{cite:tukey1977}}{{cite:wasserman2004}} It is the width of the central half of the sample.{{cite:tukey1977}}
+The interquartile range is the difference between the third and first quartiles, $q_{0.75}-q_{0.25}$, which measures the width of the interval between them.{{cite:tukey1977}}{{cite:wasserman2004}} That interval need not contain exactly half the observations when values tie at a quartile—for example, in $(0,0,0,0,10)$ under R's type-7 convention, $q_{0.25}=q_{0.75}=0$, giving an interquartile range of $0$ even though $[0,0]$ holds four of the five observations.{{cite:tukey1977}}
 
 :::
 
 ::: {#def-sample-variance-and-standard-deviation .definition}
 ## Sample variance and standard deviation
 
-The sample variance is $s^2=\frac1{n-1}\sum_{i=1}^n(x_i-\overline x)^2$.{{cite:fisher1925_smrw}} The sample standard deviation is $s=\sqrt{s^2}$, in the units of the data.{{cite:student1908}} The divisor $n-1$ makes $s^2$ an unbiased estimator of the population variance; the reason is in [Statistical inference](inf-01-statistical-inference.qmd#prp-moments-of-the-sample-mean-and-variance).{{cite:fisher1925_smrw}}
+For $n\ge 2$, the sample variance is $s^2=\frac1{n-1}\sum_{i=1}^n(x_i-\overline x)^2$.{{cite:fisher1925_smrw}} The sample standard deviation is $s=\sqrt{s^2}$, in the units of the data.{{cite:student1908}} When $n\ge 2$ and the observations come from independent draws from a common distribution with finite variance, the divisor $n-1$ makes $s^2$ an unbiased estimator of that population variance (dependence can defeat the divisor, as when $X_1=X_2$ forces $s^2=0$ identically); the reason is in [Statistical inference](inf-01-statistical-inference.qmd#prp-moments-of-the-sample-mean-and-variance).{{cite:fisher1925_smrw}}
 
 :::
 
@@ -78,7 +78,7 @@ sd(heart$age)                           # 11.89
 range(heart$age)                        # 40  95
 ```
 
-The patients are aged 40 to 95. The mean and median are close, 60.8 and 60, so the ages are roughly symmetric. The middle half lies between 51 and 70, an interquartile range of 19 years, and the standard deviation is 11.9 years. For a roughly normal sample the interquartile range is about $1.35$ standard deviations; here $19/11.9=1.6$, so the ages are a little flatter than normal.
+The patients are aged 40 to 95. The mean and median are close, 60.8 and 60, though proximity of those two summaries alone does not establish symmetry (the asymmetric sample $(0,3,4,6,7)$ has mean and median both $4$ with third central moment $-6$); check shape directly with a histogram or a [normal quantile plot](#def-normal-quantile-plot). The first and third quartiles are 51 and 70, giving an interquartile range of 19 years against a standard deviation of 11.9 years. For a normal distribution the interquartile range is about $1.35$ standard deviations; here the ratio $19/11.9=1.6$ describes a wider middle quartile span relative to the overall standard deviation rather than identifying a unique distributional shape.
 
 :::
 

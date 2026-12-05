@@ -41,10 +41,10 @@ Let $X$ and $Y$ be independent Bernoulli$(1/2)$. Then $\mathbb{P}(X=Y)=1/2$. The
 
 [Practice question](../questions/exr-measurable-coarse-space.qmd)
 
-Let Ω={a,b,c,d} and F={∅,{a,b},{c,d},Ω}. Is X with values (2,2,3,3) measurable? Is Y with values (0,1,0,1) measurable? Exhibit a threshold event for each answer.
+Let $\Omega=\{a,b,c,d\}$ and $F=\{\varnothing,\{a,b\},\{c,d\},\Omega\}$. Is $X$ with values $(2,2,3,3)$ measurable? Is $Y$ with values $(0,1,0,1)$ measurable? Exhibit a threshold event for each answer.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-X is measurable: for 2≤t<3, {X≤t}={a,b}, with ∅ below 2 and Ω at or above 3. All are in F. Y is not measurable: for 0≤t<1, {Y≤t}={a,c}, which is not in F. The same four numerical outcomes can support one measurement but not the other because F distinguishes only the two blocks.
+$X$ is measurable: for $2\le t<3$, $\{X\le t\}=\{a,b\}$, with $\varnothing$ below $2$ and $\Omega$ at or above $3$. All are in $F$. $Y$ is not measurable: for $0\le t<1$, $\{Y\le t\}=\{a,c\}$, which is not in $F$. The same four numerical outcomes can support one measurement but not the other because $F$ distinguishes only the two blocks.
 :::
 
 ## History

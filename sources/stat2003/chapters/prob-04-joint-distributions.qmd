@@ -30,7 +30,7 @@ $$
 $$
 {{cite:bernoulli1713}}{{cite:kolmogorov1933_slln}}{{cite:feller1968}}
 
-Continuous random variables with joint density $f$ are independent when $f(x_1,\ldots,x_n)=\prod_{k=1}^n f_{X_k}(x_k)$.{{cite:kolmogorov1933_slln}}{{cite:grimmett_stirzaker2020}}{{cite:casella_berger2002}} An infinite sequence is independent when every finite subcollection is.{{cite:kolmogorov1933_slln}}{{cite:feller1968}}
+Continuous random variables with a joint Lebesgue density $f$ are independent when $f(x_1,\ldots,x_n)=\prod_{k=1}^n f_{X_k}(x_k)$ holds almost everywhere (since densities are defined only up to null sets).{{cite:kolmogorov1933_slln}}{{cite:grimmett_stirzaker2020}}{{cite:casella_berger2002}} An infinite sequence is independent when every finite subcollection is.{{cite:kolmogorov1933_slln}}{{cite:feller1968}}
 
 :::
 
@@ -56,7 +56,7 @@ The marginals are the row and column sums. Remarkably, $Y$ is uniform on $\{1,\l
 
 :::
 
-The multinomial distribution is the joint law of independent trials with several outcomes. In $n$ independent trials, each falling in category $k$ with probability $p_k$, the vector of counts is multinomial. Its mass function, mean and coordinate-wise variance are on the distribution sheet. One coordinate of a multinomial vector is binomial, because collapsing every other category leaves a single success probability.
+The multinomial distribution is the joint law of the category counts from independent trials with common category probabilities. When $n$ independent trials each fall into category $k$ with probability $p_k$, it is the vector of counts across categories—not the ordered sequence of trial outcomes—that is multinomial. Its mass function, mean and coordinate-wise variance are on the distribution sheet. One coordinate of a multinomial vector is binomial, because collapsing every other category leaves a single success probability.
 
 ::: {#def-joint-density .definition}
 ## Joint probability density
@@ -83,7 +83,7 @@ $$
 \E(aX+bY)=a\,\E X+b\,\E Y.
 $$
 
-The product factors only under independence: if $X$ and $Y$ are independent and the expectations exist, then $\E(XY)=(\E X)(\E Y)$.
+When $X$ and $Y$ are independent and integrable, the expectation of their product factors: $\E(XY)=(\E X)(\E Y)$. Independence is sufficient rather than necessary for this equality, as shown by the [uncorrelated-but-dependent example](#exm-uncorrelated-but-dependent), where dependence persists even though $\E(XY)=(\E X)(\E Y)$.
 
 This is why a binomial expectation is $np$. Write the count as a sum of $n$ independent Bernoulli indicators. Each has expectation $p$, and linearity gives $np$. The same argument gives the hypergeometric mean $np$, with $p=r/N$, even though those indicators are dependent: linearity does not ask them to be independent. The variance does feel the dependence, which is why the hypergeometric variance carries the factor $(N-n)/(N-1)$.
 

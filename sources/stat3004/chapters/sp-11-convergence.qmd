@@ -30,7 +30,7 @@ $$
 \E X_n=n\cdot\Pr(U\le 1/n)=n\cdot\frac{1}{n}=1
 $$
 
-for every $n$. There is no integrable $Y$ with $|X_n|\le Y$ for all $n$. Any such $Y$ would have to be at least $n$ on a set of probability $1/n$, for every $n$, and those spikes force $\E Y=\infty$.
+for every $n$. There is no integrable $Y$ with $|X_n|\le Y$ for all $n$. Any common dominator must satisfy $Y\ge\sup_n n\,1_{\{U\le 1/n\}}=\lfloor 1/U\rfloor$ almost surely on $\{U>0\}$ (the largest integer $n\le 1/U$). Since any integer $m=\lfloor x\rfloor\ge 1$ satisfies $x<m+1\le 2m$, we have $\lfloor 1/U\rfloor\ge 1/(2U)$, and $\E[1/(2U)]=\int_0^1 (2u)^{-1}\,du=\infty$ forces $\E Y=\infty$.
 
 :::
 
@@ -41,7 +41,7 @@ for every $n$. There is no integrable $Y$ with $|X_n|\le Y$ for all $n$. Any suc
 
 - $X_n\to X$ almost surely when $\mathrm{P}\{\omega: X_n(\omega)\to X(\omega)\}=1$.{{cite:siegrist_convergence_prob}} (Convergence, With Probability 1)
 - $X_n\to X$ in probability when $\mathrm{P}(|X_n-X|>\varepsilon)\to 0$ for every $\varepsilon>0$.{{cite:siegrist_convergence_prob}} (Convergence, Convergence in Probability)
-- $X_n\to X$ in $L^p$, for $p\ge 1$, when $\E|X_n-X|^p\to 0$.
+- $X_n\to X$ in $L^p$, for $1\le p<\infty$, when $\E|X_n|^p<\infty$, $\E|X|^p<\infty$, and $\E|X_n-X|^p\to 0$.
 - $X_n\to X$ in distribution when $F_{X_n}(x)\to F_X(x)$ at every continuity point $x$ of $F_X$.{{cite:siegrist_convergence_dist}} (Convergence in Distribution, Definition)
 
 :::
@@ -62,7 +62,7 @@ $$
 
 Almost-sure convergence implies convergence in probability because the event $\{|X_n-X|>\varepsilon\text{ infinitely often}\}$ is a tail event of probability $0$, so the probability of the $n$th deviation tends to $0$. Convergence in probability implies convergence in distribution. The reverse arrows fail in general, and the examples below locate the missing assumption.
 
-One reverse arrow does hold. If $X_n$ converges in distribution to a constant $c$, then $X_n$ converges to $c$ in probability. A distributional limit that is not a constant is a statement about laws, not about closeness of $X_n(\omega)$ and $X(\omega)$ on a shared sample space. A copy $X_n$ with exactly the same distribution as $X$, built independently of $X$, converges in distribution to $X$ and does not converge to $X$ in probability.
+One reverse arrow does hold. If $X_n$ converges in distribution to a constant $c$, then $X_n$ converges to $c$ in probability. A distributional limit that is not a constant is a statement about laws, not about closeness of $X_n(\omega)$ and $X(\omega)$ on a shared sample space. When $X$ is non-degenerate — for instance, if $X$ and each $X_n$ are independent $\mathrm{Bernoulli}(1/2)$ random variables — $X_n$ shares the law of $X$ and thus converges in distribution to $X$, yet $\mathrm{P}(|X_n-X|>1/2)=\mathrm{P}(X_n\ne X)=1/2$ for every $n$, so it does not converge to $X$ in probability.
 
 ::: {.callout-warning}
 ## Watch the assumption
@@ -96,7 +96,7 @@ $$
 
 The bound proves convergence in probability. It does not prove almost-sure convergence: $\sum_n n^{-1}$ diverges, so the first Borel–Cantelli lemma cannot be applied to these bounds.
 
-The [central limit theorem](prob-05-transforms-and-limits.qmd#thm-central-limit-theorem) is a refinement of the same average. It describes the distribution of $\sqrt{n}\,(\overline Y_n-\mu)$, not the expectation of a function of that average, unless a further integrability condition is added.
+The [central limit theorem](prob-05-transforms-and-limits.qmd#thm-central-limit-theorem) is a refinement of the same average. It describes the distribution of $W_n=\sqrt{n}\,(\overline Y_n-\mu)$: weak convergence to $W\sim\Normal(0,\sigma^2)$ already implies convergence of $\E g(W_n)$ to $\E g(W)$ for every bounded continuous function $g$ with no extra integrability condition, whereas an unbounded continuous function needs a further condition such as uniform integrability of the transformed variables $g(W_n)$—as the spike example above shows, $X_n$ converges in distribution to $0$ while $\E X_n=1$ stays constant.
 
 ## Characteristic functions
 

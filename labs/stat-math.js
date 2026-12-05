@@ -85,7 +85,14 @@ export function betaSurvival(x, a, b) {
   if (!(a > 0 && b > 0) || Number.isNaN(x)) return NaN;
   if (x <= 0) return 1;
   if (x >= 1) return 0;
-  return betaCdf(1 - x, b, a);
+  // I_{1-x}(b, a), but with the front factor formed from x itself: passing
+  // 1 - x to betaCdf destroys a tiny x, because 1 - x rounds to 1 and the
+  // survival collapses to 1. The branch mirrors betaCdf's own, so the
+  // continued fraction still receives the argument that carries the
+  // precision (1 - x is exact where the first branch uses it).
+  const logFront = b * Math.log1p(-x) + a * Math.log(x) - lbeta(a, b);
+  if (x > (a + 1) / (a + b + 2)) return (Math.exp(logFront) * betaFraction(1 - x, b, a)) / b;
+  return 1 - (Math.exp(logFront) * betaFraction(x, a, b)) / a;
 }
 
 export function betaPdf(x, a, b) {
@@ -152,12 +159,16 @@ function gammaFraction(a, x) {
 export function gammaP(a, x) {
   if (!(a > 0) || Number.isNaN(x)) return NaN;
   if (x <= 0) return 0;
+  // The continued fraction's prefactor exp(-x + a log x) is NaN at
+  // x = Infinity; the limit itself is exact.
+  if (x === Infinity) return 1;
   return x < a + 1 ? gammaSeries(a, x) : 1 - gammaFraction(a, x);
 }
 
 export function gammaQ(a, x) {
   if (!(a > 0) || Number.isNaN(x)) return NaN;
   if (x <= 0) return 1;
+  if (x === Infinity) return 0;
   return x < a + 1 ? 1 - gammaSeries(a, x) : gammaFraction(a, x);
 }
 
@@ -218,7 +229,17 @@ export function tCdf(t, df) {
   if (!(df > 0) || Number.isNaN(t)) return NaN;
   if (t === Infinity) return 1;
   if (t === -Infinity) return 0;
-  const tail = 0.5 * betaCdf(df / (df + t * t), df / 2, 0.5);
+  const x = df / (df + t * t);
+  if (x > 0.5) {
+    // Near the centre x rounds to 1 and the tail collapses onto 1/2.
+    // Use the complementary beta argument y = t^2 / (df + t^2) = 1 - x,
+    // which keeps its precision however small t is:
+    // F(t) = 1/2 +/- 1/2 * I_y(1/2, df/2).
+    const y = (t * t) / (df + t * t);
+    const centre = 0.5 * betaCdf(y, 0.5, df / 2);
+    return t > 0 ? 0.5 + centre : 0.5 - centre;
+  }
+  const tail = 0.5 * betaCdf(x, df / 2, 0.5);
   return t > 0 ? 1 - tail : tail;
 }
 
@@ -227,6 +248,15 @@ export function tQuantile(p, df) {
   if (p === 0) return -Infinity;
   if (p === 1) return Infinity;
   if (p === 0.5) return 0;
+  if (Math.abs(p - 0.5) < 0.25) {
+    // Near the median the tail route below forms 1 - x from a beta
+    // quantile x that rounds to 1, collapsing the result to 0. Invert
+    // the complementary argument instead: with y = t^2 / (df + t^2),
+    // I_y(1/2, df/2) = 2|p - 1/2|.
+    const y = betaQuantile(2 * Math.abs(p - 0.5), 0.5, df / 2);
+    const t = Math.sqrt((df * y) / (1 - y));
+    return p < 0.5 ? -t : t;
+  }
   const q = p < 0.5 ? p : 1 - p;
   const x = betaQuantile(2 * q, df / 2, 0.5);
   const t = Math.sqrt((df * (1 - x)) / x);

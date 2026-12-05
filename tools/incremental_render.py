@@ -71,6 +71,7 @@ SKIP_TOP_DIRS = frozenset(
 # exists and its SHA-256 ensures that adding, editing, or removing one
 # invalidates the warm cache automatically.
 POST_RENDER_COMPANIONS = (
+    "block_a11y.py",
     "table_a11y.py",
     "page_a11y.py",
     "tools/prerender_math.mjs",

@@ -2517,59 +2517,6 @@ def doi_href(doi: str) -> str:
     return f"https://doi.org/{encoded}"
 
 
-def format_work_md(work: dict) -> str:
-    authors = format_authors(work["authors"])
-    year = work["year"]
-    title = work["title"].rstrip(".")
-    kind = work["kind"]
-    edition = work.get("edition")
-    ed_str = f" ({edition})" if edition else ""
-
-    if kind == "book":
-        pub = work["publisher"].rstrip(".")
-        core = f"{authors} ({year}). *{title}*{ed_str}. {pub}."
-    elif kind == "incollection":
-        venue = work.get("venue")
-        pub = work.get("publisher")
-        vol = work.get("volume")
-        pages = work.get("pages")
-        parts = []
-        if venue:
-            v_str = f"In *{venue}*"
-            if vol:
-                v_str += f", Vol. {vol}"
-            if pages:
-                v_str += f" (pp. {pages})"
-            parts.append(v_str)
-        if pub and (not venue or pub not in venue):
-            parts.append(pub.rstrip("."))
-        tail = ". ".join(parts)
-        core = f"{authors} ({year}). {title}. {tail}."
-    else:
-        venue = work["venue"].rstrip(".")
-        vol = work.get("volume")
-        issue = work.get("issue")
-        pages = work.get("pages")
-        loc = f"*{venue}*"
-        if vol:
-            loc += f", {vol}"
-            if issue and issue != vol:
-                loc += f"({issue})"
-        if pages:
-            loc += f", {pages}"
-        core = f"{authors} ({year}). {title}. {loc}."
-
-    if work.get("doi"):
-        disp = f"https://doi.org/{work['doi']}".replace("<", "&lt;").replace(">", "&gt;")
-        link = f"[{disp}]({doi_href(work['doi'])})"
-    else:
-        url = work["url"]
-        disp = url.replace("<", "&lt;").replace(">", "&gt;")
-        safe_url = url.replace("(", "%28").replace(")", "%29")
-        link = f"[{disp}]({safe_url})"
-    return f"{core} {link}"
-
-
 def format_work_html(work: dict) -> str:
     authors = html.escape(format_authors(work["authors"]))
     year = work["year"]
@@ -2632,6 +2579,101 @@ def _alpha_label(idx: int) -> str:
     return out
 
 
+_SUP_MAP = str.maketrans("0123456789+-=()in", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿ")
+_SUB_MAP = str.maketrans("0123456789+-=()aeijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ")
+_ATTR_COMMANDS = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ",
+    "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η",
+    "theta": "θ", "vartheta": "θ", "iota": "ι", "kappa": "κ",
+    "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ",
+    "pi": "π", "varpi": "π", "rho": "ρ", "varrho": "ρ",
+    "sigma": "σ", "varsigma": "σ", "tau": "τ", "upsilon": "υ",
+    "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Sigma": "Σ", "Phi": "Φ", "Gamma": "Γ", "Delta": "Δ",
+    "Theta": "Θ", "Lambda": "Λ", "Pi": "Π", "Psi": "Ψ", "Omega": "Ω",
+    "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠",
+    "approx": "≈", "sim": "~", "equiv": "≡", "in": "∈", "notin": "∉",
+    "subset": "⊂", "subseteq": "⊆", "times": "×", "cdot": "·",
+    "pm": "±", "mp": "∓", "infty": "∞", "to": "→", "rightarrow": "→",
+    "leftarrow": "←", "mapsto": "↦", "ell": "ℓ", "partial": "∂",
+    "nabla": "∇", "top": "ᵀ", "mid": "|", "Pr": "Pr", "E": "E",
+    "Var": "Var", "Cov": "Cov", "log": "log", "exp": "exp",
+    "min": "min", "max": "max", "sup": "sup", "inf": "inf",
+    "qquad": " ", "quad": " ",
+}
+
+
+def _tex_expr_to_plain(expr: str) -> str:
+    s = expr.strip()
+    s = s.replace(r"\{", "{").replace(r"\}", "}")
+    s = re.sub(
+        r"\\(?:mathbb|mathrm|mathbf|boldsymbol|mathcal|mathsf|text|operatorname)\s*\{([^{}]*)\}",
+        r"\1",
+        s,
+    )
+    s = re.sub(
+        r"\\(?:mathbb|mathrm|mathbf|boldsymbol|mathcal|mathsf|operatorname)\s+([A-Za-z])",
+        r"\1",
+        s,
+    )
+    s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", r"√(\1)", s)
+    s = re.sub(r"\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"\1/\2", s)
+    s = re.sub(r"\\[,;:!]", "", s)
+    # Replace accent names temporarily so \alpha -> α happens before accent attachment.
+    s = re.sub(r"\\(bar|widehat|hat|tilde)(?![A-Za-z])", lambda m: "\ue001" + m.group(1) + "\ue001", s)
+    s = re.sub(r"\\([A-Za-z]+)", lambda m: _ATTR_COMMANDS.get(m.group(1), m.group(1)), s)
+    s = re.sub(
+        r"\ue001(bar|widehat|hat|tilde)\ue001\s*\{?([A-Za-zα-ωΑ-Ω])\}?",
+        lambda m: m.group(2) + ("\u0302" if "hat" in m.group(1) else ("\u0303" if m.group(1) == "tilde" else "\u0304")),
+        s,
+    )
+    s = re.sub(
+        r"\^\s*\{([^{}]+)\}",
+        lambda m: (
+            m.group(1).translate(_SUP_MAP)
+            if set(m.group(1)) <= set("0123456789+-=()in")
+            else ("ᵀ" if m.group(1).strip() in ("T", "ᵀ") else f"^({m.group(1)})")
+        ),
+        s,
+    )
+    s = re.sub(
+        r"\^\s*([A-Za-z0-9ᵀ])",
+        lambda m: (
+            m.group(1).translate(_SUP_MAP)
+            if m.group(1) in "0123456789in"
+            else ("ᵀ" if m.group(1) == "ᵀ" else f"^{m.group(1)}")
+        ),
+        s,
+    )
+    s = re.sub(
+        r"_\s*\{([^{}]+)\}",
+        lambda m: (
+            m.group(1).translate(_SUB_MAP)
+            if set(m.group(1)) <= set("0123456789+-=()aeijklmnoprstuvx")
+            else f"_{m.group(1)}"
+        ),
+        s,
+    )
+    s = re.sub(
+        r"_\s*([A-Za-z0-9])",
+        lambda m: m.group(1).translate(_SUB_MAP) if m.group(1) in "0123456789aeijklmnoprstuvx" else f"_{m.group(1)}",
+        s,
+    )
+    s = s.replace("{", "").replace("}", "")
+    return " ".join(s.split())
+
+
+def plain_attr_text(text: str) -> str:
+    """Turn ``$...$`` maths into readable plain text for HTML/Markdown attributes."""
+    text = re.sub(
+        r"\$\$([^$]+)\$\$|\$([^$]+)\$",
+        lambda m: _tex_expr_to_plain(m.group(1) or m.group(2)),
+        text,
+    )
+    text = text.replace(r"\'", "'").replace("--", "–")
+    return " ".join(text.split())
+
+
 class PageCitationLinker:
     """Stateful per-page linker that numbers inline citations [1], [2], ... in order of first appearance."""
 
@@ -2659,7 +2701,7 @@ class PageCitationLinker:
         if key not in self.page_keys:
             self.page_keys.append(key)
         tip = html.escape(work_tooltip(self.works[key]), quote=True)
-        loc_attr = f' data-locator="{html.escape(locator, quote=True)}"' if locator else ""
+        loc_attr = f' data-locator="{html.escape(plain_attr_text(locator), quote=True)}"' if locator else ""
         return (
             f'<sup id="{ref_id}" class="cite-ref" data-cite-key="{key}"{loc_attr}>'
             f'<a href="#cite_note-{num}" title="{tip}">[{num}]</a></sup>'
@@ -2900,22 +2942,6 @@ class PageCitationLinker:
             "</div>\n"
             "```\n"
         )
-
-
-def strip_cite_markers(text: str) -> str:
-    """Remove raw ``{{cite:...}}`` markers and rendered ``<sup class="cite-ref">...</sup>`` tags cleanly."""
-    text = _EXPLICIT_CITE_RE.sub("", text)
-    return _EXISTING_CITE_SUP_RE.sub("", text)
-
-
-def render_references_md(keys: tuple[str, ...] | list[str], *, works: dict[str, dict] | None = None) -> str:
-    linker = PageCitationLinker(keys, works=works)
-    return linker.render_references_section()
-
-
-def render_references_html_fenced(keys: tuple[str, ...] | list[str], *, works: dict[str, dict] | None = None) -> str:
-    linker = PageCitationLinker(keys, works=works)
-    return linker.render_references_section()
 
 
 def attach_page_references(pages: list[dict], article_by_path: dict[Path, dict]) -> None:

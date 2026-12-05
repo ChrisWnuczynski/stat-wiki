@@ -22,7 +22,7 @@ For $\alpha=2$ and $n=10000$, the scale is $a_n=100$. The limiting median is $(\
 $$
 \operatorname{median}(M_n)=\left(1-2^{-1/n}\right)^{-1/2}=120.114322.
 $$
-The approximation differs by about $0.002081$. A single observation has median $\sqrt2=1.414214$, showing the contrast between a typical observation and a sample maximum.{{cite:durrett2019}} (§3.2, Ex. 3.2.2(i), p. 123){{cite:siegrist2022_pareto}} (“Quantile Function”)
+The approximation differs by about $0.002081$. A single observation has median $\sqrt2=1.414214$, showing the contrast between a typical observation and a sample maximum.{{cite:durrett2019}} (§3.2, Ex. 3.2.2(i), p. 123){{cite:siegrist2022_pareto}} (“Distribution Functions”)
 
 At $z=2$ and $n=100$, the exact scaled CDF is $(1-0.25/100)^{100}=0.778557$, while its limit is $e^{-0.25}=0.778801$. Increasing $n$ improves this particular approximation. General slowly varying tail factors require an appropriate quantile scale rather than an automatic use of $n^{1/\alpha}$.
 

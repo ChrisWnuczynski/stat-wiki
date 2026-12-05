@@ -259,6 +259,28 @@ def orient_navbar(html: str, page: Path) -> str:
             for href in re.findall(r'<a\b[^>]*\bclass="[^"]*\bdropdown-item\b[^"]*"[^>]*\bhref="([^"]*)"', item)
         )
 
+        def toggle_repl(match: re.Match[str]) -> str:
+            attrs = match.group(2)
+            inner_html = match.group(3)
+            open_tag = f"<button{attrs}>"
+            classes = _class_tokens(open_tag)
+            if not {"nav-link", "dropdown-toggle"} <= classes:
+                return match.group(0)
+            open_tag = re.sub(r'\s+(?:href|role|aria-current)="[^"]*"', "", open_tag)
+            if not re.search(r'\btype="[^"]*"', open_tag):
+                open_tag = "<button type=\"button\"" + open_tag[len("<button"):]
+            if not re.search(r'\baria-haspopup="[^"]*"', open_tag):
+                open_tag = open_tag[:-1] + ' aria-haspopup="true">'
+            open_tag = _set_class(open_tag, "active", holds_topics)
+            return f"{open_tag}{inner_html}</button>"
+
+        item = re.sub(
+            r"<(a|button)\b([^>]*\bdropdown-toggle\b[^>]*)>(.*?)</\1>",
+            toggle_repl,
+            item,
+            flags=re.S,
+        )
+
         def repl(match: re.Match[str]) -> str:
             tag = match.group(0)
             classes = _class_tokens(tag)
@@ -531,10 +553,12 @@ def main() -> None:
 
 
 def apply_template_accessibility(site: Path) -> None:
-    """Row headers, captions, and KaTeX HTML plus MathML for one rendered site."""
+    """Row headers, captions, named blocks, and KaTeX HTML plus MathML for one rendered site."""
+    import block_a11y
     import table_a11y
 
     table_a11y.main(site)
+    block_a11y.main(site)
     subprocess.run(
         ["node", str(ROOT / "tools" / "prerender_math.mjs"), "--site", str(site)],
         cwd=ROOT,

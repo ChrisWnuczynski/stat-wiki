@@ -72,7 +72,7 @@ The margin of error shrinks like $1/\sqrt n$, so planning a sample size is a mat
 
 A burette reads 25.36 mL, then 22.84 mL after 50 drops, then 20.36 mL after another 50.
 
-**Question.** Give a 95% interval for the volume of one drop.
+**Question.** Give a 95% interval for the expected (mean) volume per drop.
 
 **Solution.** The two batches of 50 drops have volumes $x_1=2.52$ and $x_2=2.48$ mL. Model them as a $\Normal(\mu,\sigma^2)$ sample of size $n=2$, where $\mu$ is the expected volume of 50 drops. Then $\overline x=2.50$, $s=0.02\sqrt2$, and the standard error is $s/\sqrt2=0.02$. With one degree of freedom $t_{1;0.975}=12.71$, so the interval for $\mu$ is
 
@@ -80,7 +80,7 @@ $$
 2.50\pm12.71\times0.02=(2.25,\ 2.75).
 $$
 
-Dividing by 50, a monotone change of scale, gives a 95% interval for one drop of $(0.045,\ 0.055)$ mL. The huge quantile 12.71 is the price of estimating a standard deviation from two numbers.
+Dividing by 50, a monotone change of scale under a common per-drop mean, gives a 95% interval for the mean volume per drop of $(0.045,\ 0.055)$ mL—this estimates the expected volume per drop rather than predicting a single future drop, which would also depend on drop-to-drop variability. The huge quantile 12.71 is the price of estimating a standard deviation from two numbers.
 
 :::
 
@@ -139,13 +139,13 @@ It contains 0, so the data do not show a difference in mean weight. The pooled i
 
 For a count $X\sim\Bin(n,p)$, the [Wald interval](inf-03-confidence-intervals.qmd#def-wald-interval) $\widehat p\pm z_{1-\alpha/2}\sqrt{\widehat p(1-\widehat p)/n}$ is reasonable when there are at least 5 successes and 5 failures. In a poll of 1000 voters, 227 support a party: $\widehat p=0.227$, comfortably above the threshold, and the 95% interval is $(0.20,\ 0.25)$. For two groups, the interval for $p_X-p_Y$ adds the two variances. For the nightmare survey, 55 of 160 men and 60 of 192 women, it is $(-0.067,\ 0.130)$.
 
-R's `prop.test` does these calculations, but by default it applies a continuity correction, which widens the interval slightly:
+For a difference of two proportions, R's `prop.test` with `correct = FALSE` reproduces the Wald interval above (clipped to $[-1,1]$); by default it applies a continuity correction, which widens the interval slightly:
 
 ```r
 prop.test(c(55, 60), c(160, 192), correct = FALSE)$conf.int   # -0.067  0.130
 ```
 
-With `correct = FALSE` it reproduces the Wald interval for a difference.
+For a single proportion, however, `prop.test` with `correct = FALSE` returns the score-inversion interval rather than the Wald interval above (for example, at $x=1$ success in $n=10$ trials at $95\%$, score inversion gives $(0.01788,\ 0.40415)$ whereas raw Wald gives $(-0.08594,\ 0.28594)$).
 
 ::: {.callout-note}
 ## Key idea

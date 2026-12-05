@@ -7,14 +7,14 @@ A machine accepts a part with probability $0.2$ on every independent attempt. Th
 ## Intuition
 The probabilities of the trial counts $1,2,3,\ldots$ are $p$, $p(1-p)$, $p(1-p)^2$, and so on. Each term is the previous term multiplied by the failure probability $1-p$. That is a geometric progression, which is why the family has this name. Stopping at the first success is the negative-binomial law with the number of required successes equal to one.{{cite:dodge2008}} (p. 226)
 
-The lack of memory is the same progression read from the middle. If the first $s$ trials have failed, the number of further trials still needed has the same law as a fresh count. The machine does not become due.
+The lack of memory is the same progression read from the middle. Whenever the conditioning event has positive probability—that is, $p<1$ for any integer $s\ge 1$, or $s=0$ at $p=1$—knowing that the first $s$ trials have failed leaves the number of further trials still needed with the same law as a fresh count. The machine does not become due.
 
 ## Definition
-On this page $X$ is the trial of the first success, with
+On this page $X$ is the trial of the first success for a success probability $0<p\le 1$, with
 $$
 \mathbb{P}(X=x)=p(1-p)^{x-1},\qquad x=1,2,3,\ldots,
 $$
-mean $1/p$, and variance $(1-p)/p^2$. Another convention lets the variable count the failures before the first success, with mass $p(1-p)^k$ on $k=0,1,2,\ldots$, mean $(1-p)/p$, and variance $(1-p)/p^2$. The variances agree. The means differ by $1$, because the trial count is the failure count plus one.{{cite:dodge2008}} (pp. 226–227)
+mean $1/p$, and variance $(1-p)/p^2$. At $p=0$ no finite first success occurs, so the formula does not define a distribution on the positive integers. Another convention lets the variable count the failures before the first success, with mass $p(1-p)^k$ on $k=0,1,2,\ldots$, mean $(1-p)/p$, and variance $(1-p)/p^2$. The variances agree. The means differ by $1$, because the trial count is the failure count plus one.{{cite:dodge2008}} (pp. 226–227)
 
 The survival function on this page is $\mathbb{P}(X>m)=(1-p)^m$ for integers $m\ge 0$. That is the chance of $m$ failures in a row.
 
@@ -27,11 +27,11 @@ For a positive integer-valued variable, $\E X=\sum_{m=0}^{\infty}\mathbb{P}(X>m)
 
 The second moment follows from the failure-count formula. If $K=X-1$, the failure-count formulas give $\E K=(1-p)/p$ and $\mathrm{Var}(K)=(1-p)/p^2$. Adding the constant $1$ does not change the variance, and $\E X=\E K+1=1/p$.{{cite:dodge2008}} (pp. 226–227)
 
-For integers $s,t\ge 0$,
+For integers $s,t\ge 0$ with $\mathbb{P}(X>s)>0$ (any $s\ge 0$ when $0<p<1$, and $s=0$ only when $p=1$),
 $$
-\mathbb{P}(X>s+t\mid X>s)=\frac{(1-p)^{s+t}}{(1-p)^s}=(1-p)^t=\mathbb{P}(X>t),
+\mathbb{P}(X>s+t\mid X>s)=\frac{(1-p)^{s+t}}{(1-p)^s}=(1-p)^t=\mathbb{P}(X>t).
 $$
-provided $p<1$. The conditional remaining wait has the same law as $X$.
+The conditional remaining wait has the same law as $X$.
 :::
 :::
 
@@ -53,10 +53,10 @@ In R, the geometric variable counts failures before the first success, so write 
 
 The failure count has mean $4$ and the same variance $20$. Reporting a mean of $4$ for the trial of the first success would be the other convention.
 
-**Your turn.** Still with $p=0.2$, the first two trials have failed. Find the conditional probability that the wait exceeds five trials, and the conditional mean of the remaining number of trials.
+**Your turn.** Still with $p=0.2$, the first two trials have failed. Find the conditional probability of succeeding within the next two trials, and the expected total trial count including those two failures.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-Memorylessness gives $\mathbb{P}(X>5\mid X>2)=\mathbb{P}(X>3)=0.8^3=0.512$. The remaining number of trials has the original geometric law, so its conditional mean is $5$, not $5-2$.
+By memorylessness, the remaining wait after two failures has the original geometric law, so the probability of succeeding within the next two trials is $\mathbb{P}(X\le 4\mid X>2)=1-\mathbb{P}(X>2)=1-0.8^2=0.36$. The remaining wait has mean $5$, so the expected total trial count including the two failures is $2+5=7$.
 :::
 
 **Check yourself.** For $p=1/4$, the survival $\mathbb{P}(X>3)=(3/4)^3$ equals $27/64$. What is the mean trial count, and what is the mean failure count?

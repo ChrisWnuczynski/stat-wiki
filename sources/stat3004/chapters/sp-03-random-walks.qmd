@@ -42,13 +42,13 @@ $$
 h_x=\frac{x}{d}.
 $$
 
-If $p\neq q$, substitute $h_x=r^x$. The characteristic equation is $p r^2-r+q=0$, with roots $r=1$ and $r=q/p$. The general solution is $A+B(q/p)^x$, and the boundary values give
+If $0<p<1$ and $p\neq 1/2$, substitute $h_x=r^x$. The characteristic equation is $p r^2-r+q=0$, with well-defined roots $r=1$ and $r=q/p\notin\{0,1\}$. The general solution is $A+B(q/p)^x$, and the boundary values give
 
 $$
 h_x=\frac{1-(q/p)^x}{1-(q/p)^d}.
 $$
 
-As $p\to q$ this expression tends to $x/d$, which is the fair-walk formula.{{cite:ross2019}} A biased walk with $p>q$ satisfies $h_x>x/d$: the upward drift makes the upper barrier more likely than the fair proportion of the distance. If $p<q$, then $h_x<x/d$.
+At the deterministic endpoints for an interior start $1\le x\le d-1$, $p=0$ steps down every time to hit $0$ in $x$ steps with $h_x=0$, and $p=1$ steps up every time to hit $d$ in $d-x$ steps with $h_x=1$. As $p\to 1/2$ this expression tends to $x/d$, which is the fair-walk formula.{{cite:ross2019}} A biased walk with $p>q$ satisfies $h_x>x/d$: the upward drift makes the upper barrier more likely than the fair proportion of the distance. If $p<q$, then $h_x<x/d$.
 
 ## Expected duration
 
@@ -68,13 +68,13 @@ $$
 
 For a fair walk, the expected duration is largest near the middle of the interval, where both barriers are far, and it is zero at either barrier.{{cite:durrett2012_essentials}} (§1.9, Ex. 1.49, pp. 52–53){{cite:grinstead_snell1997}} (§11.2, expected absorption time)
 
-If $p\neq q$, a particular solution is the linear function $x/(q-p)$, and the homogeneous solutions are again $1$ and $(q/p)^x$. Fitting $e_0=e_d=0$ gives
+If $0<p<1$ and $p\neq 1/2$, a particular solution is the linear function $x/(q-p)$, and the homogeneous solutions are again $1$ and $(q/p)^x$. Fitting $e_0=e_d=0$ gives
 
 $$
 e_x=\frac{x}{q-p}-\frac{d}{q-p}\cdot\frac{1-(q/p)^x}{1-(q/p)^d}.
 $$
 
-The expression has a removable singularity at $p=q$. At equal probabilities, use $x(d-x)$.{{cite:durrett2012_essentials}} (§1.9, Exs. 1.49–1.50, pp. 52–53){{cite:grinstead_snell1997}} (§12.2, pp. 487–489)
+At the deterministic endpoints for $1\le x\le d-1$, $e_x=x$ when $p=0$ and $e_x=d-x$ when $p=1$. The expression above has a removable singularity at $p=1/2$. At equal probabilities, use $x(d-x)$.{{cite:durrett2012_essentials}} (§1.9, Exs. 1.49–1.50, pp. 52–53){{cite:grinstead_snell1997}} (§12.2, pp. 487–489)
 
 ::: {#exm-sp-fair-ten .example}
 ## Three steps from ruin, ten from the start
@@ -100,13 +100,13 @@ $$
 p(h_{x+1}-h_x)=q(h_x-h_{x-1}).
 $$
 
-The successive differences $\Delta_x=h_x-h_{x-1}$ form a geometric sequence with ratio $q/p$: $\Delta_{x+1}=(q/p)\Delta_x$. Summing from $1$ to $x$ and using $h_0=0$ gives
+The boundary values immediately fix the deterministic endpoints on $1\le x\le d-1$: when $p=0$ ($q=1$), $h_{x-1}=h_x$ from $h_0=0$ gives $h_x=0$; when $p=1$ ($q=0$), $h_x=h_{x+1}$ up to $h_d=1$ gives $h_x=1$. When $0<p<1$, dividing by $p$ shows that the successive differences $\Delta_x=h_x-h_{x-1}$ form a geometric sequence with ratio $q/p$: $\Delta_{x+1}=(q/p)\Delta_x$. Summing from $1$ to $x$ and using $h_0=0$ gives
 
 $$
 h_x=\Delta_1\sum_{k=0}^{x-1}\Bigl(\frac{q}{p}\Bigr)^k.
 $$
 
-The condition $h_d=1$ fixes $\Delta_1$. When $p=q$ every difference equals $\Delta_1$, the sum is $x\Delta_1$, and $h_d=1$ forces $\Delta_1=1/d$, so $h_x=x/d$. When $p\neq q$ the geometric sum is $\bigl(1-(q/p)^x\bigr)/\bigl(1-q/p\bigr)$, and the same boundary condition recovers the closed form above.
+The condition $h_d=1$ fixes $\Delta_1$. When $p=1/2$ ($p=q$) every difference equals $\Delta_1$, the sum is $x\Delta_1$, and $h_d=1$ forces $\Delta_1=1/d$, so $h_x=x/d$. When $0<p<1$ and $p\neq 1/2$ the geometric sum is $\bigl(1-(q/p)^x\bigr)/\bigl(1-q/p\bigr)$, and the same boundary condition recovers the closed form above.
 
 For the fair duration, the rearranged equation is $e_{x+1}-2e_x+e_{x-1}=-2$. Try $e_x=Ax^2+Bx+C$. The second difference of $x^2$ is $2$, so $2A=-2$ and $A=-1$. The boundary $e_0=0$ gives $C=0$. The boundary $e_d=0$ gives $-d^2+Bd=0$, so $B=d$. Therefore $e_x=x(d-x)$. The shape of the difference equation suggests the trial solution. The boundary values fix the constants.
 

@@ -82,7 +82,7 @@ $$
 
 An exponential waiting law on a time interval requires the integrated intensity to be linear there, equivalently a constant rate almost everywhere on that interval. Successive waits, measured in calendar time, need not share a distribution.{{cite:siegrist_nhpp2022}} (§ “Arrival Times and Time Change”)
 
-One simulation draws a unit-rate Poisson process and reads it through the inverse of $\Lambda$, when that inverse exists. Another uses constant-rate thinning on a finite simulation window: choose a finite constant $M>0$ with $\lambda(u)\le M$ almost everywhere on that window, draw a homogeneous process of rate $M$, and keep each point independently with probability $\lambda(u)/M$. Local integrability alone does not ensure such a bound; if none exists, use the time change or thin a Poisson process with an integrable dominating intensity on the window.
+One simulation draws a unit-rate Poisson process with arrival times $0<S_1<S_2<\cdots$ and maps each clock point $s=S_k$ through the generalised inverse $\Lambda^{-1}(s)=\inf\{t\ge 0:\Lambda(t)\ge s\}$. This inverse skips flat stretches where $\lambda(u)=0$, and when the set is empty ($\Lambda(\infty)<s$) there is no finite arrival for that clock point: for example, $\lambda(t)=e^{-t}$ has cumulative-intensity ceiling $\Lambda(\infty)=1$, so $S_1>1$ with probability $e^{-1}$, leaving no finite first arrival on that event. Another uses constant-rate thinning on a finite simulation window: choose a finite constant $M>0$ with $\lambda(u)\le M$ almost everywhere on that window, draw a homogeneous process of rate $M$, and keep each point independently with probability $\lambda(u)/M$. Local integrability alone does not ensure such a bound; if none exists, use the time change or thin a Poisson process with an integrable dominating intensity on the window.
 
 ::: {#exm-sp-linear-rate .example}
 ## A rate that grows with the hour
@@ -123,7 +123,7 @@ $$
 \Pr(R>r)=\Pr\{N(B_r)=0\}=e^{-\lambda\pi r^2}, \qquad r\ge 0,
 $$
 
-so the distribution function is $F_R(r)=1-e^{-\lambda\pi r^2}$.{{cite:kingman1993}} For a varying spatial intensity $\lambda(x)$, replace $\lambda|A|$ by $\int_A\lambda(x)\,dx$. The void probability is still the exponential of minus that integral.
+so the distribution function is $F_R(r)=1-e^{-\lambda\pi r^2}$ for $r\ge 0$, and $F_R(r)=0$ for $r<0$.{{cite:kingman1993}} For a varying spatial intensity $\lambda(x)$, replace $\lambda|A|$ by $\int_A\lambda(x)\,dx$. The void probability is still the exponential of minus that integral; setting $R=\infty$ when there are no points gives $\Pr(R=\infty)=\exp\bigl(-\int_{\mathbb{R}^2}\lambda(x)\,dx\bigr)$, which equals $0$ when the total intensity is infinite and captures the remaining point-free mass when the integral is finite.
 
 The same marking idea used in time works in space. If points of intensity $\lambda$ are kept independently with probability $r(x)$, the kept intensity is $\lambda r(x)$, and the mean count in $A$ is $\int_A\lambda r(x)\,dx$. That is a model for a detection probability that varies across a survey region. Clustering in the original pattern is a different departure from the Poisson process, and thinning does not remove it.
 

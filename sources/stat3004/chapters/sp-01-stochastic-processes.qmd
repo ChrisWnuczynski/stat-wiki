@@ -55,7 +55,7 @@ $$
 \E(X+Y)=\E X+\E Y.
 $$
 
-Independence is the extra assumption that makes variances add: $\Var(X+Y)=\Var(X)+\Var(Y)$. The conditional versions separate two sources of variation. If the expectations exist,
+For square-integrable random variables, variances add when the covariance is zero, $\Cov(X,Y)=0$: $\Var(X+Y)=\Var(X)+\Var(Y)$. Independence is sufficient for this, not necessary: for example, if $X$ is uniform on $\{-1,0,1\}$ and $Y=X^2$, then $X$ and $Y$ are dependent yet $\Cov(X,Y)=0$ and $\Var(X+Y)=8/9=2/3+2/9$. The conditional versions separate two sources of variation: if $X$ is integrable, the tower property holds, and if $X$ is square-integrable, the law of total variance holds with finite terms,
 
 $$
 \E X=\E\bigl\{\E(X\given Y)\bigr\},

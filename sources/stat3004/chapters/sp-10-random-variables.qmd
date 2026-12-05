@@ -64,7 +64,7 @@ A mass function turns the second integral into a sum. A density $f$ turns it int
 
 ## Existence of a law, and of a process
 
-A non-decreasing function is a distribution function when it is right-continuous and has limits $0$ and $1$ at $\pm\infty$. Each such function defines a probability on the Borel sets. Assign to each half-open interval $(a,b]$ the mass $F(b)-F(a)$. These assignments are consistent under unions and differences of intervals. The Carathéodory extension theorem extends that premeasure from the algebra of finite unions of such intervals to a measure on $\sigma$ of that algebra, which is the Borel sigma-algebra.
+A non-decreasing function is a distribution function when it is right-continuous and has limits $0$ and $1$ at $\pm\infty$. Each such function defines a probability on the Borel sets. Allow extended endpoints $-\infty\le a<b\le+\infty$ (taking $(a,b]\cap\mathbb{R}$ as a subset of $\mathbb{R}$, so $(-\infty,b]$ and $(a,+\infty)$ are included and the complement of $(0,1]$ is $(-\infty,0]\cup(1,+\infty)$ with masses $F(0)$ and $1-F(1)$), and assign to each interval $(a,b]\cap\mathbb{R}$ the mass $F(b)-F(a)$, using $F(-\infty)=0$ and $F(+\infty)=1$. Finite disjoint unions of these intervals form an algebra on $\mathbb{R}$, and right-continuity together with the limits at $\pm\infty$ makes this finitely additive set function countably additive on that algebra—the Lebesgue–Stieltjes premeasure. The Carathéodory extension theorem then extends that premeasure to a unique probability measure on the generated sigma-algebra, which is the Borel sigma-algebra.
 
 A consistent family of finite-dimensional distributions defines a stochastic process on a product space, under the hypotheses of the Kolmogorov extension theorem.{{cite:durrett2019}} (§A.3, Thm. A.3.1, pp. 464–465) The theorem is an existence result. It does not by itself produce continuous sample paths, or any other regularity the model may need. A Poisson process and a queue are built from the explicit clocks on [Poisson processes](sp-06-poisson-processes.qmd) and [Birth–death chains and queues](sp-08-queues.qmd), which is a stronger description than consistency of the finite-dimensional laws alone.
 
@@ -95,7 +95,7 @@ while $\mathrm{P}(-1\le X\le 2)=1$. The first interval excludes the atom at $-1$
 
 :::
 
-If $X$ has a density $f$, then $F_X(x)=\int_{-\infty}^x f(u)\,du$, and $F_X'(x)=f(x)$ at points where the derivative exists. A density is allowed to exceed $1$. Its integral over the line equals $1$. A law can also mix atoms with a density. The distribution function then has jumps and continuously increasing pieces. The Lebesgue decomposition splits a general law into a discrete part, an absolutely continuous part, and a singular continuous part.{{cite:lebesgue1902}}{{cite:billingsley1995}}{{cite:durrett2019}}
+If $X$ has a density $f$, then $F_X(x)=\int_{-\infty}^x f(u)\,du$, so $F_X'(x)=f(x)$ almost everywhere, and in particular at every point where $f$ is continuous (changing a density at a single point leaves its integrals unchanged, whereas $F_X'$ at that point is fixed by $F_X$). A density is allowed to exceed $1$. Its integral over the line equals $1$. A law can also mix atoms with a density. The distribution function then has jumps and continuously increasing pieces. The Lebesgue decomposition splits a general law into a discrete part, an absolutely continuous part, and a singular continuous part.{{cite:lebesgue1902}}{{cite:billingsley1995}}{{cite:durrett2019}}
 
 ## Transformations and joints
 
@@ -105,7 +105,7 @@ $$
 \mathrm{P}(Y\in B)=\mathrm{P}\bigl(X\in g^{-1}(B)\bigr).
 $$
 
-The one-dimensional change-of-variable formula, with the absolute derivative of the inverse, is the [transformation rule](prob-05-transforms-and-limits.qmd#thm-transformation-rule). It has to be applied on each branch of $g$.
+When $X$ has a density, the one-dimensional change-of-variable formula, with the absolute derivative of the inverse, is the [transformation rule](prob-05-transforms-and-limits.qmd#thm-transformation-rule); it applies on regular invertible branches of $g$ (continuously differentiable with non-zero derivative). A flat piece where $g$ takes a constant value on a set of positive probability contributes a point mass instead of a density.
 
 ::: {#exm-sp-square-of-uniform .example}
 ## The square of a uniform variable on $(-1,1)$
