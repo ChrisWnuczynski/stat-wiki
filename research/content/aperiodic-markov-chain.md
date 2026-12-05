@@ -4,9 +4,9 @@ A simulation that alternates between two states visits each equally often, yet a
 
 ## Intuition
 
-For a state $i$, list all positive numbers of steps in which a return to $i$ has positive probability. Their greatest common divisor is the period $d(i)$.{{cite:siegrist2022_markov_period}} (§5, period is a class property) A period of two means that every possible return occurs at an even time; a period of three means returns lie on multiples of three. When the gcd is one, the possible return times need not include every small number. Their timing eventually ceases to force the chain to stay in fixed phases. This is what *aperiodic* means.
+For a state $i$, list all positive numbers of steps in which a return to $i$ has positive probability. Their greatest common divisor is the period $d(i)$.{{cite:siegrist2022_markov_period}} (§15.5, period is a class property) A period of two means that every possible return occurs at an even time; a period of three means returns lie on multiples of three. When the gcd is one, the possible return times need not include every small number. Their timing eventually ceases to force the chain to stay in fixed phases. This is what *aperiodic* means.
 
-A self-loop makes a one-step return possible and immediately gives period one.{{cite:siegrist2022_markov_period}} (§5, period is a class property; a self-loop is sufficient but not necessary) It is only a sufficient test. A chain can have no self-loops and still have two return routes whose lengths, such as three and five, have gcd one. Conversely, random transitions do not by themselves remove periodicity: a random walk that switches between two parts of a bipartite graph on every step still alternates between those parts.
+A self-loop makes a one-step return possible and immediately gives period one.{{cite:siegrist2022_markov_period}} (§15.5, period is a class property; a self-loop is sufficient but not necessary) It is only a sufficient test. A chain can have no self-loops and still have two return routes whose lengths, such as three and five, have gcd one. Conversely, random transitions do not by themselves remove periodicity: a random walk that switches between two parts of a bipartite graph on every step still alternates between those parts.
 
 ## Definition
 
