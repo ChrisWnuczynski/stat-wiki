@@ -86,7 +86,7 @@ $H_0:p=1/2$ against $H_1:p>1/2$, with $X\sim\Bin(20,p)$ the number of red top ca
 
 []{#sol-da-two-proportions} **[Two proportions](#ex-da-two-proportions).**
 
-$H_0:p_X=p_Y$ against $H_1:p_X>p_Y$. The p-value 0.23 does not reject at level 0.05. The interval $(-0.067,\,0.121)$ contains 0, which is the same conclusion.
+$H_0:p_X=p_Y$ against $H_1:p_X>p_Y$. The one-sided $p$-value $0.23$ does not reject at level $0.05$, and the two-sided $99\%$ interval $(-0.067,\,0.121)$ contains $0$. They agree in this instance, though they are not equivalent in general because the test is one-sided at level $5\%$ while the interval is two-sided at confidence $99\%$: for example, $z=2$ gives a one-sided $p$-value of $0.0228 < 0.05$ while the $99\%$ interval still covers $0$ since $2 < z_{0.995} \approx 2.576$.
 
 []{#sol-da-home-ground} **[Home-ground wins](#ex-da-home-ground).**
 
