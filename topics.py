@@ -546,7 +546,6 @@ ALIASES.update({
     "Cook distance": "cook-s-distance",
     "Cook's D": "cook-s-distance",
     "Cook’s D": "cook-s-distance",
-    "Cook’s distance": "cook-s-distance",
     "Cook's D statistic": "cook-s-distance",
 })
 
