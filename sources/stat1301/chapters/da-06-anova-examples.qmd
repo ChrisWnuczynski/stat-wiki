@@ -52,7 +52,7 @@ The $F$ test assumes independent normal errors with the same variance in every g
 plot(coldsore.lm, 1:2)    # residuals against fitted values, and a normal Q-Q plot
 ```
 
-Independence is not something a residual plot can verify. It comes from the design: here, from assigning treatments to separate patients at random.
+Independence is not something a residual plot can verify. It rests on the patients being separate experimental units with no shared sources of dependence—such as shared clinics, days, or measurement conditions—whereas random treatment assignment protects against systematic allocation bias rather than creating independent response errors.
 
 ### Which groups differ?
 
