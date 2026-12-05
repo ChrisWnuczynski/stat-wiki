@@ -15554,6 +15554,53 @@
         "source": "crossref",
         "id": "10.1214/aoms/1177731783"
       }
+    },
+    "cook1979": {
+      "authors": [
+        "Cook, R. D."
+      ],
+      "year": 1979,
+      "title": "Influential Observations in Linear Regression",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "74",
+      "issue": "365",
+      "pages": "169–174",
+      "doi": "10.1080/01621459.1979.10481634",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1979.10481634"
+      }
+    },
+    "weisberg2014": {
+      "authors": [
+        "Weisberg, S."
+      ],
+      "year": 2014,
+      "title": "Applied Linear Regression (4th ed.)",
+      "kind": "book",
+      "publisher": "John Wiley & Sons, Hoboken, NJ",
+      "doi": "10.1002/9781118625590",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/9781118625590"
+      }
+    },
+    "belsley_kuh_welsch1980": {
+      "authors": [
+        "Belsley, D. A.",
+        "Kuh, E.",
+        "Welsch, R. E."
+      ],
+      "year": 1980,
+      "title": "Regression Diagnostics: Identifying Influential Data and Sources of Collinearity",
+      "kind": "book",
+      "publisher": "John Wiley & Sons, New York",
+      "doi": "10.1002/0471725153",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/0471725153"
+      }
     }
   }
 }
