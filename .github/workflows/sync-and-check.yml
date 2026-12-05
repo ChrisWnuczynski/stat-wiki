@@ -30,13 +30,13 @@ jobs:
 
       - name: Merge origin/main, cross-link leverage, and re-register cook-s-distance
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git merge --no-commit --no-ff -X ours origin/main || true
           git checkout origin/main -- article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
-
-          python3 - << 'PYEOF'
+          python3 - << 'PYEOF' > step_reg.log 2>&1
           import json
           import re
           from pathlib import Path
@@ -57,7 +57,7 @@ jobs:
               )
               md_path.write_text(md, encoding="utf-8")
 
-          # 2. article_leads.json (append cleanly without re-sorting)
+          # 2. article_leads.json
           al_path = Path("article_leads.json")
           al_text = al_path.read_text(encoding="utf-8")
           if '"cook-s-distance":' not in al_text:
@@ -156,7 +156,6 @@ jobs:
           tp_path = Path("topics.py")
           tp = tp_path.read_text(encoding="utf-8")
           if '"cook-s-distance"' not in tp:
-              # Insert into ALIASES.update({...})
               m_alias = re.search(r'(?ms)ALIASES\.update\(\{(.*?)\n\}\)', tp)
               assert m_alias, "ALIASES.update not found in topics.py"
               alias_entries = (
@@ -168,53 +167,43 @@ jobs:
               )
               ins_a = m_alias.end() - 2
               tp = tp[:ins_a] + alias_entries + tp[ins_a:]
-              # Insert into LINKS += [...]
-              m_links = re.search(r'(?ms)LINKS\s*\+=\s*\[(.*?)\n\]\n\nRELATED\s*\+=', tp)
-              assert m_links, "LINKS += [...] before RELATED not found in topics.py"
-              link_entry = '    link(["Cook\'s distance", "Cook’s distance", "Cook distance", "Cook\'s D", "Cook’s D"], "cook-s-distance"),\n'
               marker_r = "\n]\n\nRELATED +="
+              assert marker_r in tp, "RELATED marker not found in topics.py"
+              link_entry = '    link(["Cook\'s distance", "Cook’s distance", "Cook distance", "Cook\'s D", "Cook’s D"], "cook-s-distance"),\n'
               idx_r = tp.index(marker_r)
               tp = tp[:idx_r + 1] + link_entry + tp[idx_r + 1:]
               tp_path.write_text(tp, encoding="utf-8")
 
-          # 8. Temporary baseline entry so build_wiki runs cleanly
+          # 8. Temporary baseline entry
           bl_path = Path("research/baseline.json")
           bl = json.loads(bl_path.read_text(encoding="utf-8"))
           bl["cook-s-distance"] = {"words": 5951, "figures": 0}
           bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("Registration complete.")
           PYEOF
 
-      - name: Build wiki, sync exact baseline word count, and run full test suite
-        id: check
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build wiki, sync baseline, and run full test suite
         run: |
           set +e
           python3 build_wiki.py > build.log 2>&1
           BUILD_RC=$?
-          echo "BUILD_RC=$BUILD_RC"
+          echo "BUILD_RC=$BUILD_RC" > diag.txt
           if [ $BUILD_RC -ne 0 ]; then
-            tail -n 60 build.log > diag.txt
+            echo "--- build_wiki.py tail ---" >> diag.txt
+            tail -n 60 build.log >> diag.txt
           else
-            # Sync exact word count using test_wiki_graph's own counter if available
-            python3 - << 'PYEOF'
-            import json
-            from pathlib import Path
-            import build_wiki
-            import test_wiki_graph
-
-            qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
-            # Inspect how test_wiki_graph counts words
-            if hasattr(test_wiki_graph, "_count_words"):
-                wc = test_wiki_graph._count_words(qmd)
-            else:
-                wc = len(qmd.split())
-            bl_path = Path("research/baseline.json")
-            bl = json.loads(bl_path.read_text(encoding="utf-8"))
-            bl["cook-s-distance"] = {"words": wc, "figures": 0}
-            bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            print("Set baseline words =", wc)
-            PYEOF
+            python3 -c '
+          import json, re
+          from pathlib import Path
+          import test_wiki_graph
+          qmd = Path("articles/cook-s-distance.qmd").read_text(encoding="utf-8")
+          wc = len(re.findall(r"\S+", qmd))
+          bl_path = Path("research/baseline.json")
+          bl = json.loads(bl_path.read_text(encoding="utf-8"))
+          bl["cook-s-distance"] = {"words": wc, "figures": 0}
+          bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("Set baseline words =", wc)
+          ' >> diag.txt 2>&1
 
             python3 checks/cook-s-distance.py > check_script.log 2>&1
             CS_RC=$?
@@ -222,28 +211,34 @@ jobs:
             CIT_RC=$?
             python3 -m unittest discover -s . -p "test_*.py" > unittest.log 2>&1
             UT_RC=$?
-            echo "CS_RC=$CS_RC CIT_RC=$CIT_RC UT_RC=$UT_RC"
-            {
-              echo "BUILD_RC=$BUILD_RC CS_RC=$CS_RC CIT_RC=$CIT_RC UT_RC=$UT_RC"
-              echo "--- checks/cook-s-distance.py ---"
-              cat check_script.log
-              echo "--- verify_citations.py --offline ---"
-              tail -n 20 cit.log
-              echo "--- unittest summary ---"
-              tail -n 80 unittest.log
-            } > diag.txt
+            echo "CS_RC=$CS_RC CIT_RC=$CIT_RC UT_RC=$UT_RC" >> diag.txt
+            echo "--- checks/cook-s-distance.py ---" >> diag.txt
+            cat check_script.log >> diag.txt
+            echo "--- verify_citations.py --offline ---" >> diag.txt
+            tail -n 20 cit.log >> diag.txt
+            echo "--- unittest tail ---" >> diag.txt
+            tail -n 90 unittest.log >> diag.txt
           fi
 
-          # Commit the clean merge + updated 9 tracked files
           git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py research/content/cook-s-distance.md checks/cook-s-distance.py
           git commit -m "Merge main, cross-link leverage, and sync cook-s-distance registries" || true
-          git push origin HEAD:gemini/content/cook-s-distance
+          git push origin HEAD:gemini/content/cook-s-distance || true
 
-          # Post diagnostic summary to PR #383
+      - name: Post diagnostic comment on PR #383
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
           python3 - << 'PYEOF'
           import os, urllib.request, json
           from pathlib import Path
-          body = "Sync & full test suite report:\n```\n" + Path("diag.txt").read_text(encoding="utf-8")[-6000:] + "\n```"
+          parts = []
+          for name in ["step_reg.log", "diag.txt"]:
+              p = Path(name)
+              if p.is_file():
+                  parts.append(f"=== {name} ===\n" + p.read_text(encoding="utf-8")[-5500:])
+          text = "\n".join(parts) or "No logs captured."
+          body = "Sync & full test suite report:\n```\n" + text[-6000:] + "\n```"
           req = urllib.request.Request(
               "https://api.github.com/repos/ChrisWnuczynski/stat-wiki/issues/383/comments",
               data=json.dumps({"body": body}).encode(),
