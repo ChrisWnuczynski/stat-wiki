@@ -111,7 +111,7 @@ States $1$ and $2$ communicate: each is one step from the other. State $3$ is ac
 
 []{#sol-sp-path-graph} **[A walk on a path of four vertices](#ex-sp-path-graph).**
 
-The degrees are $(1,2,2,1)$, and there are three edges, so $2|E|=6$. The stationary distribution of the simple random walk is $\pi=(1,2,2,1)/6$. The path is bipartite, with parts $\{1,3\}$ and $\{2,4\}$, so every return has even length and the period is $2$. The powers $P^n$ alternate between the two parts and do not converge. The time-average occupation still converges to $\pi$.
+The degrees are $(1,2,2,1)$, and there are three edges, so $2|E|=6$. The stationary distribution of the simple random walk is $\pi=(1,2,2,1)/6$. The path is bipartite, with parts $\{1,3\}$ and $\{2,4\}$, so every return has even length; since each vertex can step to a neighbour and back in two steps (giving two-step return probabilities $1/2$ at the endpoints $1$ and $4$, and $3/4$ at the middle vertices $2$ and $3$), $2$ is a possible return length and therefore the period is $2$. The powers $P^n$ alternate between the two parts and do not converge. The time-average occupation still converges to $\pi$.
 
 []{#sol-sp-birth-death-pi} **[Birth–death balance on three states](#ex-sp-birth-death-pi).**
 
