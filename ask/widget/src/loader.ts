@@ -13,7 +13,7 @@ const CSS = `.ask-launch{position:fixed;right:16px;bottom:16px;z-index:1060;disp
 .ask-launch:focus-visible{outline:3px solid var(--wiki-text,#202122);outline-offset:2px}
 .ask-launch svg{width:16px;height:16px}
 body.quarto-dark .ask-launch{color:#101418}
-@media (max-width:700px){.ask-launch{right:12px;bottom:12px;padding:10px}.ask-launch span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.ask-launch[aria-expanded=true]{display:none}}
+@media (max-width:700px){.ask-launch{right:12px;bottom:12px;padding:14px 16px}.ask-launch[aria-expanded=true]{display:none}}
 @media print{.ask-launch{display:none}}`
 
 function settings(): Settings | null {

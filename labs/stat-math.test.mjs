@@ -62,6 +62,25 @@ test("normal and t cdf and quantiles match SciPy, including tails to 1e-12", () 
   assert.equal(math.tQuantile(0.5, 5), 0);
 });
 
+test("gamma limits at x = Infinity, and normalCdf at overflow arguments (STA-871)", () => {
+  assert.equal(math.gammaP(1, Infinity), 1);
+  assert.equal(math.gammaQ(1, Infinity), 0);
+  assert.equal(math.gammaP(2.5, Infinity), 1);
+  assert.equal(math.gammaQ(2.5, Infinity), 0);
+  assert.equal(math.normalCdf(-1e200), 0);
+  assert.equal(math.normalCdf(1e200), 1);
+  // Shape 1 is the exponential: P(1, x) = 1 - e^-x and Q(1, x) = e^-x.
+  for (const x of [0.5, 1, 2, 7.25]) {
+    close(math.gammaP(1, x), 1 - Math.exp(-x), 1e-14, 1e-12, `P(1, ${x})`);
+    close(math.gammaQ(1, x), Math.exp(-x), 1e-14, 1e-12, `Q(1, ${x})`);
+  }
+  // Invalid shapes stay NaN, including at infinity.
+  assert.ok(Number.isNaN(math.gammaP(0, Infinity)));
+  assert.ok(Number.isNaN(math.gammaQ(-1, Infinity)));
+  assert.ok(Number.isNaN(math.gammaP(1, NaN)));
+  assert.ok(Number.isNaN(math.gammaQ(1, NaN)));
+});
+
 test("binomial and beta-binomial probabilities match SciPy", () => {
   for (const row of reference.binomPmf) close(math.binomPmf(row.k, row.n, row.p), row.value, tol.pmfAbs, tol.pmfRel, `binom(${row.k}; ${row.n}, ${row.p})`);
   for (const row of reference.betaBinomPmf) {

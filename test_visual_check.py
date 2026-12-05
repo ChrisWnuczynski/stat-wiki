@@ -436,6 +436,130 @@ class VisualBrowserTests(unittest.TestCase):
                 self.assertTrue(any('horizontal overflow' in p for p in hits))
                 self.assertTrue(any('.katex-error' in p for p in hits))
 
+    def test_cold_history_preserves_body_scroll_with_delayed_quarto_header_offset(self):
+        from functools import partial
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        from pathlib import Path
+        import tempfile
+        from threading import Thread
+        import build_wiki
+
+        root = Path(__file__).resolve().parent
+        site_css = (root / 'styles.css').read_text(encoding='utf-8')
+
+        class QuietHandler(SimpleHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+        # Reproduce Quarto's 64px static body padding vs 62px fixed-header ResizeObserver
+        # macrotask plus zenscroll's auto -> manual scrollRestoration switch.
+        fixture_template = """<!doctype html><html><head><style>
+        body.nav-fixed {{ margin: 0; padding-top: 64px; }}
+        header.fixed-top {{ position: fixed; top: 0; left: 0; right: 0; height: 62px; }}
+        .quarto-container {{ display: grid; grid-template-columns: 280px 1fr; }}
+        .sidebar {{ position: sticky; overflow-y: auto; max-height: 100vh; }}
+        {site_css}
+        </style>
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {{
+          const headerEl = document.querySelector("header.fixed-top");
+          const observer = new ResizeObserver(() => {{
+            setTimeout(() => {{
+              const top = headerEl.clientHeight;
+              document.body.setAttribute("data-bs-offset", top);
+              document.body.style.paddingTop = top + "px";
+              document.querySelectorAll(".sidebar").forEach(sb => {{
+                sb.style.top = top + "px";
+                sb.style.maxHeight = "calc(100vh - " + top + "px)";
+              }});
+            }}, 0);
+          }});
+          observer.observe(headerEl);
+        }});
+        </script></head>
+        <body class="nav-sidebar docked nav-fixed">
+        <header id="quarto-header" class="headroom fixed-top"></header>
+        <div id="quarto-content" class="quarto-container">
+          <nav id="quarto-sidebar" class="sidebar docked">
+            <div class="sidebar-menu-container"><ul data-hydrated="true">
+              {sidebar_items}
+            </ul></div>
+          </nav>
+          <main style="height: 2600px;"><h1 id="title">{title}</h1></main>
+        </div>
+        {sidebar_js}
+        <script>
+        history.scrollRestoration = "auto";
+        window.addEventListener("load", function () {{
+          setTimeout(function () {{ history.scrollRestoration = "manual"; }}, 9);
+        }});
+        </script>
+        </body></html>"""
+
+        items = "\n".join(
+            f'<li class="sidebar-item"><div class="sidebar-item-container">'
+            f'<a class="sidebar-link" href="/p{(i % 2) + 1}.html">Item {i}</a></div></li>'
+            for i in range(60)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            for idx in (1, 2):
+                (site / f'p{idx}.html').write_text(
+                    fixture_template.format(
+                        site_css=site_css,
+                        sidebar_items=items,
+                        title=f'Page {idx}',
+                        sidebar_js=build_wiki.SIDEBAR_JS,
+                    ),
+                    encoding='utf-8',
+                )
+            with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(site))) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                base = f'http://127.0.0.1:{server.server_port}'
+                context = self.browser.new_context(viewport={'width': 1363, 'height': 936})
+                try:
+                    page = context.new_page()
+                    page.goto(f'{base}/p1.html', wait_until='networkidle')
+                    page.wait_for_timeout(150)
+                    self.assertEqual(
+                        page.locator('#quarto-sidebar').evaluate('el => getComputedStyle(el).overflowAnchor'),
+                        'none',
+                    )
+                    page.locator('#quarto-sidebar a[href="/p2.html"]').first.click()
+                    page.wait_for_url('**/p2.html')
+                    page.wait_for_load_state('load')
+                    page.wait_for_timeout(150)
+                    page.mouse.move(900, 450)
+                    page.mouse.wheel(0, 320)
+                    page.wait_for_timeout(150)
+                    self.assertEqual(page.evaluate('window.scrollY'), 320)
+                    page.locator('#quarto-sidebar a[href="/p1.html"]').nth(5).click()
+                    page.wait_for_url('**/p1.html')
+                    page.wait_for_load_state('load')
+                    page.wait_for_timeout(150)
+                    page.locator('#quarto-sidebar a[href="/p2.html"]').nth(8).click()
+                    page.wait_for_url('**/p2.html')
+                    page.wait_for_load_state('load')
+                    page.wait_for_timeout(150)
+
+                    for action, expected_y in (
+                        ('back', 0),
+                        ('back', 320),
+                        ('back', 0),
+                        ('forward', 320),
+                        ('forward', 0),
+                        ('forward', 0),
+                    ):
+                        (page.go_back if action == 'back' else page.go_forward)(wait_until='commit')
+                        page.wait_for_load_state('load')
+                        page.wait_for_timeout(200)
+                        self.assertEqual(page.evaluate('window.scrollY'), expected_y)
+                finally:
+                    context.close()
+                    server.shutdown()
+                    thread.join()
+
 
 if __name__ == "__main__":
     unittest.main()

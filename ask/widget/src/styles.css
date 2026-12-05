@@ -9,6 +9,7 @@
   --ask-muted: var(--wiki-muted, #54595d);
   --ask-link: var(--wiki-link, #3366cc);
   --ask-border: var(--wiki-border, #a2a9b1);
+  --ask-field-border: var(--wiki-field-border, #72777d);
   --ask-rule: var(--wiki-rule, #c8ccd1);
   --ask-panel: var(--wiki-panel, #f8f9fa);
   --ask-head: var(--wiki-panel-head, #eaecf0);
@@ -16,6 +17,7 @@
   --ask-error: #b32424;
 }
 body.quarto-dark #ask-statwiki {
+  --ask-field-border: var(--wiki-field-border, #767d85);
   --ask-error: #ff8a80;
 }
 
@@ -168,6 +170,9 @@ body.quarto-dark #ask-statwiki {
 .ask-thinking > span[aria-hidden] { animation: ask-pulse 1.2s infinite; }
 .ask-hint { display: block; font-size: 12px; }
 @keyframes ask-pulse { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) {
+  .ask-thinking > span[aria-hidden] { animation: none; }
+}
 
 .ask-error { margin: 6px 0 0; color: var(--ask-error); font-size: 14px; }
 .ask-error .ask-link { margin-left: 6px; }
@@ -187,7 +192,7 @@ body.quarto-dark #ask-statwiki {
   min-height: 42px;
   max-height: 140px;
   padding: 8px 10px;
-  border: 1px solid var(--ask-border);
+  border: 1px solid var(--ask-field-border);
   border-radius: 2px;
   background: var(--ask-bg);
   color: var(--ask-text);

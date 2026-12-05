@@ -4125,9 +4125,13 @@ def write_pages(notes: dict, questions: list[dict], answers: list[dict]) -> None
     citations.attach_page_references(pages, article_by_path)
     attach_navboxes_and_cite_footers(pages, article_by_path)
 
+    import section_depth
+
     for page in pages:
         meta_lines = "".join(f"{k}: {v}\n" for k, v in page["meta"].items())
         body = "".join(text for _, _, text in page["blocks"]).strip()
+        if page["kind"] == "article":
+            body = section_depth.apply_section_depth_tags(body, page["path"].stem)
         page["path"].parent.mkdir(parents=True, exist_ok=True)
         page["path"].write_text(f"---\ntitle: {yaml_quote(page['title'])}\n{meta_lines}---\n\n{body}\n", encoding="utf-8")
         if page["kind"] in {"chapter", "final"}:
@@ -8633,6 +8637,23 @@ SIDEBAR_JS = """
     setTimeout(revealActive, 60);
     setTimeout(revealActive, 350);
   }
+  // Quarto's quarto-nav.js defers updateDocumentOffset behind ResizeObserver +
+  // setTimeout(..., 0), which on cold Back/Forward runs after pageshow and shifts
+  // body padding-top (64px -> 62px) and sticky sidebar bounds by 2px per visit.
+  function syncFixedHeaderOffset() {
+    var header = document.querySelector("header.fixed-top");
+    if (!header || !document.body) return;
+    var top = header.clientHeight;
+    if (top <= 0) return;
+    document.body.setAttribute("data-bs-offset", String(top));
+    document.body.style.paddingTop = top + "px";
+    document.querySelectorAll(".sidebar, .headroom-target").forEach(function (sb) {
+      if (window.Headroom && sb.classList.contains("sidebar-unpinned")) return;
+      sb.style.top = top + "px";
+      sb.style.maxHeight = "calc(100vh - " + top + "px)";
+    });
+  }
+  syncFixedHeaderOffset();
   var sidebarBooted = false;
   function bootSidebar() {
     if (sidebarBooted) {
