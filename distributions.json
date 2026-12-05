@@ -1232,7 +1232,7 @@
       "title": "Power-law survival",
       "statement": "For $X\\sim\\operatorname{Pareto}(x_m,\\alpha)$ and $x\\ge x_m$, $P(X>x)=(x_m/x)^\\alpha$.{{cite:forbes2011}}",
       "meaning": "The tail probability shrinks by a fixed power when the threshold is multiplied.",
-      "proof": "Integrate the density $\\alpha x_m^\\alpha u^{-\\alpha-1}$ from $x$ to infinity: $\\int_x^\\infty\\alpha x_m^\\alpha u^{-\\alpha-1}\\,du=x_m^\\alpha x^{-\\alpha}$.{{cite:forbes2011}}"
+      "proof": "Integrate the density $\\alpha x_m^\\alpha u^{-\\alpha-1}$ from $x$ to infinity: $\\int_x^\\infty\\alpha x_m^\\alpha u^{-\\alpha-1}\\,du=x_m^\\alpha x^{-\\alpha}$.{{cite:forbes2011}}{{cite:siegrist2022_pareto}} (“Distribution Functions”)"
     }
   },
   "poisson-distribution": {
