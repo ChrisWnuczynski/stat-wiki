@@ -1,6 +1,6 @@
 # Rao–Blackwell and UMVU
 
-The Cramér–Rao bound names the best variance an unbiased estimator can have, and it is attained only in a regular exponential family. Many parameters still have a best unbiased estimator when that bound is not the right comparison. The construction uses a sufficient statistic. Conditioning an unbiased estimator on a sufficient statistic keeps it unbiased and cannot increase its variance. If the sufficient statistic is complete, the result is the unique uniformly minimum-variance unbiased estimator.
+Under regularity conditions, the Cramér–Rao bound names the best variance an unbiased estimator can have, and for a non-constant target ($g'(\theta)\neq 0$) it is attained across $\theta$ only in a one-parameter exponential family. Many parameters still have a best unbiased estimator when that bound is not the right comparison. The construction uses a sufficient statistic. Conditioning an unbiased estimator on a sufficient statistic keeps it unbiased and cannot increase its variance. If the sufficient statistic is complete, the result is the unique (almost surely) uniformly minimum-variance unbiased estimator.
 
 Sufficiency, completeness and the Lehmann–Scheffé theorem are stated with the [exponential family](bayes-07-exponential-families.qmd). This page proves the variance reduction and works the Poisson probability the bound does not deliver directly.
 
@@ -16,13 +16,13 @@ The Rao–Blackwell theorem says three things.
 
 1. $W(T)$ does not depend on $\theta$.{{cite:siegrist2022_sufficient_complete}} (§ “Properties of Sufficient Statistics”, Rao–Blackwell theorem) Sufficiency means the conditional distribution of the sample given $T$ is free of $\theta$, and $U$ is a function of the sample, so the conditional expectation is a function of $T$ alone. It can be computed from the data.
 2. $W$ is unbiased for $\theta$.{{cite:durrett2019}} (§4.1, pp. 212–213) The tower property gives $\E\{W(T)\}=\E(U)=\theta$.
-3. $\Var\{W(T)\}\le\Var(U)$, with equality if and only if $U$ is already a function of $T$.{{cite:durrett2019}} (§4.1, Thm. 4.1.15, p. 213) The conditional-variance formula is
+3. $\Var\{W(T)\}\le\Var(U)$, with equality at $\theta$ if and only if $U$ equals $W(T)$ (a function of $T$) almost surely under $\theta$.{{cite:durrett2019}} (§4.1, Thm. 4.1.15, p. 213) The conditional-variance formula is
 
 $$
 \Var(U)=\Var\{\E(U\mid T)\}+\E\{\Var(U\mid T)\}=\Var\{W(T)\}+\E\{\Var(U\mid T)\}.
 $$
 
-The second term is nonnegative, and it is zero precisely when $U$ does not vary once $T$ is known.
+The second term is nonnegative, and it is zero precisely when, under $\theta$, $U$ is almost surely constant given $T$.
 
 So any unbiased estimator that ignores a sufficient statistic can be improved by averaging it over that statistic. There is no point searching for a UMVU estimator outside the functions of $T$.
 
@@ -113,7 +113,7 @@ The same $T$ produces both estimators. Rao–Blackwell does not change the suffi
 
 ::: {.callout-note}
 ## Key idea
-Condition an unbiased estimator on a sufficient statistic. The result is still unbiased, it has smaller variance unless the original estimator was already a function of the statistic, and under completeness it is the only UMVU estimator.
+Condition an unbiased estimator on a sufficient statistic. The result is still unbiased, it has smaller variance at any parameter value where the original estimator is not already equal almost surely to a function of the statistic, and under completeness it is the only UMVU estimator (up to null sets).
 :::
 
 ## Exercises

@@ -56,13 +56,13 @@ A pivot is a function $h(\vect X;\theta)$ of the data and the parameter whose di
 
 :::
 
-Every interval in this chapter is built the same way. Find a pivot. Choose its quantiles $h_{\alpha/2}$ and $h_{1-\alpha/2}$, so that
+Every interval in this chapter is built the same way. Find a pivot. When the pivot is exact and continuously distributed, choose its quantiles $h_{\alpha/2}$ and $h_{1-\alpha/2}$ so that
 
 $$
 \Pr\bigl(h_{\alpha/2}<h(\vect X;\theta)<h_{1-\alpha/2}\bigr)=1-\alpha.
 $$
 
-Rearrange the inequality to isolate $\theta$. The rearrangement does not change the event, so the coverage is still $1-\alpha$. The *distribution* of an exact pivot must not depend on unknown parameters, or its quantiles cannot be computed. The function itself usually contains the parameter being bounded. That is why the $t$ quantity, which replaces $\sigma$ by $s$, is a pivot for $\mu$, while $\sqrt n(\overline X-\mu)/\sigma$ is not a usable pivot for $\mu$ alone when $\sigma$ is unknown.{{cite:siegrist2022_set_estimation}} (§8.1, Pivot Variables)
+Rearrange the inequality to isolate $\theta$. Because the rearrangement describes the same event, the coverage stays exact at $1-\alpha$ for a continuous exact pivot; for a discrete pivot, atoms at the boundary can make the strict quantile event fall below $1-\alpha$, so non-strict endpoints are chosen conservatively for coverage at least $1-\alpha$, while large-sample pivots deliver $1-\alpha$ coverage only asymptotically. The *distribution* of an exact pivot must not depend on unknown parameters, or its quantiles cannot be computed. The function itself usually contains the parameter being bounded. That is why the $t$ quantity, which replaces $\sigma$ by $s$, is a pivot for $\mu$, while $\sqrt n(\overline X-\mu)/\sigma$ is not a usable pivot for $\mu$ alone when $\sigma$ is unknown.{{cite:siegrist2022_set_estimation}} (§8.1, Pivot Variables)
 
 ## One normal sample
 
