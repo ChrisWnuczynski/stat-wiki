@@ -21,7 +21,7 @@ $$
 $$
 
 
-The mean is taken over the period on which accuracy is being scored. Forecast errors in that period are computed from observations that were not used to form the forecasts. Residuals, by contrast, are one-step errors on the training data. The same definition is the mean of $|p_t|$ with $p_t=100 e_t/Y_t$, used to compare methods across series.{{cite:hyndman_athanasopoulos2021}} (§5.8, Forecast errors and Percentage errors){{cite:hyndman_koehler2006}} (p. 8, §2.2)
+The mean is taken over the period on which accuracy is being scored. Forecast errors in a test period are computed from held-out observations that were not used to form the forecasts and evaluate out-of-sample forecast performance. Residuals, by contrast, are one-step errors on the training data: applying the same arithmetic to training residuals produces an in-sample fit summary (in-sample MAPE) rather than a forecast evaluation. In either setting the index is the mean of $|p_t|$ with $p_t=100 e_t/Y_t$, used to compare methods across series.{{cite:hyndman_athanasopoulos2021}} (§5.8, Forecast errors and Percentage errors){{cite:hyndman_koehler2006}} (p. 8, §2.2)
 
 A symmetric variant used in forecasting competitions replaces the denominator. One common form is
 

@@ -51,11 +51,11 @@ Missing responses and predictors also affect which records contribute to a fit. 
 ## Check yourself
 Translate between a log odds, its odds multiplier and a probability.
 
-### A ten-year odds ratio {#self-check-ex-sl-10-2}
-[Interpreting the age coefficient](../questions/ex-sl-10-2.qmd): with age coefficient $0.04618$ and profile interval $(0.02484,0.06851)$, find the ten-year odds ratio and interval. Use intercept $-3.70568$ and high-blood-pressure indicator zero for predicted probabilities at ages sixty and seventy.
+### Outcome probabilities at age fifty
+Using the printed multinomial fit for a male aged $50$ with academic indicator $0$, compute the linear predictor scores $\eta_1$ and $\eta_2$ and the resulting three outcome probabilities $(p_0,p_1,p_2)$.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-The ten-year odds ratio is $e^{0.4618}=1.586928$, with interval $(e^{0.2484},e^{0.6851})\approx(1.281973,1.983970)$. The two scores are $-0.93488$ and $-0.47308$, giving probabilities about $0.281936$ and $0.383887$. The probability ratio differs from the odds ratio.
+With `acad = 0` and age $50$, the linear scores are $\eta_1=-1.1607+0.0299(50)=0.3343$ and $\eta_2=-2.0156+0.0421(50)=0.0894$, giving unnormalised weights $(1,e^{0.3343},e^{0.0894})$ and normalised probabilities approximately $(0.286494,0.400221,0.313286)$.
 :::
 
 ### A logistic decision boundary {#self-check-ex-sl-10-7}

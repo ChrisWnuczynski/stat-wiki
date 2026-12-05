@@ -84,7 +84,7 @@ The fit has no seasonal piece: one difference, one autoregressive coefficient, a
 
 ![A twenty-minute forecast for the server traffic. The point forecast is nearly flat. The interval widens as the horizon moves away.](../figures/www-forecast.pdf){#fig-www-fc}
 
-The forecast of the next minutes, in @fig-www-fc, is a shallow line, and the interval widens as the horizon moves away. At a long horizon the forecast has forgotten the local level and sits on the mean that the difference implies.
+The forecast of the next minutes, in @fig-www-fc, is a shallow line that settles toward a plateau, and the interval widens as the horizon moves away. A forecast from an integrated model never forgets the observed level—shifting every observation up by $100$ shifts the entire forecast path up by $100$ at every horizon; rather, when a zero-drift stationary model for the differences approaches zero, the predicted increments die out and the forecast levels off at the last observed level plus the finite sum of predicted increments, not at a constant level determined by the differences alone.
 
 ## What this chapter does not cover
 
