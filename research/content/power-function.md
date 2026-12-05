@@ -18,10 +18,10 @@ Let $n=25$, $\sigma=2$, an upper-tail level of $0.05$ and an alternative mean on
 
 For a discrete contrast, suppose $X\sim\operatorname{Binomial}(10,p)$ and reject $p=0.5$ in favour of a larger value when $X\ge9$. Then $\pi(p)=10p^9(1-p)+p^{10}$. At the null, $\pi(0.5)=0.010742$; at $p=0.8$, it is $0.375810$. The rule is conservative relative to a nominal 0.05 cap and has less than one-half power even at a sizeable departure. These probabilities are exact binomial tails, not simulation estimates.{{cite:dodge2008}} (p. 44, Binomial Distribution)
 
-**Your turn.** For that binomial rule, calculate power when $p=1$ and when $p=0$.
+**Your turn.** Suppose the discrete test in the worked example relaxes its rejection region from $X\ge 9$ to $X\ge 8$ while still testing $H_0:p=0.5$ at nominal level $0.05$. Calculate $\pi(0.5)$ and $\pi(0.8)$, and decide whether the relaxed rule still controls size at $0.05$.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-At $p=1$, ten successes occur with probability one and the rule always rejects, so power is $1$. At $p=0$, there are no successes and the rejection probability is $0$.
+Adding the $\binom{10}{8}p^8(1-p)^2 = 45p^8(1-p)^2$ boundary outcome gives size $\pi(0.5)=(45+10+1)/1024 = 7/128 \approx 0.054688$ and power $\pi(0.8) \approx 0.677800$. Raising power from $0.375810$ to $0.677800$ comes at the cost of exceeding $0.05$, showing how discrete unrandomised rules jump across nominal size bounds.
 :::
 
 ## Statistical use — Design for a specified effect, then assess precision

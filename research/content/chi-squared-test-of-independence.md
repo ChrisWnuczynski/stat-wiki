@@ -30,10 +30,10 @@ which sum to $30/7=4.286$ to three decimal places. There is $(2-1)(2-1)=1$ degre
 
 **R note.** With `m <- matrix(c(18, 12, 10, 20), nrow = 2, byrow = TRUE)`, `chisq.test(m, correct = FALSE)` reproduces the uncorrected Pearson statistic $30/7$ and $p\approx 0.0384$. For a $2\times 2$ table, R's default `chisq.test(m)` applies Yates's continuity correction, giving $3.28125$ and $p\approx 0.0701$. Thus the default does not reject independence at the unadjusted $5\%$ level, explaining why it differs from the calculation above.
 
-**Your turn.** Keep the same margins and suppose the treated row had been $14$ and $16$. What is $T$?
+**Your turn.** Keep the same margins ($30$ treated, $30$ control; $28$ recovered, $32$ not recovered) and suppose the treated row had been $16$ and $14$ instead of $18$ and $12$. Compute $T$ and test independence at the $5\%$ level.
 
 ::: {.callout-tip collapse="true" title="Answer"}
-Every observed count equals its fitted count, so each contribution is $0$ and $T=0$. The table matches independence exactly. The degrees of freedom are still $1$.
+The control row becomes $12$ and $18$, so every cell sits $2$ away from its independence fit ($14$, $16$, $14$, $16$). Each contribution quarters from the worked example, giving $T = 4/14 + 4/16 + 4/14 + 4/16 = 15/14 \approx 1.071$. Since $1.071 < 3.841$ on $\chi^2_1$ (upper-tail probability $0.3006$), the test does not reject independence at the $5\%$ level.
 :::
 
 ## Connections — The same statistic, several readings
