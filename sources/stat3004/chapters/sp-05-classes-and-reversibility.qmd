@@ -23,7 +23,7 @@ $$
 d(i)=\gcd\{n\ge 1: p_{ii}^{(n)}>0\}.
 $$
 
-Period $1$ means aperiodic.{{cite:durrett2019}} (§5.6, pp. 312–313)
+Period $1$ means aperiodic.{{cite:durrett2019}} (§5.6, pp. 312–313) When the return set $\{n\ge 1: p_{ii}^{(n)}>0\}$ is empty (for example at state $0$ in the two-state chain $0\to 1\to 1$), the convention is $d(i)=0$; period $0$ marks an empty return set rather than transience itself, because a transient state with a self-loop still has period $1$.
 
 For example, deterministic alternation between two states returns at even times only: both states are recurrent but periodic. In contrast, a state that self-loops with probability $q$ in $(0,1)$ and otherwise enters a distinct absorbing state is transient. Its probability of a first return is $q$, although the self-loop gives it period $1$. Aperiodicity therefore says nothing by itself about whether return is certain.
 
@@ -65,7 +65,7 @@ for all states $i$ and $j$.{{cite:kelly1979}}{{cite:norris1997}}{{cite:grimmett_
 
 Sum the pairwise equations over $i$. The right-hand side becomes $\pi_j\sum_i p_{ji}=\pi_j$, and the left-hand side becomes $\sum_i\pi_i p_{ij}$. Detailed balance implies global balance, and therefore stationarity. The same implication for a general transition kernel is on [Markov chains, Gibbs sampling, and Metropolis--Hastings](bayes-04-mcmc.qmd#thm-detailed-balance-implies-stationarity). What this page adds is the process reading: time reversal, the cycle test, and the chains that are stationary without being reversible.
 
-A chain that satisfies detailed balance is reversible when it is started in $\pi$. A stationary path has the same distribution when time is read backwards. Stationarity alone does not give reversibility. If $\pi_i>0$, the reversed transition probabilities are
+A chain that satisfies detailed balance is reversible when it is started in $\pi$: a stationary path obeying detailed balance has the same distribution when time is read backwards. Stationarity alone does not give reversibility (on a deterministic three-cycle started uniformly, $\Pr(X_0=1,X_1=2)=1/3$ whereas $\Pr(X_0=2,X_1=1)=0$). If $\pi_i>0$, the reversed transition probabilities are
 
 $$
 p_{ij}^*=\frac{\pi_j p_{ji}}{\pi_i}.
