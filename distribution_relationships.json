@@ -8,8 +8,8 @@
   {
     "a": "binomial-distribution",
     "b": "poisson-distribution",
-    "a_text": "{target} is the limit of a binomial count when $n$ grows, $p$ shrinks, and $np$ tends to the Poisson mean $\\lambda$. The approximation is useful for rare events.{{cite:siegrist2022_poisson_distribution}} (§4, The Binomial Distribution)",
-    "b_text": "{target} converges to this law when $n\\to\\infty$ and $p=\\lambda/n$. This rare-event limit explains the Poisson count model.{{cite:siegrist2022_poisson_distribution}} (§4, The Binomial Distribution)"
+    "a_text": "{target} is the limit of a binomial count when $n$ grows, $p$ shrinks, and $np$ tends to the Poisson mean $\\lambda$. The approximation is useful for rare events.{{cite:siegrist2022_poisson_distribution}} (§13.4, The Binomial Distribution)",
+    "b_text": "{target} converges to this law when $n\\to\\infty$ and $p=\\lambda/n$. This rare-event limit explains the Poisson count model.{{cite:siegrist2022_poisson_distribution}} (§13.4, The Binomial Distribution)"
   },
   {
     "a": "binomial-distribution",

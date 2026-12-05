@@ -37,31 +37,31 @@ Write $f_n(s)=\E(s^{Z_n})$. Taking the expectation of the display gives $f_{n+1}
 
 ## Mean and variance by generation
 
-Conditional on $Z_n$, the next generation is a sum of $Z_n$ independent copies of $\xi$, so its conditional mean is $m Z_n$ and its conditional variance is $\sigma^2 Z_n$. The [tower property](prob-04-joint-distributions.qmd#thm-tower-property) and the law of total variance from [Stochastic processes](sp-01-stochastic-processes.qmd) therefore give $\E Z_{n+1}=m\,\E Z_n$ and
-
-$$
-v_{n+1}=m^2 v_n+\sigma^2 m^n,
-$$
-
-where $v_n=\Var(Z_n)$ and $v_0=0$. The mean iteration starts at $\E Z_0=1$, so
+Assume first that the offspring mean $m=\E\xi$ is finite. Conditional on $Z_n$, the next generation is a sum of $Z_n$ independent copies of $\xi$, so its conditional mean is $m Z_n$ and the [tower property](prob-04-joint-distributions.qmd#thm-tower-property) gives $\E Z_{n+1}=m\,\E Z_n$. Starting at $\E Z_0=1$ yields
 
 $$
 \E Z_n=m^n.
 $$
 
-Unfold the recurrence. The step from $n-1$ contributes $\sigma^2 m^{n-1}$, the step from $n-2$ is multiplied by $m^2$ once it has entered, and so on back to $v_0=0$:
+Assume further that the offspring variance $\sigma^2=\Var(\xi)$ is finite (for example, $\Pr(\xi=k)\propto k^{-3}$ on $k\ge 1$ has finite mean $m$ but infinite variance, so $\Var(Z_1)=\infty$). Then the conditional variance given $Z_n$ is $\sigma^2 Z_n$, and the law of total variance from [Stochastic processes](sp-01-stochastic-processes.qmd) gives
+
+$$
+v_{n+1}=m^2 v_n+\sigma^2 m^n,
+$$
+
+where $v_n=\Var(Z_n)$ and $v_0=0$. Unfold the recurrence. The step from $n-1$ contributes $\sigma^2 m^{n-1}$, the step from $n-2$ is multiplied by $m^2$ once it has entered, and so on back to $v_0=0$:
 
 $$
 v_n=\sum_{j=0}^{n-1} m^{2j}\,\sigma^2 m^{n-1-j}=\sigma^2 m^{n-1}\sum_{j=0}^{n-1} m^j.
 $$
 
-For $m\neq 1$ the geometric sum is $(m^n-1)/(m-1)$, so
+When $\sigma^2<\infty$, for $m\neq 1$ the geometric sum is $(m^n-1)/(m-1)$, so
 
 $$
-\Var(Z_n)=\sigma^2 m^{n-1}\frac{m^n-1}{m-1}\qquad(m\neq 1),
+\Var(Z_n)=\sigma^2 m^{n-1}\frac{m^n-1}{m-1}\qquad(m\neq 1,\ \sigma^2<\infty),
 $$
 
-and $\Var(Z_n)=n\sigma^2$ when $m=1$. The formula stays non-negative when $m<1$, because $m^n-1$ and $m-1$ have the same sign. The critical case is the limit of the same expression: $(m^n-1)/(m-1)\to n$ as $m\to 1$, so $\sigma^2 m^{n-1}$ times that ratio tends to $n\sigma^2$.
+and $\Var(Z_n)=n\sigma^2$ when $m=1$ and $\sigma^2<\infty$. The formula stays non-negative when $m<1$, because $m^n-1$ and $m-1$ have the same sign. The critical case is the limit of the same expression: $(m^n-1)/(m-1)\to n$ as $m\to 1$, so $\sigma^2 m^{n-1}$ times that ratio tends to $n\sigma^2$.
 
 One check at $n=1$: the variance should be $\sigma^2$. The formula gives $\sigma^2 m^{0}(m-1)/(m-1)=\sigma^2$.
 

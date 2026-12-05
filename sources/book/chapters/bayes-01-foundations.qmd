@@ -347,7 +347,7 @@ The posterior predictive variance is the expected sampling variance plus the var
 
 :::
 
-A plug-in distribution keeps only the first kind of variation evaluated at $\widehat\theta$. Its intervals are therefore commonly too narrow. A credible interval for $\theta$ and a predictive interval for $\widetilde X$ answer different questions; the latter is usually wider because it must include the randomness of a new observation as well.
+A plug-in distribution $p(\widetilde x\mid\widehat\theta)$ keeps only the first term of \eqref{eq:posterior-predictive-total-variance} evaluated at $\widehat\theta$, replacing the posterior average $\E\{v(\theta)\mid x\}$ by $v(\widehat\theta)$ and omitting $\Var\{m(\theta)\mid x\}$. Because nothing in the decomposition orders $v(\widehat\theta)$ against $\E\{v(\theta)\mid x\}$, a plug-in interval can be too narrow—the familiar case when $v(\theta)$ is constant—but need not be: if the posterior puts equal weight on $\theta=\pm 1$ with $\widetilde X\mid\theta\sim\Normal(0,\,1+3(1-\theta^2)^2)$, the exact posterior predictive is $\Normal(0,1)$ with 95% half-width about $1.96$, whereas plugging in $\widehat\theta=\E(\theta\mid x)=0$ gives $\Normal(0,4)$ with half-width about $3.92$, twice as wide. Likewise, a credible interval for $\theta$ and a predictive interval for $\widetilde X$ answer different questions and have no universal width ordering.
 
 ### Prediction by simulation
 

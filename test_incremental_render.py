@@ -331,6 +331,7 @@ class IncrementalRenderEquivalenceTests(unittest.TestCase):
             "search_meta.py",
             "share_preview.py",
             "sidebar_share.py",
+            "block_a11y.py",
             "table_a11y.py",
             "tools/prerender_math.mjs",
             "katex_macros.json",

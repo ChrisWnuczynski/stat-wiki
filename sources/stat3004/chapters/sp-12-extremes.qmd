@@ -75,7 +75,7 @@ The identity $\mathrm{P}(M_n\le x)=F(x)^n$ uses independence. If $X_1=\cdots=X_n
 
 ::: {.callout-note}
 ## Key idea
-For independent copies, $\mathrm{P}(M_n\le x)=F(x)^n$. An exponential tail produces a Gumbel limit after centring at $(\log n)/\lambda$. A Pareto tail of index $\alpha$ produces a Fréchet limit on the scale $n^{1/\alpha}$. A uniform sample produces a Weibull extreme-value limit for the gap $n(1-M_n)$. Dependence replaces $n$ by a smaller count of independent chances.
+For independent copies, $\mathrm{P}(M_n\le x)=F(x)^n$. In the worked $\mathrm{Exp}(\lambda)$ model, centring at $(\log n)/\lambda$ produces a Gumbel limit, whereas other light tails use their own tail-matched centring (a $\mathrm{Gamma}(2,1)$ tail $e^{-u}(1+u)$ needs $\log n+\log\log n$). A Pareto tail of index $\alpha$ produces a Fréchet limit on the scale $n^{1/\alpha}$. For a $\mathrm{Uniform}(0,1)$ sample, the positive gap $n(1-M_n)$ tends in distribution to $\mathrm{Exp}(1)$, while its negative $n(M_n-1)$ has a reversed-exponential limit of Weibull extreme-value type. Under weak dependence an extreme-value limit can still hold with a clustering factor, whereas exact dependence freezes the maximum and clustering is not a universal fixed reduction of $n$.
 :::
 
 ## Exercises

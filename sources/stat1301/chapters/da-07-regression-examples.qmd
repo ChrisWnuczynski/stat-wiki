@@ -182,14 +182,14 @@ The p-value for the slope is 0.1102.
 A fit of yield in kilograms on rainfall in millimetres and citrus-food supplement in grams is
 
 $$
-\widehat{\mathrm{yield}}=99.504+0.01763\times\mathrm{rainfall}+0.04020\times\mathrm{food},
+\widehat{\mathrm{yield}}=99.504+0.017676\times\mathrm{rainfall}+0.04020\times\mathrm{food},
 $$
 
 with residual standard error 4.991 on 97 degrees of freedom and $R^2=0.454$.
 
 (a) Predict the yield at 1000 mm of rain and 500 g of food.
 
-(b) A 95% prediction interval at that point is $(127.38,\,147.18)$. Why is this wider than a confidence interval for the mean yield at the same point?
+(b) Why is a 95% prediction interval for a single new tree at that point wider than a 95% confidence interval for the mean yield at the same point?
 
 [Solution](#sol-da-orange-yield)
 

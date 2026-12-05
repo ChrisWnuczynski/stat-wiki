@@ -64,7 +64,7 @@ The first equation, $\pi_2=\pi_1/3$, says that stone 2 is entered only from ston
 
 A random walk on the integers, moving one step right with probability $p$ and one step left with probability $q=1-p$, is the same definition on a countably infinite state space. The one-step matrix is no longer a finite array, but the $n$-step probabilities are binomial: after $n$ steps the displacement is $2K-n$ if $K\sim\Bin(n,p)$ is the number of steps to the right.
 
-States $i$ and $j$ communicate when each can be reached from the other with positive probability in some number of steps. A chain on a finite set is irreducible when every pair communicates. A state is periodic with period $d>1$ when returns are possible only at multiples of $d$; otherwise it is aperiodic. In an irreducible chain every state has the same period.
+States $i$ and $j$ communicate when each can be reached from the other with positive probability in some number of steps. A chain on a finite set is irreducible when every pair communicates. For a state whose set of positive-probability return times is nonempty, its period $d$ is the greatest common divisor of that set: the state is periodic when $d>1$ and aperiodic when $d=1$. In an irreducible chain every state has the same period.
 
 ## Simulation
 
@@ -112,7 +112,7 @@ $$
 0.4\times0.8+0.6\times0.4=0.56.
 $$
 
-For any two-state chain with switching probabilities $a$ (dry to wet) and $b$ (wet to dry), the limit is $(b,a)/(a+b)$, and $P^n$ approaches it geometrically fast, at rate $(1-a-b)^n$. Here $1-a-b=0.4$, so after a week the starting state has almost no influence.
+For any two-state chain with switching probabilities $a$ (dry to wet) and $b$ (wet to dry), the unique stationary row whenever $a+b>0$ is $\boldsymbol\pi=(b,a)/(a+b)$ (whereas at $a=b=0$, $P=I$, every initial row is stationary and the ratio is $0/0$). Distributions satisfy $\boldsymbol\mu_n-\boldsymbol\pi=(1-a-b)^n(\boldsymbol\mu_0-\boldsymbol\pi)$, so convergence $\boldsymbol\mu_n\to\boldsymbol\pi$ holds geometrically fast with deviation factor $|1-a-b|^n$ when $0<a+b<2$, but fails at $a=b=1$ where $P^2=I$ makes powers alternate even though $(1/2,1/2)$ is stationary. Here $a=0.2$, $b=0.4$, and $|1-a-b|=0.4$, so after a week the starting state has almost no influence.
 
 :::
 
@@ -120,7 +120,7 @@ The limiting distribution also describes a single long path. For an irreducible 
 
 ![A simulated symmetric random walk on the integers, $p=q=1/2$, for 500 steps. It wanders far from zero and returns, with no tendency to settle. On the integers the symmetric walk has no limiting distribution.](../figures/prob-random-walk.pdf){#fig-prob-random-walk}
 
-A random walk on the non-negative integers, with reflection at $0$, shows when a limit exists on an infinite space. From $0$ the walk steps to $1$ with probability $p$ and stays with probability $q=1-p$. From $j\ge 1$ it steps to $j+1$ with probability $p$ and to $j-1$ with probability $q$. The balance equations $\boldsymbol\pi=\boldsymbol\pi P$ give $\pi_j=(p/q)^j \pi_0$ for $j\ge 0$. These numbers can be scaled to sum to $1$ if and only if $p<q$, in which case $\pi_0=1-p/q$ and $\pi_j=(1-p/q)(p/q)^j$. If $p>q$ the walk drifts to infinity; if $p=q$, it is null recurrent and returns to zero with probability one. Neither case admits a stationary probability vector.{{cite:durrett2019}} (§5.5, stationary measures and positive recurrence) The chain still has the Markov property. It simply has no limiting distribution.
+A random walk on the non-negative integers, with reflection at $0$, shows when a limit exists on an infinite space. From $0$ the walk steps to $1$ with probability $p$ and stays with probability $q=1-p$. From $j\ge 1$ it steps to $j+1$ with probability $p$ and to $j-1$ with probability $q$. When $0<p<1$, the balance equations $\boldsymbol\pi=\boldsymbol\pi P$ give $\pi_j=(p/q)^j \pi_0$ for $j\ge 0$. These numbers can be scaled to sum to $1$ if and only if $p<q$, in which case $\pi_0=1-p/q$ and $\pi_j=(1-p/q)(p/q)^j$. If $p>q$ the walk drifts to infinity; if $p=q$, it is null recurrent and returns to zero with probability one. Neither $p \ge q$ case with $0<p<1$ admits a stationary probability vector,{{cite:durrett2019}} (§5.5, stationary measures and positive recurrence) so the chain still has the Markov property but no limiting distribution. At the endpoints, $p=0$ ($q=1$) moves from every $j\ge 1$ to the absorbing state $0$ in exactly $j$ steps and has stationary law $\boldsymbol\delta_0$, whereas $p=1$ ($q=0$) moves right deterministically and the incoming balance equations ($\pi_0=0$ and $\pi_j=\pi_{j-1}$ for $j\ge 1$) force every stationary mass to zero, so no stationary law exists.
 
 ![The walk with a floor at 0. Top: its transition graph. Bottom: the limiting weights when $p/q=1/2$, which are $\pi_j=(1/2)^{j+1}$, a geometric distribution that sums to 1.](../figures/prob-06-markov-chains-reflected-walk.pdf){#fig-prob-reflected-walk}
 
