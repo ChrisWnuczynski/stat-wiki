@@ -547,6 +547,9 @@ ALIASES.update({
     "Cook's D": "cook-s-distance",
     "Cook’s D": "cook-s-distance",
     "Cook's D statistic": "cook-s-distance",
+    "Chi-square goodness of fit": "chi-squared-goodness-of-fit",
+    "Pearson's chi-squared goodness-of-fit test": "chi-squared-goodness-of-fit",
+    "Goodness-of-fit chi-squared test": "chi-squared-goodness-of-fit",
 })
 
 
@@ -1738,6 +1741,7 @@ LINKS += [
     link(["Kendall's tau", "Kendall’s tau", "Kendall rank correlation coefficient", "Kendall's rank correlation coefficient", "Stuart's tau-c"], "kendall-s-tau"),
     link(["Leverage", "leverage point", "leverage points", "high leverage point", "high leverage points", "hat matrix", "hat value", "hat values"], "leverage"),
     link(["Cook's distance", "Cook’s distance", "Cook distance", "Cook's D", "Cook’s D"], "cook-s-distance"),
+    link(["Chi-squared goodness of fit", "chi-square goodness of fit", "chi-squared goodness-of-fit test", "chi-square goodness-of-fit test", "Pearson's chi-squared goodness-of-fit test"], "chi-squared-goodness-of-fit"),
 ]
 
 RELATED += [

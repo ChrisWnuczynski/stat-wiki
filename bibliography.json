@@ -15601,6 +15601,76 @@
         "source": "crossref",
         "id": "10.1002/0471725153"
       }
+    },
+    "cochran1952": {
+      "authors": [
+        "Cochran, W. G."
+      ],
+      "year": 1952,
+      "title": "The χ² test of goodness of fit",
+      "kind": "article",
+      "venue": "Annals of Mathematical Statistics",
+      "volume": "23",
+      "issue": "3",
+      "pages": "315–345",
+      "doi": "10.1214/aoms/1177729380",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177729380"
+      }
+    },
+    "cochran1954": {
+      "authors": [
+        "Cochran, W. G."
+      ],
+      "year": 1954,
+      "title": "Some methods for strengthening the common χ² tests",
+      "kind": "article",
+      "venue": "Biometrics",
+      "volume": "10",
+      "issue": "4",
+      "pages": "417–451",
+      "doi": "10.2307/3001616",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/3001616"
+      }
+    },
+    "chernoff_lehmann1954": {
+      "authors": [
+        "Chernoff, H.",
+        "Lehmann, E. L."
+      ],
+      "year": 1954,
+      "title": "The use of maximum likelihood estimates in χ² tests for goodness of fit",
+      "kind": "article",
+      "venue": "Annals of Mathematical Statistics",
+      "volume": "25",
+      "issue": "3",
+      "pages": "579–586",
+      "doi": "10.1214/aoms/1177728726",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728726"
+      }
+    },
+    "cressie_read1984": {
+      "authors": [
+        "Cressie, N.",
+        "Read, T. R. C."
+      ],
+      "year": 1984,
+      "title": "Multinomial Goodness-of-Fit Tests",
+      "kind": "article",
+      "venue": "Journal of the Royal Statistical Society, Series B",
+      "volume": "46",
+      "issue": "3",
+      "pages": "440–464",
+      "doi": "10.1111/j.2517-6161.1984.tb01318.x",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1111/j.2517-6161.1984.tb01318.x"
+      }
     }
   }
 }

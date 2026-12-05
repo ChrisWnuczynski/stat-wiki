@@ -3554,5 +3554,9 @@
   "cook-s-distance": {
     "words": 6050,
     "figures": 0
+  },
+  "chi-squared-goodness-of-fit": {
+    "words": 4850,
+    "figures": 0
   }
 }
