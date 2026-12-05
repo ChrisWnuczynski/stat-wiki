@@ -36,6 +36,13 @@ test("normal density at the mean", () => {
   assert.ok(Math.abs(family.cdf(0, { mu: 0, sigma: 1 }) - 0.5) < 1e-12);
 });
 
+test("student t cdf keeps precision near the median (STA-886)", () => {
+  const family = familyById("t");
+  assert.ok(Math.abs(family.cdf(1e-8, { df: 1 }) - 0.5000000031830989) < 1e-15);
+  assert.ok(Math.abs(family.cdf(-1e-8, { df: 1 }) - 0.4999999968169011) < 1e-15);
+  assert.equal(family.cdf(0, { df: 5 }), 0.5);
+});
+
 test("exponential distribution function at the mean", () => {
   const family = familyById("exponential");
   const atMean = family.cdf(1, { lambda: 1 });

@@ -3,7 +3,7 @@
 // match distributions.json, with Uniform's upper endpoint derived from its
 // lower endpoint plus width. No DOM.
 
-import { betaCdf, betaPdf, binomPmf, gammaP, lgamma, normalCdf, normalPdf } from "./stat-math.js";
+import { betaCdf, betaPdf, binomPmf, gammaP, lgamma, normalCdf, normalPdf, tCdf } from "./stat-math.js";
 
 const PI = Math.PI;
 
@@ -190,11 +190,7 @@ export const FAMILIES = [
       const c = lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * PI);
       return Math.exp(c - ((df + 1) / 2) * Math.log1p((x * x) / df));
     },
-    cdf(x, { df }) {
-      const z = df / (df + x * x);
-      const tail = 0.5 * betaCdf(z, df / 2, 0.5);
-      return x >= 0 ? 1 - tail : tail;
-    },
+    cdf(x, { df }) { return tCdf(x, df); },
   },
   {
     id: "cauchy",

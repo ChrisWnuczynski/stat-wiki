@@ -81,6 +81,25 @@ test("gamma limits at x = Infinity, and normalCdf at overflow arguments (STA-871
   assert.ok(Number.isNaN(math.gammaQ(1, NaN)));
 });
 
+test("t cdf and quantile keep precision near the median (STA-886)", () => {
+  // df = 1 is the standard Cauchy: F(x) = 1/2 + arctan(x)/pi, and the
+  // quantile is tan(pi (p - 1/2)).
+  close(math.tCdf(1e-8, 1), 0.5000000031830989, 1e-15, 0, "tCdf(1e-8, 1)");
+  close(math.tCdf(-1e-8, 1), 0.4999999968169011, 1e-15, 0, "tCdf(-1e-8, 1)");
+  close(math.tCdf(0.25, 1), 0.5 + Math.atan(0.25) / Math.PI, 1e-14, 0, "tCdf(0.25, 1)");
+  close(math.tQuantile(0.500000001, 1), 3.141592653589793e-9, 1e-15, 1e-6, "tQuantile(0.500000001, 1)");
+  close(math.tQuantile(0.6, 1), Math.tan(Math.PI * 0.1), 1e-12, 0, "tQuantile(0.6, 1)");
+  close(math.tQuantile(0.4, 1), -Math.tan(Math.PI * 0.1), 1e-12, 0, "tQuantile(0.4, 1)");
+  // Centre-region values from SciPy for df > 1.
+  close(math.tCdf(0.5, 5), 0.6808505641795355, 1e-12, 0, "tCdf(0.5, 5)");
+  close(math.tCdf(1e-6, 5), 0.5000003796066899, 1e-12, 0, "tCdf(1e-6, 5)");
+  close(math.tQuantile(0.6, 5), 0.2671808657041451, 1e-12, 0, "tQuantile(0.6, 5)");
+  close(math.tQuantile(0.55, 2), 0.1421338109037404, 1e-12, 0, "tQuantile(0.55, 2)");
+  // The exact median is unchanged.
+  assert.equal(math.tCdf(0, 5), 0.5);
+  assert.equal(math.tQuantile(0.5, 5), 0);
+});
+
 test("binomial and beta-binomial probabilities match SciPy", () => {
   for (const row of reference.binomPmf) close(math.binomPmf(row.k, row.n, row.p), row.value, tol.pmfAbs, tol.pmfRel, `binom(${row.k}; ${row.n}, ${row.p})`);
   for (const row of reference.betaBinomPmf) {
