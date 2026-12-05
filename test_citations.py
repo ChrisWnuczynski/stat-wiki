@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import article_extras
@@ -715,22 +718,47 @@ class CitationTests(unittest.TestCase):
             if int(rank) > completed:
                 continue
             path = ROOT / "checks" / f"{slug}.py"
-            source = path.read_text(encoding="utf-8")
-            self.assertTrue('"articles"' in source or "articles/" in source, f"{slug} does not inspect its generated article")
-            run = subprocess.run([sys.executable, str(path)], cwd=ROOT, capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, f"{slug}: {run.stdout}{run.stderr}")
+            with self.subTest(slug=slug):
+                self.assertTrue(path.is_file(), f"Missing check script for {slug}: {path}")
+                source = path.read_text(encoding="utf-8")
+                self.assertTrue(
+                    '"articles"' in source or "articles/" in source,
+                    f"{slug} does not inspect its generated article",
+                )
 
     def test_every_check_script_runs_without_pending_files(self) -> None:
         scripts = sorted((ROOT / "checks").glob("*.py"))
         self.assertGreater(len(scripts), 100)
         pending_mention = re.compile(r"research/pending|research[\"']\s*/\s*[\"']pending")
+        has_articles = (ROOT / "articles").is_dir()
+        to_run: list[Path] = []
         for path in scripts:
             source = path.read_text(encoding="utf-8")
-            self.assertIsNone(pending_mention.search(source), path.name)
-            if path.stem == "kyphosis-data":
+            with self.subTest(static=path.name):
+                self.assertIsNone(pending_mention.search(source), path.name)
+            if path.stem == "kyphosis-data" and not has_articles:
                 continue
+            to_run.append(path)
+
+        def _run_one(path: Path) -> tuple[str, int, float, str]:
+            started = time.perf_counter()
             run = subprocess.run([sys.executable, str(path)], cwd=ROOT, capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, f"{path.name}: {run.stdout}{run.stderr}")
+            elapsed = time.perf_counter() - started
+            return path.name, run.returncode, elapsed, f"{run.stdout}{run.stderr}"
+
+        workers = max(1, os.cpu_count() or 1)
+        wall_start = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_run_one, to_run))
+        wall_elapsed = time.perf_counter() - wall_start
+
+        slowest = sorted(results, key=lambda item: item[2], reverse=True)[:10]
+        summary = ", ".join(f"{name} ({sec:.2f}s)" for name, _, sec, _ in slowest)
+        print(f"\nRan {len(results)} check scripts in {wall_elapsed:.2f}s ({workers} workers); slowest: {summary}")
+
+        for name, code, _sec, output in results:
+            with self.subTest(script=name):
+                self.assertEqual(code, 0, f"{name}: {output}")
 
 
 def _prose_paths() -> list[Path]:
