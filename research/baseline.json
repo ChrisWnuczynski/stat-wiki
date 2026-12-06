@@ -3562,5 +3562,9 @@
   "phi-coefficient-and-cramer-s-v": {
     "words": 3801,
     "figures": 0
+  },
+  "cohen-s-kappa": {
+    "words": 4303,
+    "figures": 0
   }
 }
