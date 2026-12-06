@@ -16,8 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install poppler-utils for build_wiki.py
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y poppler-utils
+          pip install --quiet matplotlib numpy scipy
       - name: Build wiki, set baseline, and run full verification
         run: |
           python3 - << 'PYEOF'
@@ -71,6 +73,6 @@ jobs:
         run: |
           PR_NUM=$(gh pr list --head gemini/content/cohen-s-kappa --json number --jq '.[0].number // empty')
           if [ -n "$PR_NUM" ]; then
-            BODY=$(printf 'STA-54 verification report (with poppler-utils):\n```\n%s\n```' "$(cat /tmp/reg_report.txt)")
+            BODY=$(printf 'STA-54 full verification report:\n```\n%s\n```' "$(cat /tmp/reg_report.txt)")
             gh pr comment "$PR_NUM" --body "$BODY"
           fi
