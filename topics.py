@@ -547,6 +547,10 @@ ALIASES.update({
     "Cook's D": "cook-s-distance",
     "Cook’s D": "cook-s-distance",
     "Cook's D statistic": "cook-s-distance",
+    "Phi coefficient": "phi-coefficient-and-cramer-s-v",
+    "Cramér's V": "phi-coefficient-and-cramer-s-v",
+    "Cramer's V": "phi-coefficient-and-cramer-s-v",
+    "Tschuprow's T": "phi-coefficient-and-cramer-s-v",
 })
 
 
@@ -1745,6 +1749,7 @@ LINKS += [
     link(["Leverage", "leverage point", "leverage points", "high leverage point", "high leverage points", "hat matrix", "hat value", "hat values"], "leverage"),
     link(["McNemar's test", "McNemar’s test", "McNemar test", "McNemar exact test"], "mcnemar-s-test"),
     link(["Cook's distance", "Cook’s distance", "Cook distance", "Cook's D", "Cook’s D"], "cook-s-distance"),
+    link(["Phi coefficient and Cramér's V", "phi coefficient", "Cramér's V", "Cramer's V", "Cramér’s V", "Tschuprow's T"], "phi-coefficient-and-cramer-s-v"),
 ]
 
 RELATED += [

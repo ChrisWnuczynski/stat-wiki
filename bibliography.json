@@ -15792,6 +15792,72 @@
         "source": "crossref",
         "id": "10.1002/0471725153"
       }
+    },
+    "yule1912": {
+      "authors": [
+        "Yule, G. U."
+      ],
+      "year": 1912,
+      "title": "On the Methods of Measuring Association between Two Attributes",
+      "kind": "article",
+      "venue": "Journal of the Royal Statistical Society",
+      "volume": "75",
+      "issue": "6",
+      "pages": "579–642",
+      "doi": "10.1111/j.2397-2335.1912.tb00463.x",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1111/j.2397-2335.1912.tb00463.x"
+      }
+    },
+    "cohen1988": {
+      "authors": [
+        "Cohen, J."
+      ],
+      "year": 1988,
+      "title": "Statistical Power Analysis for the Behavioral Sciences (2nd ed.)",
+      "kind": "book",
+      "publisher": "Lawrence Erlbaum Associates, Hillsdale, NJ",
+      "doi": "10.4324/9780203771587",
+      "verification": {
+        "source": "crossref",
+        "id": "10.4324/9780203771587"
+      }
+    },
+    "davenport_elsanhurry1991": {
+      "authors": [
+        "Davenport, E. C.",
+        "El-Sanhurry, N. A."
+      ],
+      "year": 1991,
+      "title": "Phi/Phimax: Review and Synthesis",
+      "kind": "article",
+      "venue": "Educational and Psychological Measurement",
+      "volume": "51",
+      "issue": "4",
+      "pages": "821–828",
+      "doi": "10.1177/001316449105100403",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1177/001316449105100403"
+      }
+    },
+    "bergsma2013": {
+      "authors": [
+        "Bergsma, W."
+      ],
+      "year": 2013,
+      "title": "A bias-correction for Cramér's V and Tschuprow's T",
+      "kind": "article",
+      "venue": "Journal of the Korean Statistical Society",
+      "volume": "42",
+      "issue": "3",
+      "pages": "323–328",
+      "doi": "10.1016/j.jkss.2012.10.002",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1016/j.jkss.2012.10.002"
+      }
     }
   }
 }
