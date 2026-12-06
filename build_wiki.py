@@ -4869,6 +4869,7 @@ def _primary_chapter(article: dict | None) -> Path | None:
 # after the last chapter and any articles without a chapter are verified.
 DETEMPLATE_CHAPTERS = frozenset({
     "bayes-03-normal-models",
+    "bayes-04-mcmc",
     "bayes-08-hierarchy",
     "bayes-09-linear-regression",
 })

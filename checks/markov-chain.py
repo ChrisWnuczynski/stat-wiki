@@ -7,7 +7,8 @@ import sympy as sp
 
 
 def main() -> None:
-    article = (Path(__file__).resolve().parents[1] / "articles/markov-chain.qmd").read_text()
+    root = Path(__file__).resolve().parents[1]
+    article = (root / "articles/markov-chain.qmd").read_text()
     P = sp.Matrix(
         [
             [F(1, 5), F(4, 5), 0],
@@ -39,9 +40,13 @@ def main() -> None:
     for printed in (
         "1/5&4/5&0", "0&3/10&7/10", "3/5&0&2/5",
         "14/25=0.56", "1/25,\\ 2/5,\\ 14/25", "0.04,\\ 0.40,\\ 0.56",
-        "42/125=0.336", "3/5=0.6", "1/6,2/6,2/6,1/6",
+        "42/125=0.336", "3/5=0.6",
     ):
         assert printed in article, f"Missing printed value: {printed}"
+    example = article.split("{#example-exm-four-state-random-walk}", 1)[1].split("\n### ", 1)[0]
+    assert "Main article: [Four-state random walk](four-state-random-walk.qmd)" in example
+    walk = (root / "articles/four-state-random-walk.qmd").read_text()
+    assert "1/6,2/6,2/6,1/6" in walk
     print("markov-chain arithmetic: 12 checks passed")
 
 
