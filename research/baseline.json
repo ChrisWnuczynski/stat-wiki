@@ -3558,5 +3558,9 @@
   "cook-s-distance": {
     "words": 6050,
     "figures": 0
+  },
+  "phi-coefficient-and-cramer-s-v": {
+    "words": 3801,
+    "figures": 0
   }
 }
