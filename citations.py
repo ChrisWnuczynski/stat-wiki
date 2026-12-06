@@ -2023,6 +2023,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('mcnemar-s-test',), ('mcnemar1947', 'mcnemar1955_psychstat', 'edwards1948', 'agresti2007', 'agresti2002', 'swinscow_campbell2002', 'dohm_biostatistics', 'medcalc_mcnemar', 'pembury_smith_ruxton2020', 'fagerland2013', 'fagerland2014', 'breslow_day1980', 'casrai_cochrans_q')),
  (('cook-s-distance',), ('cook1977', 'cook1979', 'weisberg2014', 'belsley_kuh_welsch1980', 'dodge2008')),
  (('phi-coefficient-and-cramer-s-v',), ('yule1912', 'cohen1988', 'davenport_elsanhurry1991', 'bergsma2013', 'agresti2002')),
+ (('cohen-s-kappa',), ('cohen1960', 'cohen1968', 'fleiss_cohen_everitt1969', 'landis_koch1977', 'feinstein_cicchetti1990', 'agresti2002')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {
