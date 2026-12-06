@@ -551,6 +551,9 @@ ALIASES.update({
     "Cramér's V": "phi-coefficient-and-cramer-s-v",
     "Cramer's V": "phi-coefficient-and-cramer-s-v",
     "Tschuprow's T": "phi-coefficient-and-cramer-s-v",
+    "Cohen's kappa statistic": "cohen-s-kappa",
+    "Weighted kappa": "cohen-s-kappa",
+    "weighted kappa": "cohen-s-kappa",
 })
 
 
@@ -1750,6 +1753,7 @@ LINKS += [
     link(["McNemar's test", "McNemar’s test", "McNemar test", "McNemar exact test"], "mcnemar-s-test"),
     link(["Cook's distance", "Cook’s distance", "Cook distance", "Cook's D", "Cook’s D"], "cook-s-distance"),
     link(["Phi coefficient and Cramér's V", "phi coefficient", "Cramér's V", "Cramer's V", "Cramér’s V", "Tschuprow's T"], "phi-coefficient-and-cramer-s-v"),
+    link(["Cohen's kappa", "Cohen’s kappa", "Cohen's kappa statistic", "weighted kappa", "Weighted kappa"], "cohen-s-kappa"),
 ]
 
 RELATED += [
