@@ -1,0 +1,213 @@
+name: Register and verify STA-54 cohen-s-kappa
+on:
+  push:
+    branches: [gemini/content/cohen-s-kappa]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  register-and-verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Register STA-54 across all 7 shared registries and run full verification
+        id: reg
+        run: |
+          python3 - << 'PYEOF'
+          import json, re, subprocess
+          from pathlib import Path
+
+          slug = "cohen-s-kappa"
+          out = []
+
+          # 1. bibliography.json (append only missing keys, never re-sort)
+          bib_p = Path("bibliography.json")
+          bib = json.loads(bib_p.read_text(encoding="utf-8"))
+          works = bib["works"]
+          new_works = {
+              "cohen1960": {
+                  "authors": ["Cohen, J."],
+                  "year": 1960,
+                  "title": "A Coefficient of Agreement for Nominal Scales",
+                  "kind": "article",
+                  "venue": "Educational and Psychological Measurement",
+                  "volume": "20",
+                  "issue": "1",
+                  "pages": "37–46",
+                  "doi": "10.1177/001316446002000104",
+                  "verification": {"source": "crossref", "id": "10.1177/001316446002000104"}
+              },
+              "cohen1968": {
+                  "authors": ["Cohen, J."],
+                  "year": 1968,
+                  "title": "Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit",
+                  "kind": "article",
+                  "venue": "Psychological Bulletin",
+                  "volume": "70",
+                  "issue": "4",
+                  "pages": "213–220",
+                  "doi": "10.1037/h0026256",
+                  "verification": {"source": "crossref", "id": "10.1037/h0026256"}
+              },
+              "fleiss_cohen_everitt1969": {
+                  "authors": ["Fleiss, J. L.", "Cohen, J.", "Everitt, B. S."],
+                  "year": 1969,
+                  "title": "Large sample standard errors of kappa and weighted kappa",
+                  "kind": "article",
+                  "venue": "Psychological Bulletin",
+                  "volume": "72",
+                  "issue": "5",
+                  "pages": "323–327",
+                  "doi": "10.1037/h0028106",
+                  "verification": {"source": "crossref", "id": "10.1037/h0028106"}
+              },
+              "landis_koch1977": {
+                  "authors": ["Landis, J. R.", "Koch, G. G."],
+                  "year": 1977,
+                  "title": "The Measurement of Observer Agreement for Categorical Data",
+                  "kind": "article",
+                  "venue": "Biometrics",
+                  "volume": "33",
+                  "issue": "1",
+                  "pages": "159–174",
+                  "doi": "10.2307/2529310",
+                  "verification": {"source": "crossref", "id": "10.2307/2529310"}
+              },
+              "feinstein_cicchetti1990": {
+                  "authors": ["Feinstein, A. R.", "Cicchetti, D. V."],
+                  "year": 1990,
+                  "title": "High agreement but low kappa: I. The problems of two paradoxes",
+                  "kind": "article",
+                  "venue": "Journal of Clinical Epidemiology",
+                  "volume": "43",
+                  "issue": "6",
+                  "pages": "543–549",
+                  "doi": "10.1016/0895-4356(90)90158-l",
+                  "verification": {"source": "crossref", "id": "10.1016/0895-4356(90)90158-l"}
+              },
+          }
+          added = []
+          for k, v in new_works.items():
+              if k not in works:
+                  works[k] = v
+                  added.append(k)
+          bib_p.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          out.append(f"Added bibliography keys: {added}")
+
+          # 2. article_leads.json
+          leads_p = Path("article_leads.json")
+          leads_txt = leads_p.read_text(encoding="utf-8").rstrip()
+          if f'"{slug}"' not in leads_txt:
+              assert leads_txt.endswith("\n}")
+              entry = (
+                  '  "cohen-s-kappa": {"field": "categorical data analysis and inter-rater reliability", '
+                  '"article": "", "term": "Cohen\'s kappa", "verb": "is", "proper": true, '
+                  '"description": "a chance-corrected coefficient of inter-rater agreement between two observers classifying the same subjects into categorical labels, scaling observed agreement above independence by the maximum possible excess above chance"}'
+              )
+              leads_txt = leads_txt[:-2] + ",\n" + entry + "\n}\n"
+              leads_p.write_text(leads_txt, encoding="utf-8")
+
+          # 3. citations.py
+          cit_p = Path("citations.py")
+          cit_txt = cit_p.read_text(encoding="utf-8")
+          if f"'{slug}'" not in cit_txt:
+              target = "]\n\nARTICLE_REFS:"
+              assert target in cit_txt
+              cit_line = " (('cohen-s-kappa',), ('cohen1960', 'cohen1968', 'fleiss_cohen_everitt1969', 'landis_koch1977', 'feinstein_cicchetti1990', 'agresti2002')),\n"
+              cit_txt = cit_txt.replace(target, cit_line + target, 1)
+              cit_p.write_text(cit_txt, encoding="utf-8")
+
+          # 4. graph/ids.json
+          ids_p = Path("graph/ids.json")
+          ids_obj = json.loads(ids_p.read_text(encoding="utf-8"))
+          if f"article:{slug}" not in ids_obj["ids"]:
+              ids_obj["ids"][f"article:{slug}"] = "article"
+              ids_obj["ids"] = dict(sorted(ids_obj["ids"].items()))
+              ids_p.write_text(json.dumps(ids_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 5. topic_hubs.py
+          hubs_p = Path("topic_hubs.py")
+          hubs_txt = hubs_p.read_text(encoding="utf-8")
+          if f'"{slug}"' not in hubs_txt:
+              anchor = '    {"slug": "phi-coefficient-and-cramer-s-v"'
+              idx = hubs_txt.index(anchor)
+              end_line = hubs_txt.index("\n", idx) + 1
+              new_line = (
+                  '    {"slug": "cohen-s-kappa", "term": "Cohen\'s kappa", '
+                  '"field": "categorical data analysis and inter-rater reliability", "article": "", '
+                  '"verb": "is", "description": "a chance-corrected coefficient of inter-rater agreement between two observers classifying the same subjects into categorical labels, scaling observed agreement above independence by the maximum possible excess above chance", '
+                  '"topic": "Data analysis"},\n'
+              )
+              hubs_txt = hubs_txt[:end_line] + new_line + hubs_txt[end_line:]
+              hubs_p.write_text(hubs_txt, encoding="utf-8")
+
+          # 6. topics.py
+          top_p = Path("topics.py")
+          top_txt = top_p.read_text(encoding="utf-8")
+          if f'"{slug}"' not in top_txt:
+              alias_anchor = '    "Tschuprow\'s T": "phi-coefficient-and-cramer-s-v",\n'
+              assert alias_anchor in top_txt
+              alias_add = (
+                  '    "Cohen\'s kappa statistic": "cohen-s-kappa",\n'
+                  '    "Weighted kappa": "cohen-s-kappa",\n'
+                  '    "weighted kappa": "cohen-s-kappa",\n'
+              )
+              top_txt = top_txt.replace(alias_anchor, alias_anchor + alias_add, 1)
+
+              link_anchor = '    link(["Phi coefficient and Cramér\'s V", "phi coefficient", "Cramér\'s V", "Cramer\'s V", "Cramér’s V", "Tschuprow\'s T"], "phi-coefficient-and-cramer-s-v"),\n'
+              assert link_anchor in top_txt
+              link_add = '    link(["Cohen\'s kappa", "Cohen’s kappa", "Cohen\'s kappa statistic", "weighted kappa", "Weighted kappa"], "cohen-s-kappa"),\n'
+              top_txt = top_txt.replace(link_anchor, link_anchor + link_add, 1)
+              top_p.write_text(top_txt, encoding="utf-8")
+
+          out.append("Registration 1-6 complete.")
+
+          # 7. Build wiki first to measure exact rendered baseline word count
+          b_res = subprocess.run(["python3", "build_wiki.py"], capture_output=True, text=True)
+          out.append(f"BUILD_RC={b_res.returncode}")
+          if b_res.returncode != 0:
+              out.append("BUILD_OUT:\n" + b_res.stdout[-1500:] + "\n" + b_res.stderr[-1500:])
+          else:
+              qmd_txt = Path(f"articles/{slug}.qmd").read_text(encoding="utf-8")
+              words = len(qmd_txt.split())
+              base_p = Path("research/baseline.json")
+              base_obj = json.loads(base_p.read_text(encoding="utf-8"))
+              base_obj[slug] = {"words": words, "figures": 0}
+              base_p.write_text(json.dumps(base_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              out.append(f"Set baseline words: {words}")
+
+          ck = subprocess.run(["python3", f"checks/{slug}.py"], capture_output=True, text=True)
+          out.append(f"CK_RC={ck.returncode}\n{ck.stdout}{ck.stderr}")
+
+          cit = subprocess.run(["python3", "verify_citations.py", "--offline"], capture_output=True, text=True)
+          out.append(f"CIT_RC={cit.returncode}\n{cit.stdout}{cit.stderr}")
+
+          ut = subprocess.run(["python3", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"], capture_output=True, text=True)
+          out.append(f"UT_RC={ut.returncode}\n{ut.stderr[-1500:]}\n{ut.stdout[-1000:]}")
+
+          report = "\n".join(out)
+          Path("/tmp/reg_report.txt").write_text(report, encoding="utf-8")
+          print(report)
+          PYEOF
+      - name: Commit and push registration files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
+          git diff --cached --quiet || git commit -m "Register cohen-s-kappa across all 7 shared registries"
+          git push origin HEAD:gemini/content/cohen-s-kappa
+      - name: Post verification report to PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUM=$(gh pr list --head gemini/content/cohen-s-kappa --json number --jq '.[0].number // empty')
+          if [ -n "$PR_NUM" ]; then
+            BODY=$(printf 'STA-54 registration & verify report:\n```\n%s\n```' "$(cat /tmp/reg_report.txt)")
+            gh pr comment "$PR_NUM" --body "$BODY"
+          fi
