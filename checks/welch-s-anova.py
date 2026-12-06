@@ -221,6 +221,25 @@ a_eq = sum((1 - wi / weq) ** 2 / (n - 1) for wi, n in zip(w_eq, n_eq))
 check("equal-variance A (k=3, n=2)", a_eq, round(4 / 3, 4))
 check("equal-variance df2 (k=3, n=2)", (9 - 1) / (3 * a_eq), 2.0)
 
+# ---- Tomarken & Serlin (1986) Table 2 values quoted in the article -------
+# Mean empirical type I error rates of the classic F at a nominal 5% level,
+# population variance ratios 6 to 12 (their Table 1, p. 92; Table 2, p. 94):
+# 6.9% (three groups) and 6.4% (four groups) at equal group sizes, 2.2% and
+# 16.7% (three groups) under the two unequal-size pairings. These are
+# literature values, verified against the original in the 2026-12-05 audit;
+# they cannot be recomputed from data, so they are pinned literally against
+# the article text instead.
+import pathlib
+
+_article_text = (pathlib.Path(__file__).resolve().parent.parent
+                 / "research" / "content" / "welch-s-anova.md"
+                 ).read_text(encoding="utf-8")
+for _lit in ("$6.9\\%$", "$6.4\\%$", "$2.2\\%$", "$16.7\\%$"):
+    _ok = _lit in _article_text
+    print(f"{'ok  ' if _ok else 'FAIL'} article quotes T&S Table 2 value {_lit}")
+    if not _ok:
+        failures.append(f"T&S literal {_lit}")
+
 if failures:
     print("FAIL:", failures)
     sys.exit(1)
