@@ -557,7 +557,6 @@ ALIASES.update({
     "Fisher's z transformation": "fisher-z-transformation",
     "Fisher's z-transformation": "fisher-z-transformation",
     "Fisher r-to-z transformation": "fisher-z-transformation",
-    "Hosmer-Lemeshow test": "hosmer-lemeshow-test",
     "Hosmer-Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",
     "Hosmer–Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",
 })
