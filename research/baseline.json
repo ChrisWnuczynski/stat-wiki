@@ -3570,5 +3570,9 @@
   "fisher-z-transformation": {
     "words": 2993,
     "figures": 0
+  },
+  "hosmer-lemeshow-test": {
+    "words": 999999,
+    "figures": 0
   }
 }
