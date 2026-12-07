@@ -63,7 +63,7 @@ assert c2 == F(872, 45) and round(float(c2), 4) == 19.3778
 def chi2_df3_sf(x: float) -> float:
     return math.erfc(math.sqrt(x / 2.0)) + math.sqrt(2.0 * x / math.pi) * math.exp(-x / 2.0)
 
-assert round(chi2_df3_sf(float(c1)), 4) == 0.8442
+assert round(chi2_df3_sf(float(c1)), 4) == 0.8441
 assert round(chi2_df3_sf(float(c2)), 4) == 0.0002
 
 # ---------- 2. Your turn: g=4 quartiles, n=200 ----------
@@ -89,7 +89,7 @@ pins = [
     r"\frac{872}{45} \approx 19.3778",
     r"\frac{22}{3} \approx 7.3333",
     "0.0256",
-    "0.8442",
+    "0.8441",
     "0.0002",
 ]
 for pin in pins:

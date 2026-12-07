@@ -76,7 +76,7 @@ Summing $(O_{1k} - E_{1k})^2 / (n_k\bar{\pi}_k(1 - \bar{\pi}_k))$ across the fiv
 
 $$\hat{C}_1 = \frac{1}{3.6} + \frac{1}{7.5} + 0 + \frac{1}{7.5} + \frac{1}{3.6} = \frac{5}{18} + \frac{2}{15} + \frac{2}{15} + \frac{5}{18} = \frac{37}{45} \approx 0.8222.$$
 
-On $\mathrm{df} = g - 2 = 3$, the $95\%$ critical value is $\chi^2_{3,\, 0.95} \approx 7.8147$ ($p \approx 0.8442$), showing no evidence of miscalibration.
+On $\mathrm{df} = g - 2 = 3$, the $95\%$ critical value is $\chi^2_{3,\, 0.95} \approx 7.8147$ ($p \approx 0.8441$), showing no evidence of miscalibration.
 
 ### 2. Model 2 (U-shaped miscalibration from an omitted quadratic term)
 
