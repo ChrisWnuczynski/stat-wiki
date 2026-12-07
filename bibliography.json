@@ -15947,6 +15947,92 @@
         "source": "crossref",
         "id": "10.1016/0895-4356(90)90158-l"
       }
+    },
+    "fisher1915": {
+      "authors": [
+        "Fisher, R. A."
+      ],
+      "year": 1915,
+      "title": "Frequency Distribution of the Values of the Correlation Coefficient in Samples from an Indefinitely Large Population",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "10",
+      "issue": "4",
+      "pages": "507–521",
+      "doi": "10.1093/biomet/10.4.507",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/10.4.507"
+      }
+    },
+    "hotelling1953": {
+      "authors": [
+        "Hotelling, H."
+      ],
+      "year": 1953,
+      "title": "New Light on the Correlation Coefficient and its Transforms",
+      "kind": "article",
+      "venue": "Journal of the Royal Statistical Society: Series B",
+      "volume": "15",
+      "issue": "2",
+      "pages": "193–232",
+      "doi": "10.1111/j.2517-6161.1953.tb00135.x",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1111/j.2517-6161.1953.tb00135.x"
+      }
+    },
+    "steiger1980": {
+      "authors": [
+        "Steiger, J. H."
+      ],
+      "year": 1980,
+      "title": "Tests for comparing elements of a correlation matrix",
+      "kind": "article",
+      "venue": "Psychological Bulletin",
+      "volume": "87",
+      "issue": "2",
+      "pages": "245–251",
+      "doi": "10.1037/0033-2909.87.2.245",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0033-2909.87.2.245"
+      }
+    },
+    "silver_dunlap1987": {
+      "authors": [
+        "Silver, N. C.",
+        "Dunlap, W. P."
+      ],
+      "year": 1987,
+      "title": "Averaging correlation coefficients: Should Fisher's z transformation be used?",
+      "kind": "article",
+      "venue": "Journal of Applied Psychology",
+      "volume": "72",
+      "issue": "1",
+      "pages": "146–148",
+      "doi": "10.1037/0021-9010.72.1.146",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0021-9010.72.1.146"
+      }
+    },
+    "hawkins1989": {
+      "authors": [
+        "Hawkins, D. L."
+      ],
+      "year": 1989,
+      "title": "Using U Statistics to Derive the Asymptotic Distribution of Fisher's Z Statistic",
+      "kind": "article",
+      "venue": "The American Statistician",
+      "volume": "43",
+      "issue": "4",
+      "pages": "235–237",
+      "doi": "10.1080/00031305.1989.10475666",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00031305.1989.10475666"
+      }
     }
   }
 }

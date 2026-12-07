@@ -554,6 +554,9 @@ ALIASES.update({
     "Cohen's kappa statistic": "cohen-s-kappa",
     "Weighted kappa": "cohen-s-kappa",
     "weighted kappa": "cohen-s-kappa",
+    "Fisher's z transformation": "fisher-z-transformation",
+    "Fisher's z-transformation": "fisher-z-transformation",
+    "Fisher r-to-z transformation": "fisher-z-transformation",
 })
 
 
@@ -1754,6 +1757,7 @@ LINKS += [
     link(["Cook's distance", "Cook’s distance", "Cook distance", "Cook's D", "Cook’s D"], "cook-s-distance"),
     link(["Phi coefficient and Cramér's V", "phi coefficient", "Cramér's V", "Cramer's V", "Cramér’s V", "Tschuprow's T"], "phi-coefficient-and-cramer-s-v"),
     link(["Cohen's kappa", "Cohen’s kappa", "Cohen's kappa statistic", "weighted kappa", "Weighted kappa"], "cohen-s-kappa"),
+    link(["Fisher z transformation", "Fisher's z transformation", "Fisher’s z transformation", "Fisher's z-transformation", "Fisher r-to-z transformation"], "fisher-z-transformation"),
 ]
 
 RELATED += [
