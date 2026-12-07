@@ -1839,6 +1839,7 @@
     "article:fisher-s-exact-test": "article",
     "article:fisher-s-linear-discriminant-analysis": "article",
     "article:fisher-scoring": "article",
+    "article:fisher-z-transformation": "article",
     "article:five-number-summary-and-boxplot": "article",
     "article:fixed-and-random-effects": "article",
     "article:fixed-rule-error": "article",
