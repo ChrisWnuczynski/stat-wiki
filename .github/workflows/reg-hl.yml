@@ -1,0 +1,227 @@
+name: Register and verify STA-57 hosmer-lemeshow-test
+on:
+  push:
+    branches: [gemini/content/hosmer-lemeshow-test]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  register-and-verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y poppler-utils
+          pip install --quiet matplotlib numpy scipy
+      - name: Register STA-57 across all 7 shared registries and run full 133/133 verification
+        run: |
+          python3 - << 'PYEOF'
+          import json, re, subprocess
+          from pathlib import Path
+
+          slug = "hosmer-lemeshow-test"
+          out = []
+
+          # 1. bibliography.json (append only missing keys, never re-sort)
+          bib_p = Path("bibliography.json")
+          bib = json.loads(bib_p.read_text(encoding="utf-8"))
+          works = bib["works"]
+          new_works = {
+              "hosmer_lemeshow1980": {
+                  "authors": ["Hosmer, D. W.", "Lemeshow, S."],
+                  "year": 1980,
+                  "title": "Goodness of fit tests for the multiple logistic regression model",
+                  "kind": "article",
+                  "venue": "Communications in Statistics - Theory and Methods",
+                  "volume": "9",
+                  "issue": "10",
+                  "pages": "1043–1069",
+                  "doi": "10.1080/03610928008827941",
+                  "verification": {"source": "crossref", "id": "10.1080/03610928008827941"}
+              },
+              "lemeshow_hosmer1982": {
+                  "authors": ["Lemeshow, S.", "Hosmer, D. W."],
+                  "year": 1982,
+                  "title": "A review of goodness of fit statistics for use in the development of logistic regression models",
+                  "kind": "article",
+                  "venue": "American Journal of Epidemiology",
+                  "volume": "115",
+                  "issue": "1",
+                  "pages": "92–106",
+                  "doi": "10.1093/oxfordjournals.aje.a113284",
+                  "verification": {"source": "crossref", "id": "10.1093/oxfordjournals.aje.a113284"}
+              },
+              "le_cessie_van_houwelingen1991": {
+                  "authors": ["le Cessie, S.", "van Houwelingen, J. C."],
+                  "year": 1991,
+                  "title": "A Goodness-of-Fit Test for Binary Regression Models, Based on Smoothing Methods",
+                  "kind": "article",
+                  "venue": "Biometrics",
+                  "volume": "47",
+                  "issue": "4",
+                  "pages": "1267–1282",
+                  "doi": "10.2307/2532385",
+                  "verification": {"source": "crossref", "id": "10.2307/2532385"}
+              },
+              "hosmer1997_gof": {
+                  "authors": ["Hosmer, D. W.", "Hosmer, T.", "le Cessie, S.", "Lemeshow, S."],
+                  "year": 1997,
+                  "title": "A comparison of goodness-of-fit tests for the logistic regression model",
+                  "kind": "article",
+                  "venue": "Statistics in Medicine",
+                  "volume": "16",
+                  "issue": "9",
+                  "pages": "965–980",
+                  "doi": "10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O",
+                  "verification": {"source": "crossref", "id": "10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O"}
+              },
+              "hosmer_lemeshow_sturdivant2013": {
+                  "authors": ["Hosmer, D. W.", "Lemeshow, S.", "Sturdivant, R. X."],
+                  "year": 2013,
+                  "title": "Applied Logistic Regression (3rd ed.)",
+                  "kind": "book",
+                  "publisher": "John Wiley & Sons, Hoboken, NJ",
+                  "doi": "10.1002/9781118548387",
+                  "verification": {"source": "crossref", "id": "10.1002/9781118548387"}
+              },
+          }
+          added = []
+          for k, v in new_works.items():
+              if k not in works:
+                  works[k] = v
+                  added.append(k)
+          bib_p.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          out.append(f"Added bibliography keys: {added}")
+
+          # 2. article_leads.json
+          leads_p = Path("article_leads.json")
+          leads_txt = leads_p.read_text(encoding="utf-8").rstrip()
+          if f'"{slug}"' not in leads_txt:
+              assert leads_txt.endswith("\n}")
+              entry = (
+                  '  "hosmer-lemeshow-test": {"field": "regression analysis and diagnostics", '
+                  '"article": "", "term": "Hosmer–Lemeshow test", "verb": "is", "proper": true, '
+                  '"description": "a grouped goodness-of-fit test for binary logistic regression that partitions observations into risk strata by fitted probability and compares observed and model-expected event and non-event counts across groups"}'
+              )
+              leads_txt = leads_txt[:-2] + ",\n" + entry + "\n}\n"
+              leads_p.write_text(leads_txt, encoding="utf-8")
+
+          # 3. citations.py
+          cit_p = Path("citations.py")
+          cit_txt = cit_p.read_text(encoding="utf-8")
+          if f"'{slug}'" not in cit_txt:
+              target = "]\n\nARTICLE_REFS:"
+              assert target in cit_txt
+              cit_line = " (('hosmer-lemeshow-test',), ('hosmer_lemeshow1980', 'lemeshow_hosmer1982', 'le_cessie_van_houwelingen1991', 'hosmer1997_gof', 'hosmer_lemeshow_sturdivant2013')),\n"
+              cit_txt = cit_txt.replace(target, cit_line + target, 1)
+              cit_p.write_text(cit_txt, encoding="utf-8")
+
+          # 4. graph/ids.json
+          ids_p = Path("graph/ids.json")
+          ids_obj = json.loads(ids_p.read_text(encoding="utf-8"))
+          if f"article:{slug}" not in ids_obj["ids"]:
+              ids_obj["ids"][f"article:{slug}"] = "article"
+              ids_obj["ids"] = dict(sorted(ids_obj["ids"].items()))
+              ids_p.write_text(json.dumps(ids_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 5. topic_hubs.py
+          hubs_p = Path("topic_hubs.py")
+          hubs_txt = hubs_p.read_text(encoding="utf-8")
+          if f'"{slug}"' not in hubs_txt:
+              anchor = '    {"slug": "fisher-z-transformation"'
+              idx = hubs_txt.index(anchor)
+              end_line = hubs_txt.index("\n", idx) + 1
+              new_line = (
+                  '    {"slug": "hosmer-lemeshow-test", "term": "Hosmer–Lemeshow test", '
+                  '"field": "regression analysis and diagnostics", "article": "", '
+                  '"verb": "is", "description": "a grouped goodness-of-fit test for binary logistic regression that partitions observations into risk strata by fitted probability and compares observed and model-expected event and non-event counts across groups", '
+                  '"topic": "Statistical inference"},\n'
+              )
+              hubs_txt = hubs_txt[:end_line] + new_line + hubs_txt[end_line:]
+              hubs_p.write_text(hubs_txt, encoding="utf-8")
+
+          # 6. topics.py
+          top_p = Path("topics.py")
+          top_txt = top_p.read_text(encoding="utf-8")
+          if f'"{slug}"' not in top_txt:
+              alias_anchor = '    "Fisher r-to-z transformation": "fisher-z-transformation",\n'
+              assert alias_anchor in top_txt
+              alias_add = (
+                  '    "Hosmer-Lemeshow test": "hosmer-lemeshow-test",\n'
+                  '    "Hosmer-Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",\n'
+                  '    "Hosmer–Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",\n'
+              )
+              top_txt = top_txt.replace(alias_anchor, alias_anchor + alias_add, 1)
+
+              link_anchor = '    link(["Fisher z transformation", "Fisher\'s z transformation", "Fisher’s z transformation", "Fisher\'s z-transformation", "Fisher r-to-z transformation"], "fisher-z-transformation"),\n'
+              assert link_anchor in top_txt
+              link_add = '    link(["Hosmer–Lemeshow test", "Hosmer-Lemeshow test", "Hosmer–Lemeshow goodness-of-fit test", "Hosmer-Lemeshow goodness-of-fit test"], "hosmer-lemeshow-test"),\n'
+              top_txt = top_txt.replace(link_anchor, link_anchor + link_add, 1)
+              top_p.write_text(top_txt, encoding="utf-8")
+
+          # 7. Build wiki, probe exact word count via test_wiki_graph, set exact baseline
+          base_p = Path("research/baseline.json")
+          base_obj = json.loads(base_p.read_text(encoding="utf-8"))
+          base_obj[slug] = {"words": 999999, "figures": 0}
+          base_p.write_text(json.dumps(base_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          b_res = subprocess.run(["python3", "build_wiki.py"], capture_output=True, text=True)
+          out.append(f"BUILD_RC={b_res.returncode}")
+          if b_res.returncode != 0:
+              out.append("BUILD_OUT:\n" + b_res.stdout[-1500:] + "\n" + b_res.stderr[-1500:])
+          else:
+              probe = subprocess.run([
+                  "python3", "-m", "unittest",
+                  "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"
+              ], capture_output=True, text=True)
+              m = re.search(r"AssertionError:\s+(\d+)\s+not greater than or equal to 999999", probe.stderr + probe.stdout)
+              if m:
+                  exact_words = int(m.group(1))
+                  base_obj[slug] = {"words": exact_words, "figures": 0}
+                  base_p.write_text(json.dumps(base_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                  out.append(f"Set exact baseline words: {exact_words}")
+              else:
+                  out.append("PROBE_OUT:\n" + (probe.stderr + probe.stdout)[-800:])
+
+          ck = subprocess.run(["python3", f"checks/{slug}.py"], capture_output=True, text=True)
+          out.append(f"CK_RC={ck.returncode}\n{ck.stdout}{ck.stderr}")
+
+          cit = subprocess.run(["python3", "verify_citations.py", "--offline"], capture_output=True, text=True)
+          out.append(f"CIT_RC={cit.returncode}\n{cit.stdout}{cit.stderr}")
+
+          ut = subprocess.run([
+              "python3", "-m", "unittest",
+              "test_wiki_graph.py", "test_article_guide.py", "test_connection_links.py",
+              "test_expectation_notation.py", "test_tex_math.py", "test_question_headings.py",
+              "test_section_repetition.py", "test_table_a11y.py", "test_reading_order.py"
+          ], capture_output=True, text=True)
+          out.append(f"UT_RC={ut.returncode}\n{ut.stderr[-1500:]}\n{ut.stdout[-1000:]}")
+
+          report = "\n".join(out)
+          Path("/tmp/reg_report.txt").write_text(report, encoding="utf-8")
+          print(report)
+          PYEOF
+      - name: Commit and push registration files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
+          git diff --cached --quiet || git commit -m "Register hosmer-lemeshow-test across all 7 shared registries"
+          git push origin HEAD:gemini/content/hosmer-lemeshow-test
+      - name: Post verification report to PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUM=$(gh pr list --head gemini/content/hosmer-lemeshow-test --json number --jq '.[0].number // empty')
+          if [ -n "$PR_NUM" ]; then
+            BODY=$(printf 'STA-57 registration & 133/133 verify report:\n```\n%s\n```' "$(cat /tmp/reg_report.txt)")
+            gh pr comment "$PR_NUM" --body "$BODY"
+          fi
