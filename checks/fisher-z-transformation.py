@@ -35,8 +35,8 @@ assert abs(se_z_m - 1.0 / 3.0) < 1e-15
 z_m_lo, z_m_hi = z_m - 1.96 * se_z_m, z_m + 1.96 * se_z_m
 assert round(z_m_lo, 4) == 0.8189 and round(z_m_hi, 4) == 2.1256
 r_m_lo, r_m_hi = math.tanh(z_m_lo), math.tanh(z_m_hi)
-assert round(r_m_lo, 4) == 0.6745 and round(r_m_hi, 4) == 0.9720
-assert round(r_m - r_m_lo, 4) == 0.2255 and round(r_m_hi - r_m, 4) == 0.0720
+assert round(r_m_lo, 4) == 0.6745 and round(r_m_hi, 4) == 0.9719
+assert round(r_m - r_m_lo, 4) == 0.2255 and round(r_m_hi - r_m, 4) == 0.0719
 
 # ---------- 2. Worked example Part 1: r = 0.80, n = 28 ----------
 r1, n1 = 0.80, 28
@@ -95,7 +95,7 @@ assert abs(1.0 / math.sqrt(103 - 3) - 0.10) < 1e-15
 # ---------- 7. Literal pins & editorial hygiene ----------
 pins = [
     "[0.7925,\\, 1.0075]",
-    "[0.6745,\\, 0.9720]",
+    "[0.6745,\\, 0.9719]",
     "[0.6085,\\, 0.9034]",
     "\\frac{5\\ln 3}{2\\sqrt{2}} \\approx 1.9421",
     "0.0521",

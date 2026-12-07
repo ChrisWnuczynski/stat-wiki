@@ -11,12 +11,12 @@ This variance-stabilising property makes Fisher's z transformation the standard 
 Suppose a calibration study observes a strong Pearson correlation $r = 0.90$ in a bivariate normal sample of size $n = 12$.
 
 - **Naive symmetric Wald interval on $r$:** Using the large-sample delta-method standard error $\widehat{\mathrm{SE}}(r) = (1 - r^2)/\sqrt{n} = 0.19/\sqrt{12} \approx 0.0548$, a symmetric $95\%$ interval is $0.90 \pm 1.96(0.0548) = [0.7925,\, 1.0075]$. The upper endpoint exceeds $+1$, which is mathematically impossible for any correlation coefficient, and the symmetric interval ignores the strong left skewness of $r$ when $\rho$ is near $1$.
-- **Fisher's $z$ interval:** Transforming $r = 0.90$ gives $z = \operatorname{arctanh}(0.90) = \frac{1}{2}\ln\frac{1.90}{0.10} = \frac{1}{2}\ln 19 \approx 1.4722$, with standard error $\operatorname{SE}(z) = 1/\sqrt{12 - 3} = \frac{1}{3} \approx 0.3333$. The $95\%$ interval on the $z$-scale is $1.4722 \pm 1.96/3 = [0.8189,\, 2.1256]$. Back-transforming via $\tanh(z)$ produces $[0.6745,\, 0.9720]$: strictly inside $(-1, 1)$ and appropriately asymmetric, with a longer lower tail ($0.2255$) than upper tail ($0.0720$).{{cite:fisher1915}} (p. 521){{cite:hotelling1953}} (§2, pp. 196–198)
+- **Fisher's $z$ interval:** Transforming $r = 0.90$ gives $z = \operatorname{arctanh}(0.90) = \frac{1}{2}\ln\frac{1.90}{0.10} = \frac{1}{2}\ln 19 \approx 1.4722$, with standard error $\operatorname{SE}(z) = 1/\sqrt{12 - 3} = \frac{1}{3} \approx 0.3333$. The $95\%$ interval on the $z$-scale is $1.4722 \pm 1.96/3 = [0.8189,\, 2.1256]$. Back-transforming via $\tanh(z)$ produces $[0.6745,\, 0.9719]$: strictly inside $(-1, 1)$ and appropriately asymmetric, with a longer lower tail ($0.2255$) than upper tail ($0.0719$).{{cite:fisher1915}} (p. 521){{cite:hotelling1953}} (§2, pp. 196–198)
 
 | Method ($r = 0.90$, $n = 12$) | Lower $95\%$ limit | Upper $95\%$ limit | Lower arm | Upper arm | Respects $(-1, 1)$? |
 |---|---:|---:|---:|---:|---|
 | Naive symmetric Wald on $r$ | $0.7925$ | $1.0075$ | $0.1075$ | $0.1075$ | No |
-| Fisher's $z$ ($\tanh$ back-transform) | $0.6745$ | $0.9720$ | $0.2255$ | $0.0720$ | Yes |
+| Fisher's $z$ ($\tanh$ back-transform) | $0.6745$ | $0.9719$ | $0.2255$ | $0.0719$ | Yes |
 
 ## Intuition
 
@@ -44,7 +44,7 @@ The map $r \mapsto z$ is strictly increasing, odd ($\operatorname{arctanh}(-r) =
 
 ### Asymptotic distribution and finite-sample moments
 
-For an independent sample of size $n > 3$ drawn from a [bivariate normal distribution](bivariate-normal-distribution.qmd) with correlation $\rho$, Fisher's transformed correlation satisfies{{cite:hotelling1953}} (§3, pp. 200–204)
+For an independent sample of size $n > 3$ drawn from a bivariate [multivariate normal distribution](multivariate-normal-distribution.qmd) with correlation $\rho$, Fisher's transformed correlation satisfies{{cite:hotelling1953}} (§3, pp. 200–204)
 
 $$\E[z] = \zeta + \frac{\rho}{2(n - 1)} + O(n^{-2}), \qquad \mathrm{Var}(z) = \frac{1}{n - 3} + O(n^{-2}),$$
 
@@ -150,7 +150,7 @@ For testing $H_0: \rho = 0$ under bivariate normality, $t = r\sqrt{(n - 2)/(1 - 
 ## Connections
 
 - [Sample correlation coefficient](sample-correlation-coefficient.qmd) — the raw statistic $r$ whose skewness and $\rho$-dependent variance motivate the $\operatorname{arctanh}$ transformation.
-- [Bivariate normal distribution](bivariate-normal-distribution.qmd) — the sampling model under which Fisher derived the exact density of $r$ and the variance-stabilising property of $z$.
+- [Multivariate normal distribution](multivariate-normal-distribution.qmd) — the bivariate Gaussian sampling model under which Fisher derived the exact density of $r$ and the variance-stabilising property of $z$.
 - [Delta method](delta-method.qmd) — the general asymptotic technique that yields the differential equation $g'(\rho) = (1 - \rho^2)^{-1}$ and therefore $g(\rho) = \operatorname{arctanh}(\rho)$.
 - [Student's t-distribution](student-t-distribution.qmd) — provides the exact finite-sample test of $H_0: \rho = 0$ ($t_{n - 2}$), complementing Fisher's $z$ for non-zero nulls and confidence intervals.
 - [Kendall's tau](kendall-s-tau.qmd) — a rank-based alternative when bivariate normality fails and Fisher's $1/(n - 3)$ variance formula no longer holds.
