@@ -2025,6 +2025,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('phi-coefficient-and-cramer-s-v',), ('yule1912', 'cohen1988', 'davenport_elsanhurry1991', 'bergsma2013', 'agresti2002')),
  (('cohen-s-kappa',), ('cohen1960', 'cohen1968', 'fleiss_cohen_everitt1969', 'landis_koch1977', 'feinstein_cicchetti1990', 'agresti2002')),
  (('fisher-z-transformation',), ('fisher1915', 'hotelling1953', 'steiger1980', 'silver_dunlap1987', 'hawkins1989')),
+ (('hosmer-lemeshow-test',), ('hosmer_lemeshow1980', 'lemeshow_hosmer1982', 'le_cessie_van_houwelingen1991', 'hosmer1997_gof', 'hosmer_lemeshow_sturdivant2013')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

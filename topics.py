@@ -557,6 +557,8 @@ ALIASES.update({
     "Fisher's z transformation": "fisher-z-transformation",
     "Fisher's z-transformation": "fisher-z-transformation",
     "Fisher r-to-z transformation": "fisher-z-transformation",
+    "Hosmer-Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",
+    "Hosmer–Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",
 })
 
 
@@ -1758,6 +1760,7 @@ LINKS += [
     link(["Phi coefficient and Cramér's V", "phi coefficient", "Cramér's V", "Cramer's V", "Cramér’s V", "Tschuprow's T"], "phi-coefficient-and-cramer-s-v"),
     link(["Cohen's kappa", "Cohen’s kappa", "Cohen's kappa statistic", "weighted kappa", "Weighted kappa"], "cohen-s-kappa"),
     link(["Fisher z transformation", "Fisher's z transformation", "Fisher’s z transformation", "Fisher's z-transformation", "Fisher r-to-z transformation"], "fisher-z-transformation"),
+    link(["Hosmer–Lemeshow test", "Hosmer-Lemeshow test", "Hosmer–Lemeshow goodness-of-fit test", "Hosmer-Lemeshow goodness-of-fit test"], "hosmer-lemeshow-test"),
 ]
 
 RELATED += [

@@ -16033,6 +16033,96 @@
         "source": "crossref",
         "id": "10.1080/00031305.1989.10475666"
       }
+    },
+    "hosmer_lemeshow1980": {
+      "authors": [
+        "Hosmer, D. W.",
+        "Lemeshow, S."
+      ],
+      "year": 1980,
+      "title": "Goodness of fit tests for the multiple logistic regression model",
+      "kind": "article",
+      "venue": "Communications in Statistics - Theory and Methods",
+      "volume": "9",
+      "issue": "10",
+      "pages": "1043–1069",
+      "doi": "10.1080/03610928008827941",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/03610928008827941"
+      }
+    },
+    "lemeshow_hosmer1982": {
+      "authors": [
+        "Lemeshow, S.",
+        "Hosmer, D. W."
+      ],
+      "year": 1982,
+      "title": "A review of goodness of fit statistics for use in the development of logistic regression models",
+      "kind": "article",
+      "venue": "American Journal of Epidemiology",
+      "volume": "115",
+      "issue": "1",
+      "pages": "92–106",
+      "doi": "10.1093/oxfordjournals.aje.a113284",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/oxfordjournals.aje.a113284"
+      }
+    },
+    "le_cessie_van_houwelingen1991": {
+      "authors": [
+        "le Cessie, S.",
+        "van Houwelingen, J. C."
+      ],
+      "year": 1991,
+      "title": "A Goodness-of-Fit Test for Binary Regression Models, Based on Smoothing Methods",
+      "kind": "article",
+      "venue": "Biometrics",
+      "volume": "47",
+      "issue": "4",
+      "pages": "1267–1282",
+      "doi": "10.2307/2532385",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2532385"
+      }
+    },
+    "hosmer1997_gof": {
+      "authors": [
+        "Hosmer, D. W.",
+        "Hosmer, T.",
+        "le Cessie, S.",
+        "Lemeshow, S."
+      ],
+      "year": 1997,
+      "title": "A comparison of goodness-of-fit tests for the logistic regression model",
+      "kind": "article",
+      "venue": "Statistics in Medicine",
+      "volume": "16",
+      "issue": "9",
+      "pages": "965–980",
+      "doi": "10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O"
+      }
+    },
+    "hosmer_lemeshow_sturdivant2013": {
+      "authors": [
+        "Hosmer, D. W.",
+        "Lemeshow, S.",
+        "Sturdivant, R. X."
+      ],
+      "year": 2013,
+      "title": "Applied Logistic Regression (3rd ed.)",
+      "kind": "book",
+      "publisher": "John Wiley & Sons, Hoboken, NJ",
+      "doi": "10.1002/9781118548387",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/9781118548387"
+      }
     }
   }
 }
