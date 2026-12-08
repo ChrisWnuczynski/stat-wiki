@@ -3574,5 +3574,9 @@
   "hosmer-lemeshow-test": {
     "words": 3281,
     "figures": 0
+  },
+  "dunnett-s-test": {
+    "words": 3555,
+    "figures": 0
   }
 }
