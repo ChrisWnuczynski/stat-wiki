@@ -559,6 +559,9 @@ ALIASES.update({
     "Fisher r-to-z transformation": "fisher-z-transformation",
     "Hosmer-Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",
     "Hosmer–Lemeshow goodness-of-fit test": "hosmer-lemeshow-test",
+    "Dunnett test": "dunnett-s-test",
+    "Dunnett's multiple comparison test": "dunnett-s-test",
+    "Dunnett's procedure": "dunnett-s-test",
 })
 
 
@@ -1761,6 +1764,7 @@ LINKS += [
     link(["Cohen's kappa", "Cohen’s kappa", "Cohen's kappa statistic", "weighted kappa", "Weighted kappa"], "cohen-s-kappa"),
     link(["Fisher z transformation", "Fisher's z transformation", "Fisher’s z transformation", "Fisher's z-transformation", "Fisher r-to-z transformation"], "fisher-z-transformation"),
     link(["Hosmer–Lemeshow test", "Hosmer-Lemeshow test", "Hosmer–Lemeshow goodness-of-fit test", "Hosmer-Lemeshow goodness-of-fit test"], "hosmer-lemeshow-test"),
+    link(["Dunnett's test", "Dunnett’s test", "Dunnett test", "Dunnett's multiple comparison test", "Dunnett's procedure"], "dunnett-s-test"),
 ]
 
 RELATED += [

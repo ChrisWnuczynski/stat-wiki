@@ -16123,6 +16123,85 @@
         "source": "crossref",
         "id": "10.1002/9781118548387"
       }
+    },
+    "dunnett1955": {
+      "authors": [
+        "Dunnett, C. W."
+      ],
+      "year": 1955,
+      "title": "A Multiple Comparison Procedure for Comparing Several Treatments with a Control",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "50",
+      "issue": "272",
+      "pages": "1096–1121",
+      "doi": "10.1080/01621459.1955.10501294",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1955.10501294"
+      }
+    },
+    "dunnett1964": {
+      "authors": [
+        "Dunnett, C. W."
+      ],
+      "year": 1964,
+      "title": "New Tables for Multiple Comparisons with a Control",
+      "kind": "article",
+      "venue": "Biometrics",
+      "volume": "20",
+      "issue": "3",
+      "pages": "482–491",
+      "doi": "10.2307/2528490",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2528490"
+      }
+    },
+    "dunnett1980": {
+      "authors": [
+        "Dunnett, C. W."
+      ],
+      "year": 1980,
+      "title": "Pairwise Multiple Comparisons in the Unequal Variance Case",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "75",
+      "issue": "372",
+      "pages": "796–800",
+      "doi": "10.1080/01621459.1980.10477552",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1980.10477552"
+      }
+    },
+    "miller1981": {
+      "authors": [
+        "Miller, R. G."
+      ],
+      "year": 1981,
+      "title": "Simultaneous Statistical Inference (2nd ed.)",
+      "kind": "book",
+      "publisher": "Springer-Verlag, New York",
+      "doi": "10.1007/978-1-4613-8122-8",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/978-1-4613-8122-8"
+      }
+    },
+    "hsu1996": {
+      "authors": [
+        "Hsu, J. C."
+      ],
+      "year": 1996,
+      "title": "Multiple Comparisons: Theory and Methods",
+      "kind": "book",
+      "publisher": "Chapman & Hall/CRC, London",
+      "doi": "10.1201/b15074",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1201/b15074"
+      }
     }
   }
 }
