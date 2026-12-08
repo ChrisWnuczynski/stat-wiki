@@ -16202,6 +16202,77 @@
         "source": "crossref",
         "id": "10.1201/b15074"
       }
+    },
+    "bickel_doksum1981": {
+      "authors": [
+        "Bickel, P. J.",
+        "Doksum, K. A."
+      ],
+      "year": 1981,
+      "title": "An Analysis of Transformations Revisited",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "76",
+      "issue": "374",
+      "pages": "296–311",
+      "doi": "10.1080/01621459.1981.10477649",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1981.10477649"
+      }
+    },
+    "hinkley_runger1984": {
+      "authors": [
+        "Hinkley, D. V.",
+        "Runger, G."
+      ],
+      "year": 1984,
+      "title": "The Analysis of Transformed Data",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "79",
+      "issue": "386",
+      "pages": "302–309",
+      "doi": "10.1080/01621459.1984.10478045",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1984.10478045"
+      }
+    },
+    "sakia1992": {
+      "authors": [
+        "Sakia, R. M."
+      ],
+      "year": 1992,
+      "title": "The Box-Cox Transformation Technique: A Review",
+      "kind": "article",
+      "venue": "Journal of the Royal Statistical Society: Series D (The Statistician)",
+      "volume": "41",
+      "issue": "2",
+      "pages": "169–178",
+      "doi": "10.2307/2348250",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2348250"
+      }
+    },
+    "yeo_johnson2000": {
+      "authors": [
+        "Yeo, I.-K.",
+        "Johnson, R. A."
+      ],
+      "year": 2000,
+      "title": "A new family of power transformations to improve normality or symmetry",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "87",
+      "issue": "4",
+      "pages": "954–959",
+      "doi": "10.1093/biomet/87.4.954",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/87.4.954"
+      }
     }
   }
 }

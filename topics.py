@@ -562,6 +562,9 @@ ALIASES.update({
     "Dunnett test": "dunnett-s-test",
     "Dunnett's multiple comparison test": "dunnett-s-test",
     "Dunnett's procedure": "dunnett-s-test",
+    "Box–Cox power transformation": "box-cox-transformation",
+    "Box-Cox power transformation": "box-cox-transformation",
+    "Box–Cox family": "box-cox-transformation",
 })
 
 
@@ -1765,6 +1768,7 @@ LINKS += [
     link(["Fisher z transformation", "Fisher's z transformation", "Fisher’s z transformation", "Fisher's z-transformation", "Fisher r-to-z transformation"], "fisher-z-transformation"),
     link(["Hosmer–Lemeshow test", "Hosmer-Lemeshow test", "Hosmer–Lemeshow goodness-of-fit test", "Hosmer-Lemeshow goodness-of-fit test"], "hosmer-lemeshow-test"),
     link(["Dunnett's test", "Dunnett’s test", "Dunnett test", "Dunnett's multiple comparison test", "Dunnett's procedure"], "dunnett-s-test"),
+    link(["Box–Cox transformation", "Box-Cox transformation", "Box–Cox power transformation", "Box-Cox power transformation", "Box–Cox family"], "box-cox-transformation"),
 ]
 
 RELATED += [

@@ -3578,5 +3578,9 @@
   "dunnett-s-test": {
     "words": 3555,
     "figures": 0
+  },
+  "box-cox-transformation": {
+    "words": 3518,
+    "figures": 0
   }
 }
