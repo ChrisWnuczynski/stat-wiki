@@ -21,176 +21,57 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y poppler-utils
           pip install --quiet matplotlib numpy scipy
-      - name: Register STA-64 across all 7 shared registries and run full 133/133 verification
+      - name: Patch exact 4-decimal log-likelihood values and re-verify 133/133
         run: |
           python3 - << 'PYEOF'
-          import json, re, subprocess
+          import math, subprocess
           from pathlib import Path
+          from scipy import stats
 
-          slug = "box-cox-transformation"
-          out = []
+          n = 4
+          ln2 = math.log(2.0)
+          rss_z_1 = 2562.75
+          rss_z_half = 920.0
+          rss_y_0 = 20.0 * (ln2 ** 2)
+          rss_z_0 = 1280.0 * (ln2 ** 2)
+          lp_1 = -(n / 2.0) * math.log(rss_z_1 / n)
+          lp_half = -(n / 2.0) * math.log(rss_z_half / n)
+          lp_0 = -(n / 2.0) * math.log(rss_z_0 / n)
+          lrt_1 = 2.0 * (lp_0 - lp_1)
+          p_1 = stats.chi2.sf(lrt_1, df=1)
+          lrt_half = 2.0 * (lp_0 - lp_half)
+          p_half = stats.chi2.sf(lrt_half, df=1)
 
-          # 1. article_leads.json
-          leads_p = Path("article_leads.json")
-          leads_txt = leads_p.read_text(encoding="utf-8")
-          if f'"{slug}":' not in leads_txt:
-              lead_entry = (
-                  f'  "{slug}": {{"field": "data analysis and regression modelling", '
-                  f'"article": "", "term": "Box–Cox transformation", "verb": "is", "proper": true, '
-                  f'"description": "a continuous one-parameter family of power-and-logarithm '
-                  f'transformations for strictly positive responses whose exponent is estimated '
-                  f'by Jacobian-adjusted profile maximum likelihood to improve additivity, '
-                  f'homoscedasticity, and normality"}}\n'
-              )
-              idx = leads_txt.rfind("}")
-              before = leads_txt[:idx].rstrip()
-              if not before.endswith(","):
-                  before += ","
-              leads_p.write_text(before + "\n" + lead_entry + "}\n", encoding="utf-8")
+          yt_rss_y_0 = 2.0 * (math.log(3.0) ** 2)
+          yt_rss_z_0 = 9.0 * yt_rss_y_0
 
-          # 2. bibliography.json (append only missing keys without re-sorting)
-          bib_p = Path("bibliography.json")
-          bib_obj = json.loads(bib_p.read_text(encoding="utf-8"))
-          new_entries = {
-              "box_cox1964": {
-                  "authors": ["Box, G. E. P.", "Cox, D. R."],
-                  "year": 1964,
-                  "title": "An Analysis of Transformations",
-                  "kind": "article",
-                  "venue": "Journal of the Royal Statistical Society: Series B (Methodological)",
-                  "volume": "26",
-                  "issue": "2",
-                  "pages": "211–243",
-                  "doi": "10.1111/j.2517-6161.1964.tb00553.x",
-                  "verification": {"source": "crossref", "id": "10.1111/j.2517-6161.1964.tb00553.x"},
-              },
-              "bickel_doksum1981": {
-                  "authors": ["Bickel, P. J.", "Doksum, K. A."],
-                  "year": 1981,
-                  "title": "An Analysis of Transformations Revisited",
-                  "kind": "article",
-                  "venue": "Journal of the American Statistical Association",
-                  "volume": "76",
-                  "issue": "374",
-                  "pages": "296–311",
-                  "doi": "10.1080/01621459.1981.10477649",
-                  "verification": {"source": "crossref", "id": "10.1080/01621459.1981.10477649"},
-              },
-              "hinkley_runger1984": {
-                  "authors": ["Hinkley, D. V.", "Runger, G."],
-                  "year": 1984,
-                  "title": "The Analysis of Transformed Data",
-                  "kind": "article",
-                  "venue": "Journal of the American Statistical Association",
-                  "volume": "79",
-                  "issue": "386",
-                  "pages": "302–309",
-                  "doi": "10.1080/01621459.1984.10478045",
-                  "verification": {"source": "crossref", "id": "10.1080/01621459.1984.10478045"},
-              },
-              "sakia1992": {
-                  "authors": ["Sakia, R. M."],
-                  "year": 1992,
-                  "title": "The Box-Cox Transformation Technique: A Review",
-                  "kind": "article",
-                  "venue": "Journal of the Royal Statistical Society: Series D (The Statistician)",
-                  "volume": "41",
-                  "issue": "2",
-                  "pages": "169–178",
-                  "doi": "10.2307/2348250",
-                  "verification": {"source": "crossref", "id": "10.2307/2348250"},
-              },
-              "yeo_johnson2000": {
-                  "authors": ["Yeo, I.-K.", "Johnson, R. A."],
-                  "year": 2000,
-                  "title": "A new family of power transformations to improve normality or symmetry",
-                  "kind": "article",
-                  "venue": "Biometrika",
-                  "volume": "87",
-                  "issue": "4",
-                  "pages": "954–959",
-                  "doi": "10.1093/biomet/87.4.954",
-                  "verification": {"source": "crossref", "id": "10.1093/biomet/87.4.954"},
-              },
-          }
-          added_keys = []
-          for k, v in new_entries.items():
-              if k not in bib_obj["works"]:
-                  bib_obj["works"][k] = v
-                  added_keys.append(k)
-          bib_p.write_text(json.dumps(bib_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          out.append(f"Added bibliography keys: {added_keys}")
+          reps = [
+              ("-12.9250", f"{lp_1:.4f}"),
+              ("-10.8761", f"{lp_half:.4f}"),
+              ("9.6091", f"{rss_y_0:.4f}"),
+              ("614.9801", f"{rss_z_0:.4f}"),
+              ("-10.0708", f"{lp_0:.4f}"),
+              ("5.7084", f"{lrt_1:.4f}"),
+              ("0.0169", f"{p_1:.4f}"),
+              ("1.6107", f"{lrt_half:.4f}"),
+              ("0.2044", f"{p_half:.4f}"),
+              ("2.4139", f"{yt_rss_y_0:.4f}"),
+              ("21.7254", f"{yt_rss_z_0:.4f}"),
+          ]
 
-          # 3. citations.py
-          cit_p = Path("citations.py")
-          cit_txt = cit_p.read_text(encoding="utf-8")
-          if f"'{slug}'" not in cit_txt:
-              anchor = " (('dunnett-s-test',), ('dunnett1955', 'dunnett1964', 'dunnett1980', 'miller1981', 'hsu1996')),\n"
-              addition = " (('box-cox-transformation',), ('box_cox1964', 'bickel_doksum1981', 'hinkley_runger1984', 'sakia1992', 'yeo_johnson2000')),\n"
-              assert anchor in cit_txt, "citations.py anchor not found"
-              cit_p.write_text(cit_txt.replace(anchor, anchor + addition, 1), encoding="utf-8")
+          for p_str in ["research/content/box-cox-transformation.md", "checks/box-cox-transformation.py"]:
+              p = Path(p_str)
+              txt = p.read_text(encoding="utf-8")
+              for old, new in reps:
+                  txt = txt.replace(old, new)
+              p.write_text(txt, encoding="utf-8")
 
-          # 4. graph/ids.json (alphabetical insert)
-          ids_p = Path("graph/ids.json")
-          ids_obj = json.loads(ids_p.read_text(encoding="utf-8"))
-          if f"article:{slug}" not in ids_obj["ids"]:
-              ids_obj["ids"][f"article:{slug}"] = "article"
-              ids_obj["ids"] = dict(sorted(ids_obj["ids"].items()))
-              ids_p.write_text(json.dumps(ids_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          # 5. topic_hubs.py
-          hub_p = Path("topic_hubs.py")
-          hub_txt = hub_p.read_text(encoding="utf-8")
-          if f'"slug": "{slug}"' not in hub_txt:
-              anchor = '    {"slug": "dunnett-s-test", "term": "Dunnett\'s test", "field": "multiple comparisons and experimental design", "article": "", "verb": "is", "description": "a many-to-one multiple comparison procedure that compares several active treatment means against a single shared control mean using the exact equicorrelated multivariate t distribution to control the family-wise error rate", "topic": "Statistical inference"},\n'
-              addition = '    {"slug": "box-cox-transformation", "term": "Box–Cox transformation", "field": "data analysis and regression modelling", "article": "", "verb": "is", "description": "a continuous one-parameter family of power-and-logarithm transformations for strictly positive responses whose exponent is estimated by Jacobian-adjusted profile maximum likelihood to improve additivity, homoscedasticity, and normality", "topic": "Data analysis"},\n'
-              assert anchor in hub_txt, "topic_hubs.py anchor not found"
-              hub_p.write_text(hub_txt.replace(anchor, anchor + addition, 1), encoding="utf-8")
-
-          # 6. topics.py (non-colliding ALIASES + link)
-          top_p = Path("topics.py")
-          top_txt = top_p.read_text(encoding="utf-8")
-          if f'"{slug}"' not in top_txt:
-              a_anchor = '    "Dunnett\'s procedure": "dunnett-s-test",\n'
-              a_add = (
-                  '    "Box–Cox power transformation": "box-cox-transformation",\n'
-                  '    "Box-Cox power transformation": "box-cox-transformation",\n'
-                  '    "Box–Cox family": "box-cox-transformation",\n'
-              )
-              assert a_anchor in top_txt, "topics.py ALIASES anchor not found"
-              top_txt = top_txt.replace(a_anchor, a_anchor + a_add, 1)
-
-              l_anchor = '    link(["Dunnett\'s test", "Dunnett’s test", "Dunnett test", "Dunnett\'s multiple comparison test", "Dunnett\'s procedure"], "dunnett-s-test"),\n'
-              l_add = '    link(["Box–Cox transformation", "Box-Cox transformation", "Box–Cox power transformation", "Box-Cox power transformation", "Box–Cox family"], "box-cox-transformation"),\n'
-              assert l_anchor in top_txt, "topics.py link anchor not found"
-              top_txt = top_txt.replace(l_anchor, l_anchor + l_add, 1)
-              top_p.write_text(top_txt, encoding="utf-8")
-
-          # 7. research/baseline.json (probe exact word floor)
-          base_p = Path("research/baseline.json")
-          base_obj = json.loads(base_p.read_text(encoding="utf-8"))
-          base_obj[slug] = {"words": 999999, "figures": 0}
-          base_p.write_text(json.dumps(base_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          out = [f"Exact values: lp_1={lp_1:.4f}, lp_half={lp_half:.4f}, lp_0={lp_0:.4f}, rss_y_0={rss_y_0:.4f}, rss_z_0={rss_z_0:.4f}, lrt_1={lrt_1:.4f} (p={p_1:.4f}), lrt_half={lrt_half:.4f} (p={p_half:.4f}), yt_y0={yt_rss_y_0:.4f}, yt_z0={yt_rss_z_0:.4f}"]
 
           b_res = subprocess.run(["python3", "build_wiki.py"], capture_output=True, text=True)
           out.append(f"BUILD_RC={b_res.returncode}")
-          if b_res.returncode != 0:
-              out.append("BUILD_OUT:\n" + b_res.stdout[-1500:] + "\n" + b_res.stderr[-1500:])
-          else:
-              probe = subprocess.run([
-                  "python3", "-m", "unittest",
-                  "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"
-              ], capture_output=True, text=True)
-              m = re.search(r"AssertionError:\s+(\d+)\s+not greater than or equal to 999999", probe.stderr + probe.stdout)
-              if m:
-                  exact_words = int(m.group(1))
-                  base_obj[slug] = {"words": exact_words, "figures": 0}
-                  base_p.write_text(json.dumps(base_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                  out.append(f"Set exact baseline words: {exact_words}")
-              else:
-                  out.append("PROBE_OUT:\n" + (probe.stderr + probe.stdout)[-800:])
 
-          ck = subprocess.run(["python3", f"checks/{slug}.py"], capture_output=True, text=True)
+          ck = subprocess.run(["python3", "checks/box-cox-transformation.py"], capture_output=True, text=True)
           out.append(f"CK_RC={ck.returncode}\n{ck.stdout}{ck.stderr}")
 
           cit = subprocess.run(["python3", "verify_citations.py", "--offline"], capture_output=True, text=True)
@@ -208,12 +89,12 @@ jobs:
           Path("/tmp/reg_report.txt").write_text(report, encoding="utf-8")
           print(report)
           PYEOF
-      - name: Commit and push registrations
+      - name: Commit and push exact 4-decimal fixes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
-          git diff --cached --quiet || git commit -m "Register box-cox-transformation across all 7 shared registries"
+          git add research/content/box-cox-transformation.md checks/box-cox-transformation.py
+          git diff --cached --quiet || git commit -m "Fix 4th-decimal rounding in box-cox-transformation worked example and checker"
           git push origin HEAD:gemini/content/box-cox-transformation
       - name: Post verification report to PR
         env:
@@ -221,6 +102,6 @@ jobs:
         run: |
           PR_NUM=$(gh pr list --head gemini/content/box-cox-transformation --json number --jq '.[0].number // empty')
           if [ -n "$PR_NUM" ]; then
-            BODY=$(printf 'STA-64 registration & 133/133 verify report:\n```\n%s\n```' "$(cat /tmp/reg_report.txt)")
+            BODY=$(printf 'STA-64 final 133/133 verify report:\n```\n%s\n```' "$(cat /tmp/reg_report.txt)")
             gh pr comment "$PR_NUM" --body "$BODY"
           fi
