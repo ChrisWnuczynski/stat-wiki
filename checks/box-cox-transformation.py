@@ -56,7 +56,7 @@ rss_y_1 = rss_exact(y_lam1)
 assert rss_y_1 == F(10251, 4) and float(rss_y_1) == 2562.75
 rss_z_1 = rss_y_1  # gmean^(2*(1-1)) = 1
 lp_1 = -(n / 2.0) * math.log(float(rss_z_1) / n)
-assert round(lp_1, 4) == -12.9250
+assert round(lp_1, 4) == -12.9251
 
 # lambda = 1/2
 y_lam_half = [box_cox_exact(y, F(1, 2)) for y in ys]
@@ -66,7 +66,7 @@ assert rss_y_half == F(115)
 rss_z_half = rss_y_half * gmean  # divided by gmean^(-1) = 1/8
 assert rss_z_half == F(920)
 lp_half = -(n / 2.0) * math.log(float(rss_z_half) / n)
-assert round(lp_half, 4) == -10.8761
+assert round(lp_half, 4) == -10.8762
 
 # lambda = 0
 ln2 = math.log(2.0)
@@ -74,9 +74,9 @@ rss_y_0 = 20.0 * (ln2 ** 2)
 rss_z_0 = 64.0 * rss_y_0  # divided by gmean^(-2) = 1/64
 assert abs(rss_z_0 - 1280.0 * (ln2 ** 2)) < 1e-12
 assert round(rss_y_0, 4) == 9.6091
-assert round(rss_z_0, 4) == 614.9801
+assert round(rss_z_0, 4) == 614.9799
 lp_0 = -(n / 2.0) * math.log(rss_z_0 / n)
-assert round(lp_0, 4) == -10.0708
+assert round(lp_0, 4) == -10.0706
 
 # Symmetry check: RSS_z(-lam) == RSS_z(lam)
 for lam_f in [0.25, 0.5, 1.0, 1.5]:
@@ -96,11 +96,11 @@ assert round(chi2_95 / 2.0, 4) == 1.9207
 
 lrt_1 = 2.0 * (lp_0 - lp_1)
 p_1 = stats.chi2.sf(lrt_1, df=1)
-assert round(lrt_1, 4) == 5.7084 and round(p_1, 4) == 0.0169
+assert round(lrt_1, 4) == 5.7090 and round(p_1, 4) == 0.0169
 
 lrt_half = 2.0 * (lp_0 - lp_half)
 p_half = stats.chi2.sf(lrt_half, df=1)
-assert round(lrt_half, 4) == 1.6107 and round(p_half, 4) == 0.2044
+assert round(lrt_half, 4) == 1.6111 and round(p_half, 4) == 0.2043
 
 # ---------- 2. Your turn ----------
 # Part 1: y = 16 at lam in {1, 1/2, 0, -1/2, -1}
@@ -118,7 +118,7 @@ assert F(8) * 3 == F(24)
 yt_rss_y_0 = 2.0 * (math.log(3.0) ** 2)
 yt_rss_z_0 = 9.0 * yt_rss_y_0
 assert round(yt_rss_y_0, 4) == 2.4139
-assert round(yt_rss_z_0, 4) == 21.7254
+assert round(yt_rss_z_0, 4) == 21.7251
 assert round(32.0 / yt_rss_y_0, 2) == 13.26
 assert round(32.0 / yt_rss_z_0, 2) == 1.47
 assert abs((32.0 / yt_rss_y_0) / (32.0 / yt_rss_z_0) - 9.0) < 1e-12
@@ -130,19 +130,19 @@ assert round(2.0 * (-42.10 - (-47.40)), 2) == 10.60
 # ---------- 4. Literal pins & editorial hygiene ----------
 pins = [
     "2562.75",
-    "-12.9250",
-    "-10.8761",
-    "614.9801",
-    "-10.0708",
-    "5.7084",
+    "-12.9251",
+    "-10.8762",
+    "614.9799",
+    "-10.0706",
+    "5.7090",
     "0.0169",
-    "1.6107",
-    "0.2044",
+    "1.6111",
+    "0.2043",
     "3.8415",
     "1.9207",
     "2.7726",
     "2.4139",
-    "21.7254",
+    "21.7251",
 ]
 for pin in pins:
     assert pin in src_text, f"Missing pin in source markdown: {pin}"

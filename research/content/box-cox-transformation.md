@@ -92,9 +92,9 @@ Consider the intercept-only model $y_i^{(\lambda)} = \mu + \varepsilon_i$ on the
 
 | Candidate $\lambda$ | Transformed values $y^{(\lambda)}$ | Raw $\mathrm{RSS}_y(\lambda)$ | $\dot{y}^{2(\lambda - 1)}$ | Normalised $\mathrm{RSS}_z(\lambda)$ | $\ell_p(\lambda) = -2\ln(\mathrm{RSS}_z/4)$ |
 |---:|---|---:|---:|---:|---:|
-| $1$ (identity) | $(0,\; 3,\; 15,\; 63)$ | $2562.75$ | $1$ | $2562.75$ | $-12.9250$ |
-| $1/2$ (square root) | $(0,\; 2,\; 6,\; 14)$ | $115$ | $1/8$ | $920$ | $-10.8761$ |
-| $0$ (logarithm) | $(0,\; 2\ln 2,\; 4\ln 2,\; 6\ln 2)$ | $20(\ln 2)^2 \approx 9.6091$ | $1/64$ | $1280(\ln 2)^2 \approx 614.9801$ | $-10.0708$ |
+| $1$ (identity) | $(0,\; 3,\; 15,\; 63)$ | $2562.75$ | $1$ | $2562.75$ | $-12.9251$ |
+| $1/2$ (square root) | $(0,\; 2,\; 6,\; 14)$ | $115$ | $1/8$ | $920$ | $-10.8762$ |
+| $0$ (logarithm) | $(0,\; 2\ln 2,\; 4\ln 2,\; 6\ln 2)$ | $20(\ln 2)^2 \approx 9.6091$ | $1/64$ | $1280(\ln 2)^2 \approx 614.9799$ | $-10.0706$ |
 
 ### 1. Exact optimality of $\hat{\lambda} = 0$ by log-symmetry
 
@@ -102,8 +102,8 @@ Writing $u_i = y_i / \dot{y} \in \{2^{-3}, 2^{-1}, 2^1, 2^3\}$, the set $\{u_i\}
 
 ### 2. Testing $\lambda = 1$ and $\lambda = 1/2$ via the profile likelihood ratio
 
-- **Testing $H_0: \lambda = 1$ (no transformation):** $2\bigl[\ell_p(0) - \ell_p(1)\bigr] = 4\ln\!\left(\frac{2562.75}{1280(\ln 2)^2}\right) \approx 5.7084 > \chi^2_{1,\,0.95} \approx 3.8415$ ($p \approx 0.0169$), rejecting the untransformed scale at the $5\%$ level.
-- **Testing $H_0: \lambda = 1/2$ (square root):** $2\bigl[\ell_p(0) - \ell_p(1/2)\bigr] = 4\ln\!\left(\frac{920}{1280(\ln 2)^2}\right) \approx 1.6107 < 3.8415$ ($p \approx 0.2044$), so $\lambda = 1/2$ remains inside the $95\%$ profile confidence interval alongside $\lambda = 0$.
+- **Testing $H_0: \lambda = 1$ (no transformation):** $2\bigl[\ell_p(0) - \ell_p(1)\bigr] = 4\ln\!\left(\frac{2562.75}{1280(\ln 2)^2}\right) \approx 5.7090 > \chi^2_{1,\,0.95} \approx 3.8415$ ($p \approx 0.0169$), rejecting the untransformed scale at the $5\%$ level.
+- **Testing $H_0: \lambda = 1/2$ (square root):** $2\bigl[\ell_p(0) - \ell_p(1/2)\bigr] = 4\ln\!\left(\frac{920}{1280(\ln 2)^2}\right) \approx 1.6111 < 3.8415$ ($p \approx 0.2043$), so $\lambda = 1/2$ remains inside the $95\%$ profile confidence interval alongside $\lambda = 0$.
 
 ### Your turn
 
@@ -116,7 +116,7 @@ Writing $u_i = y_i / \dot{y} \in \{2^{-3}, 2^{-1}, 2^1, 2^3\}$, the set $\{u_i\}
 2. For $y = (1, 9)$ with $\dot{y} = 3$:
    - At $\lambda = 1$: $y^{(1)} = (0, 8)$, mean $4$, $\mathrm{RSS}_y(1) = 32$, $\dot{y}^0 = 1$, so $\mathrm{RSS}_z(1) = 32$.
    - At $\lambda = 1/2$: $y^{(1/2)} = (0, 4)$, mean $2$, $\mathrm{RSS}_y(1/2) = 8$, $\dot{y}^{-1} = 1/3$, so $\mathrm{RSS}_z(1/2) = 8 \times 3 = 24$.
-   - At $\lambda = 0$: $y^{(0)} = (0, 2\ln 3)$, mean $\ln 3$, $\mathrm{RSS}_y(0) = 2(\ln 3)^2 \approx 2.4139$, $\dot{y}^{-2} = 1/9$, so $\mathrm{RSS}_z(0) = 18(\ln 3)^2 \approx 21.7254$.
+   - At $\lambda = 0$: $y^{(0)} = (0, 2\ln 3)$, mean $\ln 3$, $\mathrm{RSS}_y(0) = 2(\ln 3)^2 \approx 2.4139$, $\dot{y}^{-2} = 1/9$, so $\mathrm{RSS}_z(0) = 18(\ln 3)^2 \approx 21.7251$.
    The raw ratio $\mathrm{RSS}_y(1)/\mathrm{RSS}_y(0) \approx 13.26$ exaggerates the true Jacobian-adjusted ratio $\mathrm{RSS}_z(1)/\mathrm{RSS}_z(0) \approx 1.47$ by an exact factor of $\dot{y}^2 = 9$.
 
 :::
