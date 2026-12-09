@@ -3586,5 +3586,9 @@
   "point-biserial-correlation": {
     "words": 4231,
     "figures": 0
+  },
+  "cronbach-s-alpha": {
+    "words": 3500,
+    "figures": 0
   }
 }

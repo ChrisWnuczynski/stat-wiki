@@ -567,6 +567,9 @@ ALIASES.update({
     "Box–Cox family": "box-cox-transformation",
     "Point-biserial correlation coefficient": "point-biserial-correlation",
     "Point-biserial r": "point-biserial-correlation",
+    "Coefficient alpha": "cronbach-s-alpha",
+    "Cronbach alpha": "cronbach-s-alpha",
+    "Kuder–Richardson Formula 20": "cronbach-s-alpha",
 })
 
 
