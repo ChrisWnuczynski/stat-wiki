@@ -16276,66 +16276,86 @@
     },
     "lev1949": {
       "authors": [
-        "J. Lev"
+        "Lev, J."
       ],
       "year": 1949,
       "title": "The Point Biserial Coefficient of Correlation",
+      "kind": "article",
       "venue": "The Annals of Mathematical Statistics",
       "volume": "20",
+      "issue": "1",
       "pages": "125–126",
       "doi": "10.1214/aoms/1177730103",
-      "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-20/issue-1/The-Point-Biserial-Coefficient-of-Correlation/10.1214/aoms/1177730103.full",
-      "issue": "1"
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177730103"
+      }
     },
     "tate1954": {
       "authors": [
-        "R. F. Tate"
+        "Tate, R. F."
       ],
       "year": 1954,
       "title": "Correlation Between a Discrete and a Continuous Variable. Point-Biserial Correlation",
+      "kind": "article",
       "venue": "The Annals of Mathematical Statistics",
       "volume": "25",
+      "issue": "3",
       "pages": "603–607",
       "doi": "10.1214/aoms/1177728730",
-      "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-25/issue-3/Correlation-Between-a-Discrete-and-a-Continuous-Variable-Point-Biserial/10.1214/aoms/1177728730.full",
-      "issue": "3"
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728730"
+      }
     },
     "tate1955": {
       "authors": [
-        "R. F. Tate"
+        "Tate, R. F."
       ],
       "year": 1955,
       "title": "Applications of Correlation Models for Biserial Data",
+      "kind": "article",
       "venue": "Journal of the American Statistical Association",
       "volume": "50",
+      "issue": "272",
       "pages": "1078–1095",
       "doi": "10.1080/01621459.1955.10501293",
-      "url": "https://www.tandfonline.com/doi/abs/10.1080/01621459.1955.10501293",
-      "issue": "272"
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1955.10501293"
+      }
     },
     "mcgrath_meyer2006": {
       "authors": [
-        "R. E. McGrath",
-        "G. J. Meyer"
+        "McGrath, R. E.",
+        "Meyer, G. J."
       ],
       "year": 2006,
       "title": "When effect sizes disagree: the case of r and d",
+      "kind": "article",
       "venue": "Psychological Methods",
       "volume": "11",
+      "issue": "4",
       "pages": "386–401",
       "doi": "10.1037/1082-989X.11.4.386",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/17154753/",
-      "issue": "4"
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/1082-989X.11.4.386"
+      }
     },
     "kornbrot2014": {
       "authors": [
-        "D. Kornbrot"
+        "Kornbrot, D."
       ],
       "year": 2014,
       "title": "Point Biserial Correlation",
+      "kind": "article",
       "venue": "Wiley StatsRef: Statistics Reference Online",
       "doi": "10.1002/9781118445112.stat06227",
-      "url": "https://onlinelibrary.wiley.com/doi/10.1002/9781118445112.stat06227"
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/9781118445112.stat06227"
+      }
     }
   }
 }
