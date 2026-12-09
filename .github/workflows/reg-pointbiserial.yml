@@ -26,173 +26,151 @@ jobs:
 
       - name: Install dependencies
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
           python3 -m pip install --upgrade pip
           pip install scipy numpy pyyaml
 
-      - name: Update 7 shared registries for point-biserial-correlation
+      - name: Update bibliography.json and research/baseline.json cleanly
         id: register
         run: |
+          git checkout origin/main -- bibliography.json research/baseline.json
           python3 - << 'PYEOF' > reg.log 2>&1
           import json
           from pathlib import Path
-          import re
           import sys
           import traceback
 
           try:
               slug = "point-biserial-correlation"
 
-              def insert_after_line(path_str: str, needle: str, new_lines_fn) -> None:
-                  p = Path(path_str)
-                  lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
-                  idx = next((i for i, ln in enumerate(lines) if needle in ln), None)
-                  assert idx is not None, f"Needle {needle!r} not found in {path_str}"
-                  indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip(" "))]
-                  lines.insert(idx + 1, new_lines_fn(indent))
-                  p.write_text("".join(lines), encoding="utf-8")
-
-              # 1. citations.py
-              if f"'{slug}'" not in Path("citations.py").read_text(encoding="utf-8"):
-                  insert_after_line(
-                      "citations.py",
-                      "('box-cox-transformation',)",
-                      lambda ind: f"{ind}(('point-biserial-correlation',), ('lev1949', 'tate1954', 'tate1955', 'mcgrath_meyer2006', 'kornbrot2014')),\n",
-                  )
-
-              # 2. topic_hubs.py
-              if f'"slug": "{slug}"' not in Path("topic_hubs.py").read_text(encoding="utf-8"):
-                  insert_after_line(
-                      "topic_hubs.py",
-                      '"slug": "box-cox-transformation"',
-                      lambda ind: (
-                          f'{ind}{{"slug": "point-biserial-correlation", "term": "Point-biserial correlation", '
-                          f'"field": "data analysis and correlation", "article": "The", "verb": "is", '
-                          f'"description": "the Pearson correlation between a naturally dichotomous indicator and a continuous variable, '
-                          f'algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates", '
-                          f'"topic": "Data analysis"}},\n'
-                      ),
-                  )
-
-              # 3. topics.py
-              if f'"{slug}"' not in Path("topics.py").read_text(encoding="utf-8"):
-                  insert_after_line(
-                      "topics.py",
-                      '"Box–Cox family": "box-cox-transformation"',
-                      lambda ind: (
-                          f'{ind}"Point biserial correlation": "point-biserial-correlation",\n'
-                          f'{ind}"Point-biserial correlation coefficient": "point-biserial-correlation",\n'
-                          f'{ind}"Point-biserial r": "point-biserial-correlation",\n'
-                      ),
-                  )
-                  insert_after_line(
-                      "topics.py",
-                      'link(["Box–Cox transformation"',
-                      lambda ind: (
-                          f'{ind}link(["Point-biserial correlation", "Point biserial correlation", '
-                          f'"Point-biserial correlation coefficient", "Point-biserial r"], "point-biserial-correlation"),\n'
-                      ),
-                  )
-
-              # 4. article_leads.json
-              p = Path("article_leads.json")
-              leads = json.loads(p.read_text(encoding="utf-8"))
-              if slug not in leads:
-                  leads[slug] = (
-                      "The point-biserial correlation is the Pearson correlation between a naturally dichotomous indicator "
-                      "and a continuous variable, simplifying to a scaled group-mean difference that is algebraically equivalent "
-                      "to the pooled two-sample t-test and Cohen's d while attenuating under imbalanced base rates."
-                  )
-                  p.write_text(json.dumps(leads, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-              # 5. bibliography.json (preserve insertion order)
+              # Inspect bibliography.json structure from main
               p = Path("bibliography.json")
               bib = json.loads(p.read_text(encoding="utf-8"))
+              print("bib top keys:", list(bib.keys()))
+              # Find the container dict that holds 'box_cox1964'
+              target = None
+              target_key = None
+              if "box_cox1964" in bib:
+                  target = bib
+              else:
+                  for k, v in bib.items():
+                      if isinstance(v, dict) and "box_cox1964" in v:
+                          target = v
+                          target_key = k
+                          break
+              assert target is not None, "Could not locate box_cox1964 in bibliography.json"
+              print(f"Found bibliography container key={target_key!r}, count={len(target)}")
+              print("Sample entry (box_cox1964):", json.dumps(target["box_cox1964"], ensure_ascii=False))
+
               new_bib = {
                   "lev1949": {
-                      "author": "Lev, J.",
-                      "year": "1949",
+                      "type": "article",
+                      "authors": ["J. Lev"],
+                      "year": 1949,
                       "title": "The Point Biserial Coefficient of Correlation",
                       "journal": "The Annals of Mathematical Statistics",
                       "volume": "20",
-                      "number": "1",
+                      "issue": "1",
                       "pages": "125–126",
                       "doi": "10.1214/aoms/1177730103",
                       "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-20/issue-1/The-Point-Biserial-Coefficient-of-Correlation/10.1214/aoms/1177730103.full"
                   },
                   "tate1954": {
-                      "author": "Tate, R. F.",
-                      "year": "1954",
+                      "type": "article",
+                      "authors": ["R. F. Tate"],
+                      "year": 1954,
                       "title": "Correlation Between a Discrete and a Continuous Variable. Point-Biserial Correlation",
                       "journal": "The Annals of Mathematical Statistics",
                       "volume": "25",
-                      "number": "3",
+                      "issue": "3",
                       "pages": "603–607",
                       "doi": "10.1214/aoms/1177728730",
                       "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-25/issue-3/Correlation-Between-a-Discrete-and-a-Continuous-Variable-Point-Biserial/10.1214/aoms/1177728730.full"
                   },
                   "tate1955": {
-                      "author": "Tate, R. F.",
-                      "year": "1955",
+                      "type": "article",
+                      "authors": ["R. F. Tate"],
+                      "year": 1955,
                       "title": "Applications of Correlation Models for Biserial Data",
                       "journal": "Journal of the American Statistical Association",
                       "volume": "50",
-                      "number": "272",
+                      "issue": "272",
                       "pages": "1078–1095",
                       "doi": "10.1080/01621459.1955.10501293",
                       "url": "https://www.tandfonline.com/doi/abs/10.1080/01621459.1955.10501293"
                   },
                   "mcgrath_meyer2006": {
-                      "author": "McGrath, R. E., & Meyer, G. J.",
-                      "year": "2006",
+                      "type": "article",
+                      "authors": ["R. E. McGrath", "G. J. Meyer"],
+                      "year": 2006,
                       "title": "When effect sizes disagree: the case of r and d",
                       "journal": "Psychological Methods",
                       "volume": "11",
-                      "number": "4",
+                      "issue": "4",
                       "pages": "386–401",
                       "doi": "10.1037/1082-989X.11.4.386",
                       "url": "https://pubmed.ncbi.nlm.nih.gov/17154753/"
                   },
                   "kornbrot2014": {
-                      "author": "Kornbrot, D.",
-                      "year": "2014",
+                      "type": "article",
+                      "authors": ["D. Kornbrot"],
+                      "year": 2014,
                       "title": "Point Biserial Correlation",
                       "journal": "Wiley StatsRef: Statistics Reference Online",
                       "doi": "10.1002/9781118445112.stat06227",
                       "url": "https://onlinelibrary.wiley.com/doi/10.1002/9781118445112.stat06227"
                   }
               }
+
+              # Match exact field names of box_cox1964
+              sample_entry = target["box_cox1964"]
               for k, v in new_bib.items():
-                  if k not in bib:
-                      bib[k] = v
+                  entry = {}
+                  if "author" in sample_entry and "authors" not in sample_entry:
+                      entry["author"] = ", ".join(v["authors"])
+                  else:
+                      entry["authors"] = v["authors"]
+                  if "type" in sample_entry:
+                      entry["type"] = v["type"]
+                  if "year" in sample_entry:
+                      entry["year"] = str(v["year"]) if isinstance(sample_entry["year"], str) else v["year"]
+                  entry["title"] = v["title"]
+                  if "venue" in sample_entry and "journal" not in sample_entry:
+                      entry["venue"] = v["journal"]
+                  else:
+                      entry["journal"] = v["journal"]
+                  for opt in ("volume", "pages", "doi", "url"):
+                      if opt in v:
+                          entry[opt] = v[opt]
+                  if "issue" in v:
+                      if "number" in sample_entry and "issue" not in sample_entry:
+                          entry["number"] = v["issue"]
+                      else:
+                          entry["issue"] = v["issue"]
+                  target[k] = entry
+
               p.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              print(f"Updated bibliography.json: total entries = {len(target)}")
 
-              # 6. graph/ids.json (sort keys alphabetically)
-              p = Path("graph/ids.json")
-              ids = json.loads(p.read_text(encoding="utf-8"))
-              ids[slug] = "STA-65"
-              ids = dict(sorted(ids.items()))
-              p.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-              # 7. research/baseline.json (detect exact word-count convention from box-cox-transformation)
-              md_text = Path(f"research/content/{slug}.md").read_text(encoding="utf-8")
+              # research/baseline.json: compute exact word count using same logic as baseline
               bp = Path("research/baseline.json")
               baseline = json.loads(bp.read_text(encoding="utf-8"))
-              sample_slug = "box-cox-transformation"
-              sample_text = Path(f"research/content/{sample_slug}.md").read_text(encoding="utf-8")
-              sample_val = baseline[sample_slug]
-              wc = len(md_text.split())
-              if isinstance(sample_val, dict):
-                  # Copy structure and update numeric fields appropriately
-                  print("baseline sample is dict:", sample_val)
-                  new_entry = dict(sample_val)
-                  for k_b in list(new_entry.keys()):
-                      if "word" in k_b.lower():
-                          new_entry[k_b] = wc
-                  baseline[slug] = new_entry
-              else:
-                  baseline[slug] = wc
+              md_text = Path(f"research/content/{slug}.md").read_text(encoding="utf-8")
+              # Check how box-cox-transformation was counted
+              bc_text = Path("research/content/box-cox-transformation.md").read_text(encoding="utf-8")
+              bc_target = baseline["box-cox-transformation"]["words"]
+              cands = {
+                  "all_split": len(md_text.split()),
+                  "body_split": len(md_text.split("---", 2)[2].split()),
+              }
+              bc_cands = {
+                  "all_split": len(bc_text.split()),
+                  "body_split": len(bc_text.split("---", 2)[2].split()),
+              }
+              chosen_wc = cands["body_split"] if bc_cands["body_split"] == bc_target else cands["all_split"]
+              baseline[slug] = {"words": chosen_wc, "figures": 0}
               bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              print(f"OK: Registered {slug}: bib_count={len(bib)}, word_count={wc}, sample_val={sample_val}")
+              print(f"Updated baseline.json: {slug} -> {baseline[slug]} (bc_target={bc_target}, bc_cands={bc_cands})")
           except Exception:
               traceback.print_exc()
               sys.exit(1)
@@ -211,7 +189,7 @@ jobs:
           CK_RC=$?
           python3 verify_citations.py --offline > cit.log 2>&1
           CIT_RC=$?
-          python3 -m unittest discover -s tests -p "test_*.py" -v > ut.log 2>&1
+          python3 -m unittest discover -s . -p "test_*.py" -v > ut.log 2>&1
           UT_RC=$?
           echo "BUILD_RC=$BUILD_RC" >> "$GITHUB_OUTPUT"
           echo "CK_RC=$CK_RC" >> "$GITHUB_OUTPUT"
@@ -223,9 +201,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add citations.py topic_hubs.py topics.py article_leads.json bibliography.json graph/ids.json research/baseline.json
+          git add bibliography.json research/baseline.json
           if ! git diff --cached --quiet; then
-            git commit -m "Register point-biserial-correlation (STA-65) across 7 shared registries"
+            git commit -m "Fix bibliography.json container and baseline word count for STA-65"
             git push origin HEAD:${{ github.head_ref }}
           fi
 
@@ -242,7 +220,7 @@ jobs:
             const citRc = '${{ steps.verify.outputs.CIT_RC }}';
             const utRc = '${{ steps.verify.outputs.UT_RC }}';
             const body = [
-              `### STA-65 (\`point-biserial-correlation\`) Verification Report`,
+              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 2)`,
               `- \`REG_RC=${regRc}\``,
               `- \`BUILD_RC=${buildRc}\``,
               `- \`CK_RC=${ckRc}\``,
