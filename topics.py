@@ -565,6 +565,8 @@ ALIASES.update({
     "Box–Cox power transformation": "box-cox-transformation",
     "Box-Cox power transformation": "box-cox-transformation",
     "Box–Cox family": "box-cox-transformation",
+    "Point-biserial correlation coefficient": "point-biserial-correlation",
+    "Point-biserial r": "point-biserial-correlation",
 })
 
 

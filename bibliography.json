@@ -16273,6 +16273,89 @@
         "source": "crossref",
         "id": "10.1093/biomet/87.4.954"
       }
+    },
+    "lev1949": {
+      "authors": [
+        "Lev, J."
+      ],
+      "year": 1949,
+      "title": "The Point Biserial Coefficient of Correlation",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "20",
+      "issue": "1",
+      "pages": "125–126",
+      "doi": "10.1214/aoms/1177730103",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177730103"
+      }
+    },
+    "tate1954": {
+      "authors": [
+        "Tate, R. F."
+      ],
+      "year": 1954,
+      "title": "Correlation Between a Discrete and a Continuous Variable. Point-Biserial Correlation",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "25",
+      "issue": "3",
+      "pages": "603–607",
+      "doi": "10.1214/aoms/1177728730",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728730"
+      }
+    },
+    "tate1955": {
+      "authors": [
+        "Tate, R. F."
+      ],
+      "year": 1955,
+      "title": "Applications of Correlation Models for Biserial Data",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "50",
+      "issue": "272",
+      "pages": "1078–1095",
+      "doi": "10.1080/01621459.1955.10501293",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1955.10501293"
+      }
+    },
+    "mcgrath_meyer2006": {
+      "authors": [
+        "McGrath, R. E.",
+        "Meyer, G. J."
+      ],
+      "year": 2006,
+      "title": "When effect sizes disagree: the case of r and d",
+      "kind": "article",
+      "venue": "Psychological Methods",
+      "volume": "11",
+      "issue": "4",
+      "pages": "386–401",
+      "doi": "10.1037/1082-989X.11.4.386",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/1082-989X.11.4.386"
+      }
+    },
+    "kornbrot2005": {
+      "authors": [
+        "Kornbrot, D."
+      ],
+      "year": 2005,
+      "title": "Point Biserial Correlation",
+      "kind": "article",
+      "venue": "Encyclopedia of Statistics in Behavioral Science",
+      "doi": "10.1002/0470013192.bsa485",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/0470013192.bsa485"
+      }
     }
   }
 }
