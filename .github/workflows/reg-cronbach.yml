@@ -1,39 +1,44 @@
-name: Verify STA-68 (Cronbach's alpha)
+name: Verify STA-68 (cronbach-s-alpha)
+
 on:
   push:
-    branches: [gemini/content/cronbach-s-alpha]
+    branches:
+      - gemini/content/cronbach-s-alpha
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
   verify:
-    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch main ref
+        run: git fetch origin main:refs/remotes/origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - uses: quarto-dev/quarto-actions/setup@v2
-      - name: Install system and Python deps
+      - name: Install system & python deps
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
           pip install -q numpy scipy matplotlib pyyaml
-      - name: Run all 7 verification checks
+      - name: Run all 7 checks and post PR comment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
-          python3 tools/check_katex_macros_fresh.py > km.out 2>&1; KM_RC=$?
-          python3 build_wiki.py > build.out 2>&1; BUILD_RC=$?
-          python3 checks/cronbach-s-alpha.py > ck.out 2>&1; CK_RC=$?
-          python3 checks/expectation-notation.py > exp.out 2>&1; EXP_RC=$?
-          python3 check_overview_links.py > ov.out 2>&1; OV_RC=$?
-          python3 verify_citations.py --offline > cit.out 2>&1; CIT_RC=$?
-          python3 -m unittest test_wiki_graph.py test_expectation_notation.py > ut.out 2>&1; UT_RC=$?
-
+          python3 tools/check_katex_macros_fresh.py > km.log 2>&1; KM_RC=$?
+          python3 build_wiki.py > build.log 2>&1; BUILD_RC=$?
+          python3 checks/cronbach-s-alpha.py > ck.log 2>&1; CK_RC=$?
+          python3 checks/expectation-notation.py > exp.log 2>&1; EXP_RC=$?
+          python3 check_overview_links.py > ov.log 2>&1; OV_RC=$?
+          python3 verify_citations.py --offline > cit.log 2>&1; CIT_RC=$?
+          python3 -m unittest test_wiki_graph.py test_expectation_notation.py > ut.log 2>&1; UT_RC=$?
           {
             echo "### STA-68 (Cronbach's alpha) Verification Report"
             echo ""
@@ -47,21 +52,22 @@ jobs:
             echo ""
             echo "#### build_wiki.py (tail)"
             echo '```'
-            tail -n 20 build.out
+            tail -n 20 build.log
             echo '```'
             echo "#### checks/cronbach-s-alpha.py"
             echo '```'
-            cat ck.out
+            cat ck.log
             echo '```'
             echo "#### expectation-notation / overview / citations"
             echo '```'
-            cat exp.out
-            cat ov.out
-            cat cit.out
+            cat exp.log
+            cat ov.log
+            cat cit.log
             echo '```'
             echo "#### unit tests (tail)"
             echo '```'
-            tail -n 30 ut.out
+            tail -n 30 ut.log
             echo '```'
           } > report.md
           gh pr comment 498 --body-file report.md
+          test "$KM_RC" -eq 0 -a "$BUILD_RC" -eq 0 -a "$CK_RC" -eq 0 -a "$EXP_RC" -eq 0 -a "$OV_RC" -eq 0 -a "$CIT_RC" -eq 0 -a "$UT_RC" -eq 0
