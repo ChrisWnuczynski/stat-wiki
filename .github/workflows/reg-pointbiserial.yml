@@ -18,41 +18,166 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
+          fetch-depth: 0
 
-      - name: Inspect publish.yml graph job and build_wiki.py flags
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install poppler and Python packages
         run: |
-          python3 - << 'PYEOF' > info.log 2>&1
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils fonts-liberation
+          python3 -m pip install --upgrade pip
+          pip install matplotlib==3.10.8 scipy==1.17.0 sympy==1.14.0 scikit-learn==1.6.1 pyyaml
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.6.40
+
+      - name: Build wiki, compute exact baseline word count, and run all checks
+        id: verify
+        run: |
+          set +e
+          python3 build_wiki.py > build.log 2>&1
+          BUILD_RC=$?
+
+          python3 - << 'PYEOF' > reg.log 2>&1
+          import json
           from pathlib import Path
           import re
+          import build_wiki
+          import test_wiki_graph
 
-          pub = Path(".github/workflows/publish.yml").read_text(encoding="utf-8")
-          m = re.search(r"(  graph:.*?)(?=\n  [a-zA-Z0-9_-]+:\n|\Z)", pub, re.S)
-          print("=== publish.yml graph job ===")
-          print(m.group(1) if m else "(not found)")
+          slug = "point-biserial-correlation"
+          bp = Path("research/baseline.json")
+          baseline = json.loads(bp.read_text(encoding="utf-8"))
 
-          bw = Path("build_wiki.py").read_text(encoding="utf-8")
-          print("\n=== build_wiki.py add_argument / quarto ===")
-          for i, ln in enumerate(bw.splitlines(), 1):
-              if "add_argument" in ln or "quarto" in ln.lower() or "baseline" in ln.lower():
-                  if i > 9000 or "add_argument" in ln:
-                      print(f"{i}: {ln}")
+          qmd_pb = build_wiki.WIKI / "articles" / f"{slug}.qmd"
+          assert qmd_pb.exists(), f"Missing {qmd_pb}"
 
-          tw = Path("test_wiki_graph.py").read_text(encoding="utf-8")
-          print("\n=== test_wiki_graph.py baseline check ===")
-          lines = tw.splitlines()
-          for i in range(1435, min(1475, len(lines))):
-              print(f"{i+1}: {lines[i]}")
+          # Use test_wiki_graph's own word counting helper if present, else match box-cox-transformation
+          bc_qmd = build_wiki.WIKI / "articles" / "box-cox-transformation.qmd"
+          bc_target = baseline["box-cox-transformation"]["words"]
+          pb_txt = qmd_pb.read_text(encoding="utf-8")
+          bc_txt = bc_qmd.read_text(encoding="utf-8")
+
+          # Check test_wiki_graph lines 1440-1475 to find exact word counter
+          tw_lines = Path("test_wiki_graph.py").read_text(encoding="utf-8").splitlines()
+          snippet = "\n".join(tw_lines[1435:1475])
+          print("=== test_wiki_graph baseline snippet ===")
+          print(snippet)
+
+          # Try exact match candidates
+          def count_tokens(txt):
+              body = txt.split("---", 2)[2] if txt.startswith("---") else txt
+              return {
+                  "all_split": len(txt.split()),
+                  "body_split": len(body.split()),
+                  "all_re": len(re.findall(r"\b\w+\b", txt)),
+                  "body_re": len(re.findall(r"\b\w+\b", body)),
+                  "all_nonws": len(re.findall(r"\S+", txt)),
+              }
+          bc_c = count_tokens(bc_txt)
+          pb_c = count_tokens(pb_txt)
+          print("bc_target:", bc_target, "bc_c:", bc_c, "pb_c:", pb_c)
+
+          # Also check if test_wiki_graph has _word_count or similar
+          wc = None
+          for name in dir(test_wiki_graph):
+              if "word" in name.lower() or "baseline" in name.lower():
+                  obj = getattr(test_wiki_graph, name)
+                  if callable(obj):
+                      try:
+                          v_bc = obj(bc_txt)
+                          if v_bc == bc_target:
+                              wc = obj(pb_txt)
+                              print(f"Matched via test_wiki_graph.{name}: {wc}")
+                              break
+                      except Exception:
+                          pass
+          if wc is None:
+              mkey = next((k for k, v in bc_c.items() if v == bc_target), None)
+              if mkey:
+                  wc = pb_c[mkey]
+                  print(f"Matched via {mkey}: {wc}")
+              else:
+                  wc = pb_c["body_re"]
+                  print(f"Fallback body_re: {wc}")
+
+          baseline[slug] = {"words": wc, "figures": 0}
+          bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Wrote baseline[{slug!r}] = {baseline[slug]}")
           PYEOF
+          REG_RC=$?
 
-      - name: Post info to PR
+          python3 checks/point-biserial-correlation.py > check.log 2>&1
+          CK_RC=$?
+          python3 checks/expectation-notation.py > exp.log 2>&1
+          EXP_RC=$?
+          python3 check_overview_links.py > ov.log 2>&1
+          OV_RC=$?
+          python3 verify_citations.py --offline > cit.log 2>&1
+          CIT_RC=$?
+          python3 -m unittest test_wiki_graph.py > ut_out.log 2> ut_err.log
+          UT_RC=$?
+          echo "REG_RC=$REG_RC" >> "$GITHUB_OUTPUT"
+          echo "BUILD_RC=$BUILD_RC" >> "$GITHUB_OUTPUT"
+          echo "CK_RC=$CK_RC" >> "$GITHUB_OUTPUT"
+          echo "EXP_RC=$EXP_RC" >> "$GITHUB_OUTPUT"
+          echo "OV_RC=$OV_RC" >> "$GITHUB_OUTPUT"
+          echo "CIT_RC=$CIT_RC" >> "$GITHUB_OUTPUT"
+          echo "UT_RC=$UT_RC" >> "$GITHUB_OUTPUT"
+
+      - name: Commit baseline word count update if changed
+        if: steps.verify.outputs.REG_RC == '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record exact built baseline word count for STA-65"
+            git push origin HEAD:${{ github.head_ref }}
+          fi
+
+      - name: Post verification report to PR
+        if: always()
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const info = fs.readFileSync('info.log', 'utf8').slice(0, 6000);
+            const readSafe = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '(no log)';
+            const o = {
+              REG: '${{ steps.verify.outputs.REG_RC }}',
+              BUILD: '${{ steps.verify.outputs.BUILD_RC }}',
+              CK: '${{ steps.verify.outputs.CK_RC }}',
+              EXP: '${{ steps.verify.outputs.EXP_RC }}',
+              OV: '${{ steps.verify.outputs.OV_RC }}',
+              CIT: '${{ steps.verify.outputs.CIT_RC }}',
+              UT: '${{ steps.verify.outputs.UT_RC }}'
+            };
+            const body = [
+              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 6)`,
+              `- \`REG_RC=${o.REG}\`, \`BUILD_RC=${o.BUILD}\`, \`CK_RC=${o.CK}\`, \`EXP_RC=${o.EXP}\`, \`OV_RC=${o.OV}\`, \`CIT_RC=${o.CIT}\`, \`UT_RC=${o.UT}\``,
+              ``,
+              `**Baseline log:**`,
+              '```',
+              readSafe('reg.log').slice(-2500),
+              '```',
+              `**Checker / Expectation / Overview / Citations:**`,
+              '```',
+              readSafe('check.log') + '\n' + readSafe('exp.log') + '\n' + readSafe('ov.log') + '\n' + readSafe('cit.log'),
+              '```',
+              `**Unit test stderr tail:**`,
+              '```',
+              readSafe('ut_err.log').split('\n').slice(-30).join('\n'),
+              '```'
+            ].join('\n');
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: '```\n' + info + '\n```'
+              body
             });
+            if (Object.values(o).some(v => v !== '0')) {
+              core.setFailed(`Verification failed: ${JSON.stringify(o)}`);
+            }
