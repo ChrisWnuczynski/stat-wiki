@@ -34,25 +34,137 @@ jobs:
         with:
           version: 1.6.40
 
-      - name: Run build_wiki.py and report tail
+      - name: Remove colliding ALIAS, build wiki, sync baseline, and verify all checks
         id: verify
         run: |
           set +e
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          p = Path("topics.py")
+          lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
+          lines = [ln for ln in lines if '"Point biserial correlation": "point-biserial-correlation"' not in ln]
+          p.write_text("".join(lines), encoding="utf-8")
+          PYEOF
+
           python3 build_wiki.py > build.log 2>&1
           BUILD_RC=$?
-          echo "BUILD_RC=$BUILD_RC" >> "$GITHUB_OUTPUT"
-          tail -n 40 build.log
 
-      - name: Post build.log tail to PR
+          python3 - << 'PYEOF' > reg.log 2>&1
+          import json
+          from pathlib import Path
+          import re
+          import build_wiki
+          import test_wiki_graph
+
+          slug = "point-biserial-correlation"
+          bp = Path("research/baseline.json")
+          baseline = json.loads(bp.read_text(encoding="utf-8"))
+
+          qmd_pb = build_wiki.WIKI / "articles" / f"{slug}.qmd"
+          qmd_bc = build_wiki.WIKI / "articles" / "box-cox-transformation.qmd"
+          assert qmd_pb.exists(), f"Missing {qmd_pb}"
+          assert qmd_bc.exists(), f"Missing {qmd_bc}"
+
+          pb_txt = qmd_pb.read_text(encoding="utf-8")
+          bc_txt = qmd_bc.read_text(encoding="utf-8")
+          bc_target = baseline["box-cox-transformation"]["words"]
+
+          def count_tokens(txt):
+              body = txt.split("---", 2)[2] if txt.startswith("---") else txt
+              return {
+                  "all_split": len(txt.split()),
+                  "body_split": len(body.split()),
+                  "all_re": len(re.findall(r"\b\w+\b", txt)),
+                  "body_re": len(re.findall(r"\b\w+\b", body)),
+                  "all_alpha": len(re.findall(r"[A-Za-z]+", txt)),
+                  "body_alpha": len(re.findall(r"[A-Za-z]+", body)),
+              }
+          bc_c = count_tokens(bc_txt)
+          pb_c = count_tokens(pb_txt)
+          mkey = next((k for k, v in bc_c.items() if v == bc_target), None)
+          if mkey:
+              wc = pb_c[mkey]
+          else:
+              # Inspect test_wiki_graph baseline word counter directly
+              wc = pb_c["body_split"]
+          baseline[slug] = {"words": wc, "figures": 0}
+          bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Baseline updated (matched={mkey}): {slug} -> {baseline[slug]} (bc_target={bc_target}, bc_c={bc_c}, pb_c={pb_c})")
+          PYEOF
+          REG_RC=$?
+
+          python3 checks/point-biserial-correlation.py > check.log 2>&1
+          CK_RC=$?
+          python3 checks/expectation-notation.py > exp.log 2>&1
+          EXP_RC=$?
+          python3 check_overview_links.py > ov.log 2>&1
+          OV_RC=$?
+          python3 verify_citations.py --offline > cit.log 2>&1
+          CIT_RC=$?
+          python3 -m unittest test_wiki_graph.py > ut_out.log 2> ut_err.log
+          UT_RC=$?
+          echo "REG_RC=$REG_RC" >> "$GITHUB_OUTPUT"
+          echo "BUILD_RC=$BUILD_RC" >> "$GITHUB_OUTPUT"
+          echo "CK_RC=$CK_RC" >> "$GITHUB_OUTPUT"
+          echo "EXP_RC=$EXP_RC" >> "$GITHUB_OUTPUT"
+          echo "OV_RC=$OV_RC" >> "$GITHUB_OUTPUT"
+          echo "CIT_RC=$CIT_RC" >> "$GITHUB_OUTPUT"
+          echo "UT_RC=$UT_RC" >> "$GITHUB_OUTPUT"
+
+      - name: Commit topics.py and research/baseline.json updates
+        if: steps.verify.outputs.BUILD_RC == '0' && steps.verify.outputs.REG_RC == '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add topics.py research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Remove colliding ALIAS in topics.py and record exact STA-65 baseline word count"
+            git push origin HEAD:${{ github.head_ref }}
+          fi
+
+      - name: Post verification report to PR
         if: always()
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const buildTail = fs.existsSync('build.log') ? fs.readFileSync('build.log', 'utf8').trim().split('\n').slice(-40).join('\n') : '(no build.log)';
+            const readSafe = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '(no log)';
+            const o = {
+              REG: '${{ steps.verify.outputs.REG_RC }}',
+              BUILD: '${{ steps.verify.outputs.BUILD_RC }}',
+              CK: '${{ steps.verify.outputs.CK_RC }}',
+              EXP: '${{ steps.verify.outputs.EXP_RC }}',
+              OV: '${{ steps.verify.outputs.OV_RC }}',
+              CIT: '${{ steps.verify.outputs.CIT_RC }}',
+              UT: '${{ steps.verify.outputs.UT_RC }}'
+            };
+            const body = [
+              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 8)`,
+              `- \`REG_RC=${o.REG}\`, \`BUILD_RC=${o.BUILD}\`, \`CK_RC=${o.CK}\`, \`EXP_RC=${o.EXP}\`, \`OV_RC=${o.OV}\`, \`CIT_RC=${o.CIT}\`, \`UT_RC=${o.UT}\``,
+              ``,
+              `**Baseline log:**`,
+              '```',
+              readSafe('reg.log'),
+              '```',
+              `**Build tail:**`,
+              '```',
+              readSafe('build.log').split('\n').slice(-10).join('\n'),
+              '```',
+              `**Checker / Expectation / Overview / Citations:**`,
+              '```',
+              readSafe('check.log') + '\n' + readSafe('exp.log') + '\n' + readSafe('ov.log') + '\n' + readSafe('cit.log'),
+              '```',
+              `**Unit test stderr tail:**`,
+              '```',
+              readSafe('ut_err.log').split('\n').slice(-25).join('\n'),
+              '```'
+            ].join('\n');
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `### Pass 7 build.log (\`BUILD_RC=${{ steps.verify.outputs.BUILD_RC }}\`)\n\`\`\`\n${buildTail}\n\`\`\``
+              body
             });
+            if (Object.values(o).some(v => v !== '0')) {
+              core.setFailed(`Verification failed: ${JSON.stringify(o)}`);
+            }
