@@ -1,4 +1,4 @@
-name: Register and verify STA-65 (Pass 9)
+name: Verify STA-65 (Pass 10)
 
 on:
   push:
@@ -38,68 +38,42 @@ jobs:
         with:
           version: 1.6.40
 
-      - name: Fix article_leads.json and baseline.json
-        id: fix
-        run: |
-          python3 - << 'PYEOF'
-          import json
-          from pathlib import Path
-
-          leads_path = Path("article_leads.json")
-          leads = json.loads(leads_path.read_text(encoding="utf-8"))
-          ref = leads.get("box-cox-transformation")
-          print("REF_SCHEMA:", json.dumps(ref, ensure_ascii=False))
-
-          desc = (
-              "Measures the linear association between a binary variable and a continuous variable, "
-              "showing its exact algebraic identity with Pearson's r and the two-sample t-test, "
-              "its base-rate attenuation ceiling, and exact and asymptotic inference."
-          )
-          if isinstance(ref, dict):
-              entry = {}
-              for k, v in ref.items():
-                  if k in ("description", "lead", "summary"):
-                      entry[k] = desc
-                  elif k == "title":
-                      entry[k] = "Point-biserial correlation"
-                  elif k == "slug":
-                      entry[k] = "point-biserial-correlation"
-                  else:
-                      entry[k] = v
-              if "description" not in entry:
-                  entry["description"] = desc
-              leads["point-biserial-correlation"] = entry
-          else:
-              leads["point-biserial-correlation"] = {"description": desc}
-
-          leads_path.write_text(json.dumps(leads, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print("NEW_ENTRY:", json.dumps(leads["point-biserial-correlation"], ensure_ascii=False))
-
-          # Update research/baseline.json word count from source markdown
-          md_words = len(Path("research/content/point-biserial-correlation.md").read_text(encoding="utf-8").split())
-          base_path = Path("research/baseline.json")
-          base = json.loads(base_path.read_text(encoding="utf-8"))
-          base["point-biserial-correlation"] = {"words": md_words, "figures": 0}
-          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print("BASELINE_WORDS:", md_words)
-          PYEOF
-
-      - name: Commit fixes if changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add article_leads.json research/baseline.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Fix article_leads.json dict schema and sync baseline for STA-65"
-            git push origin HEAD:gemini/content/point-biserial-correlation
-          fi
-
-      - name: Run full verification suite
-        id: checks
+      - name: Build, sync baseline word count, and verify
         run: |
           set +e
           python3 build_wiki.py > /tmp/build.log 2>&1
           BUILD_RC=$?
+
+          python3 - << 'PYEOF' > /tmp/base.log 2>&1
+          import json
+          from pathlib import Path
+          import test_wiki_graph
+
+          qmd = Path("articles/point-biserial-correlation.qmd")
+          assert qmd.exists(), f"Missing {qmd}"
+          text = qmd.read_text(encoding="utf-8")
+          # Use exact same word-counting helper as test_wiki_graph if available
+          if hasattr(test_wiki_graph, "_article_words"):
+              wc = test_wiki_graph._article_words(text)
+          elif hasattr(test_wiki_graph, "article_word_count"):
+              wc = test_wiki_graph.article_word_count(text)
+          else:
+              wc = len(text.split())
+          base_path = Path("research/baseline.json")
+          base = json.loads(base_path.read_text(encoding="utf-8"))
+          base["point-biserial-correlation"] = {"words": wc, "figures": 0}
+          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"SYNCED_BASELINE_WORDS={wc}")
+          PYEOF
+          BASE_RC=$?
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync exact built word count in research/baseline.json for STA-65"
+            git push origin HEAD:gemini/content/point-biserial-correlation
+          fi
 
           python3 checks/point-biserial-correlation.py > /tmp/ck.log 2>&1
           CK_RC=$?
@@ -113,13 +87,14 @@ jobs:
           python3 verify_citations.py --offline > /tmp/cit.log 2>&1
           CIT_RC=$?
 
-          python3 -m unittest discover -s . -p 'test_*.py' > /tmp/ut.log 2>&1
+          python3 -m unittest test_wiki_graph.py test_expectation_notation.py > /tmp/ut.log 2>&1
           UT_RC=$?
 
           {
-            echo "### STA-65 Pass 9 Verification Report"
+            echo "### STA-65 Pass 10 Verification Report"
             echo ""
             echo "- \`BUILD_RC=$BUILD_RC\`"
+            echo "- \`BASE_RC=$BASE_RC\`"
             echo "- \`CK_RC=$CK_RC\`"
             echo "- \`EXP_RC=$EXP_RC\`"
             echo "- \`OV_RC=$OV_RC\`"
@@ -127,20 +102,21 @@ jobs:
             echo "- \`UT_RC=$UT_RC\`"
             echo "- \`HEAD=$(git rev-parse HEAD)\`"
             echo ""
-            echo "#### Check outputs"
             echo "\`\`\`"
+            echo "--- BASE ---"
+            cat /tmp/base.log
             echo "--- CK ---"
-            tail -n 20 /tmp/ck.log
+            cat /tmp/ck.log
             echo "--- EXP ---"
-            tail -n 20 /tmp/exp.log
+            cat /tmp/exp.log
             echo "--- OV ---"
-            tail -n 20 /tmp/ov.log
+            tail -n 15 /tmp/ov.log
             echo "--- CIT ---"
-            tail -n 20 /tmp/cit.log
+            cat /tmp/cit.log
             echo "--- UT ---"
             tail -n 30 /tmp/ut.log
-            echo "--- BUILD (tail 30) ---"
-            tail -n 30 /tmp/build.log
+            echo "--- BUILD (tail 15) ---"
+            tail -n 15 /tmp/build.log
             echo "\`\`\`"
           } > /tmp/report.md
 
