@@ -2029,6 +2029,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('dunnett-s-test',), ('dunnett1955', 'dunnett1964', 'dunnett1980', 'miller1981', 'hsu1996')),
  (('box-cox-transformation',), ('box_cox1964', 'bickel_doksum1981', 'hinkley_runger1984', 'sakia1992', 'yeo_johnson2000')),
  (('point-biserial-correlation',), ('lev1949', 'tate1954', 'tate1955', 'mcgrath_meyer2006', 'kornbrot2005')),
+ (('cronbach-s-alpha',), ('kuder_richardson1937', 'cronbach1951', 'cortina1993', 'mcdonald1999', 'sijtsma2009')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

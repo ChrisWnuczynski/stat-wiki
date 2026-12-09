@@ -16356,6 +16356,89 @@
         "source": "crossref",
         "id": "10.1002/0470013192.bsa485"
       }
+    },
+    "kuder_richardson1937": {
+      "authors": [
+        "Kuder, G. F.",
+        "Richardson, M. W."
+      ],
+      "year": 1937,
+      "title": "The Theory of the Estimation of Test Reliability",
+      "kind": "article",
+      "venue": "Psychometrika",
+      "volume": "2",
+      "issue": "3",
+      "pages": "151–160",
+      "doi": "10.1007/BF02288391",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/BF02288391"
+      }
+    },
+    "cronbach1951": {
+      "authors": [
+        "Cronbach, L. J."
+      ],
+      "year": 1951,
+      "title": "Coefficient Alpha and the Internal Structure of Tests",
+      "kind": "article",
+      "venue": "Psychometrika",
+      "volume": "16",
+      "issue": "3",
+      "pages": "297–334",
+      "doi": "10.1007/BF02310555",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/BF02310555"
+      }
+    },
+    "cortina1993": {
+      "authors": [
+        "Cortina, J. M."
+      ],
+      "year": 1993,
+      "title": "What Is Coefficient Alpha? An Examination of Theory and Applications",
+      "kind": "article",
+      "venue": "Journal of Applied Psychology",
+      "volume": "78",
+      "issue": "1",
+      "pages": "98–104",
+      "doi": "10.1037/0021-9010.78.1.98",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0021-9010.78.1.98"
+      }
+    },
+    "mcdonald1999": {
+      "authors": [
+        "McDonald, R. P."
+      ],
+      "year": 1999,
+      "title": "Test Theory: A Unified Treatment",
+      "kind": "book",
+      "publisher": "Lawrence Erlbaum Associates",
+      "doi": "10.4324/9781410601087",
+      "verification": {
+        "source": "crossref",
+        "id": "10.4324/9781410601087"
+      }
+    },
+    "sijtsma2009": {
+      "authors": [
+        "Sijtsma, K."
+      ],
+      "year": 2009,
+      "title": "On the Use, the Misuse, and the Very Limited Usefulness of Cronbach's Alpha",
+      "kind": "article",
+      "venue": "Psychometrika",
+      "volume": "74",
+      "issue": "1",
+      "pages": "107–120",
+      "doi": "10.1007/s11336-008-9101-0",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/s11336-008-9101-0"
+      }
     }
   }
 }
