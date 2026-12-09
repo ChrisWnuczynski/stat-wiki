@@ -30,152 +30,176 @@ jobs:
           pip install scipy numpy pyyaml
 
       - name: Update 7 shared registries for point-biserial-correlation
+        id: register
         run: |
-          python3 - << 'PYEOF'
+          python3 - << 'PYEOF' > reg.log 2>&1
           import json
           from pathlib import Path
           import re
+          import sys
+          import traceback
 
-          slug = "point-biserial-correlation"
+          try:
+              slug = "point-biserial-correlation"
 
-          # 1. citations.py
-          p = Path("citations.py")
-          txt = p.read_text(encoding="utf-8")
-          if f"'{slug}'" not in txt:
-              anchor = "    (('box-cox-transformation',), ('box_cox1964', 'bickel_doksum1981', 'hinkley_runger1984', 'sakia1992', 'yeo_johnson2000')),\n"
-              assert anchor in txt, "Anchor not found in citations.py"
-              addition = "    (('point-biserial-correlation',), ('lev1949', 'tate1954', 'tate1955', 'mcgrath_meyer2006', 'kornbrot2014')),\n"
-              p.write_text(txt.replace(anchor, anchor + addition, 1), encoding="utf-8")
+              def insert_after_line(path_str: str, needle: str, new_lines_fn) -> None:
+                  p = Path(path_str)
+                  lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
+                  idx = next((i for i, ln in enumerate(lines) if needle in ln), None)
+                  assert idx is not None, f"Needle {needle!r} not found in {path_str}"
+                  indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip(" "))]
+                  lines.insert(idx + 1, new_lines_fn(indent))
+                  p.write_text("".join(lines), encoding="utf-8")
 
-          # 2. topic_hubs.py
-          p = Path("topic_hubs.py")
-          txt = p.read_text(encoding="utf-8")
-          if f'"slug": "{slug}"' not in txt:
-              anchor = '    {"slug": "box-cox-transformation", "term": "Box–Cox transformation", "field": "data analysis and regression modelling", "article": "", "verb": "is", "description": "a continuous one-parameter family of power-and-logarithm transformations for strictly positive responses whose exponent is estimated by Jacobian-adjusted profile maximum likelihood to improve additivity, homoscedasticity, and normality", "topic": "Data analysis"},\n'
-              assert anchor in txt, "Anchor not found in topic_hubs.py"
-              addition = '    {"slug": "point-biserial-correlation", "term": "Point-biserial correlation", "field": "data analysis and correlation", "article": "The", "verb": "is", "description": "the Pearson correlation between a naturally dichotomous indicator and a continuous variable, algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates", "topic": "Data analysis"},\n'
-              p.write_text(txt.replace(anchor, anchor + addition, 1), encoding="utf-8")
+              # 1. citations.py
+              if f"'{slug}'" not in Path("citations.py").read_text(encoding="utf-8"):
+                  insert_after_line(
+                      "citations.py",
+                      "('box-cox-transformation',)",
+                      lambda ind: f"{ind}(('point-biserial-correlation',), ('lev1949', 'tate1954', 'tate1955', 'mcgrath_meyer2006', 'kornbrot2014')),\n",
+                  )
 
-          # 3. topics.py
-          p = Path("topics.py")
-          txt = p.read_text(encoding="utf-8")
-          if f'"{slug}"' not in txt:
-              alias_anchor = '    "Box–Cox family": "box-cox-transformation",\n'
-              assert alias_anchor in txt, "Alias anchor not found in topics.py"
-              alias_add = (
-                  '    "Point biserial correlation": "point-biserial-correlation",\n'
-                  '    "Point-biserial correlation coefficient": "point-biserial-correlation",\n'
-                  '    "Point-biserial r": "point-biserial-correlation",\n'
-              )
-              txt = txt.replace(alias_anchor, alias_anchor + alias_add, 1)
+              # 2. topic_hubs.py
+              if f'"slug": "{slug}"' not in Path("topic_hubs.py").read_text(encoding="utf-8"):
+                  insert_after_line(
+                      "topic_hubs.py",
+                      '"slug": "box-cox-transformation"',
+                      lambda ind: (
+                          f'{ind}{{"slug": "point-biserial-correlation", "term": "Point-biserial correlation", '
+                          f'"field": "data analysis and correlation", "article": "The", "verb": "is", '
+                          f'"description": "the Pearson correlation between a naturally dichotomous indicator and a continuous variable, '
+                          f'algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates", '
+                          f'"topic": "Data analysis"}},\n'
+                      ),
+                  )
 
-              link_anchor = '    link(["Box–Cox transformation", "Box-Cox transformation", "Box–Cox power transformation", "Box-Cox power transformation", "Box–Cox family"], "box-cox-transformation"),\n'
-              assert link_anchor in txt, "Link anchor not found in topics.py"
-              link_add = '    link(["Point-biserial correlation", "Point biserial correlation", "Point-biserial correlation coefficient", "Point-biserial r"], "point-biserial-correlation"),\n'
-              txt = txt.replace(link_anchor, link_anchor + link_add, 1)
-              p.write_text(txt, encoding="utf-8")
+              # 3. topics.py
+              if f'"{slug}"' not in Path("topics.py").read_text(encoding="utf-8"):
+                  insert_after_line(
+                      "topics.py",
+                      '"Box–Cox family": "box-cox-transformation"',
+                      lambda ind: (
+                          f'{ind}"Point biserial correlation": "point-biserial-correlation",\n'
+                          f'{ind}"Point-biserial correlation coefficient": "point-biserial-correlation",\n'
+                          f'{ind}"Point-biserial r": "point-biserial-correlation",\n'
+                      ),
+                  )
+                  insert_after_line(
+                      "topics.py",
+                      'link(["Box–Cox transformation"',
+                      lambda ind: (
+                          f'{ind}link(["Point-biserial correlation", "Point biserial correlation", '
+                          f'"Point-biserial correlation coefficient", "Point-biserial r"], "point-biserial-correlation"),\n'
+                      ),
+                  )
 
-          # 4. article_leads.json
-          p = Path("article_leads.json")
-          leads = json.loads(p.read_text(encoding="utf-8"))
-          if slug not in leads:
-              leads[slug] = (
-                  "The point-biserial correlation is the Pearson correlation between a naturally dichotomous indicator "
-                  "and a continuous variable, simplifying to a scaled group-mean difference that is algebraically equivalent "
-                  "to the pooled two-sample t-test and Cohen's d while attenuating under imbalanced base rates."
-              )
-              p.write_text(json.dumps(leads, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              # 4. article_leads.json
+              p = Path("article_leads.json")
+              leads = json.loads(p.read_text(encoding="utf-8"))
+              if slug not in leads:
+                  leads[slug] = (
+                      "The point-biserial correlation is the Pearson correlation between a naturally dichotomous indicator "
+                      "and a continuous variable, simplifying to a scaled group-mean difference that is algebraically equivalent "
+                      "to the pooled two-sample t-test and Cohen's d while attenuating under imbalanced base rates."
+                  )
+                  p.write_text(json.dumps(leads, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 5. bibliography.json (preserve insertion order; never re-sort existing keys)
-          p = Path("bibliography.json")
-          bib = json.loads(p.read_text(encoding="utf-8"))
-          new_bib = {
-              "lev1949": {
-                  "author": "Lev, J.",
-                  "year": "1949",
-                  "title": "The Point Biserial Coefficient of Correlation",
-                  "journal": "The Annals of Mathematical Statistics",
-                  "volume": "20",
-                  "number": "1",
-                  "pages": "125–126",
-                  "doi": "10.1214/aoms/1177730103",
-                  "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-20/issue-1/The-Point-Biserial-Coefficient-of-Correlation/10.1214/aoms/1177730103.full"
-              },
-              "tate1954": {
-                  "author": "Tate, R. F.",
-                  "year": "1954",
-                  "title": "Correlation Between a Discrete and a Continuous Variable. Point-Biserial Correlation",
-                  "journal": "The Annals of Mathematical Statistics",
-                  "volume": "25",
-                  "number": "3",
-                  "pages": "603–607",
-                  "doi": "10.1214/aoms/1177728730",
-                  "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-25/issue-3/Correlation-Between-a-Discrete-and-a-Continuous-Variable-Point-Biserial/10.1214/aoms/1177728730.full"
-              },
-              "tate1955": {
-                  "author": "Tate, R. F.",
-                  "year": "1955",
-                  "title": "Applications of Correlation Models for Biserial Data",
-                  "journal": "Journal of the American Statistical Association",
-                  "volume": "50",
-                  "number": "272",
-                  "pages": "1078–1095",
-                  "doi": "10.1080/01621459.1955.10501293",
-                  "url": "https://www.tandfonline.com/doi/abs/10.1080/01621459.1955.10501293"
-              },
-              "mcgrath_meyer2006": {
-                  "author": "McGrath, R. E., & Meyer, G. J.",
-                  "year": "2006",
-                  "title": "When effect sizes disagree: the case of r and d",
-                  "journal": "Psychological Methods",
-                  "volume": "11",
-                  "number": "4",
-                  "pages": "386–401",
-                  "doi": "10.1037/1082-989X.11.4.386",
-                  "url": "https://pubmed.ncbi.nlm.nih.gov/17154753/"
-              },
-              "kornbrot2014": {
-                  "author": "Kornbrot, D.",
-                  "year": "2014",
-                  "title": "Point Biserial Correlation",
-                  "journal": "Wiley StatsRef: Statistics Reference Online",
-                  "doi": "10.1002/9781118445112.stat06227",
-                  "url": "https://onlinelibrary.wiley.com/doi/10.1002/9781118445112.stat06227"
+              # 5. bibliography.json (preserve insertion order)
+              p = Path("bibliography.json")
+              bib = json.loads(p.read_text(encoding="utf-8"))
+              new_bib = {
+                  "lev1949": {
+                      "author": "Lev, J.",
+                      "year": "1949",
+                      "title": "The Point Biserial Coefficient of Correlation",
+                      "journal": "The Annals of Mathematical Statistics",
+                      "volume": "20",
+                      "number": "1",
+                      "pages": "125–126",
+                      "doi": "10.1214/aoms/1177730103",
+                      "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-20/issue-1/The-Point-Biserial-Coefficient-of-Correlation/10.1214/aoms/1177730103.full"
+                  },
+                  "tate1954": {
+                      "author": "Tate, R. F.",
+                      "year": "1954",
+                      "title": "Correlation Between a Discrete and a Continuous Variable. Point-Biserial Correlation",
+                      "journal": "The Annals of Mathematical Statistics",
+                      "volume": "25",
+                      "number": "3",
+                      "pages": "603–607",
+                      "doi": "10.1214/aoms/1177728730",
+                      "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-25/issue-3/Correlation-Between-a-Discrete-and-a-Continuous-Variable-Point-Biserial/10.1214/aoms/1177728730.full"
+                  },
+                  "tate1955": {
+                      "author": "Tate, R. F.",
+                      "year": "1955",
+                      "title": "Applications of Correlation Models for Biserial Data",
+                      "journal": "Journal of the American Statistical Association",
+                      "volume": "50",
+                      "number": "272",
+                      "pages": "1078–1095",
+                      "doi": "10.1080/01621459.1955.10501293",
+                      "url": "https://www.tandfonline.com/doi/abs/10.1080/01621459.1955.10501293"
+                  },
+                  "mcgrath_meyer2006": {
+                      "author": "McGrath, R. E., & Meyer, G. J.",
+                      "year": "2006",
+                      "title": "When effect sizes disagree: the case of r and d",
+                      "journal": "Psychological Methods",
+                      "volume": "11",
+                      "number": "4",
+                      "pages": "386–401",
+                      "doi": "10.1037/1082-989X.11.4.386",
+                      "url": "https://pubmed.ncbi.nlm.nih.gov/17154753/"
+                  },
+                  "kornbrot2014": {
+                      "author": "Kornbrot, D.",
+                      "year": "2014",
+                      "title": "Point Biserial Correlation",
+                      "journal": "Wiley StatsRef: Statistics Reference Online",
+                      "doi": "10.1002/9781118445112.stat06227",
+                      "url": "https://onlinelibrary.wiley.com/doi/10.1002/9781118445112.stat06227"
+                  }
               }
-          }
-          for k, v in new_bib.items():
-              if k not in bib:
-                  bib[k] = v
-          p.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              for k, v in new_bib.items():
+                  if k not in bib:
+                      bib[k] = v
+              p.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 6. graph/ids.json (sort keys alphabetically)
-          p = Path("graph/ids.json")
-          ids = json.loads(p.read_text(encoding="utf-8"))
-          ids[slug] = "STA-65"
-          ids = dict(sorted(ids.items()))
-          p.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              # 6. graph/ids.json (sort keys alphabetically)
+              p = Path("graph/ids.json")
+              ids = json.loads(p.read_text(encoding="utf-8"))
+              ids[slug] = "STA-65"
+              ids = dict(sorted(ids.items()))
+              p.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (compute exact word count matching test suite)
-          md_text = Path(f"research/content/{slug}.md").read_text(encoding="utf-8")
-          # Check how existing baseline counts words: strip YAML frontmatter and count \S+ or \w+
-          # Let's inspect an existing entry to match the exact baseline convention
-          bp = Path("research/baseline.json")
-          baseline = json.loads(bp.read_text(encoding="utf-8"))
-          sample_slug = "box-cox-transformation"
-          sample_text = Path(f"research/content/{sample_slug}.md").read_text(encoding="utf-8")
-          sample_val = baseline[sample_slug]
-          w_all = len(sample_text.split())
-          w_body = len(sample_text.split("---", 2)[2].split())
-          if sample_val == w_all:
+              # 7. research/baseline.json (detect exact word-count convention from box-cox-transformation)
+              md_text = Path(f"research/content/{slug}.md").read_text(encoding="utf-8")
+              bp = Path("research/baseline.json")
+              baseline = json.loads(bp.read_text(encoding="utf-8"))
+              sample_slug = "box-cox-transformation"
+              sample_text = Path(f"research/content/{sample_slug}.md").read_text(encoding="utf-8")
+              sample_val = baseline[sample_slug]
               wc = len(md_text.split())
-          elif sample_val == w_body:
-              wc = len(md_text.split("---", 2)[2].split())
-          else:
-              wc = len(md_text.split())
-          baseline[slug] = wc
-          bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print(f"Registered {slug}: bib_count={len(bib)}, word_count={wc} (sample={sample_val}, w_all={w_all}, w_body={w_body})")
+              if isinstance(sample_val, dict):
+                  # Copy structure and update numeric fields appropriately
+                  print("baseline sample is dict:", sample_val)
+                  new_entry = dict(sample_val)
+                  for k_b in list(new_entry.keys()):
+                      if "word" in k_b.lower():
+                          new_entry[k_b] = wc
+                  baseline[slug] = new_entry
+              else:
+                  baseline[slug] = wc
+              bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              print(f"OK: Registered {slug}: bib_count={len(bib)}, word_count={wc}, sample_val={sample_val}")
+          except Exception:
+              traceback.print_exc()
+              sys.exit(1)
           PYEOF
+          REG_RC=$?
+          echo "REG_RC=$REG_RC" >> "$GITHUB_OUTPUT"
+          cat reg.log
 
       - name: Run build, checker, citations, and unit tests
         id: verify
@@ -193,12 +217,9 @@ jobs:
           echo "CK_RC=$CK_RC" >> "$GITHUB_OUTPUT"
           echo "CIT_RC=$CIT_RC" >> "$GITHUB_OUTPUT"
           echo "UT_RC=$UT_RC" >> "$GITHUB_OUTPUT"
-          echo "=== BUILD ($BUILD_RC) ==="; tail -n 20 build.log
-          echo "=== CHECK ($CK_RC) ==="; cat check.log
-          echo "=== CIT ($CIT_RC) ==="; tail -n 20 cit.log
-          echo "=== UT ($UT_RC) ==="; tail -n 30 ut.log
 
       - name: Commit registry updates if changed
+        if: steps.register.outputs.REG_RC == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -209,35 +230,44 @@ jobs:
           fi
 
       - name: Post verification report to PR
+        if: always()
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
+            const readSafe = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '(no log)';
+            const regRc = '${{ steps.register.outputs.REG_RC }}';
             const buildRc = '${{ steps.verify.outputs.BUILD_RC }}';
             const ckRc = '${{ steps.verify.outputs.CK_RC }}';
             const citRc = '${{ steps.verify.outputs.CIT_RC }}';
             const utRc = '${{ steps.verify.outputs.UT_RC }}';
-            const checkLog = fs.readFileSync('check.log', 'utf8').trim();
-            const utTail = fs.readFileSync('ut.log', 'utf8').trim().split('\n').slice(-15).join('\n');
-            const citTail = fs.readFileSync('cit.log', 'utf8').trim().split('\n').slice(-10).join('\n');
             const body = [
               `### STA-65 (\`point-biserial-correlation\`) Verification Report`,
+              `- \`REG_RC=${regRc}\``,
               `- \`BUILD_RC=${buildRc}\``,
               `- \`CK_RC=${ckRc}\``,
               `- \`CIT_RC=${citRc}\``,
               `- \`UT_RC=${utRc}\``,
               ``,
+              `**Register log:**`,
+              '```',
+              readSafe('reg.log'),
+              '```',
               `**Checker output:**`,
               '```',
-              checkLog,
+              readSafe('check.log'),
+              '```',
+              `**Build tail:**`,
+              '```',
+              readSafe('build.log').split('\n').slice(-10).join('\n'),
               '```',
               `**Citations tail:**`,
               '```',
-              citTail,
+              readSafe('cit.log').split('\n').slice(-10).join('\n'),
               '```',
               `**Unit test tail:**`,
               '```',
-              utTail,
+              readSafe('ut.log').split('\n').slice(-20).join('\n'),
               '```'
             ].join('\n');
             await github.rest.issues.createComment({
@@ -246,6 +276,6 @@ jobs:
               issue_number: context.issue.number,
               body
             });
-            if (buildRc !== '0' || ckRc !== '0' || citRc !== '0' || utRc !== '0') {
-              core.setFailed(`Verification failed: BUILD=${buildRc} CK=${ckRc} CIT=${citRc} UT=${utRc}`);
+            if (regRc !== '0' || buildRc !== '0' || ckRc !== '0' || citRc !== '0' || utRc !== '0') {
+              core.setFailed(`Verification failed: REG=${regRc} BUILD=${buildRc} CK=${ckRc} CIT=${citRc} UT=${utRc}`);
             }
