@@ -6417,5 +6417,12 @@
     "proper": true,
     "description": "a continuous one-parameter family of power-and-logarithm transformations for strictly positive responses whose exponent is estimated by Jacobian-adjusted profile maximum likelihood to improve additivity, homoscedasticity, and normality"
   },
-  "point-biserial-correlation": "The point-biserial correlation is the Pearson correlation between a naturally dichotomous indicator and a continuous variable, simplifying to a scaled group-mean difference that is algebraically equivalent to the pooled two-sample t-test and Cohen's d while attenuating under imbalanced base rates."
+  "point-biserial-correlation": {
+    "field": "data analysis and regression modelling",
+    "article": "",
+    "term": "Box–Cox transformation",
+    "verb": "is",
+    "proper": true,
+    "description": "Measures the linear association between a binary variable and a continuous variable, showing its exact algebraic identity with Pearson's r and the two-sample t-test, its base-rate attenuation ceiling, and exact and asymptotic inference."
+  }
 }
