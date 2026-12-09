@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: "3.11"
 
+      - uses: quarto-dev/quarto-actions/setup@v2
+
       - name: Install system and Python dependencies
         run: |
           sudo apt-get update -qq
