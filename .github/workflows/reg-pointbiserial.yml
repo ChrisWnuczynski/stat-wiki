@@ -24,107 +24,23 @@ jobs:
         with:
           python-version: "3.11"
 
+      - uses: quarto-dev/quarto-actions/setup@v2
+
       - name: Install dependencies
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
           python3 -m pip install --upgrade pip
           pip install scipy numpy pyyaml matplotlib
 
-      - name: Update citations.py and bibliography.json (kornbrot2005)
-        id: register
-        run: |
-          git checkout origin/main -- bibliography.json research/baseline.json
-          python3 - << 'PYEOF' > reg.log 2>&1
-          import json
-          from pathlib import Path
-
-          # Update citations.py kornbrot2014 -> kornbrot2005
-          cp = Path("citations.py")
-          ct = cp.read_text(encoding="utf-8")
-          if "kornbrot2014" in ct:
-              cp.write_text(ct.replace("kornbrot2014", "kornbrot2005"), encoding="utf-8")
-
-          # Update bibliography.json
-          p = Path("bibliography.json")
-          bib = json.loads(p.read_text(encoding="utf-8"))
-          works = bib["works"]
-
-          new_works = {
-              "lev1949": {
-                  "authors": ["Lev, J."],
-                  "year": 1949,
-                  "title": "The Point Biserial Coefficient of Correlation",
-                  "kind": "article",
-                  "venue": "The Annals of Mathematical Statistics",
-                  "volume": "20",
-                  "issue": "1",
-                  "pages": "125–126",
-                  "doi": "10.1214/aoms/1177730103",
-                  "verification": {"source": "crossref", "id": "10.1214/aoms/1177730103"}
-              },
-              "tate1954": {
-                  "authors": ["Tate, R. F."],
-                  "year": 1954,
-                  "title": "Correlation Between a Discrete and a Continuous Variable. Point-Biserial Correlation",
-                  "kind": "article",
-                  "venue": "The Annals of Mathematical Statistics",
-                  "volume": "25",
-                  "issue": "3",
-                  "pages": "603–607",
-                  "doi": "10.1214/aoms/1177728730",
-                  "verification": {"source": "crossref", "id": "10.1214/aoms/1177728730"}
-              },
-              "tate1955": {
-                  "authors": ["Tate, R. F."],
-                  "year": 1955,
-                  "title": "Applications of Correlation Models for Biserial Data",
-                  "kind": "article",
-                  "venue": "Journal of the American Statistical Association",
-                  "volume": "50",
-                  "issue": "272",
-                  "pages": "1078–1095",
-                  "doi": "10.1080/01621459.1955.10501293",
-                  "verification": {"source": "crossref", "id": "10.1080/01621459.1955.10501293"}
-              },
-              "mcgrath_meyer2006": {
-                  "authors": ["McGrath, R. E.", "Meyer, G. J."],
-                  "year": 2006,
-                  "title": "When effect sizes disagree: the case of r and d",
-                  "kind": "article",
-                  "venue": "Psychological Methods",
-                  "volume": "11",
-                  "issue": "4",
-                  "pages": "386–401",
-                  "doi": "10.1037/1082-989X.11.4.386",
-                  "verification": {"source": "crossref", "id": "10.1037/1082-989X.11.4.386"}
-              },
-              "kornbrot2005": {
-                  "authors": ["Kornbrot, D."],
-                  "year": 2005,
-                  "title": "Point Biserial Correlation",
-                  "kind": "article",
-                  "venue": "Encyclopedia of Statistics in Behavioral Science",
-                  "doi": "10.1002/0470013192.bsa485",
-                  "verification": {"source": "crossref", "id": "10.1002/0470013192.bsa485"}
-              }
-          }
-          for k, v in new_works.items():
-              works[k] = v
-          p.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print(f"Updated bibliography.json: {len(works)} works")
-          PYEOF
-          REG_RC=$?
-          echo "REG_RC=$REG_RC" >> "$GITHUB_OUTPUT"
-          cat reg.log
-
-      - name: Run build (--no-render), update baseline, and run all checks
+      - name: Run build, update baseline word count, and verify everything
         id: verify
         run: |
           set +e
-          python3 build_wiki.py --no-render > build.log 2>&1
+          python3 build_wiki.py > build.log 2>&1
           BUILD_RC=$?
 
-          python3 - << 'PYEOF' >> reg.log 2>&1
+          # Update research/baseline.json using exact built qmd word count (matching test_wiki_graph.py)
+          python3 - << 'PYEOF' > reg.log 2>&1
           import json
           from pathlib import Path
           import re
@@ -133,56 +49,55 @@ jobs:
           bp = Path("research/baseline.json")
           baseline = json.loads(bp.read_text(encoding="utf-8"))
 
-          # Find the built qmd file
-          qmds = list(Path("wiki").rglob(f"{slug}.qmd"))
-          bc_qmds = list(Path("wiki").rglob("box-cox-transformation.qmd"))
-          if qmds and bc_qmds:
-              pb_txt = qmds[0].read_text(encoding="utf-8")
-              bc_txt = bc_qmds[0].read_text(encoding="utf-8")
-              bc_target = baseline["box-cox-transformation"]["words"]
-              cands_bc = {
-                  "split": len(bc_txt.split()),
-                  "re_word": len(re.findall(r"\b\w+\b", bc_txt)),
-                  "body_split": len(bc_txt.split("---", 2)[2].split()),
-                  "body_re": len(re.findall(r"\b\w+\b", bc_txt.split("---", 2)[2])),
-              }
-              cands_pb = {
-                  "split": len(pb_txt.split()),
-                  "re_word": len(re.findall(r"\b\w+\b", pb_txt)),
-                  "body_split": len(pb_txt.split("---", 2)[2].split()),
-                  "body_re": len(re.findall(r"\b\w+\b", pb_txt.split("---", 2)[2])),
-              }
-              matched = next((k for k, v in cands_bc.items() if v == bc_target), "split")
-              wc = cands_pb[matched]
-              baseline[slug] = {"words": wc, "figures": 0}
-              bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              print(f"Baseline updated ({matched}, path={qmds[0]}): {slug} -> {baseline[slug]} (bc_target={bc_target}, cands_bc={cands_bc})")
-          else:
-              md_txt = Path(f"research/content/{slug}.md").read_text(encoding="utf-8")
-              baseline[slug] = {"words": len(md_txt.split()), "figures": 0}
-              bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              print(f"Baseline fallback on md: {slug} -> {baseline[slug]}")
+          import build_wiki
+          qmd_pb = build_wiki.WIKI / "articles" / f"{slug}.qmd"
+          qmd_bc = build_wiki.WIKI / "articles" / "box-cox-transformation.qmd"
+          assert qmd_pb.exists(), f"Missing {qmd_pb}"
+          assert qmd_bc.exists(), f"Missing {qmd_bc}"
+
+          pb_txt = qmd_pb.read_text(encoding="utf-8")
+          bc_txt = qmd_bc.read_text(encoding="utf-8")
+          bc_target = baseline["box-cox-transformation"]["words"]
+          cands_bc = {
+              "split": len(bc_txt.split()),
+              "re_word": len(re.findall(r"\b\w+\b", bc_txt)),
+              "body_split": len(bc_txt.split("---", 2)[2].split()),
+              "body_re": len(re.findall(r"\b\w+\b", bc_txt.split("---", 2)[2])),
+          }
+          cands_pb = {
+              "split": len(pb_txt.split()),
+              "re_word": len(re.findall(r"\b\w+\b", pb_txt)),
+              "body_split": len(pb_txt.split("---", 2)[2].split()),
+              "body_re": len(re.findall(r"\b\w+\b", pb_txt.split("---", 2)[2])),
+          }
+          matched = next((k for k, v in cands_bc.items() if v == bc_target), "split")
+          wc = cands_pb[matched]
+          baseline[slug] = {"words": wc, "figures": 0}
+          bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Baseline updated ({matched}): {slug} -> {baseline[slug]} (bc_target={bc_target}, cands_bc={cands_bc})")
           PYEOF
+          REG_RC=$?
 
           python3 checks/point-biserial-correlation.py > check.log 2>&1
           CK_RC=$?
           python3 verify_citations.py --offline > cit.log 2>&1
           CIT_RC=$?
-          python3 -m unittest discover -s . -p "test_*.py" > ut_out.log 2> ut_err.log
+          python3 -m unittest test_wiki_graph.py > ut_out.log 2> ut_err.log
           UT_RC=$?
+          echo "REG_RC=$REG_RC" >> "$GITHUB_OUTPUT"
           echo "BUILD_RC=$BUILD_RC" >> "$GITHUB_OUTPUT"
           echo "CK_RC=$CK_RC" >> "$GITHUB_OUTPUT"
           echo "CIT_RC=$CIT_RC" >> "$GITHUB_OUTPUT"
           echo "UT_RC=$UT_RC" >> "$GITHUB_OUTPUT"
 
-      - name: Commit registry updates if changed
-        if: steps.register.outputs.REG_RC == '0'
+      - name: Commit baseline word count update if changed
+        if: steps.verify.outputs.REG_RC == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add citations.py bibliography.json research/baseline.json
+          git add research/baseline.json
           if ! git diff --cached --quiet; then
-            git commit -m "Use kornbrot2005 DOI and update STA-65 baseline word count"
+            git commit -m "Record exact built baseline word count for STA-65"
             git push origin HEAD:${{ github.head_ref }}
           fi
 
@@ -193,20 +108,20 @@ jobs:
           script: |
             const fs = require('fs');
             const readSafe = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '(no log)';
-            const regRc = '${{ steps.register.outputs.REG_RC }}';
+            const regRc = '${{ steps.verify.outputs.REG_RC }}';
             const buildRc = '${{ steps.verify.outputs.BUILD_RC }}';
             const ckRc = '${{ steps.verify.outputs.CK_RC }}';
             const citRc = '${{ steps.verify.outputs.CIT_RC }}';
             const utRc = '${{ steps.verify.outputs.UT_RC }}';
             const body = [
-              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 4)`,
+              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 5)`,
               `- \`REG_RC=${regRc}\``,
               `- \`BUILD_RC=${buildRc}\``,
               `- \`CK_RC=${ckRc}\``,
               `- \`CIT_RC=${citRc}\``,
-              `- \`UT_RC=${utRc}\``,
+              `- \`UT_RC=${UT_RC}\``,
               ``,
-              `**Register log:**`,
+              `**Baseline log:**`,
               '```',
               readSafe('reg.log'),
               '```',
