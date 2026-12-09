@@ -16343,18 +16343,18 @@
         "id": "10.1037/1082-989X.11.4.386"
       }
     },
-    "kornbrot2014": {
+    "kornbrot2005": {
       "authors": [
         "Kornbrot, D."
       ],
-      "year": 2014,
+      "year": 2005,
       "title": "Point Biserial Correlation",
       "kind": "article",
-      "venue": "Wiley StatsRef: Statistics Reference Online",
-      "doi": "10.1002/9781118445112.stat06227",
+      "venue": "Encyclopedia of Statistics in Behavioral Science",
+      "doi": "10.1002/0470013192.bsa485",
       "verification": {
         "source": "crossref",
-        "id": "10.1002/9781118445112.stat06227"
+        "id": "10.1002/0470013192.bsa485"
       }
     }
   }
