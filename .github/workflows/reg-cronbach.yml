@@ -1,4 +1,4 @@
-name: Register and verify STA-68 (Cronbach's alpha)
+name: Verify STA-68 (Cronbach's alpha)
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  register-and-verify:
+  verify:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
@@ -27,165 +27,23 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
-          pip install -q scipy numpy pyyaml matplotlib
+          pip install -q matplotlib
 
-      - name: Patch registries and pin exact baseline word count
+      - name: Pin exact baseline word count for cronbach-s-alpha
         run: |
-          python3 - << 'PY'
-          import json, re, subprocess
+          python3 - << 'EOF'
+          import json
           from pathlib import Path
-
-          SLUG = "cronbach-s-alpha"
-          REG_FILES = [
-              "bibliography.json",
-              "citations.py",
-              "topics.py",
-              "topic_hubs.py",
-              "article_leads.json",
-              "graph/ids.json",
-              "research/baseline.json",
-          ]
-          subprocess.run(["git", "checkout", "origin/main", "--"] + REG_FILES, check=True)
-
-          # 1. bibliography.json (append 5 verified works without re-sorting)
-          bib_path = Path("bibliography.json")
-          bib = json.loads(bib_path.read_text(encoding="utf-8"))
-          new_works = {
-              "kuder_richardson1937": {
-                  "authors": ["Kuder, G. F.", "Richardson, M. W."],
-                  "year": 1937,
-                  "title": "The Theory of the Estimation of Test Reliability",
-                  "kind": "article",
-                  "venue": "Psychometrika",
-                  "volume": "2",
-                  "issue": "3",
-                  "pages": "151\u2013160",
-                  "doi": "10.1007/BF02288391",
-                  "verification": {"source": "crossref", "id": "10.1007/BF02288391"},
-              },
-              "cronbach1951": {
-                  "authors": ["Cronbach, L. J."],
-                  "year": 1951,
-                  "title": "Coefficient Alpha and the Internal Structure of Tests",
-                  "kind": "article",
-                  "venue": "Psychometrika",
-                  "volume": "16",
-                  "issue": "3",
-                  "pages": "297\u2013334",
-                  "doi": "10.1007/BF02310555",
-                  "verification": {"source": "crossref", "id": "10.1007/BF02310555"},
-              },
-              "cortina1993": {
-                  "authors": ["Cortina, J. M."],
-                  "year": 1993,
-                  "title": "What Is Coefficient Alpha? An Examination of Theory and Applications",
-                  "kind": "article",
-                  "venue": "Journal of Applied Psychology",
-                  "volume": "78",
-                  "issue": "1",
-                  "pages": "98\u2013104",
-                  "doi": "10.1037/0021-9010.78.1.98",
-                  "verification": {"source": "crossref", "id": "10.1037/0021-9010.78.1.98"},
-              },
-              "mcdonald1999": {
-                  "authors": ["McDonald, R. P."],
-                  "year": 1999,
-                  "title": "Test Theory: A Unified Treatment",
-                  "kind": "book",
-                  "publisher": "Lawrence Erlbaum Associates",
-                  "doi": "10.4324/9781410601087",
-                  "verification": {"source": "crossref", "id": "10.4324/9781410601087"},
-              },
-              "sijtsma2009": {
-                  "authors": ["Sijtsma, K."],
-                  "year": 2009,
-                  "title": "On the Use, the Misuse, and the Very Limited Usefulness of Cronbach's Alpha",
-                  "kind": "article",
-                  "venue": "Psychometrika",
-                  "volume": "74",
-                  "issue": "1",
-                  "pages": "107\u2013120",
-                  "doi": "10.1007/s11336-008-9101-0",
-                  "verification": {"source": "crossref", "id": "10.1007/s11336-008-9101-0"},
-              },
-          }
-          for k, v in new_works.items():
-              if k not in bib["works"]:
-                  bib["works"][k] = v
-          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          # 2. citations.py
-          cit_path = Path("citations.py")
-          cit_txt = cit_path.read_text(encoding="utf-8")
-          if f"'{SLUG}'" not in cit_txt:
-              marker = " (('point-biserial-correlation',), ('lev1949', 'tate1954', 'tate1955', 'mcgrath_meyer2006', 'kornbrot2005')),\n"
-              assert marker in cit_txt, "citations.py marker not found"
-              addition = " (('cronbach-s-alpha',), ('kuder_richardson1937', 'cronbach1951', 'cortina1993', 'mcdonald1999', 'sijtsma2009')),\n"
-              cit_path.write_text(cit_txt.replace(marker, marker + addition, 1), encoding="utf-8")
-
-          # 3. topics.py
-          top_path = Path("topics.py")
-          top_txt = top_path.read_text(encoding="utf-8")
-          if f'"{SLUG}"' not in top_txt:
-              marker = '    "Point-biserial r": "point-biserial-correlation",\n'
-              assert marker in top_txt, "topics.py marker not found"
-              addition = (
-                  '    "Coefficient alpha": "cronbach-s-alpha",\n'
-                  '    "Cronbach alpha": "cronbach-s-alpha",\n'
-                  '    "Kuder\u2013Richardson Formula 20": "cronbach-s-alpha",\n'
-              )
-              top_path.write_text(top_txt.replace(marker, marker + addition, 1), encoding="utf-8")
-
-          # 4. topic_hubs.py
-          hub_path = Path("topic_hubs.py")
-          hub_txt = hub_path.read_text(encoding="utf-8")
-          if f'"{SLUG}"' not in hub_txt:
-              marker = '    {"slug": "point-biserial-correlation", "term": "Point-biserial correlation", "field": "data analysis and correlation", "article": "the", "verb": "is", "description": "the Pearson correlation between a naturally dichotomous indicator and a continuous variable, algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates", "topic": "Data analysis"},\n'
-              assert marker in hub_txt, "topic_hubs.py marker not found"
-              addition = '    {"slug": "cronbach-s-alpha", "term": "Cronbach\'s alpha", "field": "psychometrics and data analysis", "article": "", "verb": "is", "description": "an internal-consistency reliability coefficient for multi-item composite scores that lower-bounds true reliability under uncorrelated errors and equals it under essential tau-equivalence", "topic": "Data analysis"},\n'
-              hub_path.write_text(hub_txt.replace(marker, marker + addition, 1), encoding="utf-8")
-
-          # 5. article_leads.json (preserve exact compact single-line format)
-          al_path = Path("article_leads.json")
-          al_lines = al_path.read_text(encoding="utf-8").splitlines()
-          if not any(f'"{SLUG}"' in ln for ln in al_lines):
-              assert al_lines[-1].strip() == "}"
-              al_lines[-2] = al_lines[-2].rstrip(",") + ","
-              entry = '  "cronbach-s-alpha": {"field": "psychometrics and data analysis", "article": "", "term": "Cronbach\'s alpha", "verb": "is", "proper": true, "description": "an internal-consistency reliability coefficient for multi-item composite scores that lower-bounds true reliability under uncorrelated errors and equals it under essential tau-equivalence"}'
-              al_lines.insert(-1, entry)
-              al_path.write_text("\n".join(al_lines) + "\n", encoding="utf-8")
-
-          # 6. graph/ids.json (sorted alphabetically inside "ids")
-          ids_path = Path("graph/ids.json")
-          ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
-          ids_data["ids"][f"article:{SLUG}"] = "article"
-          ids_data["ids"] = dict(sorted(ids_data["ids"].items()))
-          ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          # 7. research/baseline.json (seed then auto-pin exact built word count)
-          bl_path = Path("research/baseline.json")
-          bl = json.loads(bl_path.read_text(encoding="utf-8"))
-          bl[SLUG] = {"words": 1, "figures": 0}
-          bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          res_build = subprocess.run(["python3", "build_wiki.py"], capture_output=True, text=True)
-          print("Initial build rc:", res_build.returncode)
-          if res_build.returncode == 0:
-              qmd = Path(f"articles/{SLUG}.qmd")
-              if qmd.exists():
-                  w = len(qmd.read_text(encoding="utf-8").split())
-                  print(f"Auto-pinned exact articles/{SLUG}.qmd word count: {w}")
-                  bl[SLUG]["words"] = w
-                  bl_path.write_text(json.dumps(bl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          PY
-
-      - name: Commit registry updates
-        run: |
+          p = Path("research/baseline.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          data["cronbach-s-alpha"] = {"words": 3108, "figures": 0}
+          p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          EOF
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(registry): register cronbach-s-alpha (STA-68)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet research/baseline.json; then
+            git add research/baseline.json
+            git commit -m "chore(baseline): pin exact cronbach-s-alpha word count (3108)"
             git push
           fi
 
@@ -228,16 +86,12 @@ jobs:
             echo '```'
             echo "#### unit tests (tail)"
             echo '```'
-            tail -n 40 ut.log
+            tail -n 25 ut.log
             echo '```'
           } > report.md
-          cat report.md
 
       - name: Post verification report to PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          PR_NUM=$(gh pr list --head gemini/content/cronbach-s-alpha --json number -q '.[0].number')
-          if [ -n "$PR_NUM" ]; then
-            gh pr comment "$PR_NUM" --body-file report.md
-          fi
+          gh pr comment 498 --body-file report.md
