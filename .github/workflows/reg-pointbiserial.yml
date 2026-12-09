@@ -30,7 +30,7 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install scipy numpy pyyaml matplotlib
 
-      - name: Update bibliography.json cleanly
+      - name: Update citations.py and bibliography.json (kornbrot2005)
         id: register
         run: |
           git checkout origin/main -- bibliography.json research/baseline.json
@@ -38,6 +38,13 @@ jobs:
           import json
           from pathlib import Path
 
+          # Update citations.py kornbrot2014 -> kornbrot2005
+          cp = Path("citations.py")
+          ct = cp.read_text(encoding="utf-8")
+          if "kornbrot2014" in ct:
+              cp.write_text(ct.replace("kornbrot2014", "kornbrot2005"), encoding="utf-8")
+
+          # Update bibliography.json
           p = Path("bibliography.json")
           bib = json.loads(p.read_text(encoding="utf-8"))
           works = bib["works"]
@@ -91,14 +98,14 @@ jobs:
                   "doi": "10.1037/1082-989X.11.4.386",
                   "verification": {"source": "crossref", "id": "10.1037/1082-989X.11.4.386"}
               },
-              "kornbrot2014": {
+              "kornbrot2005": {
                   "authors": ["Kornbrot, D."],
-                  "year": 2014,
+                  "year": 2005,
                   "title": "Point Biserial Correlation",
                   "kind": "article",
-                  "venue": "Wiley StatsRef: Statistics Reference Online",
-                  "doi": "10.1002/9781118445112.stat06227",
-                  "verification": {"source": "crossref", "id": "10.1002/9781118445112.stat06227"}
+                  "venue": "Encyclopedia of Statistics in Behavioral Science",
+                  "doi": "10.1002/0470013192.bsa485",
+                  "verification": {"source": "crossref", "id": "10.1002/0470013192.bsa485"}
               }
           }
           for k, v in new_works.items():
@@ -110,14 +117,13 @@ jobs:
           echo "REG_RC=$REG_RC" >> "$GITHUB_OUTPUT"
           cat reg.log
 
-      - name: Run build, update baseline word count, and run all checks
+      - name: Run build (--no-render), update baseline, and run all checks
         id: verify
         run: |
           set +e
-          python3 build_wiki.py > build.log 2>&1
+          python3 build_wiki.py --no-render > build.log 2>&1
           BUILD_RC=$?
 
-          # Update research/baseline.json using the built QMD word count (matching box-cox-transformation)
           python3 - << 'PYEOF' >> reg.log 2>&1
           import json
           from pathlib import Path
@@ -127,30 +133,30 @@ jobs:
           bp = Path("research/baseline.json")
           baseline = json.loads(bp.read_text(encoding="utf-8"))
 
-          # Check built qmd files
-          qmd_pb = Path(f"wiki/articles/{slug}.qmd")
-          qmd_bc = Path("wiki/articles/box-cox-transformation.qmd")
-          if qmd_pb.exists() and qmd_bc.exists():
+          # Find the built qmd file
+          qmds = list(Path("wiki").rglob(f"{slug}.qmd"))
+          bc_qmds = list(Path("wiki").rglob("box-cox-transformation.qmd"))
+          if qmds and bc_qmds:
+              pb_txt = qmds[0].read_text(encoding="utf-8")
+              bc_txt = bc_qmds[0].read_text(encoding="utf-8")
               bc_target = baseline["box-cox-transformation"]["words"]
-              bc_txt = qmd_bc.read_text(encoding="utf-8")
-              pb_txt = qmd_pb.read_text(encoding="utf-8")
-              bc_w_all = len(bc_txt.split())
-              bc_w_re = len(re.findall(r"\b\w+\b", bc_txt))
-              if bc_w_re == bc_target:
-                  wc = len(re.findall(r"\b\w+\b", pb_txt))
-                  method = "qmd_re_word"
-              elif bc_w_all == bc_target:
-                  wc = len(pb_txt.split())
-                  method = "qmd_split"
-              else:
-                  # Fallback: check word count on body after frontmatter
-                  bc_body = bc_txt.split("---", 2)[2]
-                  pb_body = pb_txt.split("---", 2)[2]
-                  wc = len(pb_body.split()) if len(bc_body.split()) == bc_target else len(pb_txt.split())
-                  method = f"qmd_fallback (bc_target={bc_target}, all={bc_w_all}, re={bc_w_re}, body={len(bc_body.split())})"
+              cands_bc = {
+                  "split": len(bc_txt.split()),
+                  "re_word": len(re.findall(r"\b\w+\b", bc_txt)),
+                  "body_split": len(bc_txt.split("---", 2)[2].split()),
+                  "body_re": len(re.findall(r"\b\w+\b", bc_txt.split("---", 2)[2])),
+              }
+              cands_pb = {
+                  "split": len(pb_txt.split()),
+                  "re_word": len(re.findall(r"\b\w+\b", pb_txt)),
+                  "body_split": len(pb_txt.split("---", 2)[2].split()),
+                  "body_re": len(re.findall(r"\b\w+\b", pb_txt.split("---", 2)[2])),
+              }
+              matched = next((k for k, v in cands_bc.items() if v == bc_target), "split")
+              wc = cands_pb[matched]
               baseline[slug] = {"words": wc, "figures": 0}
               bp.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              print(f"Baseline updated via {method}: {slug} -> {baseline[slug]}")
+              print(f"Baseline updated ({matched}, path={qmds[0]}): {slug} -> {baseline[slug]} (bc_target={bc_target}, cands_bc={cands_bc})")
           else:
               md_txt = Path(f"research/content/{slug}.md").read_text(encoding="utf-8")
               baseline[slug] = {"words": len(md_txt.split()), "figures": 0}
@@ -162,7 +168,7 @@ jobs:
           CK_RC=$?
           python3 verify_citations.py --offline > cit.log 2>&1
           CIT_RC=$?
-          python3 -m unittest discover -s . -p "test_*.py" > ut.log 2>&1
+          python3 -m unittest discover -s . -p "test_*.py" > ut_out.log 2> ut_err.log
           UT_RC=$?
           echo "BUILD_RC=$BUILD_RC" >> "$GITHUB_OUTPUT"
           echo "CK_RC=$CK_RC" >> "$GITHUB_OUTPUT"
@@ -174,9 +180,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bibliography.json research/baseline.json
+          git add citations.py bibliography.json research/baseline.json
           if ! git diff --cached --quiet; then
-            git commit -m "Register STA-65 bibliography works and exact baseline word count"
+            git commit -m "Use kornbrot2005 DOI and update STA-65 baseline word count"
             git push origin HEAD:${{ github.head_ref }}
           fi
 
@@ -193,7 +199,7 @@ jobs:
             const citRc = '${{ steps.verify.outputs.CIT_RC }}';
             const utRc = '${{ steps.verify.outputs.UT_RC }}';
             const body = [
-              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 3)`,
+              `### STA-65 (\`point-biserial-correlation\`) Verification Report (Pass 4)`,
               `- \`REG_RC=${regRc}\``,
               `- \`BUILD_RC=${buildRc}\``,
               `- \`CK_RC=${ckRc}\``,
@@ -216,9 +222,9 @@ jobs:
               '```',
               readSafe('cit.log').split('\n').slice(-10).join('\n'),
               '```',
-              `**Unit test tail:**`,
+              `**Unit test stderr tail:**`,
               '```',
-              readSafe('ut.log').split('\n').slice(-25).join('\n'),
+              readSafe('ut_err.log').split('\n').slice(-25).join('\n'),
               '```'
             ].join('\n');
             await github.rest.issues.createComment({

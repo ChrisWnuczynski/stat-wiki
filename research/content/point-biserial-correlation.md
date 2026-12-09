@@ -42,7 +42,7 @@ Similarly, the sum of squares of $X$ is
 
 $$\mathrm{SS}_X = \sum_{i=1}^n (X_i - \bar{X})^2 = n_1 q^2 + n_0 p^2 = n p q (q + p) = n p q = \frac{n_1 n_0}{n}.$$
 
-Dividing $S_{XY}$ by $\sqrt{\mathrm{SS}_X \, \mathrm{SS}_Y}$ yields the canonical point-biserial formula {{cite:lev1949}} {{cite:kornbrot2014}}:
+Dividing $S_{XY}$ by $\sqrt{\mathrm{SS}_X \, \mathrm{SS}_Y}$ yields the canonical point-biserial formula {{cite:lev1949}} {{cite:kornbrot2005}}:
 
 $$r_{\text{pb}} = \frac{\bar{Y}_1 - \bar{Y}_0}{s_Y} \sqrt{p q} = \frac{\bar{Y}_1 - \bar{Y}_0}{s_Y} \sqrt{\frac{n_1 n_0}{n^2}},$$
 
@@ -144,7 +144,7 @@ Accordingly, for confidence intervals on $\rho_{\text{pb}}$ in practice, use eit
 
 ## Point-biserial versus biserial correlation
 
-The point-biserial correlation $r_{\text{pb}}$ is frequently confused with Karl Pearson's **biserial correlation** $r_b$, yet the two target different data-generating mechanisms {{cite:tate1955}} {{cite:kornbrot2014}}:
+The point-biserial correlation $r_{\text{pb}}$ is frequently confused with Karl Pearson's **biserial correlation** $r_b$, yet the two target different data-generating mechanisms {{cite:tate1955}} {{cite:kornbrot2005}}:
 
 | Property | Point-biserial correlation $r_{\text{pb}}$ | Biserial correlation $r_b$ |
 | --- | --- | --- |
@@ -296,4 +296,4 @@ $$r_b = 0.50 \times 1.3626 \approx 0.6813.$$
 - {{cite:tate1954}}
 - {{cite:tate1955}}
 - {{cite:mcgrath_meyer2006}}
-- {{cite:kornbrot2014}}
+- {{cite:kornbrot2005}}
