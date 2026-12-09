@@ -1,8 +1,7 @@
 name: Verify STA-68 (Cronbach's alpha)
 on:
   push:
-    branches:
-      - gemini/content/cronbach-s-alpha
+    branches: [gemini/content/cronbach-s-alpha]
 
 permissions:
   contents: write
@@ -14,50 +13,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
+          python-version: '3.11'
       - uses: quarto-dev/quarto-actions/setup@v2
-
-      - name: Install system and Python dependencies
+      - name: Install system and Python deps
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils
-          pip install -q matplotlib
-
-      - name: Pin exact baseline word count for cronbach-s-alpha
-        run: |
-          python3 - << 'EOF'
-          import json
-          from pathlib import Path
-          p = Path("research/baseline.json")
-          data = json.loads(p.read_text(encoding="utf-8"))
-          data["cronbach-s-alpha"] = {"words": 3108, "figures": 0}
-          p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          EOF
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet research/baseline.json; then
-            git add research/baseline.json
-            git commit -m "chore(baseline): pin exact cronbach-s-alpha word count (3108)"
-            git push
-          fi
-
-      - name: Run full 7-check verification suite
-        id: verify
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pip install -q numpy scipy matplotlib pyyaml
+      - name: Run all 7 verification checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
-          python3 tools/check_katex_macros_fresh.py > km.log 2>&1; KM_RC=$?
-          python3 build_wiki.py > build.log 2>&1; BUILD_RC=$?
-          python3 checks/cronbach-s-alpha.py > ck.log 2>&1; CK_RC=$?
-          python3 checks/expectation-notation.py > exp.log 2>&1; EXP_RC=$?
-          python3 check_overview_links.py > ov.log 2>&1; OV_RC=$?
-          python3 verify_citations.py --offline > cit.log 2>&1; CIT_RC=$?
-          python3 -m unittest test_wiki_graph.py test_expectation_notation.py > ut.log 2>&1; UT_RC=$?
+          python3 tools/check_katex_macros_fresh.py > km.out 2>&1; KM_RC=$?
+          python3 build_wiki.py > build.out 2>&1; BUILD_RC=$?
+          python3 checks/cronbach-s-alpha.py > ck.out 2>&1; CK_RC=$?
+          python3 checks/expectation-notation.py > exp.out 2>&1; EXP_RC=$?
+          python3 check_overview_links.py > ov.out 2>&1; OV_RC=$?
+          python3 verify_citations.py --offline > cit.out 2>&1; CIT_RC=$?
+          python3 -m unittest test_wiki_graph.py test_expectation_notation.py > ut.out 2>&1; UT_RC=$?
 
           {
             echo "### STA-68 (Cronbach's alpha) Verification Report"
@@ -72,26 +47,21 @@ jobs:
             echo ""
             echo "#### build_wiki.py (tail)"
             echo '```'
-            tail -n 20 build.log
+            tail -n 20 build.out
             echo '```'
             echo "#### checks/cronbach-s-alpha.py"
             echo '```'
-            cat ck.log
+            cat ck.out
             echo '```'
             echo "#### expectation-notation / overview / citations"
             echo '```'
-            cat exp.log
-            cat ov.log
-            cat cit.log
+            cat exp.out
+            cat ov.out
+            cat cit.out
             echo '```'
             echo "#### unit tests (tail)"
             echo '```'
-            tail -n 25 ut.log
+            tail -n 30 ut.out
             echo '```'
           } > report.md
-
-      - name: Post verification report to PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
           gh pr comment 498 --body-file report.md
