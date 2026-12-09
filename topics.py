@@ -565,6 +565,9 @@ ALIASES.update({
     "Box–Cox power transformation": "box-cox-transformation",
     "Box-Cox power transformation": "box-cox-transformation",
     "Box–Cox family": "box-cox-transformation",
+    "Point biserial correlation": "point-biserial-correlation",
+    "Point-biserial correlation coefficient": "point-biserial-correlation",
+    "Point-biserial r": "point-biserial-correlation",
 })
 
 
@@ -1769,6 +1772,7 @@ LINKS += [
     link(["Hosmer–Lemeshow test", "Hosmer-Lemeshow test", "Hosmer–Lemeshow goodness-of-fit test", "Hosmer-Lemeshow goodness-of-fit test"], "hosmer-lemeshow-test"),
     link(["Dunnett's test", "Dunnett’s test", "Dunnett test", "Dunnett's multiple comparison test", "Dunnett's procedure"], "dunnett-s-test"),
     link(["Box–Cox transformation", "Box-Cox transformation", "Box–Cox power transformation", "Box-Cox power transformation", "Box–Cox family"], "box-cox-transformation"),
+    link(["Point-biserial correlation", "Point biserial correlation", "Point-biserial correlation coefficient", "Point-biserial r"], "point-biserial-correlation"),
 ]
 
 RELATED += [

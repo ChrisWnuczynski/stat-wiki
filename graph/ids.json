@@ -4563,5 +4563,6 @@
     "theorem:thm-two-sample-t-pivot": "theorem",
     "theorem:thm-variance-ratio-f-pivot": "theorem",
     "theorem:thm-wold": "theorem"
-  }
+  },
+  "point-biserial-correlation": "STA-65"
 }
