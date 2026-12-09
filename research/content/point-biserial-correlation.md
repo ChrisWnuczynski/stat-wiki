@@ -14,7 +14,7 @@ Because one variable takes only two values, the usual correlation algebra collap
 
 At the same time, the binary coding introduces a critical interpretive subtlety that does not arise with two continuous variables. Even when the standardized separation between the two groups stays fixed, making the group split more imbalanced shrinks the point-biserial correlation toward zero because the binary indicator has smaller variance. Distinguishing this genuine binary-variable measure from the biserial correlation—which assumes the binary variable was created by cutting an unobserved normal variable at a threshold—prevents misinterpreting attenuated correlations or overstating latent associations.
 
-## Formal definition and algebraic equivalence
+## Definition — Formal definition and algebraic equivalence
 
 Let $(X_1, Y_1), \dots, (X_n, Y_n)$ be paired observations in which $X_i \in \{0, 1\}$ is a genuinely dichotomous indicator and $Y_i \in \mathbb{R}$ is a quantitative response. Suppose $n_1 = \sum_{i=1}^n X_i$ observations belong to group $1$ and $n_0 = n - n_1$ observations belong to group $0$, with $n_1 \ge 1$ and $n_0 \ge 1$. Write the group sample proportions as
 
@@ -51,7 +51,7 @@ where $s_Y = \sqrt{\frac{1}{n}\sum_{i=1}^n (Y_i - \bar{Y})^2}$ is the **populati
 $$r_{\text{pb}} = \frac{\bar{Y}_1 - \bar{Y}_0}{s_{Y, n-1}} \sqrt{\frac{n_1 n_0}{n(n-1)}}.$$
 
 ::: {.callout-warning}
-## Denominator convention trap
+### Denominator convention trap
 
 Mixing the sample standard deviation $s_{Y, n-1}$ with $\sqrt{n_1 n_0 / n^2}$ understates $|r_{\text{pb}}|$ by the factor $\sqrt{(n-1)/n}$. In small samples this discrepancy is noticeable: at $n = 12$, using $s_{Y, n-1}$ without the $n/(n-1)$ correction shrinks $r_{\text{pb}}$ by about $4.3\%$. Always pair $s_Y$ (denominator $n$) with $\sqrt{n_1 n_0 / n^2}$, or pair $s_{Y, n-1}$ (denominator $n-1$) with $\sqrt{n_1 n_0 / [n(n-1)]}$.
 :::
@@ -70,7 +70,7 @@ Writing $\sigma_{\text{within}}^2 = p\sigma_1^2 + q\sigma_0^2$ for the proportio
 
 $$\rho_{\text{pb}} = \frac{(\mu_1 - \mu_0)\sqrt{pq}}{\sigma_Y} = \frac{\delta \sqrt{pq}}{\sqrt{1 + \delta^2 pq}}, \qquad \delta = \frac{\mu_1 - \mu_0}{\sigma_{\text{within}}}.$$
 
-## Exact equivalence to the two-sample t-test and regression
+## Properties — Exact equivalence to the two-sample t-test, regression, and Cohen's d
 
 Because [simple linear regression](simple-linear-regression.qmd) of $Y$ on a binary indicator $X \in \{0, 1\}$ is just [dummy variable coding](dummy-variable-coding.qmd) for a two-group comparison, the fitted line passes through $(0, \bar{Y}_0)$ and $(1, \bar{Y}_1)$ with slope $\hat{\beta}_1 = \bar{Y}_1 - \bar{Y}_0$ and intercept $\hat{\beta}_0 = \bar{Y}_0$.
 
@@ -104,7 +104,7 @@ $$\lambda = \frac{\mu_1 - \mu_0}{\sigma} \sqrt{\frac{n_1 n_0}{n}} = \delta \sqrt
 
 Because $r_{\text{pb}} = t / \sqrt{t^2 + n - 2}$ is strictly increasing in $t$, exact finite-sample confidence intervals for $\delta$ (and, conditionally on $p$, for $\rho_{\text{pb}}$) can be constructed by inverting the noncentral $t$ cumulative distribution function rather than relying on normal approximations.
 
-## Exact conversion with Cohen's d and base-rate attenuation
+### Exact conversion with Cohen's d and base-rate attenuation
 
 In applied research and meta-analysis, the same two-group difference is frequently reported either as a standardized mean difference ([effect size](effect-size.qmd)) $d = (\bar{Y}_1 - \bar{Y}_0)/s_p$ or as a point-biserial correlation $r_{\text{pb}}$ {{cite:mcgrath_meyer2006}}. Using $t = d\sqrt{n_1 n_0 / n}$ inside $r_{\text{pb}} = t / \sqrt{t^2 + n - 2}$ produces the **exact finite-sample conversion**:
 
@@ -128,7 +128,7 @@ When $p$ drops from $0.50$ to $0.05$, the underlying group separation $\delta = 
 
 The final column of the table illustrates a second ceiling phenomenon: if $Y$ is marginally standard normal and $X = \mathbf{1}\{Y > z_{1-p}\}$ is formed by cutting $Y$ at its upper $p$-quantile (the strongest possible monotone association between a binary cut and a normal marginal), the resulting point-biserial correlation cannot exceed $\phi(z_p)/\sqrt{pq}$, which is at most $\sqrt{2/\pi} \approx 0.7979$ even at $p = 0.50$. Under a genuine two-component normal mixture $Y \mid X=x \sim \mathcal{N}(\mu_x, \sigma^2)$, however, $Y$ is bimodal when $\delta$ is large and $\rho_{\text{pb}} \to 1$ as $\delta \to \infty$ for any fixed $p \in (0, 1)$.
 
-## Large-sample variance and limits of the Fisher z approximation
+### Large-sample variance and limits of the Fisher z approximation
 
 When $(X_i, Y_i)$ are i.i.d. draws from the random-$X$ homoscedastic normal-mixture model ($X \sim \mathrm{Bernoulli}(p)$, $Y \mid X = x \sim \mathcal{N}(\mu_x, \sigma^2)$), Tate {{cite:tate1954}} proved that $\sqrt{n}(r_{\text{pb}} - \rho_{\text{pb}})$ is asymptotically normal with mean $0$ and asymptotic variance
 
@@ -142,7 +142,7 @@ Comparing $V_{\text{Tate}}(\rho_{\text{pb}}, p)$ against the classic bivariate-n
 
 Accordingly, for confidence intervals on $\rho_{\text{pb}}$ in practice, use either Tate's asymptotic variance (or the corresponding variance-stabilizing delta-method interval) in large samples {{cite:tate1954}} {{cite:tate1955}}, or noncentral-$t$ inversion when $n_1$ and $n_0$ are fixed by design.
 
-## Point-biserial versus biserial correlation
+## Interpretation — Point-biserial versus biserial correlation
 
 The point-biserial correlation $r_{\text{pb}}$ is frequently confused with Karl Pearson's **biserial correlation** $r_b$, yet the two target different data-generating mechanisms {{cite:tate1955}} {{cite:kornbrot2005}}:
 
@@ -157,12 +157,12 @@ The point-biserial correlation $r_{\text{pb}}$ is frequently confused with Karl 
 Here $z_p = \Phi^{-1}(p)$ is the $p$-quantile of the standard normal distribution and $\phi(z) = (2\pi)^{-1/2} e^{-z^2/2}$ is the standard normal density. Because $\sqrt{pq} / \phi(z_p) \ge \sqrt{\pi/2} \approx 1.2533$ for every $p \in (0, 1)$ (attaining its minimum at $p = 0.50$ and diverging as $p \to 0$ or $p \to 1$), we always have $|r_b| > |r_{\text{pb}}|$ whenever $r_{\text{pb}} \ne 0$.
 
 ::: {.callout-note}
-## When biserial correlation exceeds one
+## Common misconceptions — When biserial correlation exceeds one
 
 Because $r_b$ scales $r_{\text{pb}}$ up by $\sqrt{pq}/\phi(z_p)$, applying the biserial formula to data that do not come from a dichotomized bivariate normal distribution—for instance, a sharply separated two-group normal mixture—can easily produce $|r_b| > 1$. That out-of-bounds value signals a violation of the latent-normality assumption rather than an arithmetic error. Use $r_{\text{pb}}$ whenever the binary variable is genuinely discrete, and reserve $r_b$ for explicitly modeled latent-threshold settings {{cite:tate1955}}.
 :::
 
-## Connections to other correlation measures
+## Connections
 
 The point-biserial correlation sits inside a unified family of Pearson correlation special cases depending on the measurement scales of $X$ and $Y$:
 
@@ -226,21 +226,21 @@ $$r_b = 0.60 \times \frac{\sqrt{2/9}}{0.3636} \approx 0.7779.$$
 
 Because workshop attendance is a true binary indicator rather than a thresholded normal latent variable, $r_{\text{pb}} = 0.60$ (together with $\bar{Y}_1 - \bar{Y}_0 = 9$ and $d \approx 1.45$) is the appropriate summary.
 
-## Assumptions, diagnostics, and limitations
+## Assumptions and limits
 
 1. **Inference relies on conditional normality and homoscedasticity.** Computing $r_{\text{pb}}$ requires only finite variance and non-degenerate groups, but the exact $t_{n-2}$ null test and Tate's variance formula assume independent observations with $Y \mid X = x \sim \mathcal{N}(\mu_x, \sigma^2)$. Under severe heteroscedasticity ($\sigma_1^2 \ne \sigma_0^2$) combined with unequal group sizes ($n_1 \ne n_0$), the pooled $t$-test (and hence the $r_{\text{pb}}$ $t$-test) can have distorted Type I error; Welch's $t$-test or a permutation test is then preferable.
 2. **Sensitivity to outliers.** Like Pearson's $r$, $r_{\text{pb}}$ is sensitive to extreme values in $Y$, especially in the smaller group where a single outlier moves $\bar{Y}_1$ strongly. Inspect group boxplots or dot plots alongside $r_{\text{pb}}$.
 3. **Do not compare raw $r_{\text{pb}}$ across different base rates.** Whenever two studies have different proportions $p$, convert to $d$ (or standardize $r_{\text{pb}}$ to a common base rate such as $p = 0.50$) before comparing effect magnitudes {{cite:mcgrath_meyer2006}}.
 4. **Do not dichotomize a continuous predictor.** Artificially splitting a continuous variable $X^*$ at the median or another cutoff discards information, attenuates the correlation by at least $\sqrt{2/\pi} \approx 0.7979$ under bivariate normality, and reduces statistical power compared with keeping $X^*$ continuous.
 
-## Exercises
+## Check yourself
 
 ### Exercise 1: Recovering t and Cohen's d from a reported point-biserial correlation
 
 A clinical study reports $r_{\text{pb}} = 0.40$ between a binary biomarker ($n_1 = 10$ positive, $n_0 = 15$ negative) and a continuous recovery score. Compute the exact pooled two-sample $t$-statistic, its two-sided $p$-value, and Cohen's $d$.
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 Here $n = 25$, $n - 2 = 23$, and $r_{\text{pb}}^2 = 0.16$. The pooled two-sample $t$-statistic is
 
@@ -262,7 +262,7 @@ $$d = \frac{r_{\text{pb}} \sqrt{a}}{\sqrt{1 - r_{\text{pb}}^2}} = \frac{0.40 \sq
 Suppose a screening intervention increases a continuous outcome by $\delta = 0.80$ within-group standard deviations. Compare the population point-biserial correlation $\rho_{\text{pb}}$ and explained variance $\rho_{\text{pb}}^2$ in a balanced trial ($p = 0.50$) versus an observational cohort where only $p = 0.10$ of participants receive the intervention.
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 Using $\rho_{\text{pb}} = \delta / \sqrt{\delta^2 + (pq)^{-1}}$ with $\delta = 0.80$ ($\delta^2 = 0.64$):
 
@@ -279,7 +279,7 @@ Although the standardized group difference $\delta = 0.80$ is identical in both 
 An admissions committee observes $r_{\text{pb}} = 0.50$ between an admission indicator ($p = 0.25$ admitted) and first-year GPA. If admission were modeled as a sharp threshold on a latent standard normal score jointly normal with GPA, what would the implied biserial correlation $r_b$ be?
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 For $p = 0.25$, $q = 0.75$, $\sqrt{pq} = \sqrt{3}/4 \approx 0.4330$, $z_{0.25} = \Phi^{-1}(0.25) \approx -0.6745$, and $\phi(z_{0.25}) \approx 0.3178$. Thus the inflation factor is
 
@@ -289,11 +289,3 @@ and the biserial correlation is
 
 $$r_b = 0.50 \times 1.3626 \approx 0.6813.$$
 :::
-
-## References
-
-- {{cite:lev1949}}
-- {{cite:tate1954}}
-- {{cite:tate1955}}
-- {{cite:mcgrath_meyer2006}}
-- {{cite:kornbrot2005}}
