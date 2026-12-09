@@ -8,7 +8,7 @@ summary: "Exact algebra, sampling distribution, equivalence to the two-sample t-
 
 ## Lead context
 
-The **point-biserial correlation** measures the strength and direction of the linear association between a naturally binary variable (such as treatment versus control, pass versus fail, or presence versus absence of a feature) and a continuous measurement (such as a test score, blood pressure, or response time). Numerically, it is not a separate correlation formula at all: it is the exact ordinary Pearson sample correlation computed after coding the two categories as zero and one.
+The point-biserial correlation measures the strength and direction of the linear association between a naturally binary variable (such as treatment versus control, pass versus fail, or presence versus absence of a feature) and a continuous measurement (such as a test score, blood pressure, or response time). Numerically, it is not a separate correlation formula at all: it is the exact ordinary Pearson sample correlation computed after coding the two categories as zero and one.
 
 Because one variable takes only two values, the usual correlation algebra collapses into a transparent expression involving the difference between the two group means, the overall standard deviation of the continuous variable, and the proportions of observations in each group. This simplification links three standard statistical summaries into one exact system: the point-biserial correlation, the pooled two-sample t-statistic, and the standardized mean difference known as Cohen's d are monotone one-to-one functions of each other for any fixed group sizes.
 
@@ -156,11 +156,9 @@ The point-biserial correlation $r_{\text{pb}}$ is frequently confused with Karl 
 
 Here $z_p = \Phi^{-1}(p)$ is the $p$-quantile of the standard normal distribution and $\phi(z) = (2\pi)^{-1/2} e^{-z^2/2}$ is the standard normal density. Because $\sqrt{pq} / \phi(z_p) \ge \sqrt{\pi/2} \approx 1.2533$ for every $p \in (0, 1)$ (attaining its minimum at $p = 0.50$ and diverging as $p \to 0$ or $p \to 1$), we always have $|r_b| > |r_{\text{pb}}|$ whenever $r_{\text{pb}} \ne 0$.
 
-::: {.callout-note}
 ## Common misconceptions — When biserial correlation exceeds one
 
 Because $r_b$ scales $r_{\text{pb}}$ up by $\sqrt{pq}/\phi(z_p)$, applying the biserial formula to data that do not come from a dichotomized bivariate normal distribution—for instance, a sharply separated two-group normal mixture—can easily produce $|r_b| > 1$. That out-of-bounds value signals a violation of the latent-normality assumption rather than an arithmetic error. Use $r_{\text{pb}}$ whenever the binary variable is genuinely discrete, and reserve $r_b$ for explicitly modeled latent-threshold settings {{cite:tate1955}}.
-:::
 
 ## Connections
 
