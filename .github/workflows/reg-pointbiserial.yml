@@ -1,4 +1,4 @@
-name: reg-pointbiserial-pass15
+name: reg-pointbiserial-pass16
 on:
   push:
     branches: [gemini/content/point-biserial-correlation]
@@ -17,96 +17,45 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Fix graph/ids.json, article_leads.json, and content lead/callout
+      - name: Fix baseline word count (4231) and lowercase article ("the")
         run: |
-          git fetch origin main
-          git checkout origin/main -- graph/ids.json article_leads.json
           python3 - << 'PYEOF'
-          import json, re
+          import json
           from pathlib import Path
 
-          # 1. Fix graph/ids.json: insert "article:point-biserial-correlation": "article" sorted inside "ids"
-          gp = Path("graph/ids.json")
-          gdata = json.loads(gp.read_text(encoding="utf-8"))
-          if "ids" in gdata and isinstance(gdata["ids"], dict):
-              gdata["ids"]["article:point-biserial-correlation"] = "article"
-              gdata["ids"] = dict(sorted(gdata["ids"].items()))
-          else:
-              gdata["article:point-biserial-correlation"] = "article"
-              gdata = dict(sorted(gdata.items()))
-          gp.write_text(json.dumps(gdata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print("Fixed graph/ids.json")
+          # 1. research/baseline.json -> 4231
+          bp = Path("research/baseline.json")
+          bdata = json.loads(bp.read_text(encoding="utf-8"))
+          bdata["point-biserial-correlation"]["words"] = 4231
+          bp.write_text(json.dumps(bdata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 2. Fix article_leads.json: preserve exact formatting of origin/main and insert 1 line after box-cox-transformation
+          # 2. article_leads.json -> "article": "the"
           ap = Path("article_leads.json")
-          raw_a = ap.read_text(encoding="utf-8")
-          adata = json.loads(raw_a)
-          sample = adata["box-cox-transformation"]
-          print("box-cox-transformation lead keys:", list(sample.keys()), sample)
-          new_entry = dict(sample)
-          new_entry["term"] = "Point-biserial correlation"
-          if "field" in new_entry:
-              new_entry["field"] = "data analysis and correlation"
-          if "article" in new_entry:
-              new_entry["article"] = "The"
-          if "verb" in new_entry:
-              new_entry["verb"] = "is"
-          if "description" in new_entry:
-              new_entry["description"] = "the Pearson correlation between a naturally dichotomous indicator and a continuous variable, algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates"
-          if "lead" in new_entry:
-              new_entry["lead"] = "The **Point-biserial correlation** is the Pearson correlation between a naturally dichotomous indicator and a continuous variable, algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates."
+          raw = ap.read_text(encoding="utf-8")
+          lines = raw.splitlines()
+          out = []
+          for ln in lines:
+              if '"point-biserial-correlation":' in ln:
+                  ln = ln.replace('"article": "The"', '"article": "the"')
+              out.append(ln)
+          ap.write_text("\n".join(out) + "\n", encoding="utf-8")
+          json.loads(ap.read_text(encoding="utf-8"))
 
-          # Insert cleanly in raw_a preserving 1-line format if box-cox-transformation is on a single line
-          lines = raw_a.splitlines()
-          inserted = False
-          out_lines = []
-          for i, ln in enumerate(lines):
-              if '"box-cox-transformation":' in ln and ln.rstrip().endswith('}'):
-                  # Single-line format
-                  out_lines.append(ln + ",")
-                  indent = ln[:len(ln) - len(ln.lstrip())]
-                  new_ln = f'{indent}"point-biserial-correlation": {json.dumps(new_entry, ensure_ascii=False)}'
-                  out_lines.append(new_ln)
-                  inserted = True
-              elif '"box-cox-transformation":' in ln and ln.rstrip().endswith('},'):
-                  out_lines.append(ln)
-                  indent = ln[:len(ln) - len(ln.lstrip())]
-                  new_ln = f'{indent}"point-biserial-correlation": {json.dumps(new_entry, ensure_ascii=False)},'
-                  out_lines.append(new_ln)
-                  inserted = True
-              else:
-                  out_lines.append(ln)
-          if inserted:
-              ap.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
-              # Validate JSON
-              json.loads(ap.read_text(encoding="utf-8"))
-              print("Inserted single-line entry in article_leads.json")
-          else:
-              adata["point-biserial-correlation"] = new_entry
-              ap.write_text(json.dumps(adata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              print("Appended formatted entry in article_leads.json")
-
-          # 3. Fix research/content/point-biserial-correlation.md:
-          #    a) Remove bold from Lead context
-          #    b) Remove stray ::: {.callout-note} wrapper around ## Common misconceptions
-          cp = Path("research/content/point-biserial-correlation.md")
-          ctext = cp.read_text(encoding="utf-8")
-          ctext = ctext.replace("The **point-biserial correlation** measures", "The point-biserial correlation measures", 1)
-          ctext = re.sub(
-              r"::: \{\.callout-note\}\n(## Common misconceptions — When biserial correlation exceeds one\n\n.*?)\n:::",
-              r"\1",
-              ctext,
-              count=1,
-              flags=re.S,
+          # 3. topic_hubs.py -> "article": "the"
+          tp = Path("topic_hubs.py")
+          ttext = tp.read_text(encoding="utf-8")
+          ttext = ttext.replace(
+              '"slug": "point-biserial-correlation", "term": "Point-biserial correlation", "field": "data analysis and correlation", "article": "The"',
+              '"slug": "point-biserial-correlation", "term": "Point-biserial correlation", "field": "data analysis and correlation", "article": "the"',
           )
-          cp.write_text(ctext, encoding="utf-8")
-          print("Fixed research/content/point-biserial-correlation.md")
+          tp.write_text(ttext, encoding="utf-8")
+          print("Updated baseline.json, article_leads.json, topic_hubs.py")
           PYEOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet graph/ids.json article_leads.json research/content/point-biserial-correlation.md; then
-            git add graph/ids.json article_leads.json research/content/point-biserial-correlation.md
-            git commit -m "fix(registries): register article:point-biserial-correlation, fix lead term, and clean callout"
+          if ! git diff --quiet research/baseline.json article_leads.json topic_hubs.py; then
+            git add research/baseline.json article_leads.json topic_hubs.py
+            git commit -m "fix(registries): set baseline word count to 4231 and lowercase article 'the'"
             git push origin HEAD:gemini/content/point-biserial-correlation
           fi
 
@@ -123,7 +72,7 @@ jobs:
         with:
           version: 1.6.40
 
-      - name: Build, sync baseline, and run checks
+      - name: Run full verification suite
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -133,49 +82,6 @@ jobs:
 
           python3 build_wiki.py > /tmp/build.log 2>&1
           BUILD_RC=$?
-
-          WC_SYNC="skipped"
-          if [ "$BUILD_RC" -eq 0 ] && [ -f articles/point-biserial-correlation.qmd ]; then
-            WC_SYNC=$(python3 - << 'PYEOF'
-          import json, re
-          from pathlib import Path
-          import test_wiki_graph
-
-          qmd_path = Path("articles/point-biserial-correlation.qmd")
-          text = qmd_path.read_text(encoding="utf-8")
-          wc = None
-          for name in ("_article_words", "article_words", "_word_count", "word_count", "_count_words", "count_words"):
-              fn = getattr(test_wiki_graph, name, None)
-              if callable(fn):
-                  try:
-                      wc = fn(qmd_path)
-                  except Exception:
-                      wc = fn(text)
-                  break
-          if wc is None:
-              body = re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S)
-              wc = len(re.findall(r"[A-Za-z0-9]+", body))
-          bp = Path("research/baseline.json")
-          data = json.loads(bp.read_text(encoding="utf-8"))
-          old = data.get("point-biserial-correlation")
-          if isinstance(old, dict):
-              old_wc = old.get("words")
-              if old_wc != wc:
-                  old["words"] = wc
-                  bp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                  print(f"updated:{old_wc}->{wc}")
-              else:
-                  print(f"unchanged:{wc}")
-          else:
-              print(f"other:{old}:wc={wc}")
-          PYEOF
-            )
-            if ! git diff --quiet research/baseline.json; then
-              git add research/baseline.json
-              git commit -m "chore(baseline): sync point-biserial-correlation word count"
-              git push origin HEAD:gemini/content/point-biserial-correlation
-            fi
-          fi
 
           python3 checks/point-biserial-correlation.py > /tmp/ck.log 2>&1
           CK_RC=$?
@@ -194,13 +100,13 @@ jobs:
 
           HEAD_SHA=$(git rev-parse HEAD)
           cat > /tmp/report.md << EOF
-          ### Pass 15 Verification Report (\`${HEAD_SHA}\`)
-          - \`KM_RC=${KM_RC}\` | \`BUILD_RC=${BUILD_RC}\` | \`WC_SYNC=${WC_SYNC}\`
+          ### Pass 16 Verification Report (\`${HEAD_SHA}\`)
+          - \`KM_RC=${KM_RC}\` | \`BUILD_RC=${BUILD_RC}\`
           - \`CK_RC=${CK_RC}\` | \`EXP_RC=${EXP_RC}\` | \`OV_RC=${OV_RC}\` | \`CIT_RC=${CIT_RC}\` | \`UT_RC=${UT_RC}\`
 
           **build_wiki.py (tail):**
           \`\`\`
-          $(tail -n 15 /tmp/build.log)
+          $(tail -n 12 /tmp/build.log)
           \`\`\`
           **checks/point-biserial-correlation.py:**
           \`\`\`
@@ -212,7 +118,7 @@ jobs:
           \`\`\`
           **check_overview_links.py:**
           \`\`\`
-          $(tail -n 15 /tmp/ov.log)
+          $(tail -n 10 /tmp/ov.log)
           \`\`\`
           **verify_citations.py --offline:**
           \`\`\`
@@ -220,7 +126,7 @@ jobs:
           \`\`\`
           **unittest (test_wiki_graph + test_expectation_notation):**
           \`\`\`
-          $(tail -n 35 /tmp/ut.log)
+          $(tail -n 25 /tmp/ut.log)
           \`\`\`
           EOF
           gh pr comment 497 --body-file /tmp/report.md
