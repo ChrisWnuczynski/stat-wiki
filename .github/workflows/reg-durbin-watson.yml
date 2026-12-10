@@ -127,7 +127,7 @@ jobs:
           top_txt = top_path.read_text(encoding="utf-8")
           top_add = (
               '    "Durbin–Watson statistic": "durbin-watson-test",\n'
-              '    "Durbin-Watson test": "durbin-watson-test",\n'
+              '    "Durbin–Watson bounds test": "durbin-watson-test",\n'
               '    "Durbin\'s h-test": "durbin-watson-test",\n'
           )
           if '"durbin-watson-test"' not in top_txt:
