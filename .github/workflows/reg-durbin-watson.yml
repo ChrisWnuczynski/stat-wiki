@@ -46,6 +46,7 @@ jobs:
           # 1. bibliography.json
           bib_path = Path("bibliography.json")
           bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          target = bib["works"] if "works" in bib else bib["entries"]
           new_entries = {
               "durbin_watson1950": {
                   "authors": ["Durbin, J.", "Watson, G. S."],
@@ -109,7 +110,7 @@ jobs:
               },
           }
           for k, v in new_entries.items():
-              bib["entries"][k] = v
+              target[k] = v
           bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           # 2. citations.py
