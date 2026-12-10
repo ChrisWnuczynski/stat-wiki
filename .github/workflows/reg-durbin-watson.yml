@@ -36,9 +36,10 @@ jobs:
           sudo apt-get install -y -qq poppler-utils
           pip install -q matplotlib scipy
 
-      - name: Register durbin-watson-test across shared registries
+      - name: Register, build, pin baseline, and verify STA-69
         run: |
-          python3 - << 'PY'
+          set +e
+          python3 - << 'PY' > reg.log 2>&1
           import json
           from pathlib import Path
 
@@ -117,7 +118,7 @@ jobs:
           cit_line = " (('durbin-watson-test',), ('durbin_watson1950', 'durbin_watson1951', 'durbin1970', 'durbin_watson1971', 'savin_white1977')),\n"
           if "'durbin-watson-test'" not in cit_txt:
               anchor = " (('cronbach-s-alpha',), ('kuder_richardson1937', 'cronbach1951', 'cortina1993', 'mcdonald1999', 'sijtsma2009')),\n"
-              assert anchor in cit_txt
+              assert anchor in cit_txt, "citations.py anchor not found"
               cit_path.write_text(cit_txt.replace(anchor, anchor + cit_line, 1), encoding="utf-8")
 
           # 3. topics.py
@@ -130,7 +131,7 @@ jobs:
           )
           if '"durbin-watson-test"' not in top_txt:
               anchor = '    "Kuder–Richardson Formula 20": "cronbach-s-alpha",\n'
-              assert anchor in top_txt
+              assert anchor in top_txt, "topics.py anchor not found"
               top_path.write_text(top_txt.replace(anchor, anchor + top_add, 1), encoding="utf-8")
 
           # 4. topic_hubs.py
@@ -144,7 +145,7 @@ jobs:
           )
           if '"durbin-watson-test"' not in hub_txt:
               anchor = '    {"slug": "cronbach-s-alpha", "term": "Cronbach\'s alpha", "field": "psychometrics and data analysis", "article": "", "verb": "is", "description": "an internal-consistency reliability coefficient for multi-item composite scores that lower-bounds true reliability under uncorrelated errors and equals it under essential tau-equivalence", "topic": "Data analysis"},\n'
-              assert anchor in hub_txt
+              assert anchor in hub_txt, "topic_hubs.py anchor not found"
               hub_path.write_text(hub_txt.replace(anchor, anchor + hub_line, 1), encoding="utf-8")
 
           # 5. article_leads.json
@@ -173,51 +174,51 @@ jobs:
           ids["ids"] = dict(sorted(ids["ids"].items()))
           ids_path.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (placeholder word count; exact count pinned after build_wiki.py)
+          # 7. research/baseline.json (placeholder; exact word count pinned after build_wiki.py)
           base_path = Path("research/baseline.json")
           base = json.loads(base_path.read_text(encoding="utf-8"))
           base["durbin-watson-test"] = {"words": 999999, "figures": 0}
           base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("OK: registered all 7 files")
           PY
+          REG_RC=$?
 
-      - name: Build wiki and pin exact baseline word count
-        run: |
-          python3 build_wiki.py
-          python3 - << 'PY'
-          import json, re, subprocess
-          from pathlib import Path
+          python3 build_wiki.py > build.log 2>&1; BUILD_RC=$?
 
-          proc = subprocess.run(
-              ["python3", "-m", "unittest", "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"],
-              capture_output=True, text=True
-          )
-          out = proc.stdout + "\n" + proc.stderr
-          m = re.search(r"AssertionError:\s+(\d+)\s+not greater than or equal to\s+999999\s*:\s*durbin-watson-test", out)
-          assert m, f"Could not extract exact word count:\n{out}"
-          exact_words = int(m.group(1))
-          base_path = Path("research/baseline.json")
-          base = json.loads(base_path.read_text(encoding="utf-8"))
-          base["durbin-watson-test"] = {"words": exact_words, "figures": 0}
-          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print(f"Pinned exact durbin-watson-test baseline words = {exact_words}")
-          PY
+          PIN_RC=1
+          if [ "$REG_RC" -eq 0 ] && [ "$BUILD_RC" -eq 0 ]; then
+            python3 - << 'PY' > pin.log 2>&1
+            import json, re, subprocess
+            from pathlib import Path
 
-      - name: Commit registry updates to PR branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(registry): register durbin-watson-test (STA-69)"
-            git push origin HEAD:${{ github.head_ref }}
+            proc = subprocess.run(
+                ["python3", "-m", "unittest", "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"],
+                capture_output=True, text=True
+            )
+            out = proc.stdout + "\n" + proc.stderr
+            m = re.search(r"AssertionError:\s+(\d+)\s+not greater than or equal to\s+999999\s*:\s*durbin-watson-test", out)
+            assert m, f"Could not extract exact word count:\n{out}"
+            exact_words = int(m.group(1))
+            base_path = Path("research/baseline.json")
+            base = json.loads(base_path.read_text(encoding="utf-8"))
+            base["durbin-watson-test"] = {"words": exact_words, "figures": 0}
+            base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"Pinned exact durbin-watson-test baseline words = {exact_words}")
+            PY
+            PIN_RC=$?
           fi
 
-      - name: Run full 7-check verification suite
-        id: verify
-        run: |
-          set +e
+          if [ "$REG_RC" -eq 0 ] && [ "$PIN_RC" -eq 0 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(registry): register durbin-watson-test (STA-69)"
+              git push origin HEAD:${{ github.head_ref }}
+            fi
+          fi
+
           python3 tools/check_katex_macros_fresh.py > km.log 2>&1; KM_RC=$?
-          python3 build_wiki.py > build.log 2>&1; BUILD_RC=$?
           python3 checks/durbin-watson-test.py > ck.log 2>&1; CK_RC=$?
           python3 checks/expectation-notation.py > exp.log 2>&1; EXP_RC=$?
           python3 check_overview_links.py > ov.log 2>&1; OV_RC=$?
@@ -227,6 +228,7 @@ jobs:
           {
             echo "### STA-69 (Durbin–Watson test) Verification Report"
             echo ""
+            echo "- \`REG_RC=$REG_RC\`, \`PIN_RC=$PIN_RC\`"
             echo "- \`KM_RC=$KM_RC\`"
             echo "- \`BUILD_RC=$BUILD_RC\`"
             echo "- \`CK_RC=$CK_RC\`"
@@ -235,9 +237,14 @@ jobs:
             echo "- \`CIT_RC=$CIT_RC\`"
             echo "- \`UT_RC=$UT_RC\`"
             echo ""
+            echo "#### reg / pin"
+            echo '```'
+            cat reg.log
+            cat pin.log 2>/dev/null || true
+            echo '```'
             echo "#### build_wiki.py (tail)"
             echo '```'
-            tail -n 15 build.log
+            tail -n 20 build.log
             echo '```'
             echo "#### checks/durbin-watson-test.py"
             echo '```'
@@ -251,11 +258,11 @@ jobs:
             echo '```'
             echo "#### unit tests (tail)"
             echo '```'
-            tail -n 20 ut.log
+            tail -n 25 ut.log
             echo '```'
           } > report.md
 
           gh pr comment ${{ github.event.pull_request.number }} --body-file report.md
-          test "$KM_RC" -eq 0 && test "$BUILD_RC" -eq 0 && test "$CK_RC" -eq 0 && test "$EXP_RC" -eq 0 && test "$OV_RC" -eq 0 && test "$CIT_RC" -eq 0 && test "$UT_RC" -eq 0
+          test "$REG_RC" -eq 0 && test "$PIN_RC" -eq 0 && test "$KM_RC" -eq 0 && test "$BUILD_RC" -eq 0 && test "$CK_RC" -eq 0 && test "$EXP_RC" -eq 0 && test "$OV_RC" -eq 0 && test "$CIT_RC" -eq 0 && test "$UT_RC" -eq 0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
