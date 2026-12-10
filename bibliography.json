@@ -16439,6 +16439,95 @@
         "source": "crossref",
         "id": "10.1007/s11336-008-9101-0"
       }
+    },
+    "durbin_watson1950": {
+      "authors": [
+        "Durbin, J.",
+        "Watson, G. S."
+      ],
+      "year": 1950,
+      "title": "Testing for Serial Correlation in Least Squares Regression. I",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "37",
+      "issue": "3–4",
+      "pages": "409–428",
+      "doi": "10.1093/biomet/37.3-4.409",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/37.3-4.409"
+      }
+    },
+    "durbin_watson1951": {
+      "authors": [
+        "Durbin, J.",
+        "Watson, G. S."
+      ],
+      "year": 1951,
+      "title": "Testing for Serial Correlation in Least Squares Regression. II",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "38",
+      "issue": "1–2",
+      "pages": "159–178",
+      "doi": "10.1093/biomet/38.1-2.159",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/38.1-2.159"
+      }
+    },
+    "durbin1970": {
+      "authors": [
+        "Durbin, J."
+      ],
+      "year": 1970,
+      "title": "Testing for Serial Correlation in Least-Squares Regression When Some of the Regressors Are Lagged Dependent Variables",
+      "kind": "article",
+      "venue": "Econometrica",
+      "volume": "38",
+      "issue": "3",
+      "pages": "410–421",
+      "doi": "10.2307/1909547",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/1909547"
+      }
+    },
+    "durbin_watson1971": {
+      "authors": [
+        "Durbin, J.",
+        "Watson, G. S."
+      ],
+      "year": 1971,
+      "title": "Testing for Serial Correlation in Least Squares Regression. III",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "58",
+      "issue": "1",
+      "pages": "1–19",
+      "doi": "10.1093/biomet/58.1.1",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/58.1.1"
+      }
+    },
+    "savin_white1977": {
+      "authors": [
+        "Savin, N. E.",
+        "White, K. J."
+      ],
+      "year": 1977,
+      "title": "The Durbin-Watson Test for Serial Correlation with Extreme Sample Sizes or Many Regressors",
+      "kind": "article",
+      "venue": "Econometrica",
+      "volume": "45",
+      "issue": "8",
+      "pages": "1989–1996",
+      "doi": "10.2307/1914122",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/1914122"
+      }
     }
   }
 }

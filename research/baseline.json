@@ -3590,5 +3590,9 @@
   "cronbach-s-alpha": {
     "words": 3108,
     "figures": 0
+  },
+  "durbin-watson-test": {
+    "words": 3088,
+    "figures": 0
   }
 }
