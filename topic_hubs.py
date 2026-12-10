@@ -283,6 +283,7 @@ STANDALONE: list[dict[str, str]] = [
     {"slug": "point-biserial-correlation", "term": "Point-biserial correlation", "field": "data analysis and correlation", "article": "the", "verb": "is", "description": "the Pearson correlation between a naturally dichotomous indicator and a continuous variable, algebraically equivalent to the pooled two-sample t-test and sensitive to group base rates", "topic": "Data analysis"},
     {"slug": "cronbach-s-alpha", "term": "Cronbach's alpha", "field": "psychometrics and data analysis", "article": "", "verb": "is", "description": "an internal-consistency reliability coefficient for multi-item composite scores that lower-bounds true reliability under uncorrelated errors and equals it under essential tau-equivalence", "topic": "Data analysis"},
     {"slug": "durbin-watson-test", "term": "Durbin–Watson test", "field": "regression diagnostics and time series", "article": "the", "verb": "is", "description": "a residual-based diagnostic test for first-order serial correlation in ordinary least squares regression that compares squared first differences of consecutive residuals against the total residual sum of squares", "topic": "Statistical inference"},
+    {"slug": "runs-test", "term": "Runs test", "field": "nonparametric statistics and time series", "article": "the", "verb": "is", "description": "a distribution-free hypothesis test for randomness in an ordered binary sequence based on the number of maximal contiguous blocks of identical symbols", "topic": "Statistical inference"},
 ]
 
 

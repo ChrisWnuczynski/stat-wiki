@@ -3594,5 +3594,9 @@
   "durbin-watson-test": {
     "words": 3088,
     "figures": 0
+  },
+  "runs-test": {
+    "words": 2534,
+    "figures": 0
   }
 }

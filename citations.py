@@ -2031,6 +2031,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('point-biserial-correlation',), ('lev1949', 'tate1954', 'tate1955', 'mcgrath_meyer2006', 'kornbrot2005')),
  (('cronbach-s-alpha',), ('kuder_richardson1937', 'cronbach1951', 'cortina1993', 'mcdonald1999', 'sijtsma2009')),
  (('durbin-watson-test',), ('durbin_watson1950', 'durbin_watson1951', 'durbin1970', 'durbin_watson1971', 'savin_white1977')),
+ (('runs-test',), ('wald_wolfowitz1940', 'mood1940', 'swed_eisenhart1943', 'wald_wolfowitz1943', 'wolfowitz1944')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

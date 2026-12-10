@@ -573,6 +573,9 @@ ALIASES.update({
     "Durbin–Watson statistic": "durbin-watson-test",
     "Durbin–Watson bounds test": "durbin-watson-test",
     "Durbin's h-test": "durbin-watson-test",
+    "Wald–Wolfowitz runs test": "runs-test",
+    "Wald-Wolfowitz runs test": "runs-test",
+    "Runs up and down test": "runs-test",
 })
 
 
