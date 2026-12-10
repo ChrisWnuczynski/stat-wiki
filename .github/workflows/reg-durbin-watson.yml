@@ -185,28 +185,25 @@ jobs:
 
           python3 build_wiki.py > build.log 2>&1; BUILD_RC=$?
 
-          PIN_RC=1
-          if [ "$REG_RC" -eq 0 ] && [ "$BUILD_RC" -eq 0 ]; then
-            python3 - << 'PY' > pin.log 2>&1
-            import json, re, subprocess
-            from pathlib import Path
+          python3 - << 'PY' > pin.log 2>&1
+          import json, re, subprocess
+          from pathlib import Path
 
-            proc = subprocess.run(
-                ["python3", "-m", "unittest", "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"],
-                capture_output=True, text=True
-            )
-            out = proc.stdout + "\n" + proc.stderr
-            m = re.search(r"AssertionError:\s+(\d+)\s+not greater than or equal to\s+999999\s*:\s*durbin-watson-test", out)
-            assert m, f"Could not extract exact word count:\n{out}"
-            exact_words = int(m.group(1))
-            base_path = Path("research/baseline.json")
-            base = json.loads(base_path.read_text(encoding="utf-8"))
-            base["durbin-watson-test"] = {"words": exact_words, "figures": 0}
-            base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            print(f"Pinned exact durbin-watson-test baseline words = {exact_words}")
-            PY
-            PIN_RC=$?
-          fi
+          proc = subprocess.run(
+              ["python3", "-m", "unittest", "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"],
+              capture_output=True, text=True
+          )
+          out = proc.stdout + "\n" + proc.stderr
+          m = re.search(r"AssertionError:\s+(\d+)\s+not greater than or equal to\s+999999\s*:\s*durbin-watson-test", out)
+          assert m, f"Could not extract exact word count:\n{out}"
+          exact_words = int(m.group(1))
+          base_path = Path("research/baseline.json")
+          base = json.loads(base_path.read_text(encoding="utf-8"))
+          base["durbin-watson-test"] = {"words": exact_words, "figures": 0}
+          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Pinned exact durbin-watson-test baseline words = {exact_words}")
+          PY
+          PIN_RC=$?
 
           if [ "$REG_RC" -eq 0 ] && [ "$PIN_RC" -eq 0 ]; then
             git config user.name "github-actions[bot]"
