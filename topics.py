@@ -570,6 +570,9 @@ ALIASES.update({
     "Coefficient alpha": "cronbach-s-alpha",
     "Cronbach alpha": "cronbach-s-alpha",
     "Kuder–Richardson Formula 20": "cronbach-s-alpha",
+    "Durbin–Watson statistic": "durbin-watson-test",
+    "Durbin–Watson bounds test": "durbin-watson-test",
+    "Durbin's h-test": "durbin-watson-test",
 })
 
 
