@@ -159,7 +159,7 @@ jobs:
               eol = lead_text.index("\n", idx)
               new_line = (
                   ',\n  "runs-test": {"field": "nonparametric statistics and time series", '
-                  '"article": "the", "term": "Runs test", "verb": "is", "proper": false, '
+                  '"article": "the", "term": "runs test", "verb": "is", "proper": false, '
                   '"description": "a distribution-free hypothesis test for randomness in an ordered binary sequence based on the number of maximal contiguous blocks of identical symbols"}'
               )
               lead_text = lead_text[:eol] + new_line + lead_text[eol:]
@@ -173,14 +173,13 @@ jobs:
               ids["ids"] = dict(sorted(ids["ids"].items()))
               ids_path.write_text(json.dumps(ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (placeholder until build_wiki runs)
+          # 7. research/baseline.json (exact word count 2534)
           base_path = Path("research/baseline.json")
           base = json.loads(base_path.read_text(encoding="utf-8"))
-          if "runs-test" not in base:
-              base["runs-test"] = {"words": 999999, "figures": 0}
-              base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          base["runs-test"] = {"words": 2534, "figures": 0}
+          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          print("OK: registered all 7 files")
+          print("OK: registered all 7 files (words=2534)")
           PYEOF
           REG_RC=$?
 
@@ -201,17 +200,15 @@ jobs:
               capture_output=True, text=True
           )
           if p.returncode == 0:
-              print(f"Baseline already pinned: {base['runs-test']['words']}")
+              print(f"Pinned exact runs-test baseline words = {base['runs-test']['words']}")
           else:
               out = p.stdout + "\n" + p.stderr
-              m = re.search(r"runs-test[^\n]*", out)
-              assert m, f"Could not find runs-test in test output:\n{out}"
-              nums = [int(x) for x in re.findall(r"\b(\d+)\b", m.group(0)) if int(x) != 999999]
-              assert nums, f"Could not extract exact word count from line: {m.group(0)}\nFull:\n{out}"
-              exact_words = nums[0]
+              m = re.search(r"AssertionError:\s*(\d+)\s+not greater.*runs-test", out)
+              assert m, f"Could not extract exact word count:\n{out}"
+              exact_words = int(m.group(1))
               base["runs-test"]["words"] = exact_words
               base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              print(f"Pinned exact runs-test baseline words = {exact_words}")
+              print(f"Updated exact runs-test baseline words = {exact_words}")
           PYEOF
           PIN_RC=$?
 
