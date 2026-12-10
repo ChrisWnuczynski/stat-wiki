@@ -16528,6 +16528,94 @@
         "source": "crossref",
         "id": "10.2307/1914122"
       }
+    },
+    "wald_wolfowitz1940": {
+      "authors": [
+        "Wald, A.",
+        "Wolfowitz, J."
+      ],
+      "year": 1940,
+      "title": "On a Test Whether Two Samples are from the Same Population",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "11",
+      "issue": "2",
+      "pages": "147–162",
+      "doi": "10.1214/aoms/1177731909",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731909"
+      }
+    },
+    "mood1940": {
+      "authors": [
+        "Mood, A. M."
+      ],
+      "year": 1940,
+      "title": "The Distribution Theory of Runs",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "11",
+      "issue": "4",
+      "pages": "367–392",
+      "doi": "10.1214/aoms/1177731825",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731825"
+      }
+    },
+    "swed_eisenhart1943": {
+      "authors": [
+        "Swed, F. S.",
+        "Eisenhart, C."
+      ],
+      "year": 1943,
+      "title": "Tables for Testing Randomness of Grouping in a Sequence of Alternatives",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "14",
+      "issue": "1",
+      "pages": "66–87",
+      "doi": "10.1214/aoms/1177731494",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731494"
+      }
+    },
+    "wald_wolfowitz1943": {
+      "authors": [
+        "Wald, A.",
+        "Wolfowitz, J."
+      ],
+      "year": 1943,
+      "title": "An Exact Test for Randomness in the Non-Parametric Case Based on Serial Correlation",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "14",
+      "issue": "4",
+      "pages": "378–388",
+      "doi": "10.1214/aoms/1177731358",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731358"
+      }
+    },
+    "wolfowitz1944": {
+      "authors": [
+        "Wolfowitz, J."
+      ],
+      "year": 1944,
+      "title": "Asymptotic Distribution of Runs Up and Down",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "15",
+      "issue": "2",
+      "pages": "163–172",
+      "doi": "10.1214/aoms/1177731281",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731281"
+      }
     }
   }
 }
