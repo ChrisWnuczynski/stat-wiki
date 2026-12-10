@@ -96,7 +96,7 @@ For a one-sided test of $H_0: \rho = 0$ against positive autocorrelation $H_1: \
 
 For a two-sided test ($H_1: \rho \ne 0$) at level $\alpha$, compare $\min(d, 4 - d)$ against the one-sided $\alpha/2$ bounds $d_{L,\alpha/2}$ and $d_{U,\alpha/2}$ {{cite:durbin_watson1951}}. Whenever $d$ falls in the inconclusive zone, modern software avoids ambiguity by computing the exact tail probability $\mathbb{P}(d \le d_{\text{obs}}) = \mathbb{P}\!\left(\sum_{i=1}^{n-p} (\lambda_i - d_{\text{obs}}) Z_i^2 \le 0\right)$ numerically (via Imhof's characteristic-function inversion or Pan's algorithm) or using Durbin and Watson's $a + b d_U$ beta approximation {{cite:durbin_watson1971}}.
 
-## Lagged dependent variables and Durbin's $h$-test
+### Lagged dependent variables and Durbin's $h$-test
 
 The bounds test requires all regressors in $\mathbf{X}$ to be strictly exogenous (independent of all past, present, and future disturbances). In dynamic [time series](time-series.qmd) models containing a lagged dependent variable,
 
