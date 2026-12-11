@@ -29,7 +29,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
-          pip install -q scipy numpy pyyaml
+          pip install -q scipy numpy pyyaml matplotlib pillow
 
       - name: Register mood-s-median-test across all 7 shared registries
         id: reg
