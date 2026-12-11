@@ -16701,6 +16701,94 @@
         "source": "crossref",
         "id": "10.1080/00401706.1983.10487848"
       }
+    },
+    "kruskal_wallis1952": {
+      "authors": [
+        "Kruskal, W. H.",
+        "Wallis, W. A."
+      ],
+      "year": 1952,
+      "title": "Use of Ranks in One-Criterion Variance Analysis",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "47",
+      "issue": "260",
+      "pages": "583–621",
+      "doi": "10.1080/01621459.1952.10483441",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1952.10483441"
+      }
+    },
+    "mood1954": {
+      "authors": [
+        "Mood, A. M."
+      ],
+      "year": 1954,
+      "title": "On the Asymptotic Efficiency of Certain Nonparametric Two-Sample Tests",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "25",
+      "issue": "3",
+      "pages": "514–522",
+      "doi": "10.1214/aoms/1177728719",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728719"
+      }
+    },
+    "andrews1954": {
+      "authors": [
+        "Andrews, F. C."
+      ],
+      "year": 1954,
+      "title": "Asymptotic Behavior of Some Rank Tests for Analysis of Variance",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "25",
+      "issue": "4",
+      "pages": "724–736",
+      "doi": "10.1214/aoms/1177728658",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728658"
+      }
+    },
+    "hodges_lehmann1956": {
+      "authors": [
+        "Hodges, J. L.",
+        "Lehmann, E. L."
+      ],
+      "year": 1956,
+      "title": "The Efficiency of Some Nonparametric Competitors of the t-Test",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "27",
+      "issue": "2",
+      "pages": "324–335",
+      "doi": "10.1214/aoms/1177728261",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728261"
+      }
+    },
+    "freidlin_gastwirth2000": {
+      "authors": [
+        "Freidlin, B.",
+        "Gastwirth, J. L."
+      ],
+      "year": 2000,
+      "title": "Should the Median Test Be Retired from General Use?",
+      "kind": "article",
+      "venue": "The American Statistician",
+      "volume": "54",
+      "issue": "3",
+      "pages": "161–164",
+      "doi": "10.1080/00031305.2000.10474539",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00031305.2000.10474539"
+      }
     }
   }
 }

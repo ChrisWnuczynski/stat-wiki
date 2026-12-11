@@ -285,6 +285,7 @@ STANDALONE: list[dict[str, str]] = [
     {"slug": "durbin-watson-test", "term": "Durbin–Watson test", "field": "regression diagnostics and time series", "article": "the", "verb": "is", "description": "a residual-based diagnostic test for first-order serial correlation in ordinary least squares regression that compares squared first differences of consecutive residuals against the total residual sum of squares", "topic": "Statistical inference"},
     {"slug": "runs-test", "term": "Runs test", "field": "nonparametric statistics and time series", "article": "the", "verb": "is", "description": "a distribution-free hypothesis test for randomness in an ordered binary sequence based on the number of maximal contiguous blocks of identical symbols", "topic": "Statistical inference"},
     {"slug": "grubbs-test", "term": "Grubbs' test", "field": "outlier detection and statistical inference", "article": "", "verb": "is", "description": "a parametric test for detecting a single outlier in a univariate normal sample based on the maximum studentized deviation from the sample mean", "topic": "Statistical inference"},
+    {"slug": "mood-s-median-test", "term": "Mood's median test", "field": "nonparametric statistics and statistical inference", "article": "", "verb": "is", "description": "a distribution-free k-sample test of equal medians that dichotomizes observations at the pooled sample median into a 2 by k contingency table", "topic": "Statistical inference"},
 ]
 
 

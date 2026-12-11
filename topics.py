@@ -579,6 +579,9 @@ ALIASES.update({
     "Maximum normed residual test": "grubbs-test",
     "Extreme studentized deviate test": "grubbs-test",
     "Grubbs outlier test": "grubbs-test",
+    "Median test": "mood-s-median-test",
+    "Westenberg–Mood median test": "mood-s-median-test",
+    "Brown–Mood median test": "mood-s-median-test",
 })
 
 
