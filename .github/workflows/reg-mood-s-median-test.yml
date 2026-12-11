@@ -25,8 +25,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install Python dependencies
-        run: pip install -q scipy numpy pyyaml
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          pip install -q scipy numpy pyyaml
 
       - name: Register mood-s-median-test across all 7 shared registries
         id: reg
