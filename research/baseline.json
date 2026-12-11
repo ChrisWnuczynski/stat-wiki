@@ -3602,5 +3602,9 @@
   "grubbs-test": {
     "words": 2341,
     "figures": 0
+  },
+  "mood-s-median-test": {
+    "words": 2434,
+    "figures": 0
   }
 }
