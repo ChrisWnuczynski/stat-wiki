@@ -16616,6 +16616,91 @@
         "source": "crossref",
         "id": "10.1214/aoms/1177731281"
       }
+    },
+    "grubbs1950": {
+      "authors": [
+        "Grubbs, F. E."
+      ],
+      "year": 1950,
+      "title": "Sample Criteria for Testing Outlying Observations",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "21",
+      "issue": "1",
+      "pages": "27–58",
+      "doi": "10.1214/aoms/1177729885",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177729885"
+      }
+    },
+    "dixon1950": {
+      "authors": [
+        "Dixon, W. J."
+      ],
+      "year": 1950,
+      "title": "Analysis of Extreme Values",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "21",
+      "issue": "4",
+      "pages": "488–506",
+      "doi": "10.1214/aoms/1177729747",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177729747"
+      }
+    },
+    "grubbs1969": {
+      "authors": [
+        "Grubbs, F. E."
+      ],
+      "year": 1969,
+      "title": "Procedures for Detecting Outlying Observations in Samples",
+      "kind": "article",
+      "venue": "Technometrics",
+      "volume": "11",
+      "issue": "1",
+      "pages": "1–21",
+      "doi": "10.1080/00401706.1969.10490657",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00401706.1969.10490657"
+      }
+    },
+    "stefansky1972": {
+      "authors": [
+        "Stefansky, W."
+      ],
+      "year": 1972,
+      "title": "Rejecting Outliers in Factorial Designs",
+      "kind": "article",
+      "venue": "Technometrics",
+      "volume": "14",
+      "issue": "2",
+      "pages": "469–479",
+      "doi": "10.1080/00401706.1972.10488930",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00401706.1972.10488930"
+      }
+    },
+    "rosner1983": {
+      "authors": [
+        "Rosner, B."
+      ],
+      "year": 1983,
+      "title": "Percentage Points for a Generalized ESD Many-Outlier Procedure",
+      "kind": "article",
+      "venue": "Technometrics",
+      "volume": "25",
+      "issue": "2",
+      "pages": "165–172",
+      "doi": "10.1080/00401706.1983.10487848",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00401706.1983.10487848"
+      }
     }
   }
 }

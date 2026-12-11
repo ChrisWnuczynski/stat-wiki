@@ -576,6 +576,9 @@ ALIASES.update({
     "Wald–Wolfowitz runs test": "runs-test",
     "Wald-Wolfowitz runs test": "runs-test",
     "Runs up and down test": "runs-test",
+    "Maximum normed residual test": "grubbs-test",
+    "Extreme studentized deviate test": "grubbs-test",
+    "Grubbs outlier test": "grubbs-test",
 })
 
 

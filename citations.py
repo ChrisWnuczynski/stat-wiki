@@ -2032,6 +2032,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('cronbach-s-alpha',), ('kuder_richardson1937', 'cronbach1951', 'cortina1993', 'mcdonald1999', 'sijtsma2009')),
  (('durbin-watson-test',), ('durbin_watson1950', 'durbin_watson1951', 'durbin1970', 'durbin_watson1971', 'savin_white1977')),
  (('runs-test',), ('wald_wolfowitz1940', 'mood1940', 'swed_eisenhart1943', 'wald_wolfowitz1943', 'wolfowitz1944')),
+ (('grubbs-test',), ('grubbs1950', 'dixon1950', 'grubbs1969', 'stefansky1972', 'rosner1983')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

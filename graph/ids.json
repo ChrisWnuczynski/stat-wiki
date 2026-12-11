@@ -1886,6 +1886,7 @@
     "article:gram-matrix": "article",
     "article:graphical-lasso": "article",
     "article:grid-monte-carlo-approximation": "article",
+    "article:grubbs-test": "article",
     "article:hamiltonian-monte-carlo": "article",
     "article:hammersley-clifford": "article",
     "article:hard-margin-dual": "article",
