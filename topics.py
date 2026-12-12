@@ -585,6 +585,10 @@ ALIASES.update({
     "Bland–Altman plot": "bland-altman-analysis",
     "Limits of agreement": "bland-altman-analysis",
     "Tukey mean-difference plot": "bland-altman-analysis",
+    "Mann–Kendall test": "mann-kendall-test-and-theil-sen-estimator",
+    "Theil–Sen estimator": "mann-kendall-test-and-theil-sen-estimator",
+    "Sen's slope": "mann-kendall-test-and-theil-sen-estimator",
+    "Seasonal Mann–Kendall test": "mann-kendall-test-and-theil-sen-estimator",
 })
 
 
