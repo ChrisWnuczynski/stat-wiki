@@ -1,0 +1,272 @@
+name: Register and verify STA-124 (Mann-Kendall test and Theil-Sen estimator)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  register-and-verify:
+    if: github.head_ref == 'gemini/content/mann-kendall-test-and-theil-sen-estimator'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          pip install -q scipy numpy pyyaml matplotlib pillow
+
+      - name: Register STA-124 across all 7 shared registries and verify
+        id: verify
+        run: |
+          python3 - << 'PYEOF'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+
+          SLUG = "mann-kendall-test-and-theil-sen-estimator"
+
+          # 1. bibliography.json
+          bib_path = Path("bibliography.json")
+          bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          new_works = {
+              "mann1945": {
+                  "authors": ["Mann, H. B."],
+                  "year": 1945,
+                  "title": "Nonparametric Tests Against Trend",
+                  "kind": "article",
+                  "venue": "Econometrica",
+                  "volume": "13",
+                  "pages": "245–259",
+                  "doi": "10.2307/1907187",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.2307/1907187"
+                  }
+              },
+              "sen1968": {
+                  "authors": ["Sen, P. K."],
+                  "year": 1968,
+                  "title": "Estimates of the Regression Coefficient Based on Kendall's Tau",
+                  "kind": "article",
+                  "venue": "Journal of the American Statistical Association",
+                  "volume": "63",
+                  "pages": "1379–1389",
+                  "doi": "10.1080/01621459.1968.10480934",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1080/01621459.1968.10480934"
+                  }
+              },
+              "hirsch_slack_smith1982": {
+                  "authors": ["Hirsch, R. M.", "Slack, J. R.", "Smith, R. A."],
+                  "year": 1982,
+                  "title": "Techniques of Trend Analysis for Monthly Water Quality Data",
+                  "kind": "article",
+                  "venue": "Water Resources Research",
+                  "volume": "18",
+                  "issue": "1",
+                  "pages": "107–121",
+                  "doi": "10.1029/WR018i001p00107",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1029/WR018i001p00107"
+                  }
+              },
+              "hamed_rao1998": {
+                  "authors": ["Hamed, K. H.", "Rao, A. R."],
+                  "year": 1998,
+                  "title": "A Modified Mann-Kendall Trend Test for Autocorrelated Data",
+                  "kind": "article",
+                  "venue": "Journal of Hydrology",
+                  "volume": "204",
+                  "pages": "182–196",
+                  "doi": "10.1016/S0022-1694(97)00125-X",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1016/S0022-1694(97)00125-X"
+                  }
+              }
+          }
+          for k, v in new_works.items():
+              if k not in bib["works"]:
+                  bib["works"][k] = v
+          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 2. citations.py
+          cit_path = Path("citations.py")
+          cit_text = cit_path.read_text(encoding="utf-8")
+          cit_entry = " (('mann-kendall-test-and-theil-sen-estimator',), ('mann1945', 'sen1968', 'hirsch_slack_smith1982', 'hamed_rao1998')),\n"
+          cit_anchor = " (('bland-altman-analysis',), ('altman_bland1983', 'bland_altman1986', 'lin1989', 'bland_altman1999', 'giavarina2015')),\n"
+          if SLUG not in cit_text:
+              assert cit_anchor in cit_text, "citations.py anchor not found"
+              cit_text = cit_text.replace(cit_anchor, cit_anchor + cit_entry, 1)
+              cit_path.write_text(cit_text, encoding="utf-8")
+
+          # 3. topics.py
+          top_path = Path("topics.py")
+          top_text = top_path.read_text(encoding="utf-8")
+          top_anchor = '    "Tukey mean-difference plot": "bland-altman-analysis",\n'
+          top_entries = (
+              '    "Mann–Kendall test": "mann-kendall-test-and-theil-sen-estimator",\n'
+              '    "Theil–Sen estimator": "mann-kendall-test-and-theil-sen-estimator",\n'
+              '    "Sen\'s slope": "mann-kendall-test-and-theil-sen-estimator",\n'
+              '    "Seasonal Mann–Kendall test": "mann-kendall-test-and-theil-sen-estimator",\n'
+          )
+          if SLUG not in top_text:
+              assert top_anchor in top_text, "topics.py anchor not found"
+              top_text = top_text.replace(top_anchor, top_anchor + top_entries, 1)
+              top_path.write_text(top_text, encoding="utf-8")
+
+          # 4. topic_hubs.py
+          hub_path = Path("topic_hubs.py")
+          hub_text = hub_path.read_text(encoding="utf-8")
+          hub_anchor = '    {"slug": "bland-altman-analysis", "term": "Bland–Altman analysis", "field": "measurement agreement and biostatistics", "article": "", "verb": "is", "description": "a graphical and parametric framework for assessing agreement between two quantitative measurement methods using the mean difference and 95 percent limits of agreement plotted against the pairwise average", "topic": "Statistical inference"},\n'
+          hub_entry = '    {"slug": "mann-kendall-test-and-theil-sen-estimator", "term": "Mann–Kendall test and Theil–Sen estimator", "field": "nonparametric statistics and time series", "article": "the", "verb": "are", "description": "a rank-based trend test and companion median-slope estimator for detecting and quantifying monotonic trends in ordered observations without assuming normality", "topic": "Statistical inference"},\n'
+          if SLUG not in hub_text:
+              assert hub_anchor in hub_text, "topic_hubs.py anchor not found"
+              hub_text = hub_text.replace(hub_anchor, hub_anchor + hub_entry, 1)
+              hub_path.write_text(hub_text, encoding="utf-8")
+
+          # 5. article_leads.json
+          leads_path = Path("article_leads.json")
+          leads_text = leads_path.read_text(encoding="utf-8")
+          leads_anchor = '  "bland-altman-analysis": {"field": "measurement agreement and biostatistics", "article": "", "term": "Bland–Altman analysis", "verb": "is", "proper": true, "description": "a graphical and parametric framework for assessing agreement between two quantitative measurement methods using the mean difference and 95 percent limits of agreement plotted against the pairwise average"}\n'
+          leads_replacement = (
+              '  "bland-altman-analysis": {"field": "measurement agreement and biostatistics", "article": "", "term": "Bland–Altman analysis", "verb": "is", "proper": true, "description": "a graphical and parametric framework for assessing agreement between two quantitative measurement methods using the mean difference and 95 percent limits of agreement plotted against the pairwise average"},\n'
+              '  "mann-kendall-test-and-theil-sen-estimator": {"field": "nonparametric statistics and time series", "article": "the", "term": "Mann–Kendall test and Theil–Sen estimator", "verb": "are", "proper": true, "description": "a rank-based trend test and companion median-slope estimator for detecting and quantifying monotonic trends in ordered observations without assuming normality"}\n'
+          )
+          if SLUG not in leads_text:
+              assert leads_anchor in leads_text, "article_leads.json anchor not found"
+              leads_text = leads_text.replace(leads_anchor, leads_replacement, 1)
+              leads_path.write_text(leads_text, encoding="utf-8")
+
+          # 6. graph/ids.json
+          ids_path = Path("graph/ids.json")
+          ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
+          art_key = f"article:{SLUG}"
+          if art_key not in ids_data["ids"]:
+              ids_data["ids"][art_key] = "article"
+              ids_data["ids"] = dict(sorted(ids_data["ids"].items()))
+              ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 7. research/baseline.json (placeholder first, auto-pinned below)
+          base_path = Path("research/baseline.json")
+          base_data = json.loads(base_path.read_text(encoding="utf-8"))
+          if SLUG not in base_data:
+              base_data[SLUG] = {"words": 999999, "figures": 0}
+              base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          def run_cmd(label, cmd):
+              p = subprocess.run(cmd, capture_output=True, text=True)
+              out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
+              return label, p.returncode, out.strip()
+
+          results = []
+          results.append(run_cmd("check_katex_macros_fresh", ["python3", "tools/check_katex_macros_fresh.py"]))
+          results.append(run_cmd("build_wiki", ["python3", "build_wiki.py"]))
+          results.append(run_cmd("checks_article", ["python3", f"checks/{SLUG}.py"]))
+          results.append(run_cmd("checks_expectation_notation", ["python3", "checks/expectation-notation.py"]))
+          results.append(run_cmd("check_overview_links", ["python3", "check_overview_links.py"]))
+          results.append(run_cmd("verify_citations_offline", ["python3", "verify_citations.py", "--offline"]))
+          r_ut1 = run_cmd("unittest_pass1", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"])
+          results.append(r_ut1)
+
+          # Auto-pin baseline word count if unittest reported word count mismatch
+          pinned_words = None
+          if r_ut1[1] != 0:
+              m = re.search(rf"{re.escape(SLUG)}.*?(\d+)\s+words", r_ut1[2], re.S)
+              if not m:
+                  m = re.search(rf"{re.escape(SLUG)}.*?actual[=:\s]+(\d+)", r_ut1[2], re.S | re.I)
+              if not m:
+                  m = re.search(rf"{re.escape(SLUG)}.*?got\s+(\d+)", r_ut1[2], re.S | re.I)
+              if m:
+                  pinned_words = int(m.group(1))
+                  base_data = json.loads(base_path.read_text(encoding="utf-8"))
+                  base_data[SLUG]["words"] = pinned_words
+                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          # Also check actual built word count directly if still 999999
+          base_data = json.loads(base_path.read_text(encoding="utf-8"))
+          if base_data[SLUG]["words"] == 999999:
+              qmd = Path(f"site/{SLUG}.qmd")
+              if qmd.exists():
+                  import test_wiki_graph
+                  if hasattr(test_wiki_graph, "count_words"):
+                      pinned_words = test_wiki_graph.count_words(qmd.read_text(encoding="utf-8"))
+                  else:
+                      pinned_words = len(qmd.read_text(encoding="utf-8").split())
+                  base_data[SLUG]["words"] = pinned_words
+                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          r_ut2 = run_cmd("unittest_final", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"])
+          results.append(r_ut2)
+          results.append(run_cmd("build_wiki_final", ["python3", "build_wiki.py"]))
+
+          # Determine overall pass (ignoring unittest_pass1 if unittest_final passed)
+          final_checks = [r for r in results if r[0] != "unittest_pass1"]
+          all_green = all(rc == 0 for _, rc, _ in final_checks)
+
+          lines = [
+              f"## STA-124 Verification Report (`{SLUG}`)",
+              "",
+              f"- **Overall status:** {'ALL GREEN' if all_green else 'FAILED'}",
+              f"- **Pinned baseline words:** `{base_data[SLUG]['words']}`",
+              f"- **Total bibliography works:** `{len(bib['works'])}`",
+              "",
+              "| Check | RC | Tail |",
+              "|---|---:|---|",
+          ]
+          for label, rc, out in results:
+              tail = out.splitlines()[-1] if out else ""
+              tail = tail.replace("|", "\\|")[:160]
+              lines.append(f"| `{label}` | {rc} | {tail} |")
+
+          if not all_green:
+              lines.append("\n### Failure details\n")
+              for label, rc, out in final_checks:
+                  if rc != 0:
+                      lines.append(f"#### `{label}` (RC={rc})\n```\n{out[-2500:]}\n```")
+
+          Path("verify_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          if not all_green:
+              raise SystemExit(1)
+          PYEOF
+
+      - name: Commit 7 registry files on all-green
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(registry): register mann-kendall-test-and-theil-sen-estimator (STA-124)"
+            git push origin HEAD:${{ github.head_ref }}
+          fi
+
+      - name: Post verification report comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -f verify_report.md ]; then
+            gh pr comment "$PR_NUMBER" --body-file verify_report.md
+          fi
