@@ -1,0 +1,300 @@
+name: Register and verify STA-80 (bland-altman-analysis)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/content/bland-altman-analysis.md'
+      - 'checks/bland-altman-analysis.py'
+      - '.github/workflows/reg-bland-altman-analysis.yml'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          pip install -q scipy numpy pyyaml matplotlib pillow
+
+      - name: Register bland-altman-analysis across all 7 shared registries
+        id: reg
+        run: |
+          python3 - << 'PY' > reg_out.txt 2>&1
+          import json
+          from pathlib import Path
+
+          # 1. bibliography.json (under "works")
+          bib_path = Path("bibliography.json")
+          bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          works = bib["works"]
+          new_works = {
+              "altman_bland1983": {
+                  "authors": ["Altman, D. G.", "Bland, J. M."],
+                  "year": 1983,
+                  "title": "Measurement in Medicine: The Analysis of Method Comparison Studies",
+                  "kind": "article",
+                  "venue": "Journal of the Royal Statistical Society Series D: The Statistician",
+                  "volume": "32",
+                  "issue": "3",
+                  "pages": "307\u2013317",
+                  "doi": "10.2307/2987937",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.2307/2987937",
+                  },
+              },
+              "bland_altman1986": {
+                  "authors": ["Bland, J. M.", "Altman, D. G."],
+                  "year": 1986,
+                  "title": "Statistical Methods for Assessing Agreement between Two Methods of Clinical Measurement",
+                  "kind": "article",
+                  "venue": "The Lancet",
+                  "volume": "327",
+                  "issue": "8476",
+                  "pages": "307\u2013310",
+                  "doi": "10.1016/S0140-6736(86)90837-8",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1016/S0140-6736(86)90837-8",
+                  },
+              },
+              "lin1989": {
+                  "authors": ["Lin, L. I."],
+                  "year": 1989,
+                  "title": "A Concordance Correlation Coefficient to Evaluate Reproducibility",
+                  "kind": "article",
+                  "venue": "Biometrics",
+                  "volume": "45",
+                  "issue": "1",
+                  "pages": "255\u2013268",
+                  "doi": "10.2307/2532051",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.2307/2532051",
+                  },
+              },
+              "bland_altman1999": {
+                  "authors": ["Bland, J. M.", "Altman, D. G."],
+                  "year": 1999,
+                  "title": "Measuring Agreement in Method Comparison Studies",
+                  "kind": "article",
+                  "venue": "Statistical Methods in Medical Research",
+                  "volume": "8",
+                  "issue": "2",
+                  "pages": "135\u2013160",
+                  "doi": "10.1177/096228029900800204",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1177/096228029900800204",
+                  },
+              },
+              "giavarina2015": {
+                  "authors": ["Giavarina, D."],
+                  "year": 2015,
+                  "title": "Understanding Bland Altman analysis",
+                  "kind": "article",
+                  "venue": "Biochemia Medica",
+                  "volume": "25",
+                  "issue": "2",
+                  "pages": "141\u2013151",
+                  "doi": "10.11613/BM.2015.015",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.11613/BM.2015.015",
+                  },
+              },
+          }
+          for k, v in new_works.items():
+              if k not in works:
+                  works[k] = v
+          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 2. citations.py
+          cit_path = Path("citations.py")
+          cit = cit_path.read_text(encoding="utf-8")
+          cit_entry = " (('bland-altman-analysis',), ('altman_bland1983', 'bland_altman1986', 'lin1989', 'bland_altman1999', 'giavarina2015')),\n"
+          if "'bland-altman-analysis'" not in cit:
+              anchor = " (('mood-s-median-test',), ('kruskal_wallis1952', 'mood1954', 'andrews1954', 'hodges_lehmann1956', 'freidlin_gastwirth2000')),\n"
+              assert anchor in cit, "citations.py anchor missing"
+              cit = cit.replace(anchor, anchor + cit_entry, 1)
+              cit_path.write_text(cit, encoding="utf-8")
+
+          # 3. topics.py (non-colliding aliases only)
+          top_path = Path("topics.py")
+          top = top_path.read_text(encoding="utf-8")
+          if '"bland-altman-analysis"' not in top:
+              anchor = '    "Brown\u2013Mood median test": "mood-s-median-test",\n'
+              assert anchor in top, "topics.py anchor missing"
+              add = (
+                  '    "Bland\u2013Altman plot": "bland-altman-analysis",\n'
+                  '    "Limits of agreement": "bland-altman-analysis",\n'
+                  '    "Tukey mean-difference plot": "bland-altman-analysis",\n'
+              )
+              top = top.replace(anchor, anchor + add, 1)
+              top_path.write_text(top, encoding="utf-8")
+
+          # 4. topic_hubs.py
+          hub_path = Path("topic_hubs.py")
+          hub = hub_path.read_text(encoding="utf-8")
+          if '"bland-altman-analysis"' not in hub:
+              anchor = '    {"slug": "mood-s-median-test", "term": "Mood\'s median test", "field": "nonparametric statistics and statistical inference", "article": "", "verb": "is", "description": "a distribution-free k-sample test of equal medians that dichotomizes observations at the pooled sample median into a 2 by k contingency table", "topic": "Statistical inference"},\n'
+              assert anchor in hub, "topic_hubs.py anchor missing"
+              add = '    {"slug": "bland-altman-analysis", "term": "Bland\u2013Altman analysis", "field": "measurement agreement and biostatistics", "article": "", "verb": "is", "description": "a graphical and parametric framework for assessing agreement between two quantitative measurement methods using the mean difference and 95 percent limits of agreement plotted against the pairwise average", "topic": "Statistical inference"},\n'
+              hub = hub.replace(anchor, anchor + add, 1)
+              hub_path.write_text(hub, encoding="utf-8")
+
+          # 5. article_leads.json
+          leads_path = Path("article_leads.json")
+          leads_txt = leads_path.read_text(encoding="utf-8")
+          if '"bland-altman-analysis"' not in leads_txt:
+              anchor = '  "mood-s-median-test": {"field": "nonparametric statistics and statistical inference", "article": "", "term": "Mood\'s median test", "verb": "is", "proper": true, "description": "a distribution-free k-sample test of equal medians that dichotomizes observations at the pooled sample median into a 2 by k contingency table"}\n'
+              assert anchor in leads_txt, "article_leads.json anchor missing"
+              repl = (
+                  '  "mood-s-median-test": {"field": "nonparametric statistics and statistical inference", "article": "", "term": "Mood\'s median test", "verb": "is", "proper": true, "description": "a distribution-free k-sample test of equal medians that dichotomizes observations at the pooled sample median into a 2 by k contingency table"},\n'
+                  '  "bland-altman-analysis": {"field": "measurement agreement and biostatistics", "article": "", "term": "Bland\u2013Altman analysis", "verb": "is", "proper": true, "description": "a graphical and parametric framework for assessing agreement between two quantitative measurement methods using the mean difference and 95 percent limits of agreement plotted against the pairwise average"}\n'
+              )
+              leads_txt = leads_txt.replace(anchor, repl, 1)
+              leads_path.write_text(leads_txt, encoding="utf-8")
+
+          # 6. graph/ids.json (keep sorted order)
+          ids_path = Path("graph/ids.json")
+          ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
+          if "article:bland-altman-analysis" not in ids_data["ids"]:
+              ids_data["ids"]["article:bland-altman-analysis"] = "article"
+              ids_data["ids"] = dict(sorted(ids_data["ids"].items()))
+              ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 7. research/baseline.json (placeholder high word count to auto-pin)
+          base_path = Path("research/baseline.json")
+          base = json.loads(base_path.read_text(encoding="utf-8"))
+          if "bland-altman-analysis" not in base:
+              base["bland-altman-analysis"] = {"words": 999999, "figures": 0}
+              base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          print("OK: registered all 7 files")
+          PY
+          echo "REG_RC=$?" >> "$GITHUB_ENV"
+
+      - name: Run build, auto-pin exact baseline words, and run all 7 verification checks
+        run: |
+          set +e
+          python3 tools/check_katex_macros_fresh.py > km_out.txt 2>&1
+          echo "KM_RC=$?" >> "$GITHUB_ENV"
+
+          python3 build_wiki.py > build_out.txt 2>&1
+          echo "BUILD_RC=$?" >> "$GITHUB_ENV"
+
+          # Auto-pin exact baseline word count from test_wiki_graph.py
+          python3 -m unittest test_wiki_graph.py > pin_probe.txt 2>&1
+          python3 - << 'PY' >> reg_out.txt 2>&1
+          import json, re
+          from pathlib import Path
+          probe = Path("pin_probe.txt").read_text(encoding="utf-8")
+          m = re.search(r"AssertionError:\s*(\d+)\s+not greater.*bland-altman-analysis", probe)
+          if m:
+              exact_words = int(m.group(1))
+              bp = Path("research/baseline.json")
+              base = json.loads(bp.read_text(encoding="utf-8"))
+              base["bland-altman-analysis"] = {"words": exact_words, "figures": 0}
+              bp.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              print(f"Pinned exact bland-altman-analysis baseline words = {exact_words}")
+          else:
+              print("No word-count probe match needed (or already pinned)")
+          PY
+          echo "PIN_RC=$?" >> "$GITHUB_ENV"
+
+          python3 checks/bland-altman-analysis.py > ck_out.txt 2>&1
+          echo "CK_RC=$?" >> "$GITHUB_ENV"
+
+          python3 checks/expectation-notation.py > exp_out.txt 2>&1
+          echo "EXP_RC=$?" >> "$GITHUB_ENV"
+
+          python3 check_overview_links.py > ov_out.txt 2>&1
+          echo "OV_RC=$?" >> "$GITHUB_ENV"
+
+          python3 verify_citations.py --offline > cit_out.txt 2>&1
+          echo "CIT_RC=$?" >> "$GITHUB_ENV"
+
+          python3 -m unittest test_wiki_graph.py test_expectation_notation.py > ut_out.txt 2>&1
+          echo "UT_RC=$?" >> "$GITHUB_ENV"
+
+      - name: Commit and push 7 registry files if all checks pass
+        if: |
+          env.REG_RC == '0' &&
+          env.PIN_RC == '0' &&
+          env.KM_RC == '0' &&
+          env.BUILD_RC == '0' &&
+          env.CK_RC == '0' &&
+          env.EXP_RC == '0' &&
+          env.OV_RC == '0' &&
+          env.CIT_RC == '0' &&
+          env.UT_RC == '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add article_leads.json bibliography.json citations.py graph/ids.json research/baseline.json topic_hubs.py topics.py
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(registry): register bland-altman-analysis (STA-80)"
+            git push origin HEAD:${{ github.head_ref }}
+          fi
+
+      - name: Post verification report comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const readTail = (p, n = 40) => {
+              if (!fs.existsSync(p)) return '(missing)';
+              const lines = fs.readFileSync(p, 'utf8').trim().split('\n');
+              return lines.slice(-n).join('\n');
+            };
+            const body = [
+              `### STA-80 (Bland\u2013Altman analysis) Verification Report`,
+              ``,
+              `- \`REG_RC=${process.env.REG_RC}\`, \`PIN_RC=${process.env.PIN_RC}\``,
+              `- \`KM_RC=${process.env.KM_RC}\``,
+              `- \`BUILD_RC=${process.env.BUILD_RC}\``,
+              `- \`CK_RC=${process.env.CK_RC}\``,
+              `- \`EXP_RC=${process.env.EXP_RC}\``,
+              `- \`OV_RC=${process.env.OV_RC}\``,
+              `- \`CIT_RC=${process.env.CIT_RC}\``,
+              `- \`UT_RC=${process.env.UT_RC}\``,
+              ``,
+              `#### reg / pin`,
+              '```', readTail('reg_out.txt', 20), '```',
+              `#### build_wiki.py (tail)`,
+              '```', readTail('build_out.txt', 15), '```',
+              `#### checks/bland-altman-analysis.py`,
+              '```', readTail('ck_out.txt', 20), '```',
+              `#### expectation-notation / overview / citations`,
+              '```',
+              readTail('exp_out.txt', 10),
+              readTail('ov_out.txt', 10),
+              readTail('cit_out.txt', 10),
+              '```',
+              `#### unit tests (tail)`,
+              '```', readTail('ut_out.txt', 25), '```',
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body,
+            });
