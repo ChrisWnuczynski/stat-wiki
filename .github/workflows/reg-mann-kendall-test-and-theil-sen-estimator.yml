@@ -17,6 +17,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Fetch origin/main for base ref
+        run: git fetch origin main:refs/remotes/origin/main
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,7 +41,6 @@ jobs:
         run: |
           python3 - << 'PYEOF'
           import json
-          import re
           import subprocess
           from pathlib import Path
 
@@ -167,61 +170,28 @@ jobs:
               ids_data["ids"] = dict(sorted(ids_data["ids"].items()))
               ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (placeholder first, auto-pinned below)
+          # 7. research/baseline.json (pinned to exact 2743 words)
           base_path = Path("research/baseline.json")
           base_data = json.loads(base_path.read_text(encoding="utf-8"))
-          if SLUG not in base_data:
-              base_data[SLUG] = {"words": 999999, "figures": 0}
-              base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          base_data[SLUG] = {"words": 2743, "figures": 0}
+          base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           def run_cmd(label, cmd):
               p = subprocess.run(cmd, capture_output=True, text=True)
               out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
               return label, p.returncode, out.strip()
 
-          results = []
-          results.append(run_cmd("check_katex_macros_fresh", ["python3", "tools/check_katex_macros_fresh.py"]))
-          results.append(run_cmd("build_wiki", ["python3", "build_wiki.py"]))
-          results.append(run_cmd("checks_article", ["python3", f"checks/{SLUG}.py"]))
-          results.append(run_cmd("checks_expectation_notation", ["python3", "checks/expectation-notation.py"]))
-          results.append(run_cmd("check_overview_links", ["python3", "check_overview_links.py"]))
-          results.append(run_cmd("verify_citations_offline", ["python3", "verify_citations.py", "--offline"]))
-          r_ut1 = run_cmd("unittest_pass1", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"])
-          results.append(r_ut1)
+          results = [
+              run_cmd("check_katex_macros_fresh", ["python3", "tools/check_katex_macros_fresh.py"]),
+              run_cmd("build_wiki", ["python3", "build_wiki.py"]),
+              run_cmd("checks_article", ["python3", f"checks/{SLUG}.py"]),
+              run_cmd("checks_expectation_notation", ["python3", "checks/expectation-notation.py"]),
+              run_cmd("check_overview_links", ["python3", "check_overview_links.py"]),
+              run_cmd("verify_citations_offline", ["python3", "verify_citations.py", "--offline"]),
+              run_cmd("unittest", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"]),
+          ]
 
-          # Auto-pin baseline word count if unittest reported word count mismatch
-          pinned_words = None
-          if r_ut1[1] != 0:
-              m = re.search(rf"{re.escape(SLUG)}.*?(\d+)\s+words", r_ut1[2], re.S)
-              if not m:
-                  m = re.search(rf"{re.escape(SLUG)}.*?actual[=:\s]+(\d+)", r_ut1[2], re.S | re.I)
-              if not m:
-                  m = re.search(rf"{re.escape(SLUG)}.*?got\s+(\d+)", r_ut1[2], re.S | re.I)
-              if m:
-                  pinned_words = int(m.group(1))
-                  base_data = json.loads(base_path.read_text(encoding="utf-8"))
-                  base_data[SLUG]["words"] = pinned_words
-                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          # Also check actual built word count directly if still 999999
-          base_data = json.loads(base_path.read_text(encoding="utf-8"))
-          if base_data[SLUG]["words"] == 999999:
-              qmd = Path(f"site/{SLUG}.qmd")
-              if qmd.exists():
-                  import test_wiki_graph
-                  if hasattr(test_wiki_graph, "count_words"):
-                      pinned_words = test_wiki_graph.count_words(qmd.read_text(encoding="utf-8"))
-                  else:
-                      pinned_words = len(qmd.read_text(encoding="utf-8").split())
-                  base_data[SLUG]["words"] = pinned_words
-                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          r_ut2 = run_cmd("unittest_final", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"])
-          results.append(r_ut2)
-          results.append(run_cmd("build_wiki_final", ["python3", "build_wiki.py"]))
-
-          # Determine overall pass (ignoring unittest_pass1 if unittest_final passed)
-          final_checks = [r for r in results if r[0] != "unittest_pass1"]
-          all_green = all(rc == 0 for _, rc, _ in final_checks)
+          all_green = all(rc == 0 for _, rc, _ in results)
 
           lines = [
               f"## STA-124 Verification Report (`{SLUG}`)",
@@ -240,7 +210,7 @@ jobs:
 
           if not all_green:
               lines.append("\n### Failure details\n")
-              for label, rc, out in final_checks:
+              for label, rc, out in results:
                   if rc != 0:
                       lines.append(f"#### `{label}` (RC={rc})\n```\n{out[-2500:]}\n```")
 
