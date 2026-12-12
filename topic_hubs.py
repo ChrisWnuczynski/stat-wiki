@@ -286,6 +286,7 @@ STANDALONE: list[dict[str, str]] = [
     {"slug": "runs-test", "term": "Runs test", "field": "nonparametric statistics and time series", "article": "the", "verb": "is", "description": "a distribution-free hypothesis test for randomness in an ordered binary sequence based on the number of maximal contiguous blocks of identical symbols", "topic": "Statistical inference"},
     {"slug": "grubbs-test", "term": "Grubbs' test", "field": "outlier detection and statistical inference", "article": "", "verb": "is", "description": "a parametric test for detecting a single outlier in a univariate normal sample based on the maximum studentized deviation from the sample mean", "topic": "Statistical inference"},
     {"slug": "mood-s-median-test", "term": "Mood's median test", "field": "nonparametric statistics and statistical inference", "article": "", "verb": "is", "description": "a distribution-free k-sample test of equal medians that dichotomizes observations at the pooled sample median into a 2 by k contingency table", "topic": "Statistical inference"},
+    {"slug": "bland-altman-analysis", "term": "Bland–Altman analysis", "field": "measurement agreement and biostatistics", "article": "", "verb": "is", "description": "a graphical and parametric framework for assessing agreement between two quantitative measurement methods using the mean difference and 95 percent limits of agreement plotted against the pairwise average", "topic": "Statistical inference"},
 ]
 
 

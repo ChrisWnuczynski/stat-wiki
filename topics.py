@@ -582,6 +582,9 @@ ALIASES.update({
     "Median test": "mood-s-median-test",
     "Westenberg–Mood median test": "mood-s-median-test",
     "Brown–Mood median test": "mood-s-median-test",
+    "Bland–Altman plot": "bland-altman-analysis",
+    "Limits of agreement": "bland-altman-analysis",
+    "Tukey mean-difference plot": "bland-altman-analysis",
 })
 
 

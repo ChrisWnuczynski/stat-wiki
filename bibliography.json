@@ -16789,6 +16789,94 @@
         "source": "crossref",
         "id": "10.1080/00031305.2000.10474539"
       }
+    },
+    "altman_bland1983": {
+      "authors": [
+        "Altman, D. G.",
+        "Bland, J. M."
+      ],
+      "year": 1983,
+      "title": "Measurement in Medicine: The Analysis of Method Comparison Studies",
+      "kind": "article",
+      "venue": "Journal of the Royal Statistical Society Series D: The Statistician",
+      "volume": "32",
+      "issue": "3",
+      "pages": "307–317",
+      "doi": "10.2307/2987937",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2987937"
+      }
+    },
+    "bland_altman1986": {
+      "authors": [
+        "Bland, J. M.",
+        "Altman, D. G."
+      ],
+      "year": 1986,
+      "title": "Statistical Methods for Assessing Agreement between Two Methods of Clinical Measurement",
+      "kind": "article",
+      "venue": "The Lancet",
+      "volume": "327",
+      "issue": "8476",
+      "pages": "307–310",
+      "doi": "10.1016/S0140-6736(86)90837-8",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1016/S0140-6736(86)90837-8"
+      }
+    },
+    "lin1989": {
+      "authors": [
+        "Lin, L. I."
+      ],
+      "year": 1989,
+      "title": "A Concordance Correlation Coefficient to Evaluate Reproducibility",
+      "kind": "article",
+      "venue": "Biometrics",
+      "volume": "45",
+      "issue": "1",
+      "pages": "255–268",
+      "doi": "10.2307/2532051",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2532051"
+      }
+    },
+    "bland_altman1999": {
+      "authors": [
+        "Bland, J. M.",
+        "Altman, D. G."
+      ],
+      "year": 1999,
+      "title": "Measuring Agreement in Method Comparison Studies",
+      "kind": "article",
+      "venue": "Statistical Methods in Medical Research",
+      "volume": "8",
+      "issue": "2",
+      "pages": "135–160",
+      "doi": "10.1177/096228029900800204",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1177/096228029900800204"
+      }
+    },
+    "giavarina2015": {
+      "authors": [
+        "Giavarina, D."
+      ],
+      "year": 2015,
+      "title": "Understanding Bland Altman analysis",
+      "kind": "article",
+      "venue": "Biochemia Medica",
+      "volume": "25",
+      "issue": "2",
+      "pages": "141–151",
+      "doi": "10.11613/BM.2015.015",
+      "verification": {
+        "source": "crossref",
+        "id": "10.11613/BM.2015.015"
+      }
     }
   }
 }
