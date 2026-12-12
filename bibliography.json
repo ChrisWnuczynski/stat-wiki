@@ -16877,6 +16877,74 @@
         "source": "crossref",
         "id": "10.11613/BM.2015.015"
       }
+    },
+    "mann1945": {
+      "authors": [
+        "Mann, H. B."
+      ],
+      "year": 1945,
+      "title": "Nonparametric Tests Against Trend",
+      "kind": "article",
+      "venue": "Econometrica",
+      "volume": "13",
+      "pages": "245–259",
+      "doi": "10.2307/1907187",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/1907187"
+      }
+    },
+    "sen1968": {
+      "authors": [
+        "Sen, P. K."
+      ],
+      "year": 1968,
+      "title": "Estimates of the Regression Coefficient Based on Kendall's Tau",
+      "kind": "article",
+      "venue": "Journal of the American Statistical Association",
+      "volume": "63",
+      "pages": "1379–1389",
+      "doi": "10.1080/01621459.1968.10480934",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/01621459.1968.10480934"
+      }
+    },
+    "hirsch_slack_smith1982": {
+      "authors": [
+        "Hirsch, R. M.",
+        "Slack, J. R.",
+        "Smith, R. A."
+      ],
+      "year": 1982,
+      "title": "Techniques of Trend Analysis for Monthly Water Quality Data",
+      "kind": "article",
+      "venue": "Water Resources Research",
+      "volume": "18",
+      "issue": "1",
+      "pages": "107–121",
+      "doi": "10.1029/WR018i001p00107",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1029/WR018i001p00107"
+      }
+    },
+    "hamed_rao1998": {
+      "authors": [
+        "Hamed, K. H.",
+        "Rao, A. R."
+      ],
+      "year": 1998,
+      "title": "A Modified Mann-Kendall Trend Test for Autocorrelated Data",
+      "kind": "article",
+      "venue": "Journal of Hydrology",
+      "volume": "204",
+      "pages": "182–196",
+      "doi": "10.1016/S0022-1694(97)00125-X",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1016/S0022-1694(97)00125-X"
+      }
     }
   }
 }

@@ -3610,5 +3610,9 @@
   "bland-altman-analysis": {
     "words": 2428,
     "figures": 0
+  },
+  "mann-kendall-test-and-theil-sen-estimator": {
+    "words": 2743,
+    "figures": 0
   }
 }
