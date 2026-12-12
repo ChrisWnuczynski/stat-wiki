@@ -3606,5 +3606,9 @@
   "mood-s-median-test": {
     "words": 2434,
     "figures": 0
+  },
+  "bland-altman-analysis": {
+    "words": 2428,
+    "figures": 0
   }
 }
