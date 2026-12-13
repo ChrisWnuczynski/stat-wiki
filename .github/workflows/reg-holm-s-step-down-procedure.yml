@@ -50,7 +50,7 @@ jobs:
 
           SLUG = "holm-s-step-down-procedure"
 
-          # 1. bibliography.json
+          # 1. bibliography.json (under "works")
           bib_path = Path("bibliography.json")
           bib = json.loads(bib_path.read_text(encoding="utf-8"))
           new_bib = {
@@ -100,7 +100,7 @@ jobs:
               },
           }
           for k, v in new_bib.items():
-              bib[k] = v
+              bib["works"][k] = v
           bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           # 2. citations.py
@@ -113,13 +113,12 @@ jobs:
               cit_txt = cit_txt.replace(anchor, anchor + addition, 1)
               cit_path.write_text(cit_txt, encoding="utf-8")
 
-          # 3. topics.py
+          # 3. topics.py (only aliases distinct from the canonical page title)
           top_path = Path("topics.py")
           top_txt = top_path.read_text(encoding="utf-8")
           if f'"{SLUG}"' not in top_txt:
               anchor = '    "Huynh–Feldt correction": "mauchly-s-sphericity-test",\n'
               addition = (
-                  '    "Holm\'s step-down procedure": "holm-s-step-down-procedure",\n'
                   '    "Holm–Bonferroni method": "holm-s-step-down-procedure",\n'
                   '    "Holm\'s method": "holm-s-step-down-procedure",\n'
                   '    "step-down multiple testing": "holm-s-step-down-procedure",\n'
@@ -214,7 +213,7 @@ jobs:
               "",
               f"- **Overall status:** {'ALL GREEN' if all_green else 'FAILED'}",
               f"- **Pinned word count (`research/baseline.json`):** `{pinned_words}`",
-              f"- **Bibliography entries:** `{len(bib)}`",
+              f"- **Bibliography entries:** `{len(bib['works'])}`",
               "",
               "| Check | Exit | Output (tail) |",
               "|---|---:|---|",
