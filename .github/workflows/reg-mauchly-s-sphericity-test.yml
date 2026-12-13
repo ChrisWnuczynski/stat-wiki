@@ -1,0 +1,263 @@
+name: Register and verify STA-125 (Mauchly's sphericity test)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  register-and-verify:
+    if: github.head_ref == 'gemini/content/mauchly-s-sphericity-test'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Fetch origin/main for base ref
+        run: git fetch origin main:refs/remotes/origin/main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          pip install -q scipy numpy pyyaml matplotlib pillow
+
+      - name: Register STA-125 across all 7 shared registries and verify
+        id: verify
+        run: |
+          python3 - << 'PYEOF'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+
+          SLUG = "mauchly-s-sphericity-test"
+
+          # 1. bibliography.json
+          bib_path = Path("bibliography.json")
+          bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          new_works = {
+              "mauchly1940": {
+                  "authors": ["Mauchly, J. W."],
+                  "year": 1940,
+                  "title": "Significance Test for Sphericity of a Normal n-Variate Distribution",
+                  "kind": "article",
+                  "venue": "The Annals of Mathematical Statistics",
+                  "volume": "11",
+                  "issue": "2",
+                  "pages": "204–209",
+                  "doi": "10.1214/aoms/1177731915",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1214/aoms/1177731915"
+                  }
+              },
+              "box1954_ii": {
+                  "authors": ["Box, G. E. P."],
+                  "year": 1954,
+                  "title": "Some Theorems on Quadratic Forms Applied in the Study of Analysis of Variance Problems, II. Effects of Inequality of Variance and of Correlation Between Errors in the Two-Way Classification",
+                  "kind": "article",
+                  "venue": "The Annals of Mathematical Statistics",
+                  "volume": "25",
+                  "issue": "3",
+                  "pages": "484–498",
+                  "doi": "10.1214/aoms/1177728717",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1214/aoms/1177728717"
+                  }
+              },
+              "greenhouse_geisser1959": {
+                  "authors": ["Greenhouse, S. W.", "Geisser, S."],
+                  "year": 1959,
+                  "title": "On Methods in the Analysis of Profile Data",
+                  "kind": "article",
+                  "venue": "Psychometrika",
+                  "volume": "24",
+                  "issue": "2",
+                  "pages": "95–112",
+                  "doi": "10.1007/BF02289823",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1007/BF02289823"
+                  }
+              },
+              "huynh_feldt1976": {
+                  "authors": ["Huynh, H.", "Feldt, L. S."],
+                  "year": 1976,
+                  "title": "Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs",
+                  "kind": "article",
+                  "venue": "Journal of Educational Statistics",
+                  "volume": "1",
+                  "issue": "1",
+                  "pages": "69–82",
+                  "doi": "10.3102/10769986001001069",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.3102/10769986001001069"
+                  }
+              }
+          }
+          for k, v in new_works.items():
+              if k not in bib["works"]:
+                  bib["works"][k] = v
+          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 2. citations.py
+          cit_path = Path("citations.py")
+          cit_text = cit_path.read_text(encoding="utf-8")
+          cit_entry = " (('mauchly-s-sphericity-test',), ('mauchly1940', 'box1954_ii', 'greenhouse_geisser1959', 'huynh_feldt1976')),\n"
+          cit_anchor = " (('mann-kendall-test-and-theil-sen-estimator',), ('mann1945', 'sen1968', 'hirsch_slack_smith1982', 'hamed_rao1998')),\n"
+          if SLUG not in cit_text:
+              assert cit_anchor in cit_text, "citations.py anchor not found"
+              cit_text = cit_text.replace(cit_anchor, cit_anchor + cit_entry, 1)
+              cit_path.write_text(cit_text, encoding="utf-8")
+
+          # 3. topics.py
+          top_path = Path("topics.py")
+          top_text = top_path.read_text(encoding="utf-8")
+          top_anchor = '    "Seasonal Mann–Kendall test": "mann-kendall-test-and-theil-sen-estimator",\n'
+          top_entries = (
+              '    "Mauchly\'s test of sphericity": "mauchly-s-sphericity-test",\n'
+              '    "Sphericity": "mauchly-s-sphericity-test",\n'
+              '    "Greenhouse–Geisser correction": "mauchly-s-sphericity-test",\n'
+              '    "Huynh–Feldt correction": "mauchly-s-sphericity-test",\n'
+          )
+          if SLUG not in top_text:
+              assert top_anchor in top_text, "topics.py anchor not found"
+              top_text = top_text.replace(top_anchor, top_anchor + top_entries, 1)
+              top_path.write_text(top_text, encoding="utf-8")
+
+          # 4. topic_hubs.py
+          hub_path = Path("topic_hubs.py")
+          hub_text = hub_path.read_text(encoding="utf-8")
+          hub_anchor = '    {"slug": "mann-kendall-test-and-theil-sen-estimator", "term": "Mann–Kendall test and Theil–Sen estimator", "field": "nonparametric statistics and time series", "article": "the", "verb": "are", "description": "a rank-based trend test and companion median-slope estimator for detecting and quantifying monotonic trends in ordered observations without assuming normality", "topic": "Statistical inference"},\n'
+          hub_entry = '    {"slug": "mauchly-s-sphericity-test", "term": "Mauchly\'s sphericity test", "field": "repeated-measures ANOVA and multivariate analysis", "article": "", "verb": "is", "description": "a likelihood-ratio test of whether the variances of all pairwise differences between within-subject conditions are equal, commonly paired with Greenhouse–Geisser and Huynh–Feldt degree-of-freedom corrections", "topic": "Statistical inference"},\n'
+          if SLUG not in hub_text:
+              assert hub_anchor in hub_text, "topic_hubs.py anchor not found"
+              hub_text = hub_text.replace(hub_anchor, hub_anchor + hub_entry, 1)
+              hub_path.write_text(hub_text, encoding="utf-8")
+
+          # 5. article_leads.json
+          leads_path = Path("article_leads.json")
+          leads_text = leads_path.read_text(encoding="utf-8")
+          leads_anchor = '  "mann-kendall-test-and-theil-sen-estimator": {"field": "nonparametric statistics and time series", "article": "the", "term": "Mann–Kendall test and Theil–Sen estimator", "verb": "are", "proper": true, "description": "a rank-based trend test and companion median-slope estimator for detecting and quantifying monotonic trends in ordered observations without assuming normality"}\n'
+          leads_replacement = (
+              '  "mann-kendall-test-and-theil-sen-estimator": {"field": "nonparametric statistics and time series", "article": "the", "term": "Mann–Kendall test and Theil–Sen estimator", "verb": "are", "proper": true, "description": "a rank-based trend test and companion median-slope estimator for detecting and quantifying monotonic trends in ordered observations without assuming normality"},\n'
+              '  "mauchly-s-sphericity-test": {"field": "repeated-measures ANOVA and multivariate analysis", "article": "", "term": "Mauchly\'s sphericity test", "verb": "is", "proper": true, "description": "a likelihood-ratio test of whether the variances of all pairwise differences between within-subject conditions are equal, commonly paired with Greenhouse–Geisser and Huynh–Feldt degree-of-freedom corrections"}\n'
+          )
+          if SLUG not in leads_text:
+              assert leads_anchor in leads_text, "article_leads.json anchor not found"
+              leads_text = leads_text.replace(leads_anchor, leads_replacement, 1)
+              leads_path.write_text(leads_text, encoding="utf-8")
+
+          # 6. graph/ids.json
+          ids_path = Path("graph/ids.json")
+          ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
+          art_key = f"article:{SLUG}"
+          if art_key not in ids_data["ids"]:
+              ids_data["ids"][art_key] = "article"
+              ids_data["ids"] = dict(sorted(ids_data["ids"].items()))
+              ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 7. research/baseline.json (placeholder first, auto-pinned below)
+          base_path = Path("research/baseline.json")
+          base_data = json.loads(base_path.read_text(encoding="utf-8"))
+          if SLUG not in base_data:
+              base_data[SLUG] = {"words": 999999, "figures": 0}
+              base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          def run_cmd(label, cmd):
+              p = subprocess.run(cmd, capture_output=True, text=True)
+              out = (p.stdout or "") + ("\n" + p.stderr if p.stderr else "")
+              return label, p.returncode, out.strip()
+
+          results = [
+              run_cmd("check_katex_macros_fresh", ["python3", "tools/check_katex_macros_fresh.py"]),
+              run_cmd("build_wiki", ["python3", "build_wiki.py"]),
+              run_cmd("checks_article", ["python3", f"checks/{SLUG}.py"]),
+              run_cmd("checks_expectation_notation", ["python3", "checks/expectation-notation.py"]),
+              run_cmd("check_overview_links", ["python3", "check_overview_links.py"]),
+              run_cmd("verify_citations_offline", ["python3", "verify_citations.py", "--offline"]),
+          ]
+          r_ut1 = run_cmd("unittest_pass1", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"])
+          results.append(r_ut1)
+
+          if r_ut1[1] != 0:
+              m = re.search(rf"AssertionError:\s*(\d+)\s+not greater than or equal to 999999\s*:\s*{re.escape(SLUG)}", r_ut1[2])
+              if m:
+                  pinned = int(m.group(1))
+                  base_data = json.loads(base_path.read_text(encoding="utf-8"))
+                  base_data[SLUG]["words"] = pinned
+                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                  r_ut2 = run_cmd("unittest_final", ["python3", "-m", "unittest", "test_wiki_graph.py", "test_expectation_notation.py"])
+                  results.append(r_ut2)
+              else:
+                  results.append(("unittest_final", r_ut1[1], r_ut1[2]))
+          else:
+              results.append(("unittest_final", 0, "OK"))
+
+          final_checks = [r for r in results if r[0] != "unittest_pass1"]
+          all_green = all(rc == 0 for _, rc, _ in final_checks)
+
+          lines = [
+              f"## STA-125 Verification Report (`{SLUG}`)",
+              "",
+              f"- **Overall status:** {'ALL GREEN' if all_green else 'FAILED'}",
+              f"- **Pinned baseline words:** `{base_data[SLUG]['words']}`",
+              f"- **Total bibliography works:** `{len(bib['works'])}`",
+              "",
+              "| Check | RC | Tail |",
+              "|---|---:|---|",
+          ]
+          for label, rc, out in results:
+              tail = out.splitlines()[-1] if out else ""
+              tail = tail.replace("|", "\\|")[:160]
+              lines.append(f"| `{label}` | {rc} | {tail} |")
+
+          if not all_green:
+              lines.append("\n### Failure details\n")
+              for label, rc, out in final_checks:
+                  if rc != 0:
+                      lines.append(f"#### `{label}` (RC={rc})\n```\n{out[-2500:]}\n```")
+
+          Path("verify_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          if not all_green:
+              raise SystemExit(1)
+          PYEOF
+
+      - name: Commit 7 registry files on all-green
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(registry): register mauchly-s-sphericity-test (STA-125)"
+            git push origin HEAD:${{ github.head_ref }}
+          fi
+
+      - name: Post verification report comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -f verify_report.md ]; then
+            gh pr comment "$PR_NUMBER" --body-file verify_report.md
+          fi
