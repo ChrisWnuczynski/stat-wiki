@@ -3614,5 +3614,9 @@
   "mann-kendall-test-and-theil-sen-estimator": {
     "words": 2743,
     "figures": 0
+  },
+  "mauchly-s-sphericity-test": {
+    "words": 2395,
+    "figures": 0
   }
 }

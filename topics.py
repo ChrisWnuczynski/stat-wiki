@@ -589,6 +589,10 @@ ALIASES.update({
     "Theil–Sen estimator": "mann-kendall-test-and-theil-sen-estimator",
     "Sen's slope": "mann-kendall-test-and-theil-sen-estimator",
     "Seasonal Mann–Kendall test": "mann-kendall-test-and-theil-sen-estimator",
+    "Mauchly's test of sphericity": "mauchly-s-sphericity-test",
+    "Sphericity": "mauchly-s-sphericity-test",
+    "Greenhouse–Geisser correction": "mauchly-s-sphericity-test",
+    "Huynh–Feldt correction": "mauchly-s-sphericity-test",
 })
 
 

@@ -2036,6 +2036,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('mood-s-median-test',), ('kruskal_wallis1952', 'mood1954', 'andrews1954', 'hodges_lehmann1956', 'freidlin_gastwirth2000')),
  (('bland-altman-analysis',), ('altman_bland1983', 'bland_altman1986', 'lin1989', 'bland_altman1999', 'giavarina2015')),
  (('mann-kendall-test-and-theil-sen-estimator',), ('mann1945', 'sen1968', 'hirsch_slack_smith1982', 'hamed_rao1998')),
+ (('mauchly-s-sphericity-test',), ('mauchly1940', 'box1954_ii', 'greenhouse_geisser1959', 'huynh_feldt1976')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

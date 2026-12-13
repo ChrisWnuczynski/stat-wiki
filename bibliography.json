@@ -16945,6 +16945,76 @@
         "source": "crossref",
         "id": "10.1016/S0022-1694(97)00125-X"
       }
+    },
+    "mauchly1940": {
+      "authors": [
+        "Mauchly, J. W."
+      ],
+      "year": 1940,
+      "title": "Significance Test for Sphericity of a Normal n-Variate Distribution",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "11",
+      "issue": "2",
+      "pages": "204–209",
+      "doi": "10.1214/aoms/1177731915",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177731915"
+      }
+    },
+    "box1954_ii": {
+      "authors": [
+        "Box, G. E. P."
+      ],
+      "year": 1954,
+      "title": "Some Theorems on Quadratic Forms Applied in the Study of Analysis of Variance Problems, II. Effects of Inequality of Variance and of Correlation Between Errors in the Two-Way Classification",
+      "kind": "article",
+      "venue": "The Annals of Mathematical Statistics",
+      "volume": "25",
+      "issue": "3",
+      "pages": "484–498",
+      "doi": "10.1214/aoms/1177728717",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1214/aoms/1177728717"
+      }
+    },
+    "greenhouse_geisser1959": {
+      "authors": [
+        "Greenhouse, S. W.",
+        "Geisser, S."
+      ],
+      "year": 1959,
+      "title": "On Methods in the Analysis of Profile Data",
+      "kind": "article",
+      "venue": "Psychometrika",
+      "volume": "24",
+      "issue": "2",
+      "pages": "95–112",
+      "doi": "10.1007/BF02289823",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1007/BF02289823"
+      }
+    },
+    "huynh_feldt1976": {
+      "authors": [
+        "Huynh, H.",
+        "Feldt, L. S."
+      ],
+      "year": 1976,
+      "title": "Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs",
+      "kind": "article",
+      "venue": "Journal of Educational Statistics",
+      "volume": "1",
+      "issue": "1",
+      "pages": "69–82",
+      "doi": "10.3102/10769986001001069",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3102/10769986001001069"
+      }
     }
   }
 }
