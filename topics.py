@@ -593,6 +593,10 @@ ALIASES.update({
     "Sphericity": "mauchly-s-sphericity-test",
     "Greenhouse–Geisser correction": "mauchly-s-sphericity-test",
     "Huynh–Feldt correction": "mauchly-s-sphericity-test",
+    "Holm–Bonferroni method": "holm-s-step-down-procedure",
+    "Holm's method": "holm-s-step-down-procedure",
+    "step-down multiple testing": "holm-s-step-down-procedure",
+    "sequentially rejective Bonferroni procedure": "holm-s-step-down-procedure",
 })
 
 

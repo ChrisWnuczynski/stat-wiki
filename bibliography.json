@@ -17015,6 +17015,76 @@
         "source": "crossref",
         "id": "10.3102/10769986001001069"
       }
+    },
+    "holm1979": {
+      "authors": [
+        "Holm, S."
+      ],
+      "year": 1979,
+      "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+      "kind": "article",
+      "venue": "Scandinavian Journal of Statistics",
+      "volume": "6",
+      "issue": "2",
+      "pages": "65–70",
+      "doi": "10.2307/4615733",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/4615733"
+      }
+    },
+    "marcus_peritz_gabriel1976": {
+      "authors": [
+        "Marcus, R.",
+        "Peritz, E.",
+        "Gabriel, K. R."
+      ],
+      "year": 1976,
+      "title": "On Closed Testing Procedures with Special Reference to Ordered Analysis of Variance",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "63",
+      "issue": "3",
+      "pages": "655–660",
+      "doi": "10.1093/biomet/63.3.655",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/63.3.655"
+      }
+    },
+    "hochberg1988": {
+      "authors": [
+        "Hochberg, Y."
+      ],
+      "year": 1988,
+      "title": "A Sharper Bonferroni Procedure for Multiple Tests of Significance",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "75",
+      "issue": "4",
+      "pages": "800–802",
+      "doi": "10.1093/biomet/75.4.800",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/75.4.800"
+      }
+    },
+    "hommel1988": {
+      "authors": [
+        "Hommel, G."
+      ],
+      "year": 1988,
+      "title": "A Stagewise Rejective Multiple Test Procedure Based on a Modified Bonferroni Test",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "75",
+      "issue": "2",
+      "pages": "383–386",
+      "doi": "10.1093/biomet/75.2.383",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/75.2.383"
+      }
     }
   }
 }
