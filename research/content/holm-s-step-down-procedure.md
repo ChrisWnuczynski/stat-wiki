@@ -1,7 +1,9 @@
 ---
 title: "Holm's step-down procedure"
+subtitle: "Sequentially rejective Bonferroni procedure for strong family-wise error rate control under arbitrary dependence"
 date: "2026-12-14"
 categories: [Statistical inference]
+summary: "Step-down rejection rule and monotonic Holm-adjusted p-values, proof of strong FWER control under arbitrary dependence, uniform dominance over Bonferroni, closed testing derivation, weighted Holm extension, comparison with Hochberg and Hommel step-up methods, worked m = 5 example, assumptions/limits, connections, and exercises."
 ---
 
 ## Lead context
@@ -10,25 +12,23 @@ Holm's step-down procedure—also known as the Holm–Bonferroni method or the s
 
 Because every hypothesis rejected by the standard Bonferroni correction is also rejected by Holm's procedure, while Holm's procedure can reject additional hypotheses whenever at least one p-value clears the initial hurdle, it is strictly and uniformly more powerful than Bonferroni under identical assumptions. It is a special case of the closed testing principle and serves as the default distribution-free benchmark for family-wise error rate control in clinical trials, post-hoc comparisons, and exploratory analyses with small to moderate numbers of hypotheses.
 
-## Motivation and setting
+## Definition — Step-down rule, adjusted $p$-values, and strong FWER control
 
-When $m$ null hypotheses $H_1, H_2, \dots, H_m$ are tested simultaneously at a nominal level $\alpha$, the probability of committing at least one Type I error—the **family-wise error rate** (FWER)—can grow far above $\alpha$. Let $I_0 \subseteq \{1, \dots, m\}$ denote the unknown index set of true null hypotheses, with cardinality $m_0 = |I_0|$. A multiple testing procedure **controls the FWER strongly** at level $\alpha$ if
+When $m$ null hypotheses $H_1, H_2, \dots, H_m$ are tested simultaneously at a nominal level $\alpha \in (0, 1)$, let $I_0 \subseteq \{1, \dots, m\}$ denote the unknown index set of true null hypotheses, with cardinality $m_0 = |I_0|$. A multiple testing procedure **controls the family-wise error rate (FWER) strongly** at level $\alpha$ if
 $$
 \operatorname{FWER} = P\!\left(\text{reject at least one } H_i \text{ with } i \in I_0\right) \le \alpha
 $$
-for every possible configuration of true and false null hypotheses (that is, for every $I_0 \subseteq \{1, \dots, m\}$), not merely under the global null $m_0 = m$.
+for every configuration of true and false null hypotheses (that is, for every $I_0 \subseteq \{1, \dots, m\}$), not merely under the global null $m_0 = m$.
 
-The classical Bonferroni correction achieves strong FWER control by rejecting $H_i$ whenever $p_i \le \alpha / m$. Its proof relies only on Boole's inequality (the union bound):
+The classical Bonferroni correction achieves strong FWER control by rejecting $H_i$ whenever $p_i \le \alpha / m$, relying only on Boole's inequality:
 $$
 \operatorname{FWER} = P\!\left(\bigcup_{i \in I_0} \left\{p_i \le \frac{\alpha}{m}\right\}\right) \le \sum_{i \in I_0} P\!\left(p_i \le \frac{\alpha}{m}\right) \le m_0 \cdot \frac{\alpha}{m} \le \alpha,
 $$
-provided every true null $p$-value is super-uniform, meaning $P(p_i \le u) \le u$ for all $u \in [0, 1]$ and $i \in I_0$. Notice, however, that whenever $m_0 < m$, the factor $m_0 / m$ is strictly less than $1$: Bonferroni wastes a fraction $(1 - m_0 / m)\alpha$ of the allowable Type I error budget. Holm {{cite:holm1979}} showed that this wasted error budget can be reclaimed sequentially without adding a single distributional or dependence assumption.
-
-## Algorithm and adjusted $p$-values
+provided every true null $p$-value is super-uniform ($P(p_i \le u) \le u$ for all $u \in [0, 1]$ and $i \in I_0$). Whenever $m_0 < m$, however, Bonferroni leaves a fraction $(1 - m_0 / m)\alpha$ of the allowable Type I error budget unused. Holm {{cite:holm1979}} showed that this wasted error budget can be reclaimed sequentially without adding any distributional or dependence assumption.
 
 ### Step-down rejection rule
 
-Given $p$-values $p_1, \dots, p_m$ corresponding to hypotheses $H_1, \dots, H_m$ and a target family-wise level $\alpha \in (0, 1)$, Holm's procedure {{cite:holm1979}} operates as follows:
+Given $p$-values $p_1, \dots, p_m$ corresponding to $H_1, \dots, H_m$ and a target family-wise level $\alpha \in (0, 1)$, Holm's procedure {{cite:holm1979}} operates as follows:
 
 1. **Order the $p$-values** in non-decreasing order:
    $$
@@ -43,13 +43,11 @@ Given $p$-values $p_1, \dots, p_m$ corresponding to hypotheses $H_1, \dots, H_m$
    - If $p_{(k)} \le \alpha_k$, reject $H_{(k)}$ and proceed to $k + 1$.
    - If $p_{(k)} > \alpha_k$, **stop immediately**: fail to reject $H_{(k)}, H_{(k+1)}, \dots, H_{(m)}$.
 
-Equivalently, let $k^*$ be the smallest index $k \in \{1, \dots, m\}$ such that $p_{(k)} > \alpha / (m - k + 1)$. Holm's procedure rejects $H_{(1)}, \dots, H_{(k^* - 1)}$ and retains $H_{(k^*)}, \dots, H_{(m)}$ (rejecting all $m$ hypotheses if no such $k^*$ exists, and rejecting none if $k^* = 1$).
-
-Because the procedure starts at the most significant hypothesis ($k = 1$, smallest $p$-value, largest test statistic) and steps downward in evidence strength until the first non-rejection, it is called a **step-down** procedure.
+Equivalently, let $k^*$ be the smallest index $k \in \{1, \dots, m\}$ such that $p_{(k)} > \alpha / (m - k + 1)$. Holm's procedure rejects $H_{(1)}, \dots, H_{(k^* - 1)}$ and retains $H_{(k^*)}, \dots, H_{(m)}$ (rejecting all $m$ hypotheses if no such $k^*$ exists, and rejecting none if $k^* = 1$). Because the procedure starts at the most significant hypothesis ($k = 1$, smallest $p$-value) and steps downward in evidence strength until the first non-rejection, it is called a **step-down** procedure.
 
 ### Adjusted $p$-values
 
-Rather than fixing $\alpha$ in advance, it is often clearer to compute **Holm-adjusted $p$-values** $\tilde{p}_{(1)}, \dots, \tilde{p}_{(m)}$, where $\tilde{p}_{(k)}$ is the smallest family-wise significance level $\alpha$ at which $H_{(k)}$ would be rejected. Because rejecting $H_{(k)}$ requires $p_{(j)} \le \alpha / (m - j + 1)$ for every $j \le k$, we need $\alpha \ge (m - j + 1)\,p_{(j)}$ for all $j = 1, \dots, k$. Capping at $1$ gives
+Rather than fixing $\alpha$ in advance, one can compute **Holm-adjusted $p$-values** $\tilde{p}_{(1)}, \dots, \tilde{p}_{(m)}$, where $\tilde{p}_{(k)}$ is the smallest family-wise level $\alpha$ at which $H_{(k)}$ would be rejected. Because rejecting $H_{(k)}$ requires $p_{(j)} \le \alpha / (m - j + 1)$ for every $j \le k$, we need $\alpha \ge (m - j + 1)\,p_{(j)}$ for all $j = 1, \dots, k$. Capping at $1$ gives
 $$
 \tilde{p}_{(k)} = \min\!\left(1,\; \max_{1 \le j \le k} (m - j + 1)\,p_{(j)}\right), \qquad k = 1, \dots, m,
 $$
@@ -59,9 +57,7 @@ $$
 $$
 The cumulative maximum enforces monotonicity $\tilde{p}_{(1)} \le \tilde{p}_{(2)} \le \dots \le \tilde{p}_{(m)}$ so that $H_{(k)}$ is rejected at level $\alpha$ if and only if $\tilde{p}_{(k)} \le \alpha$.
 
-## Proof of strong FWER control
-
-Holm's proof of strong FWER control is remarkably short and makes no assumption about the joint distribution of $(p_1, \dots, p_m)$.
+### Proof of strong FWER control
 
 **Theorem.** Suppose that for every true null hypothesis $i \in I_0$, the $p$-value satisfies $P(p_i \le u) \le u$ for all $u \in [0, 1]$. Then Holm's step-down procedure controls the family-wise error rate strongly at level $\alpha$: $\operatorname{FWER} \le \alpha$.
 
@@ -69,7 +65,7 @@ Holm's proof of strong FWER control is remarkably short and makes no assumption 
 $$
 H_{(k_0)} \in \{H_i : i \in I_0\} \qquad \text{and} \qquad H_{(1)}, \dots, H_{(k_0 - 1)} \text{ are all false nulls.}
 $$
-Because there are $m_0$ true null hypotheses and all of them appear at positions $k_0, \dots, m$, at least $m_0$ hypotheses remain at or after step $k_0$:
+Because all $m_0$ true null hypotheses appear at positions $k_0, \dots, m$, at least $m_0$ hypotheses remain at or after step $k_0$:
 $$
 m - k_0 + 1 \ge m_0.
 $$
@@ -86,12 +82,13 @@ $$
 \operatorname{FWER} = P(E) \le \sum_{i \in I_0} P\!\left(p_i \le \frac{\alpha}{m_0}\right) \le m_0 \cdot \frac{\alpha}{m_0} = \alpha. \qquad \square
 $$
 
-Two properties follow immediately from this argument:
+## Properties — Dominance, closed testing, weights, and step-up alternatives
 
-- **Uniform dominance over Bonferroni.** Because $\alpha / (m - k + 1) \ge \alpha / m$ for every $k = 1, \dots, m$ (with strict inequality for $k \ge 2$), every hypothesis rejected by Bonferroni is rejected by Holm's procedure, and Holm's procedure can reject strictly more hypotheses whenever $p_{(1)} \le \alpha / m$ and some subsequent $p_{(k)}$ lies in $(\alpha / m,\; \alpha / (m - k + 1)]$.
-- **Sharpness.** The bound $\operatorname{FWER} \le \alpha$ is tight: if $m - m_0$ false nulls always produce $p_i = 0$ and the $m_0$ true nulls have marginal $U(0, 1)$ $p$-values whose events $\{p_i \le \alpha / m_0\}$ are mutually disjoint, then Holm's procedure achieves $\operatorname{FWER} = \alpha$ exactly.
+### Uniform dominance over Bonferroni and sharpness
 
-## Connection to the closed testing principle
+Because $\alpha / (m - k + 1) \ge \alpha / m$ for every $k = 1, \dots, m$ (with strict inequality for $k \ge 2$), every hypothesis rejected by Bonferroni is rejected by Holm's procedure, and Holm's procedure can reject strictly more hypotheses whenever $p_{(1)} \le \alpha / m$ and some subsequent $p_{(k)}$ lies in $(\alpha / m,\; \alpha / (m - k + 1)]$. Moreover, the bound $\operatorname{FWER} \le \alpha$ is sharp: if $m - m_0$ false nulls always produce $p_i = 0$ and the $m_0$ true nulls have marginal $U(0, 1)$ $p$-values whose events $\{p_i \le \alpha / m_0\}$ are mutually disjoint, then Holm's procedure achieves $\operatorname{FWER} = \alpha$ exactly.
+
+### Connection to the closed testing principle
 
 Marcus, Peritz, and Gabriel {{cite:marcus_peritz_gabriel1976}} established the **closed testing principle**: form the closure $\mathcal{C} = \{H_I = \bigcap_{i \in I} H_i : \emptyset \neq I \subseteq \{1, \dots, m\}\}$ of all non-empty intersection hypotheses, test each $H_I$ with a valid local level-$\alpha$ test $\phi_I$, and reject an elementary hypothesis $H_i$ if and only if every intersection $H_I$ containing $H_i$ is rejected by its local test. Any closed testing procedure controls the FWER strongly at level $\alpha$, because a Type I error requires rejecting the true intersection hypothesis $H_{I_0}$, which occurs with probability at most $\alpha$.
 
@@ -99,11 +96,11 @@ Holm's step-down procedure is the exact shortcut to the closed testing procedure
 $$
 \phi_I = \mathbf{1}\!\left\{\min_{i \in I} p_i \le \frac{\alpha}{|I|}\right\}.
 $$
-Indeed, for any fixed $k$, the hardest-to-reject intersection containing $H_{(k)}$ that does not also contain an already-rejected hypothesis is $I = \{(k), (k+1), \dots, (m)\}$, which has size $|I| = m - k + 1$ and minimum $p$-value $p_{(k)}$. Thus $H_{(k)}$ survives all $2^{m-1}$ intersection tests if and only if $p_{(j)} \le \alpha / (m - j + 1)$ for every $j \le k$—reducing an exponential $2^m - 1$ family of tests to $O(m \log m)$ sorting plus a single linear pass.
+For any fixed $k$, the hardest-to-reject intersection containing $H_{(k)}$ that does not also contain an already-rejected hypothesis is $I = \{(k), (k+1), \dots, (m)\}$, which has size $|I| = m - k + 1$ and minimum $p$-value $p_{(k)}$. Thus $H_{(k)}$ survives all $2^{m-1}$ intersection tests if and only if $p_{(j)} \le \alpha / (m - j + 1)$ for every $j \le k$—reducing an exponential $2^m - 1$ family of tests to $O(m \log m)$ sorting plus a single linear pass.
 
-## Weighted Holm procedure
+### Weighted Holm procedure
 
-Holm {{cite:holm1979}} also introduced a weighted extension that allocates a priori importance weights $w_1, \dots, w_m > 0$ across hypotheses (for example, prioritizing a primary endpoint over secondary endpoints in a clinical trial):
+Holm {{cite:holm1979}} also introduced a weighted extension that allocates pre-specified importance weights $w_1, \dots, w_m > 0$ across hypotheses (for example, prioritizing a primary endpoint over secondary endpoints in a clinical trial):
 
 1. Compute the weighted ratios $q_i = p_i / w_i$ for $i = 1, \dots, m$ and order them as $q_{(1)} \le q_{(2)} \le \dots \le q_{(m)}$, with corresponding weights $w_{(1)}, \dots, w_{(m)}$ and hypotheses $H_{(1)}, \dots, H_{(m)}$.
 2. At step $k = 1, \dots, m$, let $W_k = \sum_{j=k}^m w_{(j)}$ be the remaining weight sum. Reject $H_{(k)}$ if
@@ -118,7 +115,7 @@ $$
 $$
 Setting $w_1 = \dots = w_m = 1$ recovers the unweighted procedure.
 
-## Comparison with step-up FWER procedures
+### Comparison with step-up FWER procedures
 
 Holm's step-down procedure sits at the base of a hierarchy of $p$-value-based FWER procedures that trade weaker dependence assumptions for greater power:
 
@@ -161,27 +158,29 @@ Three details stand out in this table:
 2. **Monotonicity enforcement.** At $k = 3$, the raw product $3 \times 0.015 = 0.045$ is smaller than the preceding adjusted value $\tilde{p}_{(2)} = 0.048$. Taking the cumulative maximum gives $\tilde{p}_{(3)} = \max(0.048, 0.045) = 0.048$.
 3. **Stopping rule.** At $k = 4$, $p_{(4)} = 0.042 > 0.0250$, so the procedure halts and retains both $H_4$ and $H_5$.
 
-## Practical considerations and limitations
+## Assumptions and limits
 
-- **When to prefer Holm over Bonferroni.** Because Holm's procedure requires no additional assumptions beyond Bonferroni and uniformly dominates it in power, there is almost no hypothesis-testing situation where single-step Bonferroni is preferable to Holm. The main exception is constructing simultaneous [confidence intervals](confidence-interval.qmd), where inverting a step-down test does not generally yield simple closed-form marginal intervals, whereas Bonferroni directly produces symmetric intervals at marginal level $1 - \alpha / m$.
-- **Large-$m$ regimes and FDR.** Like all FWER procedures, Holm's step-down threshold starts at $\alpha / m$, which becomes extremely stringent when $m$ is in the hundreds or thousands (such as genomics or neuroimaging). In high-dimensional exploratory settings where a small proportion of false discoveries is tolerable, controlling the false discovery rate (FDR) is typically more appropriate than FWER control.
-- **Logical restrictions among hypotheses.** When the hypotheses satisfy logical constraints—for instance, pairwise comparisons of means where $H_{12}: \mu_1 = \mu_2$ and $H_{23}: \mu_2 = \mu_3$ together imply $H_{13}: \mu_1 = \mu_3$—not every subset $I$ can be the true null set $I_0$, so Shaffer's refinement can reduce the denominator $m - k + 1$ further while preserving strong FWER control.
-- **Valid marginal $p$-values.** Strong FWER control requires every true null $p$-value to be valid ($P(p_i \le u) \le u$). If the underlying single-test assumptions fail—for instance, if a parametric test assumes a [normal distribution](normal-distribution.qmd) under heavy skew, or a repeated-measures $F$-test violates sphericity as detected by [Mauchly's sphericity test](mauchly-s-sphericity-test.qmd)—the resulting $p$-values can be anti-conservative and Holm's adjustment cannot repair them.
+1. **Valid marginal $p$-values.** Strong FWER control requires every true null $p$-value to be super-uniform ($P(p_i \le u) \le u$). If single-test assumptions fail—for example, if a parametric test assumes a [normal distribution](normal-distribution.qmd) under heavy skew, or a repeated-measures $F$-test violates sphericity as detected by [Mauchly's sphericity test](mauchly-s-sphericity-test.qmd)—the resulting $p$-values can be anti-conservative and Holm's adjustment cannot repair them.
+2. **Simultaneous confidence intervals.** Although Holm uniformly dominates Bonferroni for hypothesis testing under identical assumptions, inverting a step-down test does not generally yield simple closed-form marginal [confidence intervals](confidence-interval.qmd), whereas single-step Bonferroni directly produces symmetric intervals at marginal level $1 - \alpha / m$.
+3. **Large-$m$ regimes and FDR.** Like all FWER procedures, Holm's initial threshold is $\alpha / m$, which becomes extremely stringent when $m$ is in the hundreds or thousands. In high-dimensional exploratory settings where a small proportion of false discoveries is tolerable, controlling the false discovery rate (FDR) is typically more appropriate than FWER control.
+4. **Logical restrictions among hypotheses.** When hypotheses obey logical constraints—for instance, pairwise comparisons of means where $\mu_1 = \mu_2$ and $\mu_2 = \mu_3$ together imply $\mu_1 = \mu_3$—not every subset $I$ can be the true null set $I_0$, so Shaffer's refinement can reduce the denominator $m - k + 1$ further while preserving strong FWER control.
 
-## Connections to related concepts
+## Connections
 
-Holm's procedure is routinely applied whenever a single study performs multiple hypothesis tests across [paired samples](paired-samples.qmd), multiple [correlation](correlation.qmd) coefficients, or follow-up pairwise contrasts after an omnibus ANOVA. It is also used alongside diagnostic procedures such as [Grubbs' test](grubbs-test.qmd) for sequential outlier screening and the [runs test](runs-test.qmd) when checking multiple series for randomness, whenever strict family-wise error control is required across the full battery of tests.
+- **[Confidence interval](confidence-interval.qmd):** Single-step Bonferroni easily inverts into simultaneous marginal confidence intervals at level $1 - \alpha / m$, whereas Holm's step-down procedure is preferred whenever the goal is hypothesis testing rather than interval estimation.
+- **[Paired samples](paired-samples.qmd) and [correlation](correlation.qmd):** Holm's procedure is routinely applied to families of paired-sample tests, correlation matrices, and post-hoc pairwise contrasts following an omnibus test.
+- **[Grubbs' test](grubbs-test.qmd) and [runs test](runs-test.qmd):** Diagnostic batteries that screen multiple series for outliers or non-randomness frequently apply Holm's step-down adjustment to maintain family-wise error control across all checks.
+- **[Mauchly's sphericity test](mauchly-s-sphericity-test.qmd):** Because Holm's guarantee relies on valid marginal $p$-values, checking or correcting underlying test assumptions (such as sphericity in repeated-measures designs) remains essential before applying multiplicity adjustments.
 
-## Exercises
+## Check yourself
 
-::: {.callout-note}
 ### Exercise 1: Step-down versus step-up separation
+
 Four null hypotheses yield $p$-values $p_1 = 0.014$, $p_2 = 0.016$, $p_3 = 0.060$, and $p_4 = 0.250$ at family-wise significance level $\alpha = 0.05$.
 
 1. Compute the Holm-adjusted $p$-values and determine which hypotheses Holm's step-down procedure rejects.
 2. Compute the Hochberg-adjusted $p$-values and determine which hypotheses Hochberg's step-up procedure rejects.
 3. Explain why the two procedures disagree and what assumption is needed to justify Hochberg's rejections.
-:::
 
 ::: {.callout-tip collapse="true"}
 ### Answer
@@ -195,13 +194,12 @@ Four null hypotheses yield $p$-values $p_1 = 0.014$, $p_2 = 0.016$, $p_3 = 0.060
 3. **Reason for disagreement:** Holm's step-down rule cannot advance past $k = 1$ unless $p_{(1)} \le \alpha / m$, whereas Hochberg's step-up rule allows a small $p_{(2)} \le \alpha / (m - 1)$ to pull $H_{(1)}$ into the rejection set. Justifying Hochberg's FWER control requires independence or positive regression dependence on a subset (PRDS) among the test statistics, whereas Holm requires no dependence assumption.
 :::
 
-::: {.callout-note}
 ### Exercise 2: Weighted Holm procedure
+
 A trial tests $m = 3$ hypotheses with pre-specified weights $w_1 = 3$, $w_2 = 1$, $w_3 = 1$ at $\alpha = 0.05$, and observes $p_1 = 0.028$, $p_2 = 0.018$, and $p_3 = 0.040$.
 
 1. Apply the weighted Holm procedure and determine which hypotheses are rejected.
 2. Compare the result with the unweighted Holm procedure on the same three $p$-values.
-:::
 
 ::: {.callout-tip collapse="true"}
 ### Answer
@@ -214,13 +212,12 @@ A trial tests $m = 3$ hypotheses with pre-specified weights $w_1 = 3$, $w_2 = 1$
 2. **Unweighted Holm:** Ordering the raw $p$-values gives $p_{(1)} = 0.018$, $p_{(2)} = 0.028$, $p_{(3)} = 0.040$. At $k = 1$, $p_{(1)} = 0.018 > 0.05 / 3 \approx 0.0167$, so unweighted Holm stops immediately and rejects **none** of the hypotheses. Pre-specifying higher weight on $H_1$ allowed $H_1$ to clear the first hurdle and recycled its weight to $H_2$ and $H_3$.
 :::
 
-::: {.callout-note}
 ### Exercise 3: Sharpness of Holm's FWER bound
+
 Consider $m = 3$ hypotheses at $\alpha = 0.05$ where $H_1$ is false with $p_1 = 0$ deterministically, while $H_2$ and $H_3$ are true nulls with marginal $U(0, 1)$ $p$-values constructed so that the events $\{p_2 \le 0.025\}$ and $\{p_3 \le 0.025\}$ are mutually exclusive.
 
 1. Compute the exact FWER of Holm's step-down procedure.
 2. Compute the exact FWER of the standard Bonferroni correction under the same configuration.
-:::
 
 ::: {.callout-tip collapse="true"}
 ### Answer

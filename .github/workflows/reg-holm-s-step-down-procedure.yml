@@ -50,7 +50,7 @@ jobs:
 
           SLUG = "holm-s-step-down-procedure"
 
-          # 1. bibliography.json (under "works")
+          # 1. bibliography.json (under "works", with Crossref verification provenance)
           bib_path = Path("bibliography.json")
           bib = json.loads(bib_path.read_text(encoding="utf-8"))
           new_bib = {
@@ -64,6 +64,10 @@ jobs:
                   "issue": "2",
                   "pages": "65–70",
                   "doi": "10.2307/4615733",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.2307/4615733",
+                  },
               },
               "marcus_peritz_gabriel1976": {
                   "authors": ["Marcus, R.", "Peritz, E.", "Gabriel, K. R."],
@@ -75,6 +79,10 @@ jobs:
                   "issue": "3",
                   "pages": "655–660",
                   "doi": "10.1093/biomet/63.3.655",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1093/biomet/63.3.655",
+                  },
               },
               "hochberg1988": {
                   "authors": ["Hochberg, Y."],
@@ -86,6 +94,10 @@ jobs:
                   "issue": "4",
                   "pages": "800–802",
                   "doi": "10.1093/biomet/75.4.800",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1093/biomet/75.4.800",
+                  },
               },
               "hommel1988": {
                   "authors": ["Hommel, G."],
@@ -97,6 +109,10 @@ jobs:
                   "issue": "2",
                   "pages": "383–386",
                   "doi": "10.1093/biomet/75.2.383",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1093/biomet/75.2.383",
+                  },
               },
           }
           for k, v in new_bib.items():
@@ -107,8 +123,8 @@ jobs:
           cit_path = Path("citations.py")
           cit_txt = cit_path.read_text(encoding="utf-8")
           if f"'{SLUG}'" not in cit_txt:
-              anchor = "(('mauchly-s-sphericity-test',), ('mauchly1940', 'box1954_ii', 'greenhouse_geisser1959', 'huynh_feldt1976')),\n"
-              addition = "    (('holm-s-step-down-procedure',), ('holm1979', 'marcus_peritz_gabriel1976', 'hochberg1988', 'hommel1988')),\n"
+              anchor = " (('mauchly-s-sphericity-test',), ('mauchly1940', 'box1954_ii', 'greenhouse_geisser1959', 'huynh_feldt1976')),\n"
+              addition = " (('holm-s-step-down-procedure',), ('holm1979', 'marcus_peritz_gabriel1976', 'hochberg1988', 'hommel1988')),\n"
               assert anchor in cit_txt, "citations.py anchor not found"
               cit_txt = cit_txt.replace(anchor, anchor + addition, 1)
               cit_path.write_text(cit_txt, encoding="utf-8")
