@@ -3618,5 +3618,9 @@
   "mauchly-s-sphericity-test": {
     "words": 2395,
     "figures": 0
+  },
+  "holm-s-step-down-procedure": {
+    "words": 3472,
+    "figures": 0
   }
 }
