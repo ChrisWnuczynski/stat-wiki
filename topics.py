@@ -597,6 +597,10 @@ ALIASES.update({
     "Holm's method": "holm-s-step-down-procedure",
     "step-down multiple testing": "holm-s-step-down-procedure",
     "sequentially rejective Bonferroni procedure": "holm-s-step-down-procedure",
+    "standardized mean difference": "cohen-s-d",
+    "Hedges' g": "cohen-s-d",
+    "Glass's delta": "cohen-s-d",
+    "Cohen's d_s": "cohen-s-d",
 })
 
 
