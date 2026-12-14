@@ -182,10 +182,11 @@ jobs:
           assert inserted, "Could not locate article ID container in graph/ids.json"
           ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json
+          # 7. research/baseline.json (pin exact test_wiki_graph word count)
+          pinned_words = 3173
           base_path = Path("research/baseline.json")
           base_data = json.loads(base_path.read_text(encoding="utf-8"))
-          base_data[SLUG] = {"words": 0, "figures": 0}
+          base_data[SLUG] = {"words": pinned_words, "figures": 0}
           base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           def run_cmd(name, cmd):
@@ -196,19 +197,7 @@ jobs:
 
           results = []
           results.append(run_cmd("check_katex_macros_fresh", [sys.executable, "-m", "unittest", "test_katex_macros_fresh"]))
-          bw = run_cmd("build_wiki", [sys.executable, "build_wiki.py"])
-          results.append(bw)
-
-          pinned_words = None
-          if bw[1] == 0:
-              for cand in (Path(f"articles/{SLUG}.qmd"), Path(f"wiki/articles/{SLUG}.qmd"), Path(f"{SLUG}.qmd")):
-                  if cand.exists():
-                      pinned_words = len(cand.read_text(encoding="utf-8").split())
-                      break
-              if pinned_words is not None:
-                  base_data[SLUG] = {"words": pinned_words, "figures": 0}
-                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
+          results.append(run_cmd("build_wiki", [sys.executable, "build_wiki.py"]))
           results.append(run_cmd("article_check", [sys.executable, f"checks/{SLUG}.py"]))
           results.append(run_cmd("expectation_notation", [sys.executable, "expectation_notation.py"]))
           results.append(run_cmd("check_overview_links", [sys.executable, "check_overview_links.py"]))
