@@ -167,7 +167,7 @@ jobs:
               assert hub_anchor in hub_txt, "topic_hubs.py anchor not found"
               hub_add = (
                   '    {"slug": "cohen-s-d", "term": "Cohen\'s d", "field": "statistical inference and effect size estimation", "article": "", "verb": "is", "description": "a dimensionless standardized mean difference that expresses the distance between two means in standard-deviation units, with small-sample bias correction given by Hedges\' g", "topic": "Statistical inference"},\n'
-                  '    {"slug": "relative-risk-and-risk-difference", "term": "Relative risk and risk difference", "field": "epidemiology and biostatistics", "article": "", "verb": "are", "description": "the multiplicative and additive contrasts comparing two binomial event probabilities, together with their confidence intervals, odds-ratio relationship, and number needed to treat", "topic": "Statistical inference"},\n]'
+                  '    {"slug": "relative-risk-and-risk-difference", "term": "relative risk and risk difference", "field": "epidemiology and biostatistics", "article": "", "verb": "are", "description": "the multiplicative and additive contrasts comparing two binomial event probabilities, together with their confidence intervals, odds-ratio relationship, and number needed to treat", "topic": "Statistical inference"},\n]'
               )
               hub_txt = hub_txt.replace(hub_anchor, hub_add, 1)
               hub_path.write_text(hub_txt, encoding="utf-8")
@@ -180,7 +180,7 @@ jobs:
               assert leads_anchor in leads_txt, "article_leads.json anchor not found"
               leads_add = (
                   '  "cohen-s-d": {"field": "statistical inference and effect size estimation", "article": "", "term": "Cohen\'s d", "verb": "is", "proper": true, "description": "a dimensionless standardized mean difference that expresses the distance between two means in standard-deviation units, with small-sample bias correction given by Hedges\' g"},\n'
-                  '  "relative-risk-and-risk-difference": {"field": "epidemiology and biostatistics", "article": "", "term": "Relative risk and risk difference", "verb": "are", "proper": false, "description": "the multiplicative and additive contrasts comparing two binomial event probabilities, together with their confidence intervals, odds-ratio relationship, and number needed to treat"}\n}'
+                  '  "relative-risk-and-risk-difference": {"field": "epidemiology and biostatistics", "article": "", "term": "relative risk and risk difference", "verb": "are", "proper": false, "description": "the multiplicative and additive contrasts comparing two binomial event probabilities, together with their confidence intervals, odds-ratio relationship, and number needed to treat"}\n}'
               )
               leads_txt = leads_txt.replace(leads_anchor, leads_add, 1)
               leads_path.write_text(leads_txt, encoding="utf-8")
