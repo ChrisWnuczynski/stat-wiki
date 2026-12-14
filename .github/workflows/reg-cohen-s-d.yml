@@ -1,0 +1,274 @@
+name: Register & Verify STA-258 (cohen-s-d)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  register-and-verify:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.ref == 'gemini/content/cohen-s-d'
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system & Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python -m pip install --upgrade pip
+          pip install matplotlib pillow scipy pyyaml
+
+      - name: Setup Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Register STA-258 across all 7 registries and verify
+        id: reg
+        run: |
+          python3 - << 'PYEOF'
+          import json, re, subprocess, sys
+          from pathlib import Path
+
+          SLUG = "cohen-s-d"
+          TITLE = "Cohen's d"
+          NEW_BIB = {
+              "cohen1992": {
+                  "authors": ["Cohen, J."],
+                  "year": 1992,
+                  "title": "A Power Primer",
+                  "kind": "article",
+                  "venue": "Psychological Bulletin",
+                  "volume": "112",
+                  "issue": "1",
+                  "pages": "155–159",
+                  "doi": "10.1037/0033-2909.112.1.155",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.1037/0033-2909.112.1.155",
+                  },
+              },
+              "hedges1981": {
+                  "authors": ["Hedges, L. V."],
+                  "year": 1981,
+                  "title": "Distribution Theory for Glass's Estimator of Effect Size and Related Estimators",
+                  "kind": "article",
+                  "venue": "Journal of Educational Statistics",
+                  "volume": "6",
+                  "issue": "2",
+                  "pages": "107–128",
+                  "doi": "10.3102/10769986006002107",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.3102/10769986006002107",
+                  },
+              },
+              "glass1976": {
+                  "authors": ["Glass, G. V."],
+                  "year": 1976,
+                  "title": "Primary, Secondary, and Meta-Analysis of Research",
+                  "kind": "article",
+                  "venue": "Educational Researcher",
+                  "volume": "5",
+                  "issue": "10",
+                  "pages": "3–8",
+                  "doi": "10.3102/0013189X005010003",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.3102/0013189X005010003",
+                  },
+              },
+              "lakens2013": {
+                  "authors": ["Lakens, D."],
+                  "year": 2013,
+                  "title": "Calculating and Reporting Effect Sizes to Facilitate Cumulative Science: A Practical Primer for t-Tests and ANOVAs",
+                  "kind": "article",
+                  "venue": "Frontiers in Psychology",
+                  "volume": "4",
+                  "pages": "863",
+                  "doi": "10.3389/fpsyg.2013.00863",
+                  "verification": {
+                      "source": "crossref",
+                      "id": "10.3389/fpsyg.2013.00863",
+                  },
+              },
+          }
+
+          # 1. bibliography.json
+          bib_path = Path("bibliography.json")
+          bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          for k, v in NEW_BIB.items():
+              bib["works"][k] = v
+          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          bib_count = len(bib["works"])
+
+          # 2. citations.py
+          cit_path = Path("citations.py")
+          cit_txt = cit_path.read_text(encoding="utf-8")
+          cit_line = " (('cohen-s-d',), ('cohen1992', 'hedges1981', 'glass1976', 'lakens2013')),\n"
+          if "'cohen-s-d'" not in cit_txt:
+              marker = "]\n\nARTICLE_REFS: dict[str, tuple[str, ...]] = {"
+              assert marker in cit_txt, "citations.py marker not found"
+              cit_txt = cit_txt.replace(marker, cit_line + marker, 1)
+              cit_path.write_text(cit_txt, encoding="utf-8")
+
+          # 3. topics.py
+          top_path = Path("topics.py")
+          top_txt = top_path.read_text(encoding="utf-8")
+          if '"cohen-s-d"' not in top_txt:
+              alias_anchor = '    "sequentially rejective Bonferroni procedure": "holm-s-step-down-procedure",\n})'
+              assert alias_anchor in top_txt, "topics.py ALIASES anchor not found"
+              alias_add = (
+                  '    "sequentially rejective Bonferroni procedure": "holm-s-step-down-procedure",\n'
+                  '    "standardized mean difference": "cohen-s-d",\n'
+                  '    "Hedges\' g": "cohen-s-d",\n'
+                  '    "Glass\'s delta": "cohen-s-d",\n'
+                  '    "Cohen\'s d_s": "cohen-s-d",\n})'
+              )
+              top_txt = top_txt.replace(alias_anchor, alias_add, 1)
+              top_path.write_text(top_txt, encoding="utf-8")
+
+          # 4. topic_hubs.py
+          hub_path = Path("topic_hubs.py")
+          hub_txt = hub_path.read_text(encoding="utf-8")
+          if '"cohen-s-d"' not in hub_txt:
+              hub_anchor = '    {"slug": "holm-s-step-down-procedure", "term": "Holm\'s step-down procedure", "field": "multiple hypothesis testing", "article": "", "verb": "is", "description": "a sequentially rejective step-down multiple testing method that controls the family-wise error rate strongly under arbitrary dependence while uniformly dominating the standard Bonferroni correction", "topic": "Statistical inference"},\n]'
+              assert hub_anchor in hub_txt, "topic_hubs.py anchor not found"
+              hub_add = (
+                  '    {"slug": "holm-s-step-down-procedure", "term": "Holm\'s step-down procedure", "field": "multiple hypothesis testing", "article": "", "verb": "is", "description": "a sequentially rejective step-down multiple testing method that controls the family-wise error rate strongly under arbitrary dependence while uniformly dominating the standard Bonferroni correction", "topic": "Statistical inference"},\n'
+                  '    {"slug": "cohen-s-d", "term": "Cohen\'s d", "field": "statistical inference and effect size estimation", "article": "", "verb": "is", "description": "a dimensionless standardized mean difference that expresses the distance between two means in standard-deviation units, with small-sample bias correction given by Hedges\' g", "topic": "Statistical inference"},\n]'
+              )
+              hub_txt = hub_txt.replace(hub_anchor, hub_add, 1)
+              hub_path.write_text(hub_txt, encoding="utf-8")
+
+          # 5. article_leads.json
+          leads_path = Path("article_leads.json")
+          leads_txt = leads_path.read_text(encoding="utf-8")
+          if '"cohen-s-d"' not in leads_txt:
+              leads_anchor = '  "holm-s-step-down-procedure": {"field": "multiple hypothesis testing", "article": "", "term": "Holm\'s step-down procedure", "verb": "is", "proper": true, "description": "a sequentially rejective step-down multiple testing method that controls the family-wise error rate strongly under arbitrary dependence while uniformly dominating the standard Bonferroni correction"}\n}'
+              assert leads_anchor in leads_txt, "article_leads.json anchor not found"
+              leads_add = (
+                  '  "holm-s-step-down-procedure": {"field": "multiple hypothesis testing", "article": "", "term": "Holm\'s step-down procedure", "verb": "is", "proper": true, "description": "a sequentially rejective step-down multiple testing method that controls the family-wise error rate strongly under arbitrary dependence while uniformly dominating the standard Bonferroni correction"},\n'
+                  '  "cohen-s-d": {"field": "statistical inference and effect size estimation", "article": "", "term": "Cohen\'s d", "verb": "is", "proper": true, "description": "a dimensionless standardized mean difference that expresses the distance between two means in standard-deviation units, with small-sample bias correction given by Hedges\' g"}\n}'
+              )
+              leads_txt = leads_txt.replace(leads_anchor, leads_add, 1)
+              leads_path.write_text(leads_txt, encoding="utf-8")
+
+          # 6. graph/ids.json
+          ids_path = Path("graph/ids.json")
+          ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
+          if "nodes" in ids_data and isinstance(ids_data["nodes"], dict):
+              ids_data["nodes"][f"article:{SLUG}"] = "article"
+              ids_data["nodes"] = dict(sorted(ids_data["nodes"].items()))
+          else:
+              ids_data[f"article:{SLUG}"] = "article"
+              ids_data = dict(sorted(ids_data.items()))
+          ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 7. research/baseline.json (placeholder first, then pinned after build_wiki)
+          base_path = Path("research/baseline.json")
+          base_data = json.loads(base_path.read_text(encoding="utf-8"))
+          base_data[SLUG] = {"words": 0, "figures": 0}
+          base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          def run_cmd(name, cmd):
+              p = subprocess.run(cmd, capture_output=True, text=True)
+              out = (p.stdout + "\n" + p.stderr).strip()
+              tail = out.splitlines()[-1] if out else ""
+              return name, p.returncode, tail, out
+
+          results = []
+          results.append(run_cmd("check_katex_macros_fresh", [sys.executable, "scripts/check_katex_macros.py"]))
+          bw = run_cmd("build_wiki", [sys.executable, "build_wiki.py"])
+          results.append(bw)
+
+          pinned_words = None
+          if bw[1] == 0:
+              # Compute exact pinned word count from generated article
+              qmd_candidates = [
+                  Path(f"wiki/articles/{SLUG}.qmd"),
+                  Path(f"articles/{SLUG}.qmd"),
+                  Path(f"{SLUG}.qmd"),
+              ]
+              qmd_file = next((p for p in qmd_candidates if p.exists()), None)
+              if qmd_file is not None:
+                  text = qmd_file.read_text(encoding="utf-8")
+                  pinned_words = len(text.split())
+                  base_data[SLUG] = {"words": pinned_words, "figures": 0}
+                  base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          results.append(run_cmd("article_check", [sys.executable, f"checks/{SLUG}.py"]))
+          results.append(run_cmd("expectation_notation", [sys.executable, "scripts/check_expectation_notation.py"]))
+          results.append(run_cmd("check_overview_links", [sys.executable, "scripts/check_overview_links.py"]))
+          results.append(run_cmd("verify_citations_offline", [sys.executable, "scripts/verify_citations.py", "--offline"]))
+          results.append(run_cmd("unittest_final", [sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"]))
+
+          all_green = all(r[1] == 0 for r in results)
+          lines = [
+              f"## Verification Report — `{SLUG}` (STA-258)",
+              "",
+              f"- **Overall status:** {'ALL GREEN' if all_green else 'FAILED'}",
+              f"- **Pinned word count (`research/baseline.json`):** `{pinned_words}`",
+              f"- **Bibliography entries:** `{bib_count}`",
+              "",
+              "| Check | Exit | Output (tail) |",
+              "|---|---:|---|",
+          ]
+          for name, rc, tail, _ in results:
+              safe_tail = tail.replace("|", "\\|")[:140]
+              lines.append(f"| `{name}` | `{rc}` | {safe_tail} |")
+
+          if not all_green:
+              lines.append("")
+              lines.append("### Failure Details")
+              for name, rc, _, out in results:
+                  if rc != 0:
+                      lines.append(f"\n#### `{name}` (exit {rc})\n```\n{out[-3000:]}\n```")
+
+          Path("/tmp/verify_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          with open(Path(os.environ["GITHUB_OUTPUT"]) if "os" in dir() else Path("/dev/null"), "a"):
+              pass
+          import os
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"all_green={'true' if all_green else 'false'}\n")
+          PYEOF
+
+      - name: Commit and push registry updates if all green
+        if: steps.reg.outputs.all_green == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(registry): register cohen-s-d (STA-258)"
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
+          fi
+
+      - name: Post verification report comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('/tmp/verify_report.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+
+      - name: Fail job if verification failed
+        if: steps.reg.outputs.all_green != 'true'
+        run: exit 1
