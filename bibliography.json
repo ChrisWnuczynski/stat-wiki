@@ -17152,6 +17152,96 @@
         "source": "crossref",
         "id": "10.3389/fpsyg.2013.00863"
       }
+    },
+    "katz1978": {
+      "authors": [
+        "Katz, D.",
+        "Baptista, J.",
+        "Azen, S. P.",
+        "Pike, M. C."
+      ],
+      "year": 1978,
+      "title": "Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies",
+      "kind": "article",
+      "venue": "Biometrics",
+      "volume": "34",
+      "issue": "3",
+      "pages": "469–474",
+      "doi": "10.2307/2530610",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2530610"
+      }
+    },
+    "koopman1984": {
+      "authors": [
+        "Koopman, P. A. R."
+      ],
+      "year": 1984,
+      "title": "Confidence Intervals for the Ratio of Two Binomial Proportions",
+      "kind": "article",
+      "venue": "Biometrics",
+      "volume": "40",
+      "issue": "2",
+      "pages": "513–517",
+      "doi": "10.2307/2531405",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/2531405"
+      }
+    },
+    "newcombe1998": {
+      "authors": [
+        "Newcombe, R. G."
+      ],
+      "year": 1998,
+      "title": "Interval Estimation for the Difference Between Independent Proportions: Comparison of Eleven Methods",
+      "kind": "article",
+      "venue": "Statistics in Medicine",
+      "volume": "17",
+      "issue": "8",
+      "pages": "873–890",
+      "doi": "10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I"
+      }
+    },
+    "zhang_yu1998": {
+      "authors": [
+        "Zhang, J.",
+        "Yu, K. F."
+      ],
+      "year": 1998,
+      "title": "What's the Relative Risk? A Method of Correcting the Odds Ratio in Cohort Studies of Common Outcomes",
+      "kind": "article",
+      "venue": "JAMA",
+      "volume": "280",
+      "issue": "19",
+      "pages": "1690–1691",
+      "doi": "10.1001/jama.280.19.1690",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1001/jama.280.19.1690"
+      }
+    },
+    "agresti_caffo2000": {
+      "authors": [
+        "Agresti, A.",
+        "Caffo, B."
+      ],
+      "year": 2000,
+      "title": "Simple and Effective Confidence Intervals for Proportions and Differences of Proportions Result from Adding Two Successes and Two Failures",
+      "kind": "article",
+      "venue": "The American Statistician",
+      "volume": "54",
+      "issue": "4",
+      "pages": "280–288",
+      "doi": "10.1080/00031305.2000.10474560",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1080/00031305.2000.10474560"
+      }
     }
   }
 }

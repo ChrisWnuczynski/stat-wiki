@@ -2039,6 +2039,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('mauchly-s-sphericity-test',), ('mauchly1940', 'box1954_ii', 'greenhouse_geisser1959', 'huynh_feldt1976')),
  (('holm-s-step-down-procedure',), ('holm1979', 'marcus_peritz_gabriel1976', 'hochberg1988', 'hommel1988')),
  (('cohen-s-d',), ('cohen1992', 'hedges1981', 'glass1976', 'lakens2013')),
+ (('relative-risk-and-risk-difference',), ('katz1978', 'koopman1984', 'newcombe1998', 'zhang_yu1998', 'agresti_caffo2000')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {
