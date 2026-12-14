@@ -17085,6 +17085,73 @@
         "source": "crossref",
         "id": "10.1093/biomet/75.2.383"
       }
+    },
+    "cohen1992": {
+      "authors": [
+        "Cohen, J."
+      ],
+      "year": 1992,
+      "title": "A Power Primer",
+      "kind": "article",
+      "venue": "Psychological Bulletin",
+      "volume": "112",
+      "issue": "1",
+      "pages": "155–159",
+      "doi": "10.1037/0033-2909.112.1.155",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1037/0033-2909.112.1.155"
+      }
+    },
+    "hedges1981": {
+      "authors": [
+        "Hedges, L. V."
+      ],
+      "year": 1981,
+      "title": "Distribution Theory for Glass's Estimator of Effect Size and Related Estimators",
+      "kind": "article",
+      "venue": "Journal of Educational Statistics",
+      "volume": "6",
+      "issue": "2",
+      "pages": "107–128",
+      "doi": "10.3102/10769986006002107",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3102/10769986006002107"
+      }
+    },
+    "glass1976": {
+      "authors": [
+        "Glass, G. V."
+      ],
+      "year": 1976,
+      "title": "Primary, Secondary, and Meta-Analysis of Research",
+      "kind": "article",
+      "venue": "Educational Researcher",
+      "volume": "5",
+      "issue": "10",
+      "pages": "3–8",
+      "doi": "10.3102/0013189X005010003",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3102/0013189X005010003"
+      }
+    },
+    "lakens2013": {
+      "authors": [
+        "Lakens, D."
+      ],
+      "year": 2013,
+      "title": "Calculating and Reporting Effect Sizes to Facilitate Cumulative Science: A Practical Primer for t-Tests and ANOVAs",
+      "kind": "article",
+      "venue": "Frontiers in Psychology",
+      "volume": "4",
+      "pages": "863",
+      "doi": "10.3389/fpsyg.2013.00863",
+      "verification": {
+        "source": "crossref",
+        "id": "10.3389/fpsyg.2013.00863"
+      }
     }
   }
 }
