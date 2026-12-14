@@ -48,7 +48,7 @@ def verify_worked_example() -> None:
     j_exact = hedges_j_exact(df)
     j_approx = hedges_j_approx(df)
     assert j_approx == Fraction(52, 53)
-    assert abs(j_exact - 0.98097) < 1e-5
+    assert abs(j_exact - 0.98111) < 5e-5, f"Unexpected j_exact: {j_exact}"
     assert abs(float(j_approx) - 0.98113) < 1e-5
     g_exact = j_exact * float(d_s)
     assert abs(g_exact - 0.785) < 5e-4

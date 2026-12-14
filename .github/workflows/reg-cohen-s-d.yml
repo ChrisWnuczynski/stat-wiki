@@ -169,15 +169,17 @@ jobs:
               leads_txt = leads_txt.replace(leads_anchor, leads_add, 1)
               leads_path.write_text(leads_txt, encoding="utf-8")
 
-          # 6. graph/ids.json
+          # 6. graph/ids.json (insert into the exact container dict holding existing article IDs)
           ids_path = Path("graph/ids.json")
           ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
-          if "nodes" in ids_data and isinstance(ids_data["nodes"], dict):
-              ids_data["nodes"][f"article:{SLUG}"] = "article"
-              ids_data["nodes"] = dict(sorted(ids_data["nodes"].items()))
-          else:
-              ids_data[f"article:{SLUG}"] = "article"
-              ids_data = dict(sorted(ids_data.items()))
+          inserted = False
+          for top_k, top_v in ids_data.items():
+              if isinstance(top_v, dict) and "article:holm-s-step-down-procedure" in top_v:
+                  top_v[f"article:{SLUG}"] = "article"
+                  ids_data[top_k] = dict(sorted(top_v.items()))
+                  inserted = True
+                  break
+          assert inserted, "Could not locate article ID container in graph/ids.json"
           ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           # 7. research/baseline.json

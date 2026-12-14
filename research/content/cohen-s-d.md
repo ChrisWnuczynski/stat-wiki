@@ -150,7 +150,7 @@ A randomized educational trial compares a structured reading intervention ($n_1 
    $$
    Equivalently, the two-sample $t$-statistic is $t = 8.0 / (10.0 \sqrt{1/22 + 1/20}) \approx 2.5894$, and $t \sqrt{1/22 + 1/20} = 0.80$.
 
-2. **Small-sample bias correction (Hedges' $g$):** At $\nu = 40$, the exact correction factor is $J(40) = \Gamma(20) / (\sqrt{20}\,\Gamma(19.5)) \approx 0.98097$ (the rational approximation gives $1 - 3 / 159 = 52 / 53 \approx 0.98113$). Hence
+2. **Small-sample bias correction (Hedges' $g$):** At $\nu = 40$, the exact correction factor is $J(40) = \Gamma(20) / (\sqrt{20}\,\Gamma(19.5)) \approx 0.98111$ (the rational approximation gives $1 - 3 / 159 = 52 / 53 \approx 0.98113$). Hence
    $$
    g = J(40) \times 0.80 \approx 0.785.
    $$
