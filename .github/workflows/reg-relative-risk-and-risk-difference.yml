@@ -154,8 +154,7 @@ jobs:
                   '    "relative risk": "relative-risk-and-risk-difference",\n'
                   '    "risk ratio": "relative-risk-and-risk-difference",\n'
                   '    "risk difference": "relative-risk-and-risk-difference",\n'
-                  '    "absolute risk reduction": "relative-risk-and-risk-difference",\n'
-                  '    "number needed to treat": "relative-risk-and-risk-difference",\n})'
+                  '    "absolute risk reduction": "relative-risk-and-risk-difference",\n})'
               )
               top_txt = top_txt.replace(alias_anchor, alias_add, 1)
               top_path.write_text(top_txt, encoding="utf-8")
