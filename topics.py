@@ -601,6 +601,10 @@ ALIASES.update({
     "Hedges' g": "cohen-s-d",
     "Glass's delta": "cohen-s-d",
     "Cohen's d_s": "cohen-s-d",
+    "relative risk": "relative-risk-and-risk-difference",
+    "risk ratio": "relative-risk-and-risk-difference",
+    "risk difference": "relative-risk-and-risk-difference",
+    "absolute risk reduction": "relative-risk-and-risk-difference",
 })
 
 
