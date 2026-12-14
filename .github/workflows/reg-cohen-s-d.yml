@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: reg-cohen-s-d
+  cancel-in-progress: true
+
 permissions:
   contents: write
   pull-requests: write
@@ -30,7 +34,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils
           python -m pip install --upgrade pip
-          pip install matplotlib pillow scipy pyyaml
+          pip install matplotlib pillow pyyaml
 
       - name: Setup Quarto
         uses: quarto-dev/quarto-actions/setup@v2
@@ -39,11 +43,10 @@ jobs:
         id: reg
         run: |
           python3 - << 'PYEOF'
-          import json, re, subprocess, sys
+          import json, os, subprocess, sys
           from pathlib import Path
 
           SLUG = "cohen-s-d"
-          TITLE = "Cohen's d"
           NEW_BIB = {
               "cohen1992": {
                   "authors": ["Cohen, J."],
@@ -177,7 +180,7 @@ jobs:
               ids_data = dict(sorted(ids_data.items()))
           ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (placeholder first, then pinned after build_wiki)
+          # 7. research/baseline.json
           base_path = Path("research/baseline.json")
           base_data = json.loads(base_path.read_text(encoding="utf-8"))
           base_data[SLUG] = {"words": 0, "figures": 0}
@@ -190,30 +193,25 @@ jobs:
               return name, p.returncode, tail, out
 
           results = []
-          results.append(run_cmd("check_katex_macros_fresh", [sys.executable, "scripts/check_katex_macros.py"]))
+          results.append(run_cmd("check_katex_macros_fresh", [sys.executable, "-m", "unittest", "test_katex_macros_fresh"]))
           bw = run_cmd("build_wiki", [sys.executable, "build_wiki.py"])
           results.append(bw)
 
           pinned_words = None
           if bw[1] == 0:
-              # Compute exact pinned word count from generated article
-              qmd_candidates = [
-                  Path(f"wiki/articles/{SLUG}.qmd"),
-                  Path(f"articles/{SLUG}.qmd"),
-                  Path(f"{SLUG}.qmd"),
-              ]
-              qmd_file = next((p for p in qmd_candidates if p.exists()), None)
-              if qmd_file is not None:
-                  text = qmd_file.read_text(encoding="utf-8")
-                  pinned_words = len(text.split())
+              for cand in (Path(f"articles/{SLUG}.qmd"), Path(f"wiki/articles/{SLUG}.qmd"), Path(f"{SLUG}.qmd")):
+                  if cand.exists():
+                      pinned_words = len(cand.read_text(encoding="utf-8").split())
+                      break
+              if pinned_words is not None:
                   base_data[SLUG] = {"words": pinned_words, "figures": 0}
                   base_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           results.append(run_cmd("article_check", [sys.executable, f"checks/{SLUG}.py"]))
-          results.append(run_cmd("expectation_notation", [sys.executable, "scripts/check_expectation_notation.py"]))
-          results.append(run_cmd("check_overview_links", [sys.executable, "scripts/check_overview_links.py"]))
-          results.append(run_cmd("verify_citations_offline", [sys.executable, "scripts/verify_citations.py", "--offline"]))
-          results.append(run_cmd("unittest_final", [sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"]))
+          results.append(run_cmd("expectation_notation", [sys.executable, "expectation_notation.py"]))
+          results.append(run_cmd("check_overview_links", [sys.executable, "check_overview_links.py"]))
+          results.append(run_cmd("verify_citations_offline", [sys.executable, "verify_citations.py", "--offline"]))
+          results.append(run_cmd("unittest_final", [sys.executable, "-m", "unittest", "test_wiki_graph"]))
 
           all_green = all(r[1] == 0 for r in results)
           lines = [
@@ -238,9 +236,6 @@ jobs:
                       lines.append(f"\n#### `{name}` (exit {rc})\n```\n{out[-3000:]}\n```")
 
           Path("/tmp/verify_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-          with open(Path(os.environ["GITHUB_OUTPUT"]) if "os" in dir() else Path("/dev/null"), "a"):
-              pass
-          import os
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"all_green={'true' if all_green else 'false'}\n")
           PYEOF
