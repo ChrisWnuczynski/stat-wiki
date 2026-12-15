@@ -31,6 +31,10 @@
     "words": 1412,
     "figures": 0
   },
+  "abundance-estimation": {
+    "words": 1226,
+    "figures": 0
+  },
   "acceptance-rejection-method": {
     "words": 1560,
     "figures": 2
@@ -41,6 +45,10 @@
   },
   "activation-function": {
     "words": 264,
+    "figures": 0
+  },
+  "actuarial-science": {
+    "words": 704,
     "figures": 0
   },
   "adaboost": {
@@ -83,6 +91,10 @@
     "words": 401,
     "figures": 0
   },
+  "anderson-darling-test": {
+    "words": 4566,
+    "figures": 0
+  },
   "anova-f-distribution": {
     "words": 1399,
     "figures": 0
@@ -99,6 +111,10 @@
     "words": 680,
     "figures": 0
   },
+  "apriori-algorithm": {
+    "words": 1543,
+    "figures": 0
+  },
   "arch-and-garch-models": {
     "words": 1259,
     "figures": 0
@@ -109,6 +125,14 @@
   },
   "artificial-neuron": {
     "words": 794,
+    "figures": 0
+  },
+  "astrostatistics": {
+    "words": 690,
+    "figures": 0
+  },
+  "asymptotic-analysis": {
+    "words": 959,
     "figures": 0
   },
   "asymptotic-normality-of-maximum-likelihood": {
@@ -135,6 +159,10 @@
     "words": 481,
     "figures": 0
   },
+  "average-treatment-effect": {
+    "words": 1125,
+    "figures": 0
+  },
   "axioms-of-probability": {
     "words": 1205,
     "figures": 0
@@ -145,6 +173,10 @@
   },
   "bagging": {
     "words": 2141,
+    "figures": 0
+  },
+  "base-rate": {
+    "words": 1379,
     "figures": 0
   },
   "baseline-category-logit-model": {
@@ -191,20 +223,36 @@
     "words": 956,
     "figures": 1
   },
+  "bayesian-inference": {
+    "words": 1337,
+    "figures": 0
+  },
   "bayesian-information-criterion": {
     "words": 1746,
+    "figures": 0
+  },
+  "bayesian-model": {
+    "words": 1226,
+    "figures": 0
+  },
+  "bayesian-probability": {
+    "words": 1253,
+    "figures": 0
+  },
+  "bayesian-statistics": {
+    "words": 752,
     "figures": 0
   },
   "behrens-fisher-problem": {
     "words": 1485,
     "figures": 0
   },
-  "benjamini-hochberg-controls-the-false-discovery-rate": {
-    "words": 1299,
-    "figures": 0
-  },
   "benjamini-hochberg": {
     "words": 435,
+    "figures": 0
+  },
+  "benjamini-hochberg-controls-the-false-discovery-rate": {
+    "words": 1299,
     "figures": 0
   },
   "bernoulli-distribution": {
@@ -247,6 +295,10 @@
     "words": 1938,
     "figures": 0
   },
+  "biostatistics": {
+    "words": 636,
+    "figures": 0
+  },
   "birth-death-balance": {
     "words": 1221,
     "figures": 0
@@ -257,6 +309,10 @@
   },
   "birthday-problem": {
     "words": 1165,
+    "figures": 0
+  },
+  "bland-altman-analysis": {
+    "words": 2428,
     "figures": 0
   },
   "blinding-and-placebo": {
@@ -279,16 +335,20 @@
     "words": 2644,
     "figures": 0
   },
-  "bootstrap-error-and-the-correction": {
-    "words": 1257,
-    "figures": 0
-  },
   "bootstrap": {
     "words": 725,
     "figures": 0
   },
+  "bootstrap-error-and-the-correction": {
+    "words": 1257,
+    "figures": 0
+  },
   "borel-cantelli-lemmas": {
     "words": 555,
+    "figures": 0
+  },
+  "box-cox-transformation": {
+    "words": 3518,
     "figures": 0
   },
   "box-muller-method": {
@@ -307,9 +367,17 @@
     "words": 234,
     "figures": 0
   },
+  "business-analytics": {
+    "words": 593,
+    "figures": 0
+  },
   "canonical-link": {
     "words": 586,
     "figures": 1
+  },
+  "case-control-study": {
+    "words": 1075,
+    "figures": 0
   },
   "categorical-and-multinomial-models": {
     "words": 2005,
@@ -321,6 +389,22 @@
   },
   "cauchy-schwarz-inequality": {
     "words": 351,
+    "figures": 0
+  },
+  "causal-diagram": {
+    "words": 5838,
+    "figures": 0
+  },
+  "causality": {
+    "words": 1169,
+    "figures": 0
+  },
+  "censoring-statistics": {
+    "words": 1448,
+    "figures": 0
+  },
+  "census": {
+    "words": 860,
     "figures": 0
   },
   "central-limit-theorem": {
@@ -337,6 +421,10 @@
   },
   "chebyshev-s-inequality": {
     "words": 427,
+    "figures": 0
+  },
+  "chemometrics": {
+    "words": 621,
     "figures": 0
   },
   "chi-squared-distribution": {
@@ -379,6 +467,10 @@
     "words": 1739,
     "figures": 0
   },
+  "classification": {
+    "words": 1662,
+    "figures": 0
+  },
   "classification-accuracy": {
     "words": 227,
     "figures": 0
@@ -395,12 +487,32 @@
     "words": 2061,
     "figures": 1
   },
+  "cluster-analysis": {
+    "words": 1777,
+    "figures": 0
+  },
   "coefficient-of-determination": {
     "words": 1608,
     "figures": 0
   },
+  "cohen-s-d": {
+    "words": 3173,
+    "figures": 0
+  },
+  "cohen-s-kappa": {
+    "words": 3573,
+    "figures": 0
+  },
+  "cohort-study": {
+    "words": 1102,
+    "figures": 0
+  },
   "communicating-classes": {
     "words": 194,
+    "figures": 0
+  },
+  "competing-risks": {
+    "words": 5546,
     "figures": 0
   },
   "complementary-log-log-link": {
@@ -427,16 +539,20 @@
     "words": 465,
     "figures": 0
   },
+  "computational-biology": {
+    "words": 590,
+    "figures": 0
+  },
   "conditional-coefficient-posterior": {
     "words": 3982,
     "figures": 0
   },
-  "conditional-distribution-of-a-multivariate-normal": {
-    "words": 1299,
-    "figures": 0
-  },
   "conditional-distribution": {
     "words": 1273,
+    "figures": 0
+  },
+  "conditional-distribution-of-a-multivariate-normal": {
+    "words": 1299,
     "figures": 0
   },
   "conditional-expectation": {
@@ -467,6 +583,10 @@
     "words": 1519,
     "figures": 0
   },
+  "conjoint-analysis": {
+    "words": 1420,
+    "figures": 0
+  },
   "conjugacy-is-optional": {
     "words": 2579,
     "figures": 0
@@ -487,6 +607,10 @@
     "words": 552,
     "figures": 0
   },
+  "control-group": {
+    "words": 1096,
+    "figures": 0
+  },
   "convolution": {
     "words": 463,
     "figures": 0
@@ -495,8 +619,16 @@
     "words": 690,
     "figures": 2
   },
+  "cook-s-distance": {
+    "words": 6050,
+    "figures": 0
+  },
   "correlation": {
     "words": 497,
+    "figures": 0
+  },
+  "correlation-does-not-imply-causation": {
+    "words": 1512,
     "figures": 0
   },
   "cost-complexity-pruning": {
@@ -527,6 +659,10 @@
     "words": 1403,
     "figures": 1
   },
+  "cox-proportional-hazards-model": {
+    "words": 6066,
+    "figures": 0
+  },
   "cramer-rao-lower-bound": {
     "words": 568,
     "figures": 0
@@ -539,16 +675,24 @@
     "words": 723,
     "figures": 1
   },
+  "cronbach-s-alpha": {
+    "words": 3108,
+    "figures": 0
+  },
   "cross-entropy": {
     "words": 381,
     "figures": 0
   },
-  "cross-validation-of-the-likelihood": {
-    "words": 1198,
+  "cross-sectional-data": {
+    "words": 1532,
     "figures": 0
   },
   "cross-validation": {
     "words": 1410,
+    "figures": 0
+  },
+  "cross-validation-of-the-likelihood": {
+    "words": 1198,
     "figures": 0
   },
   "cubic-smoothing-spline": {
@@ -565,6 +709,42 @@
   },
   "d-p-q-and-r-functions": {
     "words": 1116,
+    "figures": 0
+  },
+  "data": {
+    "words": 920,
+    "figures": 0
+  },
+  "data-analysis": {
+    "words": 732,
+    "figures": 0
+  },
+  "data-collection": {
+    "words": 1055,
+    "figures": 0
+  },
+  "data-mining": {
+    "words": 821,
+    "figures": 0
+  },
+  "data-quality": {
+    "words": 1161,
+    "figures": 0
+  },
+  "data-science": {
+    "words": 751,
+    "figures": 0
+  },
+  "data-sharing": {
+    "words": 723,
+    "figures": 0
+  },
+  "dataset": {
+    "words": 839,
+    "figures": 0
+  },
+  "decision-problem": {
+    "words": 1794,
     "figures": 0
   },
   "decision-stump": {
@@ -587,6 +767,10 @@
     "words": 1563,
     "figures": 0
   },
+  "demography": {
+    "words": 784,
+    "figures": 0
+  },
   "dendrogram": {
     "words": 346,
     "figures": 0
@@ -599,21 +783,33 @@
     "words": 1057,
     "figures": 1
   },
-  "detailed-balance-implies-stationarity": {
-    "words": 1181,
-    "figures": 0
-  },
   "detailed-balance": {
     "words": 318,
     "figures": 0
   },
-  "deviance-residual": {
-    "words": 1215,
+  "detailed-balance-implies-stationarity": {
+    "words": 1181,
     "figures": 0
   },
   "deviance": {
     "words": 639,
     "figures": 1
+  },
+  "deviance-residual": {
+    "words": 1215,
+    "figures": 0
+  },
+  "difference-in-differences": {
+    "words": 1127,
+    "figures": 0
+  },
+  "differential-privacy": {
+    "words": 1391,
+    "figures": 0
+  },
+  "dimensionality-reduction": {
+    "words": 1691,
+    "figures": 0
   },
   "direct-posterior-simulation": {
     "words": 3695,
@@ -629,6 +825,10 @@
   },
   "dirichlet-multinomial-conjugacy": {
     "words": 2411,
+    "figures": 0
+  },
+  "dirichlet-process": {
+    "words": 5832,
     "figures": 0
   },
   "discrete-distribution": {
@@ -651,6 +851,10 @@
     "words": 1492,
     "figures": 0
   },
+  "diversity-index": {
+    "words": 1403,
+    "figures": 0
+  },
   "doubly-stochastic-matrix": {
     "words": 1002,
     "figures": 0
@@ -671,12 +875,28 @@
     "words": 680,
     "figures": 1
   },
+  "dunnett-s-test": {
+    "words": 3555,
+    "figures": 0
+  },
+  "durbin-watson-test": {
+    "words": 3088,
+    "figures": 0
+  },
   "e-step": {
     "words": 606,
     "figures": 0
   },
   "early-stopping": {
     "words": 288,
+    "figures": 0
+  },
+  "econometrics": {
+    "words": 759,
+    "figures": 0
+  },
+  "effect-size": {
+    "words": 1877,
     "figures": 0
   },
   "effective-degrees-of-freedom": {
@@ -703,12 +923,24 @@
     "words": 1209,
     "figures": 0
   },
+  "engineering-statistics": {
+    "words": 692,
+    "figures": 0
+  },
   "ensemble-method": {
     "words": 280,
     "figures": 0
   },
+  "environmental-statistics": {
+    "words": 650,
+    "figures": 0
+  },
   "epanechnikov-kernel": {
     "words": 937,
+    "figures": 0
+  },
+  "epidemiology": {
+    "words": 848,
     "figures": 0
   },
   "epoch": {
@@ -721,6 +953,14 @@
   },
   "error-and-residual": {
     "words": 1267,
+    "figures": 0
+  },
+  "estimating-equations": {
+    "words": 1702,
+    "figures": 0
+  },
+  "estimation-theory": {
+    "words": 909,
     "figures": 0
   },
   "estimator": {
@@ -739,16 +979,24 @@
     "words": 1117,
     "figures": 0
   },
-  "expectation-of-a-function": {
-    "words": 1202,
-    "figures": 0
-  },
   "expectation": {
     "words": 698,
     "figures": 0
   },
+  "expectation-of-a-function": {
+    "words": 1202,
+    "figures": 0
+  },
   "expected-duration-of-a-random-walk": {
     "words": 1201,
+    "figures": 0
+  },
+  "expected-loss": {
+    "words": 1775,
+    "figures": 0
+  },
+  "experimental-error": {
+    "words": 1620,
     "figures": 0
   },
   "explanatory-variable": {
@@ -787,6 +1035,10 @@
     "words": 574,
     "figures": 0
   },
+  "extrapolation": {
+    "words": 1696,
+    "figures": 0
+  },
   "extreme-value-classification": {
     "words": 482,
     "figures": 0
@@ -819,6 +1071,22 @@
     "words": 280,
     "figures": 0
   },
+  "fat-tails": {
+    "words": 1593,
+    "figures": 0
+  },
+  "feature-selection": {
+    "words": 2249,
+    "figures": 0
+  },
+  "federated-learning": {
+    "words": 1535,
+    "figures": 0
+  },
+  "fieller-confidence-sets": {
+    "words": 10617,
+    "figures": 0
+  },
   "finite-irreducible-chains": {
     "words": 1281,
     "figures": 0
@@ -830,6 +1098,10 @@
   "finite-state-markov-chain": {
     "words": 1076,
     "figures": 2
+  },
+  "first-international-statistical-congress": {
+    "words": 1687,
+    "figures": 0
   },
   "first-passage-time": {
     "words": 298,
@@ -859,6 +1131,10 @@
     "words": 520,
     "figures": 0
   },
+  "fisher-z-transformation": {
+    "words": 2993,
+    "figures": 0
+  },
   "five-number-summary-and-boxplot": {
     "words": 564,
     "figures": 2
@@ -883,6 +1159,10 @@
     "words": 1122,
     "figures": 0
   },
+  "foundations-of-statistics": {
+    "words": 808,
+    "figures": 0
+  },
   "four-state-random-walk": {
     "words": 1031,
     "figures": 0
@@ -890,6 +1170,14 @@
   "four-ways-of-counting-draws": {
     "words": 1502,
     "figures": 1
+  },
+  "frequentist-inference": {
+    "words": 906,
+    "figures": 0
+  },
+  "friedman-test": {
+    "words": 2679,
+    "figures": 0
   },
   "fubini-s-theorem": {
     "words": 1498,
@@ -909,6 +1197,10 @@
   },
   "gambler-s-ruin": {
     "words": 1362,
+    "figures": 0
+  },
+  "game-of-chance": {
+    "words": 1391,
     "figures": 0
   },
   "gamma-distribution": {
@@ -971,6 +1263,10 @@
     "words": 2173,
     "figures": 3
   },
+  "geostatistics": {
+    "words": 747,
+    "figures": 0
+  },
   "gibbs-inequality": {
     "words": 1125,
     "figures": 0
@@ -1007,6 +1303,14 @@
     "words": 1141,
     "figures": 1
   },
+  "grubbs-test": {
+    "words": 2341,
+    "figures": 0
+  },
+  "hamiltonian-monte-carlo": {
+    "words": 5621,
+    "figures": 0
+  },
   "hammersley-clifford": {
     "words": 369,
     "figures": 0
@@ -1023,6 +1327,14 @@
     "words": 1343,
     "figures": 0
   },
+  "harking": {
+    "words": 1285,
+    "figures": 0
+  },
+  "harmonic-mean": {
+    "words": 1115,
+    "figures": 0
+  },
   "hartigan-wong-algorithm": {
     "words": 1421,
     "figures": 0
@@ -1031,12 +1343,20 @@
     "words": 216,
     "figures": 0
   },
+  "hawthorne-effect": {
+    "words": 1864,
+    "figures": 0
+  },
   "hazard-rate": {
     "words": 1204,
     "figures": 1
   },
   "heart-failure-data": {
     "words": 1328,
+    "figures": 0
+  },
+  "heteroscedasticity-and-the-breusch-pagan-test": {
+    "words": 4674,
     "figures": 0
   },
   "hidden-layer": {
@@ -1071,12 +1391,20 @@
     "words": 485,
     "figures": 0
   },
+  "holm-s-step-down-procedure": {
+    "words": 3472,
+    "figures": 0
+  },
   "homogeneity-and-independence": {
     "words": 1471,
     "figures": 0
   },
   "homogeneous-poisson-process": {
     "words": 445,
+    "figures": 0
+  },
+  "hosmer-lemeshow-test": {
+    "words": 3281,
     "figures": 0
   },
   "hotelling-s-t2-test": {
@@ -1099,6 +1427,10 @@
     "words": 516,
     "figures": 0
   },
+  "importance-sampling": {
+    "words": 6028,
+    "figures": 0
+  },
   "improper-prior": {
     "words": 453,
     "figures": 0
@@ -1111,9 +1443,17 @@
     "words": 537,
     "figures": 0
   },
+  "inference": {
+    "words": 935,
+    "figures": 0
+  },
   "ingredients-of-a-hypothesis-test": {
     "words": 1494,
     "figures": 1
+  },
+  "instrumental-variable": {
+    "words": 1242,
+    "figures": 0
   },
   "intensity-function": {
     "words": 1103,
@@ -1179,6 +1519,10 @@
     "words": 522,
     "figures": 0
   },
+  "inverse-probability": {
+    "words": 1227,
+    "figures": 0
+  },
   "inverse-transform-method": {
     "words": 1470,
     "figures": 2
@@ -1199,12 +1543,12 @@
     "words": 1257,
     "figures": 0
   },
-  "jackknife-bias-and-standard-error": {
-    "words": 1375,
-    "figures": 0
-  },
   "jackknife": {
     "words": 1649,
+    "figures": 0
+  },
+  "jackknife-bias-and-standard-error": {
+    "words": 1375,
     "figures": 0
   },
   "jacobian": {
@@ -1231,12 +1575,28 @@
     "words": 517,
     "figures": 0
   },
+  "k-anonymity": {
+    "words": 1167,
+    "figures": 0
+  },
   "k-means-as-a-limiting-case": {
     "words": 1375,
     "figures": 0
   },
   "k-means-criterion": {
     "words": 1168,
+    "figures": 0
+  },
+  "kaplan-meier-estimator": {
+    "words": 4816,
+    "figures": 0
+  },
+  "kendall-s-tau": {
+    "words": 8710,
+    "figures": 0
+  },
+  "kernel": {
+    "words": 488,
     "figures": 0
   },
   "kernel-density-discriminant-analysis": {
@@ -1259,10 +1619,6 @@
     "words": 2273,
     "figures": 0
   },
-  "kernel": {
-    "words": 488,
-    "figures": 0
-  },
   "knot": {
     "words": 516,
     "figures": 0
@@ -1275,8 +1631,20 @@
     "words": 1340,
     "figures": 0
   },
+  "kolmogorov-smirnov-test": {
+    "words": 5535,
+    "figures": 0
+  },
+  "kruskal-wallis-test": {
+    "words": 1357,
+    "figures": 0
+  },
   "kullback-leibler-divergence": {
     "words": 538,
+    "figures": 0
+  },
+  "kurtosis": {
+    "words": 1402,
     "figures": 0
   },
   "kyphosis-data": {
@@ -1285,6 +1653,10 @@
   },
   "label-switching": {
     "words": 852,
+    "figures": 0
+  },
+  "lady-tasting-tea": {
+    "words": 1848,
     "figures": 0
   },
   "laplace-approximation": {
@@ -1315,6 +1687,14 @@
     "words": 436,
     "figures": 0
   },
+  "least-absolute-deviations": {
+    "words": 1313,
+    "figures": 0
+  },
+  "least-squares": {
+    "words": 780,
+    "figures": 0
+  },
   "least-squares-decomposition": {
     "words": 1494,
     "figures": 0
@@ -1327,10 +1707,6 @@
     "words": 1021,
     "figures": 1
   },
-  "least-squares": {
-    "words": 780,
-    "figures": 0
-  },
   "leave-one-out-cross-validation": {
     "words": 597,
     "figures": 0
@@ -1341,6 +1717,18 @@
   },
   "lehmann-scheffe-theorem": {
     "words": 1584,
+    "figures": 0
+  },
+  "levels-of-measurement": {
+    "words": 957,
+    "figures": 0
+  },
+  "levene-s-test": {
+    "words": 2911,
+    "figures": 0
+  },
+  "leverage": {
+    "words": 5006,
     "figures": 0
   },
   "levy-s-continuity-theorem": {
@@ -1363,6 +1751,10 @@
     "words": 1499,
     "figures": 0
   },
+  "likelihood-ratios-in-diagnostic-testing": {
+    "words": 1514,
+    "figures": 0
+  },
   "limit-theorems": {
     "words": 920,
     "figures": 2
@@ -1373,6 +1765,10 @@
   },
   "limits-of-sequences-of-events": {
     "words": 1274,
+    "figures": 0
+  },
+  "line-chart": {
+    "words": 899,
     "figures": 0
   },
   "linear-congruential-generator": {
@@ -1435,6 +1831,10 @@
     "words": 1778,
     "figures": 0
   },
+  "log-rank-test": {
+    "words": 5215,
+    "figures": 0
+  },
   "logistic-lasso": {
     "words": 1179,
     "figures": 0
@@ -1467,12 +1867,20 @@
     "words": 652,
     "figures": 0
   },
+  "machine-learning": {
+    "words": 1663,
+    "figures": 0
+  },
   "machine-repair-model": {
     "words": 1233,
     "figures": 0
   },
   "main-effect": {
     "words": 455,
+    "figures": 0
+  },
+  "mann-kendall-test-and-theil-sen-estimator": {
+    "words": 2743,
     "figures": 0
   },
   "margin-of-error": {
@@ -1527,8 +1935,20 @@
     "words": 586,
     "figures": 0
   },
+  "mathematical-statistics": {
+    "words": 908,
+    "figures": 0
+  },
+  "mauchly-s-sphericity-test": {
+    "words": 2395,
+    "figures": 0
+  },
   "maximum-a-posteriori-estimate": {
     "words": 389,
+    "figures": 0
+  },
+  "maximum-likelihood": {
+    "words": 2001,
     "figures": 0
   },
   "maximum-likelihood-for-a-binomial-proportion": {
@@ -1559,8 +1979,12 @@
     "words": 1414,
     "figures": 0
   },
-  "maximum-likelihood": {
-    "words": 2001,
+  "mcnemar-s-test": {
+    "words": 4959,
+    "figures": 0
+  },
+  "mean-absolute-percentage-error": {
+    "words": 1413,
     "figures": 0
   },
   "mean-and-variance-of-an-exponential-family": {
@@ -1575,20 +1999,36 @@
     "words": 560,
     "figures": 0
   },
+  "measurable-function": {
+    "words": 1451,
+    "figures": 0
+  },
   "measurable-random-variable": {
     "words": 446,
+    "figures": 0
+  },
+  "measurement": {
+    "words": 1033,
     "figures": 0
   },
   "measurement-error": {
     "words": 1386,
     "figures": 0
   },
+  "median": {
+    "words": 214,
+    "figures": 0
+  },
   "median-unbiased-estimators": {
     "words": 1281,
     "figures": 0
   },
-  "median": {
-    "words": 214,
+  "mediation-analysis": {
+    "words": 6403,
+    "figures": 0
+  },
+  "medical-statistics": {
+    "words": 762,
     "figures": 0
   },
   "memoryless-property": {
@@ -1635,6 +2075,10 @@
     "words": 494,
     "figures": 0
   },
+  "misuse-of-statistics": {
+    "words": 885,
+    "figures": 0
+  },
   "mixture-discriminant-analysis": {
     "words": 1354,
     "figures": 0
@@ -1667,12 +2111,24 @@
     "words": 1166,
     "figures": 0
   },
+  "mood-s-median-test": {
+    "words": 2434,
+    "figures": 0
+  },
+  "morans-i": {
+    "words": 1503,
+    "figures": 0
+  },
   "multi-server-and-finite-capacity-queues": {
     "words": 1274,
     "figures": 0
   },
   "multicollinearity": {
     "words": 226,
+    "figures": 0
+  },
+  "multilevel-model": {
+    "words": 1588,
     "figures": 0
   },
   "multinomial-central-limit-theorem": {
@@ -1706,6 +2162,14 @@
   "multivariate-normal-distribution": {
     "words": 1123,
     "figures": 3
+  },
+  "multivariate-statistics": {
+    "words": 687,
+    "figures": 0
+  },
+  "natural-experiment": {
+    "words": 1167,
+    "figures": 0
   },
   "natural-exponential-family": {
     "words": 2541,
@@ -1763,6 +2227,10 @@
     "words": 1128,
     "figures": 0
   },
+  "nonlinear-regression": {
+    "words": 1670,
+    "figures": 0
+  },
   "normal-distribution": {
     "words": 3035,
     "figures": 4
@@ -1803,6 +2271,10 @@
     "words": 453,
     "figures": 0
   },
+  "normalizing-constant": {
+    "words": 1294,
+    "figures": 0
+  },
   "nuisance-parameters": {
     "words": 1103,
     "figures": 0
@@ -1819,6 +2291,10 @@
     "words": 1597,
     "figures": 0
   },
+  "number-needed-to-treat": {
+    "words": 7775,
+    "figures": 0
+  },
   "observational-study": {
     "words": 1667,
     "figures": 1
@@ -1827,12 +2303,16 @@
     "words": 254,
     "figures": 0
   },
+  "odds": {
+    "words": 202,
+    "figures": 0
+  },
   "odds-ratio": {
     "words": 469,
     "figures": 0
   },
-  "odds": {
-    "words": 202,
+  "official-statistics": {
+    "words": 748,
     "figures": 0
   },
   "offspring-probability-generating-function": {
@@ -1858,6 +2338,10 @@
   "one-way-analysis-of-variance": {
     "words": 3808,
     "figures": 6
+  },
+  "open-science": {
+    "words": 823,
+    "figures": 0
   },
   "ordinal-responses": {
     "words": 900,
@@ -1899,6 +2383,18 @@
     "words": 1398,
     "figures": 0
   },
+  "panel-data": {
+    "words": 1552,
+    "figures": 0
+  },
+  "parameter": {
+    "words": 939,
+    "figures": 0
+  },
+  "parametric-statistics": {
+    "words": 850,
+    "figures": 0
+  },
   "pareto-distribution": {
     "words": 934,
     "figures": 2
@@ -1915,12 +2411,20 @@
     "words": 1201,
     "figures": 0
   },
+  "pattern-recognition": {
+    "words": 735,
+    "figures": 0
+  },
   "pearson-chi-squared-approximation": {
     "words": 1429,
     "figures": 1
   },
   "pearson-dispersion-ratio": {
     "words": 1380,
+    "figures": 0
+  },
+  "pearson-distribution": {
+    "words": 1590,
     "figures": 0
   },
   "pearson-residual": {
@@ -1935,12 +2439,20 @@
     "words": 1537,
     "figures": 1
   },
+  "perceptron": {
+    "words": 1594,
+    "figures": 0
+  },
   "perceptron-learning-rule": {
     "words": 1395,
     "figures": 0
   },
-  "perceptron": {
-    "words": 1594,
+  "phi-coefficient-and-cramer-s-v": {
+    "words": 3801,
+    "figures": 0
+  },
+  "philosophy-of-statistics": {
+    "words": 772,
     "figures": 0
   },
   "pitman-koopman-darmois-informal-form": {
@@ -1949,6 +2461,10 @@
   },
   "pivot": {
     "words": 618,
+    "figures": 0
+  },
+  "point-biserial-correlation": {
+    "words": 4231,
     "figures": 0
   },
   "point-forecast": {
@@ -1971,12 +2487,20 @@
     "words": 667,
     "figures": 0
   },
+  "polynomial-least-squares": {
+    "words": 1478,
+    "figures": 0
+  },
   "pooled-covariance": {
     "words": 426,
     "figures": 0
   },
   "pooled-variance": {
     "words": 602,
+    "figures": 0
+  },
+  "population": {
+    "words": 896,
     "figures": 0
   },
   "positive-continuous-responses": {
@@ -2027,8 +2551,16 @@
     "words": 2187,
     "figures": 1
   },
+  "posterior-probability": {
+    "words": 1293,
+    "figures": 0
+  },
   "posterior-summaries-from-draws": {
     "words": 1470,
+    "figures": 0
+  },
+  "potential-outcomes": {
+    "words": 5425,
     "figures": 0
   },
   "power-function": {
@@ -2039,16 +2571,16 @@
     "words": 1145,
     "figures": 0
   },
+  "precision": {
+    "words": 203,
+    "figures": 0
+  },
   "precision-matrix": {
     "words": 483,
     "figures": 0
   },
   "precision-weighting": {
     "words": 986,
-    "figures": 0
-  },
-  "precision": {
-    "words": 203,
     "figures": 0
   },
   "prediction-interval": {
@@ -2059,12 +2591,12 @@
     "words": 1925,
     "figures": 0
   },
-  "principal-component-directions-and-scores": {
-    "words": 722,
-    "figures": 0
-  },
   "principal-component-directions": {
     "words": 1358,
+    "figures": 0
+  },
+  "principal-component-directions-and-scores": {
+    "words": 722,
     "figures": 0
   },
   "prior-and-posterior-predictive-distributions": {
@@ -2083,6 +2615,10 @@
     "words": 1221,
     "figures": 0
   },
+  "probability-interpretations": {
+    "words": 1347,
+    "figures": 0
+  },
   "probability-measure": {
     "words": 388,
     "figures": 1
@@ -2091,12 +2627,20 @@
     "words": 504,
     "figures": 0
   },
+  "probability-theory": {
+    "words": 790,
+    "figures": 0
+  },
   "probit-link": {
     "words": 470,
     "figures": 0
   },
   "product-rule": {
     "words": 529,
+    "figures": 0
+  },
+  "propensity-score": {
+    "words": 6017,
     "figures": 0
   },
   "proper-prior-and-proper-posterior": {
@@ -2119,8 +2663,20 @@
     "words": 376,
     "figures": 0
   },
+  "psychological-statistics": {
+    "words": 796,
+    "figures": 0
+  },
+  "public-health": {
+    "words": 755,
+    "figures": 0
+  },
   "quadratic-discriminant-analysis": {
     "words": 618,
+    "figures": 0
+  },
+  "quality-control": {
+    "words": 729,
     "figures": 0
   },
   "quasi-likelihood": {
@@ -2145,6 +2701,10 @@
   },
   "random-component": {
     "words": 548,
+    "figures": 0
+  },
+  "random-error": {
+    "words": 1394,
     "figures": 0
   },
   "random-forest": {
@@ -2199,12 +2759,24 @@
     "words": 1431,
     "figures": 0
   },
+  "ranking": {
+    "words": 1150,
+    "figures": 0
+  },
   "rao-blackwell-theorem": {
     "words": 1038,
     "figures": 0
   },
+  "rao-score-test": {
+    "words": 9619,
+    "figures": 0
+  },
   "rat-tumour-data": {
     "words": 1198,
+    "figures": 0
+  },
+  "raw-data": {
+    "words": 1047,
     "figures": 0
   },
   "reading-a-log-linear-coefficient": {
@@ -2213,6 +2785,10 @@
   },
   "recurrence-and-period": {
     "words": 1177,
+    "figures": 0
+  },
+  "regression-analysis": {
+    "words": 913,
     "figures": 0
   },
   "regression-effect": {
@@ -2231,12 +2807,16 @@
     "words": 1190,
     "figures": 0
   },
+  "regularisation": {
+    "words": 587,
+    "figures": 0
+  },
   "regularisation-and-weight-decay": {
     "words": 376,
     "figures": 0
   },
-  "regularisation": {
-    "words": 587,
+  "relative-risk-and-risk-difference": {
+    "words": 2927,
     "figures": 0
   },
   "reliability-function": {
@@ -2245,6 +2825,18 @@
   },
   "repeated-measures": {
     "words": 181,
+    "figures": 0
+  },
+  "replication-crisis": {
+    "words": 858,
+    "figures": 0
+  },
+  "reproducibility": {
+    "words": 775,
+    "figures": 0
+  },
+  "resampling-statistics": {
+    "words": 1349,
     "figures": 0
   },
   "residual-deviance": {
@@ -2267,9 +2859,33 @@
     "words": 1038,
     "figures": 0
   },
+  "risk-assessment": {
+    "words": 739,
+    "figures": 0
+  },
+  "robust-statistics": {
+    "words": 1710,
+    "figures": 0
+  },
+  "roc-curves-and-auc": {
+    "words": 9858,
+    "figures": 0
+  },
   "roughness-penalty": {
     "words": 661,
     "figures": 1
+  },
+  "rounding": {
+    "words": 1444,
+    "figures": 0
+  },
+  "runs-test": {
+    "words": 2534,
+    "figures": 0
+  },
+  "sample": {
+    "words": 816,
+    "figures": 0
   },
   "sample-correlation-coefficient": {
     "words": 802,
@@ -2291,8 +2907,16 @@
     "words": 306,
     "figures": 0
   },
+  "sampling": {
+    "words": 1162,
+    "figures": 0
+  },
   "sampling-bias": {
     "words": 1090,
+    "figures": 0
+  },
+  "sampling-distribution": {
+    "words": 879,
     "figures": 0
   },
   "sampling-distribution-of-the-ols-estimator": {
@@ -2327,6 +2951,10 @@
     "words": 477,
     "figures": 0
   },
+  "scientific-control": {
+    "words": 1138,
+    "figures": 0
+  },
   "score-function": {
     "words": 1122,
     "figures": 0
@@ -2339,6 +2967,10 @@
     "words": 1112,
     "figures": 0
   },
+  "secondary-data": {
+    "words": 1049,
+    "figures": 0
+  },
   "sensitivity-and-specificity": {
     "words": 1495,
     "figures": 0
@@ -2349,6 +2981,10 @@
   },
   "sequential-coherence": {
     "words": 2145,
+    "figures": 0
+  },
+  "shapiro-wilk-test": {
+    "words": 2984,
     "figures": 0
   },
   "sigma-algebra": {
@@ -2411,6 +3047,10 @@
     "words": 1213,
     "figures": 0
   },
+  "social-statistics": {
+    "words": 705,
+    "figures": 0
+  },
   "soft-margin-primal": {
     "words": 423,
     "figures": 0
@@ -2431,8 +3071,16 @@
     "words": 386,
     "figures": 0
   },
+  "spatial-analysis": {
+    "words": 725,
+    "figures": 0
+  },
   "spatial-poisson-process": {
     "words": 1159,
+    "figures": 0
+  },
+  "spearman-s-rank-correlation-coefficient": {
+    "words": 1067,
     "figures": 0
   },
   "spline": {
@@ -2455,6 +3103,10 @@
     "words": 478,
     "figures": 0
   },
+  "standard-score": {
+    "words": 691,
+    "figures": 0
+  },
   "state-space": {
     "words": 285,
     "figures": 0
@@ -2475,12 +3127,60 @@
     "words": 667,
     "figures": 0
   },
+  "statistic": {
+    "words": 441,
+    "figures": 0
+  },
   "statistic-and-estimator": {
     "words": 1091,
     "figures": 0
   },
-  "statistic": {
-    "words": 441,
+  "statistical-consultant": {
+    "words": 727,
+    "figures": 0
+  },
+  "statistical-dispersion": {
+    "words": 1484,
+    "figures": 0
+  },
+  "statistical-graphics": {
+    "words": 796,
+    "figures": 0
+  },
+  "statistical-learning-theory": {
+    "words": 1067,
+    "figures": 0
+  },
+  "statistical-literacy": {
+    "words": 683,
+    "figures": 0
+  },
+  "statistical-mechanics": {
+    "words": 670,
+    "figures": 0
+  },
+  "statistical-model": {
+    "words": 1162,
+    "figures": 0
+  },
+  "statistical-process-control": {
+    "words": 799,
+    "figures": 0
+  },
+  "statistical-survey": {
+    "words": 1110,
+    "figures": 0
+  },
+  "statistical-theory": {
+    "words": 894,
+    "figures": 0
+  },
+  "statistician": {
+    "words": 1637,
+    "figures": 0
+  },
+  "statistics-education": {
+    "words": 780,
     "figures": 0
   },
   "stochastic-gradient-descent": {
@@ -2501,6 +3201,10 @@
   },
   "strong-law": {
     "words": 378,
+    "figures": 0
+  },
+  "structural-equation-modelling": {
+    "words": 748,
     "figures": 0
   },
   "structure-function": {
@@ -2543,12 +3247,24 @@
     "words": 1195,
     "figures": 0
   },
+  "supervised-learning": {
+    "words": 1579,
+    "figures": 0
+  },
   "support-vectors-and-their-multipliers": {
     "words": 168,
     "figures": 0
   },
   "surrogate-split": {
     "words": 1044,
+    "figures": 0
+  },
+  "survey-methodology": {
+    "words": 1065,
+    "figures": 0
+  },
+  "survival-analysis": {
+    "words": 795,
     "figures": 0
   },
   "survival-function": {
@@ -2559,12 +3275,32 @@
     "words": 1170,
     "figures": 0
   },
+  "system-of-national-accounts": {
+    "words": 639,
+    "figures": 0
+  },
+  "systematic-error": {
+    "words": 1577,
+    "figures": 0
+  },
+  "systematic-sampling": {
+    "words": 1065,
+    "figures": 0
+  },
   "systematic-scan-gibbs-sampler": {
     "words": 2043,
     "figures": 1
   },
+  "tail": {
+    "words": 1351,
+    "figures": 0
+  },
   "test-for-one-proportion": {
     "words": 1309,
+    "figures": 0
+  },
+  "test-statistic": {
+    "words": 831,
     "figures": 0
   },
   "tests-and-confidence-intervals": {
@@ -2655,6 +3391,10 @@
     "words": 1046,
     "figures": 0
   },
+  "true-value": {
+    "words": 1073,
+    "figures": 0
+  },
   "tukey-intervals": {
     "words": 762,
     "figures": 1
@@ -2701,6 +3441,10 @@
   },
   "unbiased-estimator": {
     "words": 768,
+    "figures": 0
+  },
+  "uncertainty": {
+    "words": 1132,
     "figures": 0
   },
   "underdispersion": {
@@ -2755,6 +3499,10 @@
     "words": 1330,
     "figures": 0
   },
+  "unsupervised-learning": {
+    "words": 1481,
+    "figures": 0
+  },
   "validation-set": {
     "words": 272,
     "figures": 0
@@ -2763,8 +3511,16 @@
     "words": 1170,
     "figures": 0
   },
+  "variable": {
+    "words": 890,
+    "figures": 0
+  },
   "variable-importance": {
     "words": 1428,
+    "figures": 0
+  },
+  "variance": {
+    "words": 393,
     "figures": 0
   },
   "variance-function": {
@@ -2775,8 +3531,8 @@
     "words": 1293,
     "figures": 0
   },
-  "variance": {
-    "words": 393,
+  "variational-inference": {
+    "words": 5689,
     "figures": 0
   },
   "variogram": {
@@ -2827,6 +3583,10 @@
     "words": 1228,
     "figures": 0
   },
+  "welch-s-anova": {
+    "words": 4639,
+    "figures": 0
+  },
   "which-functions-are-kernels": {
     "words": 1108,
     "figures": 0
@@ -2841,6 +3601,10 @@
   },
   "wilcoxon-rank-sum-test": {
     "words": 1289,
+    "figures": 0
+  },
+  "wilcoxon-signed-rank-test": {
+    "words": 3124,
     "figures": 0
   },
   "wilks-theorem": {
@@ -2869,766 +3633,6 @@
   },
   "zero-one-loss-and-risk": {
     "words": 507,
-    "figures": 0
-  },
-  "data": {
-    "words": 920,
-    "figures": 0
-  },
-  "dataset": {
-    "words": 839,
-    "figures": 0
-  },
-  "variable": {
-    "words": 890,
-    "figures": 0
-  },
-  "levels-of-measurement": {
-    "words": 957,
-    "figures": 0
-  },
-  "population": {
-    "words": 896,
-    "figures": 0
-  },
-  "sample": {
-    "words": 816,
-    "figures": 0
-  },
-  "census": {
-    "words": 860,
-    "figures": 0
-  },
-  "parameter": {
-    "words": 939,
-    "figures": 0
-  },
-  "line-chart": {
-    "words": 899,
-    "figures": 0
-  },
-  "sampling-distribution": {
-    "words": 879,
-    "figures": 0
-  },
-  "abundance-estimation": {
-    "words": 1226,
-    "figures": 0
-  },
-  "actuarial-science": {
-    "words": 704,
-    "figures": 0
-  },
-  "apriori-algorithm": {
-    "words": 1543,
-    "figures": 0
-  },
-  "astrostatistics": {
-    "words": 690,
-    "figures": 0
-  },
-  "asymptotic-analysis": {
-    "words": 959,
-    "figures": 0
-  },
-  "average-treatment-effect": {
-    "words": 1125,
-    "figures": 0
-  },
-  "base-rate": {
-    "words": 1379,
-    "figures": 0
-  },
-  "bayesian-inference": {
-    "words": 1337,
-    "figures": 0
-  },
-  "bayesian-model": {
-    "words": 1226,
-    "figures": 0
-  },
-  "bayesian-probability": {
-    "words": 1253,
-    "figures": 0
-  },
-  "bayesian-statistics": {
-    "words": 752,
-    "figures": 0
-  },
-  "biostatistics": {
-    "words": 636,
-    "figures": 0
-  },
-  "business-analytics": {
-    "words": 593,
-    "figures": 0
-  },
-  "case-control-study": {
-    "words": 1075,
-    "figures": 0
-  },
-  "causality": {
-    "words": 1169,
-    "figures": 0
-  },
-  "censoring-statistics": {
-    "words": 1448,
-    "figures": 0
-  },
-  "chemometrics": {
-    "words": 621,
-    "figures": 0
-  },
-  "classification": {
-    "words": 1662,
-    "figures": 0
-  },
-  "cluster-analysis": {
-    "words": 1777,
-    "figures": 0
-  },
-  "cohort-study": {
-    "words": 1102,
-    "figures": 0
-  },
-  "computational-biology": {
-    "words": 590,
-    "figures": 0
-  },
-  "conjoint-analysis": {
-    "words": 1420,
-    "figures": 0
-  },
-  "control-group": {
-    "words": 1096,
-    "figures": 0
-  },
-  "correlation-does-not-imply-causation": {
-    "words": 1512,
-    "figures": 0
-  },
-  "cross-sectional-data": {
-    "words": 1532,
-    "figures": 0
-  },
-  "data-analysis": {
-    "words": 732,
-    "figures": 0
-  },
-  "data-collection": {
-    "words": 1055,
-    "figures": 0
-  },
-  "data-mining": {
-    "words": 821,
-    "figures": 0
-  },
-  "data-quality": {
-    "words": 1161,
-    "figures": 0
-  },
-  "data-science": {
-    "words": 751,
-    "figures": 0
-  },
-  "data-sharing": {
-    "words": 723,
-    "figures": 0
-  },
-  "decision-problem": {
-    "words": 1794,
-    "figures": 0
-  },
-  "demography": {
-    "words": 784,
-    "figures": 0
-  },
-  "difference-in-differences": {
-    "words": 1127,
-    "figures": 0
-  },
-  "differential-privacy": {
-    "words": 1391,
-    "figures": 0
-  },
-  "dimensionality-reduction": {
-    "words": 1691,
-    "figures": 0
-  },
-  "diversity-index": {
-    "words": 1403,
-    "figures": 0
-  },
-  "econometrics": {
-    "words": 759,
-    "figures": 0
-  },
-  "effect-size": {
-    "words": 1877,
-    "figures": 0
-  },
-  "engineering-statistics": {
-    "words": 692,
-    "figures": 0
-  },
-  "environmental-statistics": {
-    "words": 650,
-    "figures": 0
-  },
-  "epidemiology": {
-    "words": 848,
-    "figures": 0
-  },
-  "estimating-equations": {
-    "words": 1702,
-    "figures": 0
-  },
-  "estimation-theory": {
-    "words": 909,
-    "figures": 0
-  },
-  "expected-loss": {
-    "words": 1775,
-    "figures": 0
-  },
-  "experimental-error": {
-    "words": 1620,
-    "figures": 0
-  },
-  "extrapolation": {
-    "words": 1696,
-    "figures": 0
-  },
-  "fat-tails": {
-    "words": 1593,
-    "figures": 0
-  },
-  "feature-selection": {
-    "words": 2249,
-    "figures": 0
-  },
-  "federated-learning": {
-    "words": 1535,
-    "figures": 0
-  },
-  "first-international-statistical-congress": {
-    "words": 1687,
-    "figures": 0
-  },
-  "foundations-of-statistics": {
-    "words": 808,
-    "figures": 0
-  },
-  "frequentist-inference": {
-    "words": 906,
-    "figures": 0
-  },
-  "game-of-chance": {
-    "words": 1391,
-    "figures": 0
-  },
-  "geostatistics": {
-    "words": 747,
-    "figures": 0
-  },
-  "harking": {
-    "words": 1285,
-    "figures": 0
-  },
-  "harmonic-mean": {
-    "words": 1115,
-    "figures": 0
-  },
-  "hawthorne-effect": {
-    "words": 1864,
-    "figures": 0
-  },
-  "inference": {
-    "words": 935,
-    "figures": 0
-  },
-  "instrumental-variable": {
-    "words": 1242,
-    "figures": 0
-  },
-  "inverse-probability": {
-    "words": 1227,
-    "figures": 0
-  },
-  "k-anonymity": {
-    "words": 1167,
-    "figures": 0
-  },
-  "kruskal-wallis-test": {
-    "words": 1357,
-    "figures": 0
-  },
-  "kurtosis": {
-    "words": 1402,
-    "figures": 0
-  },
-  "lady-tasting-tea": {
-    "words": 1848,
-    "figures": 0
-  },
-  "least-absolute-deviations": {
-    "words": 1313,
-    "figures": 0
-  },
-  "likelihood-ratios-in-diagnostic-testing": {
-    "words": 1514,
-    "figures": 0
-  },
-  "machine-learning": {
-    "words": 1663,
-    "figures": 0
-  },
-  "mathematical-statistics": {
-    "words": 908,
-    "figures": 0
-  },
-  "mean-absolute-percentage-error": {
-    "words": 1413,
-    "figures": 0
-  },
-  "measurable-function": {
-    "words": 1451,
-    "figures": 0
-  },
-  "measurement": {
-    "words": 1033,
-    "figures": 0
-  },
-  "medical-statistics": {
-    "words": 762,
-    "figures": 0
-  },
-  "misuse-of-statistics": {
-    "words": 885,
-    "figures": 0
-  },
-  "morans-i": {
-    "words": 1503,
-    "figures": 0
-  },
-  "multilevel-model": {
-    "words": 1588,
-    "figures": 0
-  },
-  "multivariate-statistics": {
-    "words": 687,
-    "figures": 0
-  },
-  "natural-experiment": {
-    "words": 1167,
-    "figures": 0
-  },
-  "nonlinear-regression": {
-    "words": 1670,
-    "figures": 0
-  },
-  "normalizing-constant": {
-    "words": 1294,
-    "figures": 0
-  },
-  "official-statistics": {
-    "words": 748,
-    "figures": 0
-  },
-  "open-science": {
-    "words": 823,
-    "figures": 0
-  },
-  "panel-data": {
-    "words": 1552,
-    "figures": 0
-  },
-  "parametric-statistics": {
-    "words": 850,
-    "figures": 0
-  },
-  "pattern-recognition": {
-    "words": 735,
-    "figures": 0
-  },
-  "pearson-distribution": {
-    "words": 1590,
-    "figures": 0
-  },
-  "philosophy-of-statistics": {
-    "words": 772,
-    "figures": 0
-  },
-  "polynomial-least-squares": {
-    "words": 1478,
-    "figures": 0
-  },
-  "posterior-probability": {
-    "words": 1293,
-    "figures": 0
-  },
-  "probability-interpretations": {
-    "words": 1347,
-    "figures": 0
-  },
-  "probability-theory": {
-    "words": 790,
-    "figures": 0
-  },
-  "psychological-statistics": {
-    "words": 796,
-    "figures": 0
-  },
-  "public-health": {
-    "words": 755,
-    "figures": 0
-  },
-  "quality-control": {
-    "words": 729,
-    "figures": 0
-  },
-  "random-error": {
-    "words": 1394,
-    "figures": 0
-  },
-  "ranking": {
-    "words": 1150,
-    "figures": 0
-  },
-  "raw-data": {
-    "words": 1047,
-    "figures": 0
-  },
-  "regression-analysis": {
-    "words": 913,
-    "figures": 0
-  },
-  "replication-crisis": {
-    "words": 858,
-    "figures": 0
-  },
-  "reproducibility": {
-    "words": 775,
-    "figures": 0
-  },
-  "resampling-statistics": {
-    "words": 1349,
-    "figures": 0
-  },
-  "risk-assessment": {
-    "words": 739,
-    "figures": 0
-  },
-  "robust-statistics": {
-    "words": 1710,
-    "figures": 0
-  },
-  "rounding": {
-    "words": 1444,
-    "figures": 0
-  },
-  "sampling": {
-    "words": 1162,
-    "figures": 0
-  },
-  "scientific-control": {
-    "words": 1138,
-    "figures": 0
-  },
-  "secondary-data": {
-    "words": 1049,
-    "figures": 0
-  },
-  "social-statistics": {
-    "words": 705,
-    "figures": 0
-  },
-  "spatial-analysis": {
-    "words": 725,
-    "figures": 0
-  },
-  "spearman-s-rank-correlation-coefficient": {
-    "words": 1067,
-    "figures": 0
-  },
-  "statistical-consultant": {
-    "words": 727,
-    "figures": 0
-  },
-  "statistical-dispersion": {
-    "words": 1484,
-    "figures": 0
-  },
-  "statistical-graphics": {
-    "words": 796,
-    "figures": 0
-  },
-  "statistical-learning-theory": {
-    "words": 1067,
-    "figures": 0
-  },
-  "statistical-literacy": {
-    "words": 683,
-    "figures": 0
-  },
-  "statistical-mechanics": {
-    "words": 670,
-    "figures": 0
-  },
-  "statistical-model": {
-    "words": 1162,
-    "figures": 0
-  },
-  "statistical-process-control": {
-    "words": 799,
-    "figures": 0
-  },
-  "statistical-survey": {
-    "words": 1110,
-    "figures": 0
-  },
-  "statistical-theory": {
-    "words": 894,
-    "figures": 0
-  },
-  "statistician": {
-    "words": 1637,
-    "figures": 0
-  },
-  "statistics-education": {
-    "words": 780,
-    "figures": 0
-  },
-  "structural-equation-modelling": {
-    "words": 748,
-    "figures": 0
-  },
-  "supervised-learning": {
-    "words": 1579,
-    "figures": 0
-  },
-  "survey-methodology": {
-    "words": 1065,
-    "figures": 0
-  },
-  "survival-analysis": {
-    "words": 795,
-    "figures": 0
-  },
-  "system-of-national-accounts": {
-    "words": 639,
-    "figures": 0
-  },
-  "systematic-error": {
-    "words": 1577,
-    "figures": 0
-  },
-  "systematic-sampling": {
-    "words": 1065,
-    "figures": 0
-  },
-  "tail": {
-    "words": 1351,
-    "figures": 0
-  },
-  "true-value": {
-    "words": 1073,
-    "figures": 0
-  },
-  "uncertainty": {
-    "words": 1132,
-    "figures": 0
-  },
-  "unsupervised-learning": {
-    "words": 1481,
-    "figures": 0
-  },
-  "test-statistic": {
-    "words": 831,
-    "figures": 0
-  },
-  "standard-score": {
-    "words": 691,
-    "figures": 0
-  },
-  "wilcoxon-signed-rank-test": {
-    "words": 3124,
-    "figures": 0
-  },
-  "shapiro-wilk-test": {
-    "words": 2984,
-    "figures": 0
-  },
-  "friedman-test": {
-    "words": 2679,
-    "figures": 0
-  },
-  "levene-s-test": {
-    "words": 2911,
-    "figures": 0
-  },
-  "kolmogorov-smirnov-test": {
-    "words": 5535,
-    "figures": 0
-  },
-  "welch-s-anova": {
-    "words": 4639,
-    "figures": 0
-  },
-  "anderson-darling-test": {
-    "words": 4566,
-    "figures": 0
-  },
-  "variational-inference": {
-    "words": 5689,
-    "figures": 0
-  },
-  "hamiltonian-monte-carlo": {
-    "words": 5621,
-    "figures": 0
-  },
-  "importance-sampling": {
-    "words": 6028,
-    "figures": 0
-  },
-  "dirichlet-process": {
-    "words": 5832,
-    "figures": 0
-  },
-  "propensity-score": {
-    "words": 6017,
-    "figures": 0
-  },
-  "potential-outcomes": {
-    "words": 5425,
-    "figures": 0
-  },
-  "causal-diagram": {
-    "words": 5838,
-    "figures": 0
-  },
-  "mediation-analysis": {
-    "words": 6403,
-    "figures": 0
-  },
-  "kaplan-meier-estimator": {
-    "words": 4816,
-    "figures": 0
-  },
-  "cox-proportional-hazards-model": {
-    "words": 6066,
-    "figures": 0
-  },
-  "log-rank-test": {
-    "words": 5215,
-    "figures": 0
-  },
-  "competing-risks": {
-    "words": 5546,
-    "figures": 0
-  },
-  "number-needed-to-treat": {
-    "words": 7775,
-    "figures": 0
-  },
-  "rao-score-test": {
-    "words": 9619,
-    "figures": 0
-  },
-  "fieller-confidence-sets": {
-    "words": 10617,
-    "figures": 0
-  },
-  "roc-curves-and-auc": {
-    "words": 9858,
-    "figures": 0
-  },
-  "kendall-s-tau": {
-    "words": 8710,
-    "figures": 0
-  },
-  "leverage": {
-    "words": 5006,
-    "figures": 0
-  },
-  "mcnemar-s-test": {
-    "words": 4959,
-    "figures": 0
-  },
-  "cook-s-distance": {
-    "words": 6050,
-    "figures": 0
-  },
-  "phi-coefficient-and-cramer-s-v": {
-    "words": 3801,
-    "figures": 0
-  },
-  "cohen-s-kappa": {
-    "words": 3573,
-    "figures": 0
-  },
-  "fisher-z-transformation": {
-    "words": 2993,
-    "figures": 0
-  },
-  "hosmer-lemeshow-test": {
-    "words": 3281,
-    "figures": 0
-  },
-  "dunnett-s-test": {
-    "words": 3555,
-    "figures": 0
-  },
-  "box-cox-transformation": {
-    "words": 3518,
-    "figures": 0
-  },
-  "point-biserial-correlation": {
-    "words": 4231,
-    "figures": 0
-  },
-  "cronbach-s-alpha": {
-    "words": 3108,
-    "figures": 0
-  },
-  "durbin-watson-test": {
-    "words": 3088,
-    "figures": 0
-  },
-  "runs-test": {
-    "words": 2534,
-    "figures": 0
-  },
-  "grubbs-test": {
-    "words": 2341,
-    "figures": 0
-  },
-  "mood-s-median-test": {
-    "words": 2434,
-    "figures": 0
-  },
-  "bland-altman-analysis": {
-    "words": 2428,
-    "figures": 0
-  },
-  "mann-kendall-test-and-theil-sen-estimator": {
-    "words": 2743,
-    "figures": 0
-  },
-  "mauchly-s-sphericity-test": {
-    "words": 2395,
-    "figures": 0
-  },
-  "holm-s-step-down-procedure": {
-    "words": 3472,
-    "figures": 0
-  },
-  "cohen-s-d": {
-    "words": 3173,
-    "figures": 0
-  },
-  "relative-risk-and-risk-difference": {
-    "words": 2927,
     "figures": 0
   }
 }

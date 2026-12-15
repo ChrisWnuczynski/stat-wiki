@@ -1482,6 +1482,10 @@ ALIASES.update({
     "McNemar exact test": "mcnemar-s-test",
     "McNemar mid-p test": "mcnemar-s-test",
     "test for correlated proportions": "mcnemar-s-test",
+    "Breusch–Pagan test": "heteroscedasticity-and-the-breusch-pagan-test",
+    "Breusch-Pagan test": "heteroscedasticity-and-the-breusch-pagan-test",
+    "Koenker test": "heteroscedasticity-and-the-breusch-pagan-test",
+    "non-constant error variance": "heteroscedasticity-and-the-breusch-pagan-test",
 })
 
 
