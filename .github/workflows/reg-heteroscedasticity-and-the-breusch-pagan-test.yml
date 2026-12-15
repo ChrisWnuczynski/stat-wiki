@@ -36,7 +36,7 @@ jobs:
       - name: Install Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
-      - name: Patch 7 registry files with exact pinned word count (4675)
+      - name: Patch 7 registry files with verb 'describe' and pinned word count (4674)
         run: |
           set -o pipefail
           python3 - << 'PY' 2>&1 | tee /tmp/reg.log
@@ -143,7 +143,7 @@ jobs:
               idx = hub.rfind("\n]")
               assert idx != -1, "topic_hubs.py closing bracket not found"
               hub_entry = (
-                  f'\n    {{"slug": "{SLUG}", "term": "{TERM}", "field": "{FIELD}", "article": "", "verb": "refer to", '
+                  f'\n    {{"slug": "{SLUG}", "term": "{TERM}", "field": "{FIELD}", "article": "", "verb": "describe", '
                   f'"description": "{DESC}", "topic": "{TOPIC}"}},'
               )
               hub = hub[:idx] + hub_entry + hub[idx:]
@@ -156,7 +156,7 @@ jobs:
               "field": FIELD,
               "article": "",
               "term": TERM,
-              "verb": "refer to",
+              "verb": "describe",
               "proper": False,
               "description": DESC,
           }
@@ -175,10 +175,10 @@ jobs:
           ids_data = insert_article(ids_data)
           ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (exact pinned word count: 4675)
+          # 7. research/baseline.json (pinned word count: 4674)
           base_path = Path("research/baseline.json")
           base = json.loads(base_path.read_text(encoding="utf-8"))
-          base[SLUG] = {"words": 4675, "figures": 0}
+          base[SLUG] = {"words": 4674, "figures": 0}
           base = dict(sorted(base.items()))
           base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(f"Total concept articles in baseline.json: {len(base)}")
