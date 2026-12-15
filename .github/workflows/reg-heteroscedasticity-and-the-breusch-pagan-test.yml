@@ -51,7 +51,7 @@ jobs:
           DESC = "non-constant conditional error variance in linear regression, its effects on ordinary least squares inference and efficiency, and the Breusch–Pagan and Koenker Lagrange multiplier tests"
           FIELD = "regression and econometrics"
 
-          # 1. bibliography.json
+          # 1. bibliography.json (add only missing keys so existing verified entries stay untouched)
           bib_path = Path("bibliography.json")
           bib = json.loads(bib_path.read_text(encoding="utf-8"))
           works = bib["works"]
@@ -105,10 +105,13 @@ jobs:
                   "verification": {"source": "crossref", "id": "10.1093/biomet/70.1.1"},
               },
           }
+          added = []
           for k, v in new_works.items():
-              works[k] = v
+              if k not in works:
+                  works[k] = v
+                  added.append(k)
           bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print(f"bibliography.json works count: {len(works)}")
+          print(f"bibliography.json added {added}; total works: {len(works)}")
 
           # 2. citations.py
           cit_path = Path("citations.py")
@@ -135,7 +138,7 @@ jobs:
               top = top[:idx] + top_insert + top[idx:]
               top_path.write_text(top, encoding="utf-8")
 
-          # 4. topic_hubs.py (detect valid regression topic from cook-s-distance or existing hubs)
+          # 4. topic_hubs.py (detect valid regression topic from existing hubs)
           hub_path = Path("topic_hubs.py")
           hub = hub_path.read_text(encoding="utf-8")
           m_top = re.search(r'"slug":\s*"cook-s-distance"[^\n]*"topic":\s*"([^"]+)"', hub)
@@ -179,11 +182,16 @@ jobs:
           ids_data = insert_article(ids_data)
           ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (auto-probe exact word count)
+          # 7. research/baseline.json (flat dict; auto-probe exact word count)
           base_path = Path("research/baseline.json")
           base = json.loads(base_path.read_text(encoding="utf-8"))
-          base["articles"][SLUG] = {"words": 999999, "figures": 0}
-          base["articles"] = dict(sorted(base["articles"].items()))
+          target = base["articles"] if "articles" in base and isinstance(base["articles"], dict) else base
+          target[SLUG] = {"words": 999999, "figures": 0}
+          sorted_target = dict(sorted(target.items()))
+          if "articles" in base and isinstance(base["articles"], dict):
+              base["articles"] = sorted_target
+          else:
+              base = sorted_target
           base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
           subprocess.run([sys.executable, "build_wiki.py"], check=True)
@@ -200,9 +208,14 @@ jobs:
           exact_words = int(m.group(1))
           print(f"Auto-probed exact pinned word count for {SLUG}: {exact_words}")
 
-          base["articles"][SLUG] = {"words": exact_words, "figures": 0}
+          if "articles" in base and isinstance(base["articles"], dict):
+              base["articles"][SLUG] = {"words": exact_words, "figures": 0}
+              count = len(base["articles"])
+          else:
+              base[SLUG] = {"words": exact_words, "figures": 0}
+              count = len(base)
           base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          print(f"Total concept articles in baseline.json: {len(base['articles'])}")
+          print(f"Total concept articles in baseline.json: {count}")
           PY
 
       - name: Run full verification suite
@@ -251,8 +264,8 @@ jobs:
             git commit -m "chore(registry): register heteroscedasticity-and-the-breusch-pagan-test (STA-260)"
             git push origin HEAD:${{ github.head_ref }}
           fi
-          WORDS=$(python3 -c 'import json; d=json.load(open("research/baseline.json")); print(d["articles"]["heteroscedasticity-and-the-breusch-pagan-test"]["words"])')
-          ARTS=$(python3 -c 'import json; d=json.load(open("research/baseline.json")); print(len(d["articles"]))')
+          WORDS=$(python3 -c 'import json; d=json.load(open("research/baseline.json")); t=d["articles"] if "articles" in d and isinstance(d["articles"], dict) else d; print(t["heteroscedasticity-and-the-breusch-pagan-test"]["words"])')
+          ARTS=$(python3 -c 'import json; d=json.load(open("research/baseline.json")); t=d["articles"] if "articles" in d and isinstance(d["articles"], dict) else d; print(len(t))')
           BIBS=$(python3 -c 'import json; d=json.load(open("bibliography.json")); print(len(d["works"]))')
           SHA=$(git rev-parse HEAD)
           gh pr comment "$PR_NUM" --body "## STA-260 Verification Report (ALL GREEN)
