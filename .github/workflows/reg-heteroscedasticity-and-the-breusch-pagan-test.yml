@@ -36,20 +36,18 @@ jobs:
       - name: Install Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
-      - name: Patch 7 registry files and auto-pin baseline word count
+      - name: Patch 7 registry files with exact pinned word count (4675)
         run: |
           set -o pipefail
           python3 - << 'PY' 2>&1 | tee /tmp/reg.log
           import json
           from pathlib import Path
-          import re
-          import subprocess
-          import sys
 
           SLUG = "heteroscedasticity-and-the-breusch-pagan-test"
           TERM = "heteroscedasticity and the Breusch–Pagan test"
           DESC = "non-constant conditional error variance in linear regression, its effects on ordinary least squares inference and efficiency, and the Breusch–Pagan and Koenker Lagrange multiplier tests"
           FIELD = "regression and econometrics"
+          TOPIC = "Statistical inference"
 
           # 1. bibliography.json (add only missing keys so existing verified entries stay untouched)
           bib_path = Path("bibliography.json")
@@ -141,7 +139,6 @@ jobs:
           # 4. topic_hubs.py
           hub_path = Path("topic_hubs.py")
           hub = hub_path.read_text(encoding="utf-8")
-          TOPIC = "Statistical inference"
           if SLUG not in hub:
               idx = hub.rfind("\n]")
               assert idx != -1, "topic_hubs.py closing bracket not found"
@@ -178,28 +175,11 @@ jobs:
           ids_data = insert_article(ids_data)
           ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          # 7. research/baseline.json (flat dict; auto-probe exact word count)
+          # 7. research/baseline.json (exact pinned word count: 4675)
           base_path = Path("research/baseline.json")
           base = json.loads(base_path.read_text(encoding="utf-8"))
-          base[SLUG] = {"words": 999999, "figures": 0}
+          base[SLUG] = {"words": 4675, "figures": 0}
           base = dict(sorted(base.items()))
-          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-          subprocess.run([sys.executable, "build_wiki.py"], check=True)
-          probe = subprocess.run(
-              [sys.executable, "-m", "unittest", "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"],
-              capture_output=True,
-              text=True,
-          )
-          out = probe.stdout + "\n" + probe.stderr
-          m = re.search(rf"{re.escape(SLUG)}.*?(\d+)\s*<\s*999999", out, re.S)
-          if not m:
-              m = re.search(r"(\d+)\s*<\s*999999", out)
-          assert m, f"Could not extract exact word count from probe output:\n{out}"
-          exact_words = int(m.group(1))
-          print(f"Auto-probed exact pinned word count for {SLUG}: {exact_words}")
-
-          base[SLUG] = {"words": exact_words, "figures": 0}
           base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(f"Total concept articles in baseline.json: {len(base)}")
           PY
