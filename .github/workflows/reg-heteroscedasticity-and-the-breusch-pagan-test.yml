@@ -38,7 +38,8 @@ jobs:
 
       - name: Patch 7 registry files and auto-pin baseline word count
         run: |
-          python3 - << 'PY'
+          set -o pipefail
+          python3 - << 'PY' 2>&1 | tee /tmp/reg.log
           import json
           from pathlib import Path
           import re
@@ -49,7 +50,6 @@ jobs:
           TERM = "heteroscedasticity and the Breusch–Pagan test"
           DESC = "non-constant conditional error variance in linear regression, its effects on ordinary least squares inference and efficiency, and the Breusch–Pagan and Koenker Lagrange multiplier tests"
           FIELD = "regression and econometrics"
-          TOPIC = "Linear models"
 
           # 1. bibliography.json
           bib_path = Path("bibliography.json")
@@ -123,37 +123,34 @@ jobs:
           # 3. topics.py
           top_path = Path("topics.py")
           top = top_path.read_text(encoding="utf-8")
-          top_anchor = '    "absolute risk reduction": "relative-risk-and-risk-difference",\n})'
-          top_insert = (
-              '    "absolute risk reduction": "relative-risk-and-risk-difference",\n'
-              f'    "Breusch–Pagan test": "{SLUG}",\n'
-              f'    "Breusch-Pagan test": "{SLUG}",\n'
-              f'    "Koenker test": "{SLUG}",\n'
-              f'    "non-constant error variance": "{SLUG}",\n'
-              '})'
-          )
           if SLUG not in top:
-              assert top_anchor in top, "topics.py anchor not found"
-              top = top.replace(top_anchor, top_insert, 1)
+              idx = top.rfind("\n})")
+              assert idx != -1, "topics.py closing anchor not found"
+              top_insert = (
+                  f'\n    "Breusch–Pagan test": "{SLUG}",'
+                  f'\n    "Breusch-Pagan test": "{SLUG}",'
+                  f'\n    "Koenker test": "{SLUG}",'
+                  f'\n    "non-constant error variance": "{SLUG}",'
+              )
+              top = top[:idx] + top_insert + top[idx:]
               top_path.write_text(top, encoding="utf-8")
 
-          # 4. topic_hubs.py
+          # 4. topic_hubs.py (detect valid regression topic from cook-s-distance or existing hubs)
           hub_path = Path("topic_hubs.py")
           hub = hub_path.read_text(encoding="utf-8")
-          hub_anchor = (
-              '    {"slug": "relative-risk-and-risk-difference", "term": "relative risk and risk difference", '
-              '"field": "epidemiology and biostatistics", "article": "", "verb": "are", '
-              '"description": "the multiplicative and additive contrasts comparing two binomial event probabilities, '
-              'together with their confidence intervals, odds-ratio relationship, and number needed to treat", '
-              '"topic": "Statistical inference"},\n]'
-          )
-          hub_entry = (
-              f'    {{"slug": "{SLUG}", "term": "{TERM}", "field": "{FIELD}", "article": "", "verb": "refer to", '
-              f'"description": "{DESC}", "topic": "{TOPIC}"}},\n]'
-          )
+          m_top = re.search(r'"slug":\s*"cook-s-distance"[^\n]*"topic":\s*"([^"]+)"', hub)
+          if not m_top:
+              m_top = re.search(r'"topic":\s*"([^"]*Regression[^"]*|[^"]*Linear[^"]*)"', hub)
+          TOPIC = m_top.group(1) if m_top else "Statistical inference"
+          print(f"Selected topic_hubs.py topic: {TOPIC}")
           if SLUG not in hub:
-              assert hub_anchor in hub, "topic_hubs.py anchor not found"
-              hub = hub.replace(hub_anchor, hub_anchor[:-1] + hub_entry, 1)
+              idx = hub.rfind("\n]")
+              assert idx != -1, "topic_hubs.py closing bracket not found"
+              hub_entry = (
+                  f'\n    {{"slug": "{SLUG}", "term": "{TERM}", "field": "{FIELD}", "article": "", "verb": "refer to", '
+                  f'"description": "{DESC}", "topic": "{TOPIC}"}},'
+              )
+              hub = hub[:idx] + hub_entry + hub[idx:]
               hub_path.write_text(hub, encoding="utf-8")
 
           # 5. article_leads.json
@@ -212,13 +209,35 @@ jobs:
         id: verify
         run: |
           set -o pipefail
-          python3 checks/heteroscedasticity-and-the-breusch-pagan-test.py
-          python3 -m unittest test_katex_macros_fresh
-          python3 build_wiki.py
-          python3 expectation_notation.py
-          python3 check_overview_links.py
-          python3 verify_citations.py --offline
-          python3 -m unittest test_wiki_graph
+          {
+            echo "=== checks/heteroscedasticity-and-the-breusch-pagan-test.py ==="
+            python3 checks/heteroscedasticity-and-the-breusch-pagan-test.py
+            echo "=== test_katex_macros_fresh ==="
+            python3 -m unittest test_katex_macros_fresh
+            echo "=== build_wiki.py ==="
+            python3 build_wiki.py
+            echo "=== expectation_notation.py ==="
+            python3 expectation_notation.py
+            echo "=== check_overview_links.py ==="
+            python3 check_overview_links.py
+            echo "=== verify_citations.py --offline ==="
+            python3 verify_citations.py --offline
+            echo "=== unittest test_wiki_graph ==="
+            python3 -m unittest test_wiki_graph
+          } 2>&1 | tee -a /tmp/reg.log
+
+      - name: Post failure diagnostics if failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          TAIL=$(tail -n 80 /tmp/reg.log 2>/dev/null || echo "No /tmp/reg.log found")
+          gh pr comment "$PR_NUM" --body "## STA-260 CI Failure Diagnostics
+
+          \`\`\`
+          $TAIL
+          \`\`\`"
 
       - name: Commit 7 registry updates and post verification report
         env:
