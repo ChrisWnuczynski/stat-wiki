@@ -2040,6 +2040,7 @@ ARTICLE_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [(('axioms-of-pr
  (('holm-s-step-down-procedure',), ('holm1979', 'marcus_peritz_gabriel1976', 'hochberg1988', 'hommel1988')),
  (('cohen-s-d',), ('cohen1992', 'hedges1981', 'glass1976', 'lakens2013')),
  (('relative-risk-and-risk-difference',), ('katz1978', 'koopman1984', 'newcombe1998', 'zhang_yu1998', 'agresti_caffo2000')),
+    (('heteroscedasticity-and-the-breusch-pagan-test',), ('breusch_pagan1979', 'koenker1981', 'white1980', 'cook_weisberg1983')),
 ]
 
 ARTICLE_REFS: dict[str, tuple[str, ...]] = {

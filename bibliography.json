@@ -17242,6 +17242,59 @@
         "source": "crossref",
         "id": "10.1080/00031305.2000.10474560"
       }
+    },
+    "breusch_pagan1979": {
+      "authors": [
+        "Breusch, T. S.",
+        "Pagan, A. R."
+      ],
+      "year": 1979,
+      "title": "A Simple Test for Heteroscedasticity and Random Coefficient Variation",
+      "kind": "article",
+      "venue": "Econometrica",
+      "volume": "47",
+      "issue": "5",
+      "pages": "1287–1294",
+      "doi": "10.2307/1911963",
+      "verification": {
+        "source": "crossref",
+        "id": "10.2307/1911963"
+      }
+    },
+    "koenker1981": {
+      "authors": [
+        "Koenker, R."
+      ],
+      "year": 1981,
+      "title": "A Note on Studentizing a Test for Heteroscedasticity",
+      "kind": "article",
+      "venue": "Journal of Econometrics",
+      "volume": "17",
+      "issue": "1",
+      "pages": "107–112",
+      "doi": "10.1016/0304-4076(81)90062-2",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1016/0304-4076(81)90062-2"
+      }
+    },
+    "cook_weisberg1983": {
+      "authors": [
+        "Cook, R. D.",
+        "Weisberg, S."
+      ],
+      "year": 1983,
+      "title": "Diagnostics for Heteroscedasticity in Regression",
+      "kind": "article",
+      "venue": "Biometrika",
+      "volume": "70",
+      "issue": "1",
+      "pages": "1–10",
+      "doi": "10.1093/biomet/70.1.1",
+      "verification": {
+        "source": "crossref",
+        "id": "10.1093/biomet/70.1.1"
+      }
     }
   }
 }
