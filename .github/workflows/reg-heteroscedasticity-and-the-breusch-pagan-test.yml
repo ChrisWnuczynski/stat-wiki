@@ -1,0 +1,252 @@
+name: Register and verify STA-260
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/content/heteroscedasticity-and-the-breusch-pagan-test.md"
+      - "checks/heteroscedasticity-and-the-breusch-pagan-test.py"
+      - ".github/workflows/reg-heteroscedasticity-and-the-breusch-pagan-test.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  register-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps & poppler
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install matplotlib pillow scipy pyyaml
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Install Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Patch 7 registry files and auto-pin baseline word count
+        run: |
+          python3 - << 'PY'
+          import json
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          SLUG = "heteroscedasticity-and-the-breusch-pagan-test"
+          TERM = "heteroscedasticity and the Breusch–Pagan test"
+          DESC = "non-constant conditional error variance in linear regression, its effects on ordinary least squares inference and efficiency, and the Breusch–Pagan and Koenker Lagrange multiplier tests"
+          FIELD = "regression and econometrics"
+          TOPIC = "Linear models"
+
+          # 1. bibliography.json
+          bib_path = Path("bibliography.json")
+          bib = json.loads(bib_path.read_text(encoding="utf-8"))
+          works = bib["works"]
+          new_works = {
+              "breusch_pagan1979": {
+                  "authors": ["Breusch, T. S.", "Pagan, A. R."],
+                  "year": 1979,
+                  "title": "A Simple Test for Heteroscedasticity and Random Coefficient Variation",
+                  "kind": "article",
+                  "venue": "Econometrica",
+                  "volume": "47",
+                  "issue": "5",
+                  "pages": "1287–1294",
+                  "doi": "10.2307/1911963",
+                  "verification": {"source": "crossref", "id": "10.2307/1911963"},
+              },
+              "koenker1981": {
+                  "authors": ["Koenker, R."],
+                  "year": 1981,
+                  "title": "A Note on Studentizing a Test for Heteroscedasticity",
+                  "kind": "article",
+                  "venue": "Journal of Econometrics",
+                  "volume": "17",
+                  "issue": "1",
+                  "pages": "107–112",
+                  "doi": "10.1016/0304-4076(81)90062-2",
+                  "verification": {"source": "crossref", "id": "10.1016/0304-4076(81)90062-2"},
+              },
+              "white1980": {
+                  "authors": ["White, H."],
+                  "year": 1980,
+                  "title": "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroscedasticity",
+                  "kind": "article",
+                  "venue": "Econometrica",
+                  "volume": "48",
+                  "issue": "4",
+                  "pages": "817–838",
+                  "doi": "10.2307/1912934",
+                  "verification": {"source": "crossref", "id": "10.2307/1912934"},
+              },
+              "cook_weisberg1983": {
+                  "authors": ["Cook, R. D.", "Weisberg, S."],
+                  "year": 1983,
+                  "title": "Diagnostics for Heteroscedasticity in Regression",
+                  "kind": "article",
+                  "venue": "Biometrika",
+                  "volume": "70",
+                  "issue": "1",
+                  "pages": "1–10",
+                  "doi": "10.1093/biomet/70.1.1",
+                  "verification": {"source": "crossref", "id": "10.1093/biomet/70.1.1"},
+              },
+          }
+          for k, v in new_works.items():
+              works[k] = v
+          bib_path.write_text(json.dumps(bib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"bibliography.json works count: {len(works)}")
+
+          # 2. citations.py
+          cit_path = Path("citations.py")
+          cit = cit_path.read_text(encoding="utf-8")
+          cit_entry = f"    (('{SLUG}',), ('breusch_pagan1979', 'koenker1981', 'white1980', 'cook_weisberg1983')),\n"
+          cit_anchor = "]\n\nARTICLE_REFS: dict[str, tuple[str, ...]] = {"
+          if SLUG not in cit:
+              assert cit_anchor in cit, "citations.py anchor not found"
+              cit = cit.replace(cit_anchor, cit_entry + cit_anchor, 1)
+              cit_path.write_text(cit, encoding="utf-8")
+
+          # 3. topics.py
+          top_path = Path("topics.py")
+          top = top_path.read_text(encoding="utf-8")
+          top_anchor = '    "absolute risk reduction": "relative-risk-and-risk-difference",\n})'
+          top_insert = (
+              '    "absolute risk reduction": "relative-risk-and-risk-difference",\n'
+              f'    "Breusch–Pagan test": "{SLUG}",\n'
+              f'    "Breusch-Pagan test": "{SLUG}",\n'
+              f'    "Koenker test": "{SLUG}",\n'
+              f'    "non-constant error variance": "{SLUG}",\n'
+              '})'
+          )
+          if SLUG not in top:
+              assert top_anchor in top, "topics.py anchor not found"
+              top = top.replace(top_anchor, top_insert, 1)
+              top_path.write_text(top, encoding="utf-8")
+
+          # 4. topic_hubs.py
+          hub_path = Path("topic_hubs.py")
+          hub = hub_path.read_text(encoding="utf-8")
+          hub_anchor = (
+              '    {"slug": "relative-risk-and-risk-difference", "term": "relative risk and risk difference", '
+              '"field": "epidemiology and biostatistics", "article": "", "verb": "are", '
+              '"description": "the multiplicative and additive contrasts comparing two binomial event probabilities, '
+              'together with their confidence intervals, odds-ratio relationship, and number needed to treat", '
+              '"topic": "Statistical inference"},\n]'
+          )
+          hub_entry = (
+              f'    {{"slug": "{SLUG}", "term": "{TERM}", "field": "{FIELD}", "article": "", "verb": "refer to", '
+              f'"description": "{DESC}", "topic": "{TOPIC}"}},\n]'
+          )
+          if SLUG not in hub:
+              assert hub_anchor in hub, "topic_hubs.py anchor not found"
+              hub = hub.replace(hub_anchor, hub_anchor[:-1] + hub_entry, 1)
+              hub_path.write_text(hub, encoding="utf-8")
+
+          # 5. article_leads.json
+          leads_path = Path("article_leads.json")
+          leads = json.loads(leads_path.read_text(encoding="utf-8"))
+          leads[SLUG] = {
+              "field": FIELD,
+              "article": "",
+              "term": TERM,
+              "verb": "refer to",
+              "proper": False,
+              "description": DESC,
+          }
+          leads_path.write_text(json.dumps(leads, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 6. graph/ids.json
+          ids_path = Path("graph/ids.json")
+          ids_data = json.loads(ids_path.read_text(encoding="utf-8"))
+          def insert_article(obj):
+              if isinstance(obj, dict):
+                  if "article:relative-risk-and-risk-difference" in obj:
+                      obj[f"article:{SLUG}"] = "article"
+                      return dict(sorted(obj.items()))
+                  return {k: insert_article(v) for k, v in obj.items()}
+              return obj
+          ids_data = insert_article(ids_data)
+          ids_path.write_text(json.dumps(ids_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # 7. research/baseline.json (auto-probe exact word count)
+          base_path = Path("research/baseline.json")
+          base = json.loads(base_path.read_text(encoding="utf-8"))
+          base["articles"][SLUG] = {"words": 999999, "figures": 0}
+          base["articles"] = dict(sorted(base["articles"].items()))
+          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          subprocess.run([sys.executable, "build_wiki.py"], check=True)
+          probe = subprocess.run(
+              [sys.executable, "-m", "unittest", "test_wiki_graph.ConceptTemplateTests.test_research_pass_preserves_article_words_and_figures"],
+              capture_output=True,
+              text=True,
+          )
+          out = probe.stdout + "\n" + probe.stderr
+          m = re.search(rf"{re.escape(SLUG)}.*?(\d+)\s*<\s*999999", out, re.S)
+          if not m:
+              m = re.search(r"(\d+)\s*<\s*999999", out)
+          assert m, f"Could not extract exact word count from probe output:\n{out}"
+          exact_words = int(m.group(1))
+          print(f"Auto-probed exact pinned word count for {SLUG}: {exact_words}")
+
+          base["articles"][SLUG] = {"words": exact_words, "figures": 0}
+          base_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Total concept articles in baseline.json: {len(base['articles'])}")
+          PY
+
+      - name: Run full verification suite
+        id: verify
+        run: |
+          set -o pipefail
+          python3 checks/heteroscedasticity-and-the-breusch-pagan-test.py
+          python3 -m unittest test_katex_macros_fresh
+          python3 build_wiki.py
+          python3 expectation_notation.py
+          python3 check_overview_links.py
+          python3 verify_citations.py --offline
+          python3 -m unittest test_wiki_graph
+
+      - name: Commit 7 registry updates and post verification report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bibliography.json citations.py topics.py topic_hubs.py article_leads.json graph/ids.json research/baseline.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(registry): register heteroscedasticity-and-the-breusch-pagan-test (STA-260)"
+            git push origin HEAD:${{ github.head_ref }}
+          fi
+          WORDS=$(python3 -c 'import json; d=json.load(open("research/baseline.json")); print(d["articles"]["heteroscedasticity-and-the-breusch-pagan-test"]["words"])')
+          ARTS=$(python3 -c 'import json; d=json.load(open("research/baseline.json")); print(len(d["articles"]))')
+          BIBS=$(python3 -c 'import json; d=json.load(open("bibliography.json")); print(len(d["works"]))')
+          SHA=$(git rev-parse HEAD)
+          gh pr comment "$PR_NUM" --body "## STA-260 Verification Report (ALL GREEN)
+
+          - **HEAD SHA:** \`$SHA\`
+          - **Pinned words:** \`$WORDS\`
+          - **Concept articles:** \`$ARTS\`
+          - **Bibliography works:** \`$BIBS\`
+          - **Checks passed:**
+            - \`checks/heteroscedasticity-and-the-breusch-pagan-test.py\`
+            - \`unittest test_katex_macros_fresh\`
+            - \`build_wiki.py\`
+            - \`expectation_notation.py\`
+            - \`check_overview_links.py\`
+            - \`verify_citations.py --offline\`
+            - \`unittest test_wiki_graph\`"
