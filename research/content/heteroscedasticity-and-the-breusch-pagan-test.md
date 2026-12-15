@@ -1,6 +1,16 @@
+---
+title: "Heteroscedasticity and the Breusch–Pagan test"
+subtitle: "Non-constant error variance in linear regression, effects on OLS efficiency and standard errors, and the Breusch–Pagan, Koenker, Cook–Weisberg, and White tests"
+date: "2026-12-15"
+categories: [Statistical inference]
+summary: "Definitions of homoscedasticity and heteroscedasticity in linear regression; consequences for OLS unbiasedness, Gauss–Markov efficiency, and covariance estimation; derivation of the Breusch–Pagan Lagrange multiplier test and Koenker's studentized nR^2 modification; comparison with Cook–Weisberg and White's tests and HC standard errors; worked numerical example; assumptions and limits; connections; and exercises."
+---
+
 ## Lead context
 
-Heteroscedasticity (also spelled heteroskedasticity) refers to a violation of the constant-variance assumption in linear regression, occurring when the conditional variance of the error term varies across observations or levels of the predictors. Its counterpart, homoscedasticity, requires the error variance to be identical for every observation. While ordinary least squares coefficient estimates remain unbiased and consistent under heteroscedasticity when the conditional mean is correctly specified, the classical ordinary least squares variance estimator becomes biased and inconsistent, invalidating standard errors, confidence intervals, and hypothesis tests; furthermore, ordinary least squares is no longer the minimum-variance linear unbiased estimator. The Breusch–Pagan test—together with Koenker's studentized modification, the Cook–Weisberg score test, and White's general test—provides a formal Lagrange multiplier diagnostic for detecting non-constant error variance from regression residuals, guiding whether heteroscedasticity-consistent standard errors or weighted least squares should be used.
+Heteroscedasticity (also spelled heteroskedasticity) refers to a violation of the constant-variance assumption in linear regression, occurring when the conditional variance of the error term varies across observations or levels of the predictors. Its counterpart, homoscedasticity, requires the error variance to be identical for every observation.
+
+While ordinary least squares coefficient estimates remain unbiased and consistent under heteroscedasticity when the conditional mean is correctly specified, the classical ordinary least squares variance estimator becomes biased and inconsistent, invalidating standard errors, confidence intervals, and hypothesis tests; furthermore, ordinary least squares is no longer the minimum-variance linear unbiased estimator. The Breusch–Pagan test—together with Koenker's studentized modification, the Cook–Weisberg score test, and White's general test—provides a formal Lagrange multiplier diagnostic for detecting non-constant error variance from regression residuals.
 
 ## Intuition
 
@@ -8,7 +18,7 @@ In a regression of household expenditure on income, low-income households face t
 
 This non-uniform spread does not tilt the regression line systematically upward or downward, because positive and negative errors still average to zero at every income level. What it does distort is the reliability of each observation as a source of information about the slope. Observations with huge error variance carry far less precision than observations with tight variance, yet [ordinary least squares](ordinary-least-squares.qmd) gives every observation equal weight. Even more importantly, the usual variance formula pools all squared residuals into a single scalar estimate of error variance, ignoring whether the largest errors occur at high-leverage covariate values or near the center of the data. Detecting whether squared residuals vary systematically with the predictors—the core idea of the Breusch–Pagan test—tells the analyst whether the equal-variance assumption is tenable.
 
-## Definition and formal framework
+## Definition — Heteroscedasticity, Breusch–Pagan, and Koenker statistics
 
 ### Homoscedasticity and heteroscedasticity
 
@@ -52,7 +62,7 @@ where $h(\cdot)$ is a twice continuously differentiable positive function indepe
 $$
 H_0 : \alpha_1 = \alpha_2 = \dots = \alpha_q = 0,
 $$
-under which $\sigma_i^2 = h(\alpha_0) = \sigma^2$ is constant. Remarkably, because the Lagrange multiplier (score) test is evaluated solely at $H_0$, the test statistic does not depend on the functional form of $h(\cdot)$, provided $h'(\alpha_0) \neq 0$ {{cite:breusch_pagan1979}} (p. 1289).
+under which $\sigma_i^2 = h(\alpha_0) = \sigma^2$ is constant. Because the Lagrange multiplier (score) test is evaluated solely at $H_0$, the test statistic does not depend on the functional form of $h(\cdot)$, provided $h'(\alpha_0) \neq 0$ {{cite:breusch_pagan1979}} (p. 1289).
 
 Under the additional assumption that $\varepsilon_i \sim \mathcal{N}(0, \sigma_i^2)$ independently, let $e_i$ be the OLS residuals from the main regression and define the maximum likelihood variance estimator under $H_0$,
 $$
@@ -86,7 +96,7 @@ $$
 $$
 Because $\mathrm{LM}_K$ is asymptotically distribution-free across error kurtoses and has the same local asymptotic power as $\mathrm{BP}_{\text{orig}}$ under normality, modern statistical software (such as `lmtest::bptest()` in R) defaults to Koenker's studentized version.
 
-## Properties and key theorems
+## Properties — Score derivation, White's test, and HC standard errors
 
 ### Derivation of the Lagrange multiplier score statistic
 
@@ -129,6 +139,15 @@ $$
 $$
 is the empirical kurtosis of the OLS residuals. Whenever $\hat{\kappa} > 3$, $\mathrm{BP}_{\text{orig}} > \mathrm{LM}_K$; whenever $\hat{\kappa} < 3$, $\mathrm{BP}_{\text{orig}} < \mathrm{LM}_K$.
 
+### Comparison of heteroscedasticity tests
+
+| Test | Auxiliary regressors $\mathbf{z}_i$ | Normality required? | Primary strength | Main limitation |
+|---|---|---|---|---|
+| Original Breusch–Pagan {{cite:breusch_pagan1979}} | User-chosen $q$ covariates (typically $\mathbf{x}_i$) | Yes ($\kappa = 3$) | Locally most powerful score test under Gaussian errors | Severe size distortion under non-normal kurtosis |
+| Studentized Breusch–Pagan (Koenker) {{cite:koenker1981}} | User-chosen $q$ covariates (typically $\mathbf{x}_i$) | No (finite 4th moment) | Asymptotically valid under non-normality; simple $n R_{\text{aux}}^2$ | Misses non-linear variance patterns orthogonal to $\mathbf{z}_i$ |
+| Cook–Weisberg score test {{cite:cook_weisberg1983}} | Fitted values $\hat{y}_i$ or specified $\mathbf{z}_i$ | Yes (score form) | 1-df focused test along fitted values; visual link to residual plots | Same kurtosis sensitivity as original BP unless studentized |
+| White's test {{cite:white1980}} | Predictors, squares, and cross-products | No (finite 4th moment) | Omnibus detection of non-linear variance forms | Loses power rapidly as $p$ grows; can trigger on mean misspecification |
+
 ## Worked example
 
 Consider $n = 8$ observations from a simple linear regression $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with paired predictor values and observed responses:
@@ -144,97 +163,110 @@ Consider $n = 8$ observations from a simple linear regression $Y_i = \beta_0 + \
 | 7 | 4 | 34 | 30 | $+4$ | 16 |
 | 8 | 4 | 26 | 30 | $-4$ | 16 |
 
-**Step 1: Main OLS fit.** The sample means are $\bar{x} = 2.5$ and $\bar{y} = 22.5$, with $\sum_{i=1}^8 (x_i - \bar{x})^2 = 10$ and $\sum_{i=1}^8 (x_i - \bar{x})(y_i - \bar{y}) = 50$. Thus $\hat{\beta}_1 = 50/10 = 5$ and $\hat{\beta}_0 = 22.5 - 5(2.5) = 10$, giving fitted values $\hat{y}_i = 10 + 5x_i$ and residuals $e_i = y_i - \hat{y}_i$ as listed above. The residual sum of squares is $\mathrm{RSS} = \sum_{i=1}^8 e_i^2 = 2(1 + 4 + 9 + 16) = 60$, so the MLE error variance under $H_0$ is $\hat{\sigma}^2 = 60/8 = 7.5$ (while the unbiased variance estimate is $s^2 = 60/6 = 10$).
+1. **Main OLS fit:** The sample means are $\bar{x} = 2.5$ and $\bar{y} = 22.5$, with $\sum_{i=1}^8 (x_i - \bar{x})^2 = 10$ and $\sum_{i=1}^8 (x_i - \bar{x})(y_i - \bar{y}) = 50$. Thus $\hat{\beta}_1 = 50/10 = 5$ and $\hat{\beta}_0 = 22.5 - 5(2.5) = 10$, giving fitted values $\hat{y}_i = 10 + 5x_i$ and residuals $e_i = y_i - \hat{y}_i$ as listed above. The residual sum of squares is $\mathrm{RSS} = \sum_{i=1}^8 e_i^2 = 2(1 + 4 + 9 + 16) = 60$, so the MLE error variance under $H_0$ is $\hat{\sigma}^2 = 60/8 = 7.5$ (while the unbiased variance estimate is $s^2 = 60/6 = 10$).
 
-**Step 2: Auxiliary regression.** Regress $u_i = e_i^2$ on $(1, x_i)$, so $q = 1$. The mean of $u_i$ is $\bar{u} = \hat{\sigma}^2 = 7.5$, and the centered values $u_i - \bar{u}$ are $(-6.5, -6.5, -3.5, -3.5, 1.5, 1.5, 8.5, 8.5)$. Computing the sums of squares:
-$$
-\mathrm{TSS}_u = \sum_{i=1}^8 (u_i - \bar{u})^2 = 2(6.5^2 + 3.5^2 + 1.5^2 + 8.5^2) = 2(129) = 258,
-$$
-$$
-\sum_{i=1}^8 (x_i - \bar{x})(u_i - \bar{u}) = 2\bigl[(-1.5)(-6.5) + (-0.5)(-3.5) + (0.5)(1.5) + (1.5)(8.5)\bigr] = 2(25) = 50.
-$$
-Hence the auxiliary slope is $\hat{\gamma}_1 = 50/10 = 5$, the intercept is $\hat{\gamma}_0 = 7.5 - 5(2.5) = -5$, the explained sum of squares is $\mathrm{ESS}_u = \hat{\gamma}_1^2 \sum_{i=1}^8 (x_i - \bar{x})^2 = 25 \times 10 = 250$, and
-$$
-R_{\text{aux}}^2 = \frac{\mathrm{ESS}_u}{\mathrm{TSS}_u} = \frac{250}{258} = \frac{125}{129} \approx 0.9690.
-$$
+2. **Auxiliary regression:** Regress $u_i = e_i^2$ on $(1, x_i)$, so $q = 1$. The mean of $u_i$ is $\bar{u} = \hat{\sigma}^2 = 7.5$, and the centered values $u_i - \bar{u}$ are $(-6.5, -6.5, -3.5, -3.5, 1.5, 1.5, 8.5, 8.5)$. Computing the sums of squares:
+   $$
+   \mathrm{TSS}_u = \sum_{i=1}^8 (u_i - \bar{u})^2 = 2(6.5^2 + 3.5^2 + 1.5^2 + 8.5^2) = 2(129) = 258,
+   $$
+   $$
+   \sum_{i=1}^8 (x_i - \bar{x})(u_i - \bar{u}) = 2\bigl[(-1.5)(-6.5) + (-0.5)(-3.5) + (0.5)(1.5) + (1.5)(8.5)\bigr] = 2(25) = 50.
+   $$
+   Hence the auxiliary slope is $\hat{\gamma}_1 = 50/10 = 5$, the intercept is $\hat{\gamma}_0 = 7.5 - 5(2.5) = -5$, the explained sum of squares is $\mathrm{ESS}_u = \hat{\gamma}_1^2 \sum_{i=1}^8 (x_i - \bar{x})^2 = 25 \times 10 = 250$, and
+   $$
+   R_{\text{aux}}^2 = \frac{\mathrm{ESS}_u}{\mathrm{TSS}_u} = \frac{250}{258} = \frac{125}{129} \approx 0.9690.
+   $$
 
-**Step 3: Test statistics and comparison.**
-- **Koenker's studentized Breusch–Pagan statistic:**
-  $$
-  \mathrm{LM}_K = n R_{\text{aux}}^2 = 8 \times \frac{125}{129} = \frac{1000}{129} \approx 7.7519.
-  $$
-  Comparing against the $\chi^2_1$ asymptotic reference distribution ($\chi^2_{1,0.95} \approx 3.8415$) gives $p = \mathbb{P}(\chi^2_1 \ge 7.7519) \approx 0.0054$, strongly rejecting homoscedasticity (noting that with $n = 8$, the $\chi^2_1$ approximation is rough and serves here to illustrate the algebra).
-- **Original Gaussian Breusch–Pagan statistic:**
-  $$
-  \mathrm{BP}_{\text{orig}} = \frac{\mathrm{ESS}_u}{2\hat{\sigma}^4} = \frac{250}{2(7.5)^2} = \frac{250}{112.5} = \frac{20}{9} \approx 2.2222 \qquad (p \approx 0.1360).
-  $$
-  The two statistics diverge sharply because the empirical residual variance $\hat{V} = 258/8 = 32.25$ is much smaller than the Gaussian assumption $2\hat{\sigma}^4 = 112.5$ (here $\hat{\kappa} = 1 + 32.25/56.25 = 118/75 \approx 1.573 < 3$), illustrating how strongly $\mathrm{BP}_{\text{orig}}$ depends on the fourth-moment normality assumption.
+3. **Test statistics and comparison:**
+   - **Koenker's studentized Breusch–Pagan statistic:**
+     $$
+     \mathrm{LM}_K = n R_{\text{aux}}^2 = 8 \times \frac{125}{129} = \frac{1000}{129} \approx 7.7519.
+     $$
+     Comparing against the $\chi^2_1$ asymptotic reference distribution ($\chi^2_{1,0.95} \approx 3.8415$) gives $p = \mathbb{P}(\chi^2_1 \ge 7.7519) \approx 0.0054$, strongly rejecting homoscedasticity (noting that with $n = 8$, the $\chi^2_1$ approximation is rough and serves here to illustrate the algebra).
+   - **Original Gaussian Breusch–Pagan statistic:**
+     $$
+     \mathrm{BP}_{\text{orig}} = \frac{\mathrm{ESS}_u}{2\hat{\sigma}^4} = \frac{250}{2(7.5)^2} = \frac{250}{112.5} = \frac{20}{9} \approx 2.2222 \qquad (p \approx 0.1360).
+     $$
+     The two statistics diverge sharply because the empirical residual variance $\hat{V} = 258/8 = 32.25$ is much smaller than the Gaussian assumption $2\hat{\sigma}^4 = 112.5$ (here $\hat{\kappa} = 1 + 32.25/56.25 = 118/75 \approx 1.573 < 3$), illustrating how strongly $\mathrm{BP}_{\text{orig}}$ depends on the fourth-moment normality assumption.
 
-**Step 4: Classical vs. HC standard errors.** For the slope $\hat{\beta}_1 = 5$, the classical OLS variance estimate is $\widehat{\mathrm{Var}}_{\text{OLS}}(\hat{\beta}_1) = s^2 / 10 = 1.000$ ($\mathrm{SE}_{\text{OLS}} = 1.000$). The White HC0 numerator is $\sum_{i=1}^8 (x_i - \bar{x})^2 e_i^2 = 2[2.25(1) + 0.25(4) + 0.25(9) + 2.25(16)] = 83$, giving $\widehat{\mathrm{Var}}_{\text{HC0}}(\hat{\beta}_1) = 83/100 = 0.830$ ($\mathrm{SE}_{\text{HC0}} \approx 0.911$) and, with the small-sample degree-of-freedom factor $n/(n-2) = 8/6$, $\widehat{\mathrm{Var}}_{\text{HC1}}(\hat{\beta}_1) = (8/6)(0.830) = 83/75 \approx 1.1067$ ($\mathrm{SE}_{\text{HC1}} \approx 1.052$).
+4. **Classical vs. HC standard errors:** For the slope $\hat{\beta}_1 = 5$, the classical OLS variance estimate is $\widehat{\mathrm{Var}}_{\text{OLS}}(\hat{\beta}_1) = s^2 / 10 = 1.000$ ($\mathrm{SE}_{\text{OLS}} = 1.000$). The White HC0 numerator is $\sum_{i=1}^8 (x_i - \bar{x})^2 e_i^2 = 2[2.25(1) + 0.25(4) + 0.25(9) + 2.25(16)] = 83$, giving $\widehat{\mathrm{Var}}_{\text{HC0}}(\hat{\beta}_1) = 83/100 = 0.830$ ($\mathrm{SE}_{\text{HC0}} \approx 0.911$) and, with the small-sample degree-of-freedom factor $n/(n-2) = 8/6$, $\widehat{\mathrm{Var}}_{\text{HC1}}(\hat{\beta}_1) = (8/6)(0.830) = 83/75 \approx 1.1067$ ($\mathrm{SE}_{\text{HC1}} \approx 1.052$).
 
-## Comparison with related tests
+## Assumptions and limits
 
-| Test | Auxiliary regressors $\mathbf{z}_i$ | Normality required? | Primary strength | Main limitation |
-|---|---|---|---|---|
-| Original Breusch–Pagan {{cite:breusch_pagan1979}} | User-chosen $q$ covariates (typically $\mathbf{x}_i$) | Yes ($\kappa = 3$) | Locally most powerful score test under Gaussian errors | Severe size distortion under non-normal kurtosis |
-| Studentized Breusch–Pagan (Koenker) {{cite:koenker1981}} | User-chosen $q$ covariates (typically $\mathbf{x}_i$) | No (finite 4th moment) | Asymptotically valid under non-normality; simple $n R_{\text{aux}}^2$ | Misses non-linear variance patterns orthogonal to $\mathbf{z}_i$ |
-| Cook–Weisberg score test {{cite:cook_weisberg1983}} | Fitted values $\hat{y}_i$ or specified $\mathbf{z}_i$ | Yes (score form) | 1-df focused test along fitted values; visual link to residual plots | Same kurtosis sensitivity as original BP unless studentized |
-| White's test {{cite:white1980}} | Predictors, squares, and cross-products | No (finite 4th moment) | Omnibus detection of non-linear variance forms | Loses power rapidly as $p$ grows; can trigger on mean misspecification |
+1. **Confusing heteroscedasticity with mean misspecification:** Omitting a quadratic term or interaction from the regression mean pushes systematic structure into the residuals $e_i$, causing $e_i^2$ to correlate with $\mathbf{x}_i$ and triggering a significant Breusch–Pagan or White test even when the true errors are homoscedastic {{cite:white1980}} (p. 823). Always inspect residual-versus-fitted plots for curvature before treating a significant test as pure variance heterogeneity.
+2. **Pre-test bias from conditional inference:** Using the Breusch–Pagan test as a binary gatekeeper ("use classical standard errors if $p > 0.05$, otherwise switch to HC standard errors") distorts the actual coverage of subsequent confidence intervals because the test has limited power in moderate samples. In observational and econometric applications where homoscedasticity is rarely guaranteed a priori, reporting HC2 or HC3 standard errors directly—rather than conditioning on a pre-test—is generally preferred.
+3. **Using the unstudentized statistic with skewed or heavy-tailed data:** Because $\mathrm{BP}_{\text{orig}} \xrightarrow{d} \frac{\kappa - 1}{2}\chi^2_q$, moderate excess kurtosis (such as $\kappa = 5$) doubles the test statistic and produces false rejections far above the nominal level {{cite:koenker1981}} (p. 109). Use Koenker's studentized $n R_{\text{aux}}^2$ statistic by default.
+4. **Asymptotic validity and finite-sample accuracy:** Both $\mathrm{BP}_{\text{orig}}$ and $\mathrm{LM}_K$ rely on asymptotic $\chi^2_q$ critical values. In small samples with high-leverage points or many auxiliary regressors $q$, the $F$-version of the auxiliary regression test or wild bootstrap $p$-values provide better finite-sample size control.
 
-## Common pitfalls and practical guidance
+## Connections
 
-- **Confusing heteroscedasticity with mean misspecification.** Omitting a quadratic term or interaction from the regression mean pushes systematic structure into the residuals $e_i$, causing $e_i^2$ to correlate with $\mathbf{x}_i$ and triggering a significant Breusch–Pagan or White test even when the true errors are homoscedastic {{cite:white1980}} (p. 823). Always inspect residual-versus-fitted plots for curvature before treating a significant test as pure variance heterogeneity.
-- **Pre-test bias from conditional inference.** Using the Breusch–Pagan test as a binary gatekeeper ("use classical standard errors if $p > 0.05$, otherwise switch to HC standard errors") distorts the actual coverage of subsequent confidence intervals because the test has limited power in moderate samples. In observational and econometric applications where homoscedasticity is rarely guaranteed a priori, reporting HC2 or HC3 standard errors directly—rather than conditioning on a pre-test—is generally preferred.
-- **Using the unstudentized statistic with skewed or heavy-tailed data.** Because $\mathrm{BP}_{\text{orig}} \xrightarrow{d} \frac{\kappa - 1}{2}\chi^2_q$, moderate excess kurtosis (such as $\kappa = 5$) doubles the test statistic and produces false rejections far above the nominal level {{cite:koenker1981}} (p. 109). Use Koenker's studentized $n R_{\text{aux}}^2$ statistic by default.
-- **Conflating heteroscedasticity with multicollinearity.** [Multicollinearity](multicollinearity.qmd) inflates the variance of OLS estimates through ill-conditioned $\mathbf{X}^\top \mathbf{X}$ while leaving classical standard errors valid under homoscedasticity; heteroscedasticity alters $\boldsymbol{\Omega}$ and makes classical standard errors biased even when predictors are orthogonal.
+- **[Ordinary least squares](ordinary-least-squares.qmd) and [least squares estimators are unbiased](least-squares-estimators-are-unbiased.qmd):** Heteroscedasticity leaves OLS unbiased and consistent, but breaks Gauss–Markov efficiency and invalidates classical variance formulas.
+- **[Sandwich estimator](sandwich-estimator.qmd) and [standard error](standard-error.qmd):** White's HC0–HC3 covariance matrices apply the sandwich form to obtain asymptotically valid standard errors and [confidence intervals](confidence-interval.qmd) without specifying the variance function.
+- **[Normal linear model](normal-linear-model.qmd) and [error and residual](error-and-residual.qmd):** The Breusch–Pagan test diagnoses departures from the constant-variance assumption $\boldsymbol{\Omega} = \sigma^2 \mathbf{I}_n$ by regressing squared OLS residuals on candidate variance covariates.
+- **[Multicollinearity](multicollinearity.qmd) and [Wald test](wald-test.qmd):** Unlike multicollinearity—which inflates true variance via ill-conditioned $\mathbf{X}^\top \mathbf{X}$ while preserving valid classical standard errors—heteroscedasticity biases classical standard errors and Wald statistics directly.
 
-## Exercises
+## Check yourself
 
-1. An OLS regression with an intercept and $q = 2$ predictors ($p = 3$) is fitted to $n = 60$ observations, yielding $\mathrm{RSS} = 120$. Regressing the squared residuals $e_i^2$ on the two predictors gives $R_{\text{aux}}^2 = 0.15$ and total sum of squares $\mathrm{TSS}_u = \sum_{i=1}^{60} (e_i^2 - \hat{\sigma}^2)^2 = 600$.
-   - (a) Compute $\hat{\sigma}^2$ and Koenker's studentized statistic $\mathrm{LM}_K$. Test homoscedasticity at $\alpha = 0.05$ using the exact $\chi^2_2$ survival function $\mathbb{P}(\chi^2_2 \ge t) = e^{-t/2}$.
-   - (b) Compute the original Gaussian Breusch–Pagan statistic $\mathrm{BP}_{\text{orig}}$ and explain quantitatively why it differs from $\mathrm{LM}_K$.
+### Exercise 1: Comparing studentized and original Breusch–Pagan statistics
 
-::: {.callout-note collapse="true" title="Answer"}
-- **(a)** The MLE variance estimate under $H_0$ is $\hat{\sigma}^2 = \mathrm{RSS}/n = 120/60 = 2$. Koenker's studentized statistic is
-  $$
-  \mathrm{LM}_K = n R_{\text{aux}}^2 = 60 \times 0.15 = 9.0.
-  $$
-  Under $H_0$, $\mathrm{LM}_K \overset{a}{\sim} \chi^2_2$. The exact asymptotic $p$-value is $p = e^{-9/2} = e^{-4.5} \approx 0.0111$ (compared with the $\alpha = 0.05$ critical value $2\ln(20) \approx 5.9915$), so we reject homoscedasticity at the $5\%$ level.
-- **(b)** The auxiliary explained sum of squares is $\mathrm{ESS}_u = R_{\text{aux}}^2 \cdot \mathrm{TSS}_u = 0.15 \times 600 = 90$, so
-  $$
-  \mathrm{BP}_{\text{orig}} = \frac{\mathrm{ESS}_u}{2\hat{\sigma}^4} = \frac{90}{2(2)^2} = \frac{90}{8} = 11.25 \qquad (p = e^{-11.25/2} \approx 0.0036).
-  $$
-  Because $\hat{V} = \mathrm{TSS}_u / n = 600/60 = 10$ exceeds the Gaussian benchmark $2\hat{\sigma}^4 = 8$ (corresponding to empirical residual kurtosis $\hat{\kappa} = 1 + 10/4 = 3.5 > 3$), the original statistic is inflated by the factor $\hat{V}/(2\hat{\sigma}^4) = 10/8 = 1.25$ relative to $\mathrm{LM}_K$.
+An OLS regression with an intercept and $q = 2$ predictors ($p = 3$) is fitted to $n = 60$ observations, yielding $\mathrm{RSS} = 120$. Regressing the squared residuals $e_i^2$ on the two predictors gives $R_{\text{aux}}^2 = 0.15$ and total sum of squares $\mathrm{TSS}_u = \sum_{i=1}^{60} (e_i^2 - \hat{\sigma}^2)^2 = 600$.
+
+1. Compute $\hat{\sigma}^2$ and Koenker's studentized statistic $\mathrm{LM}_K$. Test homoscedasticity at $\alpha = 0.05$ using the exact $\chi^2_2$ survival function $\mathbb{P}(\chi^2_2 \ge t) = e^{-t/2}$.
+2. Compute the original Gaussian Breusch–Pagan statistic $\mathrm{BP}_{\text{orig}}$ and explain quantitatively why it differs from $\mathrm{LM}_K$.
+
+::: {.callout-tip collapse="true"}
+### Answer
+
+1. The MLE variance estimate under $H_0$ is $\hat{\sigma}^2 = \mathrm{RSS}/n = 120/60 = 2$. Koenker's studentized statistic is
+   $$
+   \mathrm{LM}_K = n R_{\text{aux}}^2 = 60 \times 0.15 = 9.0.
+   $$
+   Under $H_0$, $\mathrm{LM}_K \overset{a}{\sim} \chi^2_2$. The exact asymptotic $p$-value is $p = e^{-9/2} = e^{-4.5} \approx 0.0111$ (compared with the $\alpha = 0.05$ critical value $2\ln(20) \approx 5.9915$), so we reject homoscedasticity at the $5\%$ level.
+2. The auxiliary explained sum of squares is $\mathrm{ESS}_u = R_{\text{aux}}^2 \cdot \mathrm{TSS}_u = 0.15 \times 600 = 90$, so
+   $$
+   \mathrm{BP}_{\text{orig}} = \frac{\mathrm{ESS}_u}{2\hat{\sigma}^4} = \frac{90}{2(2)^2} = \frac{90}{8} = 11.25 \qquad (p = e^{-11.25/2} \approx 0.0036).
+   $$
+   Because $\hat{V} = \mathrm{TSS}_u / n = 600/60 = 10$ exceeds the Gaussian benchmark $2\hat{\sigma}^4 = 8$ (corresponding to empirical residual kurtosis $\hat{\kappa} = 1 + 10/4 = 3.5 > 3$), the original statistic is inflated by the factor $\hat{V}/(2\hat{\sigma}^4) = 10/8 = 1.25$ relative to $\mathrm{LM}_K$.
 :::
 
-2. Consider the through-the-origin regression $Y_i = \beta x_i + \varepsilon_i$ for $i = 1, \dots, n$, where $x_i > 0$ are fixed, $\E[\varepsilon_i \mid X] = 0$, $\mathrm{Cov}(\varepsilon_i, \varepsilon_j \mid X) = 0$ ($i \neq j$), and $\mathrm{Var}(\varepsilon_i \mid X) = \sigma^2 x_i^2$.
-   - (a) Verify that $\hat{\beta}_{\text{OLS}} = \frac{\sum x_i Y_i}{\sum x_i^2}$ is unbiased for $\beta$.
-   - (b) Derive $\mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X)$ and compare it with the variance of the WLS estimator $\hat{\beta}_{\text{WLS}} = \frac{1}{n}\sum_{i=1}^n \frac{Y_i}{x_i}$.
-   - (c) Compute the variance ratio $\mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X) / \mathrm{Var}(\hat{\beta}_{\text{WLS}} \mid X)$ for $n = 4$ with $x = (1, 1, 3, 3)$.
+### Exercise 2: OLS efficiency loss under multiplicative heteroscedasticity
 
-::: {.callout-note collapse="true" title="Answer"}
-- **(a)** Substituting $Y_i = \beta x_i + \varepsilon_i$ gives $\hat{\beta}_{\text{OLS}} = \beta + \frac{\sum x_i \varepsilon_i}{\sum x_i^2}$, so $\E[\hat{\beta}_{\text{OLS}} \mid X] = \beta + \frac{\sum x_i \E[\varepsilon_i \mid X]}{\sum x_i^2} = \beta$.
-- **(b)** By independence across $i$,
-  $$
-  \mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X) = \frac{\sum_{i=1}^n x_i^2 \mathrm{Var}(\varepsilon_i \mid X)}{\left(\sum_{i=1}^n x_i^2\right)^2} = \sigma^2 \frac{\sum_{i=1}^n x_i^4}{\left(\sum_{i=1}^n x_i^2\right)^2}.
-  $$
-  Dividing the model by $x_i$ produces homoscedastic errors $\varepsilon_i/x_i$ with variance $\sigma^2$, so $\hat{\beta}_{\text{WLS}} = \frac{1}{n}\sum_{i=1}^n (Y_i/x_i)$ has variance $\mathrm{Var}(\hat{\beta}_{\text{WLS}} \mid X) = \sigma^2/n$. By the Cauchy–Schwarz inequality, $n \sum x_i^4 \ge (\sum x_i^2)^2$, with equality if and only if all $x_i$ are equal.
-- **(c)** For $x = (1, 1, 3, 3)$, $\sum x_i^2 = 1 + 1 + 9 + 9 = 20$ and $\sum x_i^4 = 1 + 1 + 81 + 81 = 164$. Thus $\mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X) = \frac{164}{400}\sigma^2 = 0.41\sigma^2$ and $\mathrm{Var}(\hat{\beta}_{\text{WLS}} \mid X) = 0.25\sigma^2$, giving a variance ratio of $0.41 / 0.25 = 41/25 = 1.64$ (OLS has $64\%$ larger variance than WLS).
+Consider the through-the-origin regression $Y_i = \beta x_i + \varepsilon_i$ for $i = 1, \dots, n$, where $x_i > 0$ are fixed, $\E[\varepsilon_i \mid X] = 0$, $\mathrm{Cov}(\varepsilon_i, \varepsilon_j \mid X) = 0$ ($i \neq j$), and $\mathrm{Var}(\varepsilon_i \mid X) = \sigma^2 x_i^2$.
+
+1. Verify that $\hat{\beta}_{\text{OLS}} = \frac{\sum x_i Y_i}{\sum x_i^2}$ is unbiased for $\beta$.
+2. Derive $\mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X)$ and compare it with the variance of the WLS estimator $\hat{\beta}_{\text{WLS}} = \frac{1}{n}\sum_{i=1}^n \frac{Y_i}{x_i}$.
+3. Compute the variance ratio $\mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X) / \mathrm{Var}(\hat{\beta}_{\text{WLS}} \mid X)$ for $n = 4$ with $x = (1, 1, 3, 3)$.
+
+::: {.callout-tip collapse="true"}
+### Answer
+
+1. Substituting $Y_i = \beta x_i + \varepsilon_i$ gives $\hat{\beta}_{\text{OLS}} = \beta + \frac{\sum x_i \varepsilon_i}{\sum x_i^2}$, so $\E[\hat{\beta}_{\text{OLS}} \mid X] = \beta + \frac{\sum x_i \E[\varepsilon_i \mid X]}{\sum x_i^2} = \beta$.
+2. By independence across $i$,
+   $$
+   \mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X) = \frac{\sum_{i=1}^n x_i^2 \mathrm{Var}(\varepsilon_i \mid X)}{\left(\sum_{i=1}^n x_i^2\right)^2} = \sigma^2 \frac{\sum_{i=1}^n x_i^4}{\left(\sum_{i=1}^n x_i^2\right)^2}.
+   $$
+   Dividing the model by $x_i$ produces homoscedastic errors $\varepsilon_i/x_i$ with variance $\sigma^2$, so $\hat{\beta}_{\text{WLS}} = \frac{1}{n}\sum_{i=1}^n (Y_i/x_i)$ has variance $\mathrm{Var}(\hat{\beta}_{\text{WLS}} \mid X) = \sigma^2/n$. By the Cauchy–Schwarz inequality, $n \sum x_i^4 \ge (\sum x_i^2)^2$, with equality if and only if all $x_i$ are equal.
+3. For $x = (1, 1, 3, 3)$, $\sum x_i^2 = 1 + 1 + 9 + 9 = 20$ and $\sum x_i^4 = 1 + 1 + 81 + 81 = 164$. Thus $\mathrm{Var}(\hat{\beta}_{\text{OLS}} \mid X) = \frac{164}{400}\sigma^2 = 0.41\sigma^2$ and $\mathrm{Var}(\hat{\beta}_{\text{WLS}} \mid X) = 0.25\sigma^2$, giving a variance ratio of $0.41 / 0.25 = 41/25 = 1.64$ (OLS has $64\%$ larger variance than WLS).
 :::
 
-3. In a simple linear regression $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$, suppose the predictor $x_i$ is drawn independently from a symmetric distribution with $\E[x_i] = 0$, $\E[x_i^3] = 0$, and finite fourth moment, while the conditional error variance is $\mathrm{Var}(\varepsilon_i \mid x_i) = \sigma_0^2 + \alpha x_i^2$ with $\alpha > 0$.
-   - (a) Show that the population covariance $\mathrm{Cov}(\varepsilon_i^2, x_i)$ equals zero, and state what this implies for the asymptotic power of a standard Breusch–Pagan test regressing $e_i^2$ on $(1, x_i)$.
-   - (b) Explain why White's test, which regresses $e_i^2$ on $(1, x_i, x_i^2)$, is consistent against this alternative.
+### Exercise 3: Linear Breusch–Pagan test versus White's test
 
-::: {.callout-note collapse="true" title="Answer"}
-- **(a)** Using the law of iterated expectations and $\E[x_i] = 0$,
-  $$
-  \mathrm{Cov}(\varepsilon_i^2, x_i) = \E[\varepsilon_i^2 x_i] = \E\bigl[\E[\varepsilon_i^2 \mid x_i]\, x_i\bigr] = \E[(\sigma_0^2 + \alpha x_i^2)x_i] = \sigma_0^2 \E[x_i] + \alpha \E[x_i^3] = 0.
-  $$
-  Because the population slope of the linear auxiliary regression of $\varepsilon_i^2$ on $(1, x_i)$ is zero, $R_{\text{aux}}^2 = O_p(n^{-1})$ and the standard Breusch–Pagan test has trivial asymptotic power (equal to its nominal significance level) against this symmetric U-shaped variance pattern.
-- **(b)** White's test includes $x_i^2$ in the auxiliary regression. Since
-  $$
-  \mathrm{Cov}(\varepsilon_i^2, x_i^2) = \mathrm{Cov}(\sigma_0^2 + \alpha x_i^2, x_i^2) = \alpha\,\mathrm{Var}(x_i^2) > 0,
-  $$
-  the population auxiliary $R^2$ is strictly positive, so $n R_{\text{aux}}^2 \to \infty$ in probability and the power of White's test approaches $1$ as $n \to \infty$.
+In a simple linear regression $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$, suppose the predictor $x_i$ is drawn independently from a symmetric distribution with $\E[x_i] = 0$, $\E[x_i^3] = 0$, and finite fourth moment, while the conditional error variance is $\mathrm{Var}(\varepsilon_i \mid x_i) = \sigma_0^2 + \alpha x_i^2$ with $\alpha > 0$.
+
+1. Show that the population covariance $\mathrm{Cov}(\varepsilon_i^2, x_i)$ equals zero, and state what this implies for the asymptotic power of a standard Breusch–Pagan test regressing $e_i^2$ on $(1, x_i)$.
+2. Explain why White's test, which regresses $e_i^2$ on $(1, x_i, x_i^2)$, is consistent against this alternative.
+
+::: {.callout-tip collapse="true"}
+### Answer
+
+1. Using the law of iterated expectations and $\E[x_i] = 0$,
+   $$
+   \mathrm{Cov}(\varepsilon_i^2, x_i) = \E[\varepsilon_i^2 x_i] = \E\bigl[\E[\varepsilon_i^2 \mid x_i]\, x_i\bigr] = \E[(\sigma_0^2 + \alpha x_i^2)x_i] = \sigma_0^2 \E[x_i] + \alpha \E[x_i^3] = 0.
+   $$
+   Because the population slope of the linear auxiliary regression of $\varepsilon_i^2$ on $(1, x_i)$ is zero, $R_{\text{aux}}^2 = O_p(n^{-1})$ and the standard Breusch–Pagan test has trivial asymptotic power (equal to its nominal significance level) against this symmetric U-shaped variance pattern.
+2. White's test includes $x_i^2$ in the auxiliary regression. Since
+   $$
+   \mathrm{Cov}(\varepsilon_i^2, x_i^2) = \mathrm{Cov}(\sigma_0^2 + \alpha x_i^2, x_i^2) = \alpha\,\mathrm{Var}(x_i^2) > 0,
+   $$
+   the population auxiliary $R^2$ is strictly positive, so $n R_{\text{aux}}^2 \to \infty$ in probability and the power of White's test approaches $1$ as $n \to \infty$.
 :::

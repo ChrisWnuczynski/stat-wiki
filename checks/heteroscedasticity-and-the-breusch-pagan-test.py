@@ -149,7 +149,7 @@ def verify_article_hygiene() -> None:
     assert len(cites) >= 5, f"Expected >=5 citations, found {len(cites)}"
     assert len(set(cites)) >= 2, f"Expected >=2 distinct sources, found {set(cites)}"
 
-    for ans in re.findall(r'::: \{\.callout-note collapse="true" title="Answer"\}(.*?):::', text, re.S):
+    for ans in re.findall(r'::: \{\.callout-tip collapse="true"\}(.*?):::', text, re.S):
         assert "{{cite:" not in ans, "No {{cite:...}} allowed inside collapsed Answer callouts"
 
 
